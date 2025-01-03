@@ -1,0 +1,102 @@
+export const ProjectName = "Loops";
+export const DefaultAdminPage = `/manage-user`;
+export const DefaultUserPage = `/`;
+export const ORIGIN = "";
+export const ENDPOINT = `${ORIGIN}/api/api/v1/`;
+export const Types = {
+  1: "admin",
+  2: "user",
+};
+
+// export const primaryColor = "#678983"; // medium
+// export const secondaryColor = "#181D31"; // dark
+// export const thirdColor = "#678983E6DDC4"; // light
+export const primaryColor = "#073b4c"; // medium
+
+export const secondaryColor = "#073b4c"; // dark
+export const thirdColor = "#C4DAD2"; // light
+export const BorderFilter = `1px solid ${primaryColor}`;
+export const FormatUserName = (userName) => {
+  // Replace hyphens with spaces
+  let formattedName = userName?.replace(/-/g, " ");
+
+  // Capitalize the first letter of each word
+  formattedName = formattedName?.replace(/\b\w/g, function (char) {
+    return char?.toUpperCase();
+  });
+
+  return formattedName === "Sku" ? "SKU" : formattedName;
+};
+export const RenderTable = (props, row, index, d, width) =>
+  typeof d?.render === "function" ? (
+    <>
+      <div
+        className="d-flex"
+        style={{
+          flexDirection: d?.align === "right" ? "row-reverse" : "row",
+          minWidth: d?.title?.length * (10 + (width || 0)),
+        }}
+      >
+        {d?.render(props, row, index)}
+      </div>
+    </>
+  ) : (
+    <>
+      <div
+        className="d-flex"
+        style={{
+          flexDirection: d?.align === "right" ? "row-reverse" : "row",
+          minWidth: d?.title?.length * (10 + (width || 0)),
+        }}
+      >
+        <span>{props || "-"}</span>
+      </div>
+    </>
+  );
+export const ConvertParams = (values) => {
+  return Object.entries(
+    Object.entries(values)
+      .filter(
+        ([_, value]) =>
+          value &&
+          value !== "" &&
+          value !== undefined &&
+          value !== null &&
+          value?.length !== 0
+      )
+      .reduce((acc, [key, value]) => {
+        acc[key] = encodeURIComponent(value);
+
+        return acc;
+      }, {})
+  )
+    ?.map((d, i) => {
+      return `${i === 0 ? "?" : "&"}${d[0]}=${d[1] || ""}`;
+    })
+    ?.join("");
+};
+export const AddCommas = (number) => {
+  return number?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+export const PaginationConfig = ({
+  pageSize,
+  currentPage,
+  totalPage,
+  onChange = () => {},
+}) => {
+  console.log(totalPage, " totalPage");
+  return {
+    pageSize: pageSize,
+    current: currentPage,
+    total: totalPage,
+    onChange: (e, f) => {
+      onChange(e, f);
+    },
+    showSizeChanger: true, // To show page size options
+    pageSizeOptions: [10, 20, 50, 100], // Page size options
+    showTotal: (total, range) =>
+      `${AddCommas(range[0] || 0)}-${AddCommas(range[1] || 0)} of ${AddCommas(
+        total || 0
+      )} items`,
+  };
+};

@@ -1,0 +1,273 @@
+import {
+  Breadcrumb,
+  Layout,
+  Menu,
+  Avatar,
+  Button,
+  Dropdown,
+  Space,
+  Input,
+  Flex,
+  Select,
+} from "antd";
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  DefaultAdminPage,
+  DefaultUserPage,
+  FormatUserName,
+  thirdColor,
+} from "../../../config";
+import { BackToAdminWrapper, MenuView, SearchDesign } from "./style";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import { primaryColor } from "../../../config";
+import { SearchOutlined } from "@ant-design/icons";
+import { fakeImage } from "../../../config/fakeData";
+import { AddBTN } from "../../../components/button";
+import { ProfileView } from "../header/style";
+const { Header } = Layout;
+const findRoutes = {
+  admin: DefaultAdminPage,
+  user: DefaultUserPage,
+};
+
+const { Search } = Input;
+
+export default function HeaderView({
+  user,
+  setData,
+  location,
+  collapsed,
+  setCollapsed,
+  handleLogout,
+}) {
+  const navigate = useNavigate();
+  const { email, name } = user?.user?.user_data;
+
+  const menu = (
+    <MenuView>
+      <Menu className="custom-dropdown-menu">
+        <div className="profile-header">
+          <Avatar size={64} src={fakeImage} />
+          <div className="profile-info">
+            <h4 style={{ fontWeight: "700" }}>Max Smith</h4>
+            <p>max@kt.com</p>
+          </div>
+        </div>
+        <Menu.Divider />
+        <Menu.Item className="py-3 ps-5 fw-semibold" key="profile">
+          My Profile
+        </Menu.Item>
+
+        <Menu.Item className="py-3 ps-5 fw-semibold" key="settings">
+          Account Settings
+        </Menu.Item>
+        <Menu.Divider />
+        <Menu.Item key="signout">
+          <Button
+            type="text"
+            onClick={handleLogout}
+            style={{ background: "#000", color: "#fff", height: "40px" }}
+            block
+          >
+            Sign Out
+          </Button>
+        </Menu.Item>
+      </Menu>
+    </MenuView>
+  );
+
+  const options = [
+    {
+      label: (
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <img
+            src={"/assets/amz.png"}
+            alt="Amazon"
+            style={{ width: 20, height: 20, marginRight: 8 }}
+          />
+          Amazon
+        </div>
+      ),
+      value: "1",
+    },
+    {
+      label: (
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <img
+            src="https://www.pngall.com/wp-content/uploads/12/Walmart-Logo-PNG-Image.png"
+            alt="Walmart"
+            style={{ width: 20, height: 20, marginRight: 8 }}
+          />
+          Walmart
+        </div>
+      ),
+      value: "2",
+    },
+  ];
+
+  return (
+    <Header
+      className="slideInDown"
+      style={{
+        padding: "padding: 0px 15px 0px 0px",
+        background: "rgb(255 255 255)",
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingRight: "15px",
+        marginTop: "0px",
+        borderRadius: "0px",
+        marginRight: "0px",
+        position: "sticky",
+        top: 0,
+        zIndex: 9,
+        transition: "box-shadow .25s ease-in,background-color .25s ease-in",
+        backdropFilter: "saturate(87%) blur(20px)",
+        // borderBottom: `1px dashed #bec8d0`,
+        minHeight: "75px",
+      }}
+    >
+      <div className="d-flex align-items-center ">
+        <div
+          style={{
+            // position: "absolute",
+            right: collapsed ? "23px" : "-10px",
+            background: "#1c1c1c ",
+            margin: "auto",
+            height: "40px",
+            width: "40px",
+            top: collapsed ? "67px" : "21px",
+            borderRadius: "8px",
+            transform: collapsed ? "rotate(180deg)" : "rotate(0deg)",
+            border: `1px solid rgb(50 50 50)`,
+          }}
+          onClick={() => {
+            setCollapsed(!collapsed);
+          }}
+          className="d-flex align-items-center justify-content-center"
+        >
+          <Icon icon="ri:align-right" width={23} style={{ color: "#fff" }} />
+        </div>
+        {/* <div className="d-flex ms-4">
+          <Breadcrumb
+            separator={"/"}
+            items={[
+              {
+                title: "Pages",
+              },
+              ...location?.pathname
+                ?.split("/")
+                ?.filter((d) => d)
+                ?.map((d) => ({
+                  title: FormatUserName(d),
+                })),
+            ]}
+          />
+        </div> */}
+        <SearchDesign>
+          <Space.Compact className="cus-search min-w-250px ms-3" size="large">
+            <Input
+              addonBefore={<SearchOutlined />}
+              placeholder="Search here..."
+              size="large"
+            />
+          </Space.Compact>
+        </SearchDesign>
+      </div>
+      <div className="d-flex align-items-center">
+        <Space>
+          <Select
+            defaultValue={"1"}
+            options={[
+              { label: "Vendor", value: "1" },
+              { label: "Seller", value: "2" },
+            ]}
+            style={{ width: 150 }}
+            size="large"
+          />
+        </Space>
+        <Select
+          defaultValue={"1"}
+          options={options}
+          style={{ width: 150 }}
+          size="large"
+          className="ms-3"
+        />
+        <div className="d-flex align-items-center ">
+          {user?.admin && (
+            <div
+              className="d-flex align-items-center align-items-stretch mx-1"
+              style={{
+                height: "70px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <BackToAdminWrapper
+                onClick={() => {
+                  setData(user?.admin);
+                  navigate(findRoutes?.[user?.admin?.loginType]);
+                }}
+              >
+                <Icon icon="solar:logout-2-outline" width={22}></Icon>
+                Back to Admin
+              </BackToAdminWrapper>
+            </div>
+          )}
+        </div>
+        <div className="ms-3">
+          <Link style={{ display: "flex" }}>
+            <Icon
+              icon="solar:settings-outline"
+              width={24}
+              style={{ color: "#000" }}
+            ></Icon>
+          </Link>
+        </div>
+        <div className="ms-5 ">
+          <Link style={{ display: "flex" }}>
+            <Icon
+              icon="solar:bell-linear"
+              width={24}
+              style={{ color: "#000" }}
+            ></Icon>
+          </Link>
+        </div>
+
+        <div className="ms-5">
+          <div
+            className={`d-flex align-items-center justify-content-center ${
+              !collapsed ? "mt-0" : ""
+            }`}
+          >
+            <Dropdown
+              trigger={["hover"]}
+              overlay={menu}
+              placement="bottomRight"
+            >
+              <Flex className="" align="center">
+                <img
+                  className="me-0 me-2"
+                  src={fakeImage}
+                  style={{ cursor: "pointer", borderRadius: "50%" }}
+                  width={45}
+                />
+                <div style={{ fontSize: "17px", fontWeight: "600" }}>
+                  Hi, {name}
+                </div>
+              </Flex>
+            </Dropdown>
+            <div
+              style={{
+                position: "relative",
+                display: !collapsed ? "block" : "none",
+              }}
+            ></div>
+          </div>
+        </div>
+      </div>
+    </Header>
+  );
+}

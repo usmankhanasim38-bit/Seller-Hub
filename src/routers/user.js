@@ -1,0 +1,81 @@
+import Dashboard from "../modules/user/dashboard/index.js";
+import KPIOverView from "../modules/user/kpi-overview/index.js";
+import OrderAnalysis from "../modules/user/order-analysis/index.js";
+import Orders from "../modules/user/orders/index.js";
+import AllOrders from "../modules/user/orders/lib/all-orders/index.js";
+import Delivered from "../modules/user/orders/lib/deliverd/index.js";
+import NewOrders from "../modules/user/orders/lib/new-orders/index.js";
+import Shipping from "../modules/user/orders/lib/shipping/index.js";
+import Ranking from "../modules/user/reports/ranking/index.js";
+import SalesTrend from "../modules/user/reports/sales-trend/index.js";
+import Top10 from "../modules/user/reports/top-10/index.js";
+import TopLoosers from "../modules/user/reports/top-loosers/index.js";
+import TopWinners from "../modules/user/reports/top-winners/index.js";
+import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
+
+export const Users = [
+  {
+    path: "dashboard",
+    element: <Dashboard />,
+  },
+  {
+    path: "orders",
+    element: <Orders />,
+  },
+  {
+    path: "shipping",
+    element: <Shipping />,
+  },
+  {
+    path: "all-orders",
+    element: <AllOrders />,
+  },
+  {
+    path: "deliverd",
+    element: <Delivered />,
+  },
+  {
+    path: "new-orders",
+    element: <NewOrders />,
+  },
+  {
+    path: "inventory",
+    element: <>Inventory</>,
+  },
+  {
+    path: "reports",
+    element: <>Reports</>,
+  },
+  {
+    path: "ranking",
+    element: <Ranking />,
+  },
+  {
+    path: "sales-trend",
+    element: <SalesTrend />,
+  },
+  {
+    path: "top-10",
+    element: <Top10 />,
+  },
+  {
+    path: "top-winners",
+    element: <TopWinners />,
+  },
+  {
+    path: "top-loosers",
+    element: <TopLoosers />,
+  },
+  {
+    path: "order-analysis",
+    element: <OrderAnalysis />,
+  },
+  {
+    path: "sku-perfomance",
+    element: <SkuPerfomance />,
+  },
+  {
+    path: "kpi-overview",
+    element: <KPIOverView />,
+  },
+];

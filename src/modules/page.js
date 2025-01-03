@@ -1,0 +1,234 @@
+import { Layout, Skeleton, theme } from "antd";
+import React, { useEffect, useState } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import PullToRefresh from "react-simple-pull-to-refresh";
+import HeaderView from "./layout/header";
+import Sidebar from "./layout/sidebar";
+import { Wrapper } from "./style";
+import { TableLoading } from "../components/table-animation";
+import { BorderFilter, FormatUserName } from "../config";
+import { Admins } from "../routers/admin";
+import { Users } from "../routers/user";
+
+const { Content, Footer } = Layout;
+
+const Page = (props) => {
+  const { user, setData } = props;
+  const navigate = useNavigate();
+  const [reloadPage, setReloadPage] = useState(true);
+  const handleRefresh = () => {
+    return new Promise((resolve) => {
+      console.log("Refreshing...");
+      setReloadPage(false);
+      setTimeout(() => {
+        setReloadPage(true);
+
+        console.log("Refresh complete");
+        resolve();
+      }, 2000);
+    });
+  };
+  const location = useLocation();
+  const [loading, setLoading] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
+  const {
+    token: { colorBgContainer, borderRadiusLG },
+  } = theme.useToken();
+
+  const handleLogout = () => {
+    setData({});
+    navigate("/login");
+  };
+
+  useEffect(() => {
+    if (Object.keys(user)?.length === 0) {
+      handleLogout();
+    }
+    setLoading(false);
+    window.addEventListener("storage", (e) => {
+      if (e?.storageArea?.length === 0) {
+        setData({});
+        return navigate("/login");
+      }
+      if (user) {
+        const menusName = (
+          !Object.keys(user)?.includes("admin") ? Admins : Users
+        )?.map((d) => `/${d?.path}`);
+
+        navigate(
+          menusName?.includes(`${location.pathname}`)
+            ? window.location.pathname
+            : `${menusName?.[0]}`
+        );
+      }
+    });
+    return () => {};
+  }, []);
+
+  return (
+    <Wrapper>
+      <Layout className="fadeIn">
+        <Sidebar
+          user={user}
+          setUser={setData}
+          type={user?.loginType}
+          collapsed={collapsed}
+          location={location}
+          setData={setData}
+          handleLogout={handleLogout}
+          setCollapsed={setCollapsed}
+        />
+
+        <PullToRefresh onRefresh={handleRefresh}>
+          <Layout
+            id="root-scroll"
+            style={{
+              overflow: "auto",
+              height: "calc(100vh - 0px)",
+              minHeight: "300px",
+              marginLeft: "0px",
+              marginTop: "0px",
+              paddingTop: "0px",
+              borderRadius: "0px",
+            }}
+          >
+            <HeaderView
+              collapsed={collapsed}
+              user={user}
+              location={location}
+              setData={setData}
+              setCollapsed={setCollapsed}
+              handleLogout={handleLogout}
+              colorBgContainer={colorBgContainer}
+            />
+            {reloadPage ? (
+              <Layout>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    gap: "4px",
+                    // marginBottom: "1rem",
+                    padding: "10px 10px",
+                    margin: "14px 15px 10px 15px",
+                  }}
+                >
+                  <h1
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "center",
+                      color: "#181C32",
+                      fontWeight: "700",
+                      fontSize: "1.2rem",
+                      margin: 0,
+                    }}
+                  >
+                    {FormatUserName(location.pathname.split("/")[1])}
+                  </h1>
+
+                  <ul
+                    style={{
+                      listStyle: "none",
+                      padding: 0,
+                      margin: "0",
+                      display: "flex",
+                      alignItems: "center",
+                      fontSize: "0.875rem",
+                      fontWeight: "600",
+                    }}
+                  >
+                    <li style={{ color: "#A1A5B7" }}>
+                      <Link
+                        to="/"
+                        style={{
+                          color: "#A1A5B7",
+                          textDecoration: "none",
+                          ":hover": { color: "#dc3545" },
+                        }}
+                      >
+                        Home
+                      </Link>
+                    </li>
+
+                    <li
+                      style={{
+                        margin: "0 0.5rem",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          backgroundColor: "#B5B5C3",
+                          width: "5px",
+                          height: "2px",
+                          display: "inline-block",
+                        }}
+                      ></span>
+                    </li>
+
+                    <li style={{ color: "#A1A5B7" }}>
+                      {FormatUserName(location.pathname.split("/")[1])}
+                    </li>
+                  </ul>
+                </div>
+                <Content
+                  style={{
+                    margin: "14px 15px 10px 15px",
+                    minHeight: 580,
+                    background: "transparent",
+                    borderRadius: borderRadiusLG,
+                  }}
+                >
+                  <Outlet />
+                </Content>
+                {/* <Footer style={{ textAlign: 'center' }}>
+              <div class="text-dark order-2 order-md-1">
+									<span class="fw-semibold me-.0">Copyright © </span>
+									<Link to="" target="_blank" class="text-danger fw-bolder text-gray-900">Online Essentials </Link>2024.
+									<span class="fw-semibold me-1">All rights reserved.</span>
+								</div>
+              </Footer> */}
+              </Layout>
+            ) : (
+              <>
+                <div
+                  className="card pulse mb-3 mt-4 px-3"
+                  style={{ border: BorderFilter }}
+                >
+                  <div className="card-header d-flex justify-content-between align-items-center">
+                    <div className="card-title  d-flex  align-items-center">
+                      <Skeleton.Input active />
+                    </div>
+                    <div className="card-toolbar">
+                      <Skeleton.Button active />
+                    </div>
+                  </div>
+                </div>
+                <div className="card pulse ">
+                  <div
+                    style={{
+                      padding: "0px 15px",
+                      marginTop: "10px",
+                    }}
+                  >
+                    <TableLoading
+                      id="test-table"
+                      columns={[1, 2, 3, 4, 5]}
+                      checkBoxVal={true}
+                      actions={[1, 2]}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+          </Layout>
+        </PullToRefresh>
+      </Layout>
+    </Wrapper>
+  );
+};
+
+export default Page;
