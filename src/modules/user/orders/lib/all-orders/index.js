@@ -70,7 +70,7 @@ const AllOrders = () => {
   };
 
   const handleEdit = (record) => {
-    console.log("Editing order:", record.orderId);
+    // console.log("Editing order:", record.orderId);
   };
 
   const handleDelete = (record) => {
