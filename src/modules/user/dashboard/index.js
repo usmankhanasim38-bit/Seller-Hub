@@ -63,9 +63,10 @@ function Dashboard() {
   const [sku, setSku] = useState("all");
   const [marketplace, setMarketplace] = useState("all");
   const [selectedRange, setSelectedRange] = useState([
-    dayjs().subtract(7, "days"),
-    dayjs(),
+    dayjs("2024-12-01"), // Start of December 2024
+    dayjs("2024-12-31"), // End of December 2024
   ]);
+
   const [chartData, setChartData] = useState([]);
   const [yearlyData, setYearlyData] = useState([]);
   const [value, setValue] = useState("weekly");
@@ -445,8 +446,8 @@ function Dashboard() {
       data.filter((data) => {
         const dataDate = dayjs(data.date);
         return dataDate.isBetween(
-          dayjs().subtract(7, "days"),
-          dayjs(),
+          dayjs("2024-12-01"), // Start of December 2024
+          dayjs("2024-12-31"), // End of December 2024
           null,
           "[]"
         );
@@ -454,7 +455,6 @@ function Dashboard() {
     );
   }, []);
 
-  // Define chart options dynamically based on the selected date range
   const getChartOptions = () => {
     return {
       title: {
