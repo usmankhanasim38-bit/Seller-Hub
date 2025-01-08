@@ -68,7 +68,17 @@ const Page = (props) => {
   return (
     <Wrapper>
       <Layout className="fadeIn">
-        <Sidebar
+        <HeaderView
+          collapsed={collapsed}
+          user={user}
+          location={location}
+          setData={setData}
+          setCollapsed={setCollapsed}
+          handleLogout={handleLogout}
+          colorBgContainer={colorBgContainer}
+        />
+
+        {/* <Sidebar
           user={user}
           setUser={setData}
           type={user?.loginType}
@@ -77,7 +87,7 @@ const Page = (props) => {
           setData={setData}
           handleLogout={handleLogout}
           setCollapsed={setCollapsed}
-        />
+        /> */}
 
         <PullToRefresh onRefresh={handleRefresh}>
           <Layout
@@ -92,7 +102,18 @@ const Page = (props) => {
               borderRadius: "0px",
             }}
           >
-            <HeaderView
+            <Sidebar
+              user={user}
+              setUser={setData}
+              type={user?.loginType}
+              collapsed={collapsed}
+              location={location}
+              setData={setData}
+              handleLogout={handleLogout}
+              setCollapsed={setCollapsed}
+            />
+
+            {/* <HeaderView
               collapsed={collapsed}
               user={user}
               location={location}
@@ -100,7 +121,7 @@ const Page = (props) => {
               setCollapsed={setCollapsed}
               handleLogout={handleLogout}
               colorBgContainer={colorBgContainer}
-            />
+            /> */}
             {reloadPage ? (
               <Layout>
                 <div

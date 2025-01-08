@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Card,
   Table,
@@ -13,6 +13,8 @@ import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { ActionButton, FilterContainer } from "./style";
+import ProductAnalysis from "./lib/product-detail";
+import OrderDetail from "./lib/order-detail";
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -64,6 +66,7 @@ const data = [
 ];
 
 const AllOrders = () => {
+  const [selectedSkuPage, setSkuSelectedPage] = useState(false);
   // Handler functions
   const handleView = (record) => {
     console.log("Viewing order:", record.orderId);
@@ -83,6 +86,13 @@ const AllOrders = () => {
       title: "SKU",
       dataIndex: "sku",
       key: "sku",
+    },
+    {
+      title: "Marketplace SKU",
+      dataIndex: "marketplaceSku",
+      key: "marketplaceSku",
+      render: (_, record) => `${record.marketplace} - ${record.sku}`,
+      width: 200,
     },
     {
       title: "Order ID",
@@ -179,37 +189,55 @@ const AllOrders = () => {
   ];
 
   return (
-    <Card
-      title="All Orders"
-      bordered={false}
-      extra={
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <Select placeholder="Marketplace" style={{ width: 160 }}>
-            <Option value="amazon">Amazon</Option>
-            <Option value="ebay">eBay</Option>
-            <Option value="shopify">Shopify</Option>
-          </Select>
+    <>
+      {selectedSkuPage ? (
+        <>
+          <ProductAnalysis setSkuSelectedPage={setSkuSelectedPage} />
+        </>
+      ) : (
+        <>
+          <OrderDetail setSkuSelectedPage={setSkuSelectedPage} />
+        </>
+      )}
 
-          <Select placeholder="Order Type" style={{ width: 160 }}>
-            <Option value="online">Online</Option>
-            <Option value="retail">Retail</Option>
-          </Select>
+      {/* <Card
+        title="All Orders"
+        bordered={false}
+        extra={
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            <Select
+              mode="multiple"
+              placeholder="Marketplace"
+              style={{ width: 200 }}
+            >
+              <Option value="amazon">Amazon</Option>
+              <Option value="walmart">Walmart</Option>
+              <Option value="shopify">Shopify</Option>
+              <Option value="noon">Noon</Option>
+            </Select>
 
-          <Select placeholder="Status" style={{ width: 160 }}>
-            <Option value="completed">Completed</Option>
-            <Option value="processing">Processing</Option>
-            <Option value="pending">Pending</Option>
-          </Select>
-        </div>
-      }
-    >
-      <Table
-        dataSource={data}
-        columns={columns}
-        pagination={{ pageSize: 5 }}
-        bordered
-      />
-    </Card>
+            <Select placeholder="Order Type" style={{ width: 160 }}>
+              <Option value="online">Online</Option>
+              <Option value="retail">Retail</Option>
+            </Select>
+
+            <Select placeholder="Status" style={{ width: 160 }}>
+              <Option value="completed">Completed</Option>
+              <Option value="processing">Processing</Option>
+              <Option value="pending">Pending</Option>
+            </Select>
+          </div>
+        }
+      >
+        <Table
+          dataSource={data}
+          columns={columns}
+          pagination={{ pageSize: 5 }}
+          bordered
+          scroll={{ x: "max-content" }}
+        />
+      </Card> */}
+    </>
   );
 };
 

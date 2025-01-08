@@ -93,17 +93,8 @@ export default function Sidebar({
           style={{ color: primaryColor }}
         />
       </div> */}
-      <div className="demo-logo-vertical  ">
-        {/*shimmer {!collapsed && (
-          <>
-            <img
-              style={{ height: "40px" }}
-              className=" me-3"
-              alt="Logo"
-              src={"/assets/icon.png"}
-            />
-          </>
-        )} */}
+      {/* <div className="demo-logo-vertical  ">
+        
         {collapsed ? (
           <img
             style={{ height: collapsed ? "45px" : "45px" }}
@@ -122,8 +113,8 @@ export default function Sidebar({
             />
           </>
         )}
-      </div>
-      <div className="mt-7 mb-5" style={{ padding: "0px 20px" }}>
+      </div> */}
+      {/* <div className="mt-7 mb-5" style={{ padding: "0px 20px" }}>
         <div
           style={{
             fontSize: "16px",
@@ -134,11 +125,11 @@ export default function Sidebar({
         >
           {type === "admin" ? "Admin" : "Main Menu"}
         </div>
-        {/* <div className="app-sidebar-separator"></div> */}
-      </div>
+        <div className="app-sidebar-separator"></div>
+      </div> */}
       <div
         className="sidebar-view hover-scroll"
-        style={{ marginTop: collapsed ? "65px" : 0 }}
+        // style={{ marginTop: collapsed ? "65px" : 0 }}
       >
         <Menu
           className=" mt-1 "
@@ -151,7 +142,9 @@ export default function Sidebar({
           style={{
             position: "relative",
             right: collapsed ? "0px" : "0px",
-            top: collapsed ? "20px" : "0px",
+            // top: collapsed ? "20px" : "0px",
+            left: collapsed ? "5px" : "0px",
+            overflow: "hidden",
           }}
           mode="inline"
           items={FindMenus(type)}

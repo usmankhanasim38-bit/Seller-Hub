@@ -128,28 +128,50 @@ export default function HeaderView({
         minHeight: "75px",
       }}
     >
-      <div className="d-flex align-items-center ">
-        <div
-          style={{
-            // position: "absolute",
-            right: collapsed ? "23px" : "-10px",
-            background: "#1c1c1c ",
-            margin: "auto",
-            height: "40px",
-            width: "40px",
-            top: collapsed ? "67px" : "21px",
-            borderRadius: "8px",
-            transform: collapsed ? "rotate(180deg)" : "rotate(0deg)",
-            border: `1px solid rgb(50 50 50)`,
-          }}
-          onClick={() => {
-            setCollapsed(!collapsed);
-          }}
-          className="d-flex align-items-center justify-content-center"
-        >
-          <Icon icon="ri:align-right" width={23} style={{ color: "#fff" }} />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "80px",
+        }}
+      >
+        <div className="d-flex align-items-cente">
+          <div
+            style={{
+              // position: "absolute",
+              right: collapsed ? "23px" : "-10px",
+              background: "#1c1c1c ",
+              margin: "auto",
+              height: "40px",
+              width: "40px",
+              top: collapsed ? "67px" : "21px",
+              borderRadius: "8px",
+              transform: collapsed ? "rotate(180deg)" : "rotate(0deg)",
+              border: `1px solid rgb(50 50 50)`,
+            }}
+            onClick={() => {
+              setCollapsed(!collapsed);
+            }}
+            className="d-flex align-items-center justify-content-center"
+          >
+            <Icon icon="ri:align-right" width={23} style={{ color: "#fff" }} />
+          </div>
+
+          <div className="">
+            <img
+              style={{
+                marginLeft: "20px",
+                height: collapsed ? "35px" : "35px",
+              }}
+              alt="Logo"
+              src={"/assets/loops-logo1.png"}
+            />
+          </div>
         </div>
-        {/* <div className="d-flex ms-4">
+
+        <div className="d-flex align-items-center ">
+          {/* <div className="d-flex ms-4">
           <Breadcrumb
             separator={"/"}
             items={[
@@ -165,16 +187,18 @@ export default function HeaderView({
             ]}
           />
         </div> */}
-        <SearchDesign>
-          <Space.Compact className="cus-search min-w-250px ms-3" size="large">
-            <Input
-              addonBefore={<SearchOutlined />}
-              placeholder="Search here..."
-              size="large"
-            />
-          </Space.Compact>
-        </SearchDesign>
+          <SearchDesign>
+            <Space.Compact className="cus-search min-w-250px ms-3" size="large">
+              <Input
+                addonBefore={<SearchOutlined />}
+                placeholder="Search here..."
+                size="large"
+              />
+            </Space.Compact>
+          </SearchDesign>
+        </div>
       </div>
+
       <div className="d-flex align-items-center">
         <Space>
           <Select

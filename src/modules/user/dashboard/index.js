@@ -33,6 +33,7 @@ import HighchartsReact from "highcharts-react-official";
 // Import the 'isBetween' plugin
 import isBetween from "dayjs/plugin/isBetween";
 import SalesBreakdownChart from "./lib/sales-breakdown";
+import { render } from "@testing-library/react";
 
 // Extend dayjs to use the 'isBetween' plugin
 dayjs.extend(isBetween);
@@ -195,7 +196,7 @@ function Dashboard() {
       sorter: (a, b) => a.orderId.localeCompare(b.orderId),
     },
     {
-      title: "Marketplace & Source",
+      title: "Marketplace",
       dataIndex: "marketplaceCountry", // Data index for the new column
       key: "marketplaceCountry", // Unique key for the new column
       render: (marketplaceCountry, record) => (
@@ -209,17 +210,24 @@ function Dashboard() {
             <Typography.Text strong style={{ fontSize: 13 }}>
               {marketplaceCountry}
             </Typography.Text>
-            <div>
-              <Typography.Text type="secondary" style={{ fontSize: 11 }}>
-                {record.source}
-              </Typography.Text>
-            </div>
           </div>
         </div>
       ),
       sorter: (a, b) =>
         a.marketplaceCountry.localeCompare(b.marketplaceCountry),
       width: 190,
+    },
+    {
+      title: "Source",
+      dataIndex: "source",
+      key: "source",
+      align: "center",
+      render: (source) => (
+        <Typography.Text style={{ color: primaryColor, fontWeight: 500 }}>
+          {source}
+        </Typography.Text>
+      ),
+      sorter: (a, b) => a.source.localeCompare(b.source),
     },
     {
       title: "Quantity",
@@ -326,7 +334,7 @@ function Dashboard() {
       sku: "SKU12347",
       asin: "ASIN67892",
       marketplaceCountry: "Canada", // Marketplace country
-      source: "Vendor", // Source of the order
+      source: "Shopify", // Source of the order
     },
   ];
 
