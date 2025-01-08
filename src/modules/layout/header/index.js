@@ -212,6 +212,7 @@ export default function HeaderView({
           />
         </Space>
         <Select
+          mode="multiple"
           defaultValue={"1"}
           options={options}
           style={{ width: 150 }}

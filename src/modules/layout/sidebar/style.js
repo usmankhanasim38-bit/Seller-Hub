@@ -12,6 +12,7 @@ export const Wrapper = styled(Sider)`
 
   .sidebar-view {
     overflow: auto;
+    overflow-x: hidden;
     min-height: 300px;
     height: calc(100vh - 220px);
   }
@@ -106,5 +107,15 @@ export const Wrapper = styled(Sider)`
     .ant-menu-submenu-title
     > .ant-menu-title-content {
     margin: 0 !important;
+  }
+
+  .ant-menu-light .ant-menu-item-selected,
+  .ant-menu-light > .ant-menu .ant-menu-item-selected {
+    background-color: #073b4c !important;
+  }
+
+  .ant-menu-light .ant-menu-item-selected,
+  .ant-menu-light > .ant-menu .ant-menu-item-selected {
+    color: #fff !important;
   }
 `;

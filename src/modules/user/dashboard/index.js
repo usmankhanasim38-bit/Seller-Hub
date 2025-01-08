@@ -197,24 +197,18 @@ function Dashboard() {
     },
     {
       title: "Marketplace",
-      dataIndex: "marketplaceCountry", // Data index for the new column
-      key: "marketplaceCountry", // Unique key for the new column
-      render: (marketplaceCountry, record) => (
+      dataIndex: "marketplace", // Data index for the new column
+      key: "marketplace", // Unique key for the new column
+      render: (marketplace, record) => (
         <div style={{ display: "flex", alignItems: "center" }}>
-          <img
-            src={getCountryFlag(marketplaceCountry)}
-            alt={marketplaceCountry}
-            style={{ width: 20, height: 20, marginRight: 15, marginTop: 1 }}
-          />
           <div>
             <Typography.Text strong style={{ fontSize: 13 }}>
-              {marketplaceCountry}
+              {marketplace}
             </Typography.Text>
           </div>
         </div>
       ),
-      sorter: (a, b) =>
-        a.marketplaceCountry.localeCompare(b.marketplaceCountry),
+      sorter: (a, b) => a.marketplace.localeCompare(b.marketplace),
       width: 190,
     },
     {
@@ -311,6 +305,7 @@ function Dashboard() {
       asin: "ASIN67890",
       marketplaceCountry: "USA", // Marketplace country
       source: "Vendor", // Source of the order
+      marketplace: "amazon", // Marketplace
     },
     {
       key: "2",
@@ -323,6 +318,7 @@ function Dashboard() {
       asin: "ASIN67891",
       marketplaceCountry: "Germany", // Marketplace country
       source: "Seller", // Source of the order
+      marketplace: "walmart", // Marketplace
     },
     {
       key: "3",
@@ -335,6 +331,7 @@ function Dashboard() {
       asin: "ASIN67892",
       marketplaceCountry: "Canada", // Marketplace country
       source: "Shopify", // Source of the order
+      marketplace: "noon", // Marketplace
     },
   ];
 
