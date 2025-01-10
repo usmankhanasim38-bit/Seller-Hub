@@ -1,6 +1,11 @@
-import React from "react";
-import { Card, Table, Tag } from "antd";
+import React, { useEffect, useState } from "react";
+import { Card, DatePicker, message, Table, Tag } from "antd";
 import styled from "styled-components";
+import { MakeApiCall } from "../../../../../apis";
+import dayjs from "dayjs";
+import { ConvertParams, PaginationConfig } from "../../../../../config";
+import { use } from "react";
+import { render } from "@testing-library/react";
 
 // Sample Data
 const data = [
@@ -45,84 +50,150 @@ const data = [
   },
 ];
 
-// Table Columns
-const columns = [
-  {
-    title: "SKU",
-    dataIndex: "sku",
-    key: "sku",
-  },
-  {
-    title: "Order ID",
-    dataIndex: "orderId",
-    key: "orderId",
-  },
-  {
-    title: "Item Name",
-    dataIndex: "itemName",
-    key: "itemName",
-  },
-  {
-    title: "Quantity",
-    dataIndex: "quantity",
-    key: "quantity",
-  },
-  {
-    title: "Price",
-    dataIndex: "price",
-    key: "price",
-  },
-  {
-    title: "Tax",
-    dataIndex: "tax",
-    key: "tax",
-  },
-  {
-    title: "Total",
-    dataIndex: "total",
-    key: "total",
-  },
-  {
-    title: "Customer",
-    dataIndex: "customer",
-    key: "customer",
-  },
-  {
-    title: "Order Type",
-    dataIndex: "orderType",
-    key: "orderType",
-    render: (text) => (
-      <Tag color={text === "Online" ? "blue" : "green"}>{text}</Tag>
-    ),
-  },
-  {
-    title: "Status",
-    dataIndex: "status",
-    key: "status",
-    render: (text) => {
-      let color = "default";
-      if (text === "Completed") color = "green";
-      else if (text === "Processing") color = "orange";
-      else if (text === "Pending") color = "red";
-
-      return (
-        <Tag color={color} className="status-tag">
-          {text}
-        </Tag>
-      );
-    },
-  },
-];
-
 // Component
-const NewOrders = () => {
+const NewOrders = ({ userData }) => {
+  const [totalPage, setTotalPage] = useState(0);
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [filterData, setFilterData] = useState({
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    amazon_order_id: "",
+  });
+
+  console.log("userData", userData);
+
+  useEffect(() => {
+    getNewOrderList({
+      page: page,
+      "per-page": perPage,
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
+      // amazon_order_id: filterData?.amazon_order_id,
+    });
+  }, [filterData]);
+
+  const getNewOrderList = async (data) => {
+    setLoading(true);
+    const response = await MakeApiCall(
+      `new-order-list${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      setTotalPage(response?.data?.pagination?.totalCount);
+      setData(response?.data?.records || []);
+    } else {
+      setData([]);
+      message.warning(response?.message);
+    }
+    setLoading(false);
+  };
+
+  // Table Columns
+  const columns = [
+    {
+      title: "SKU",
+      dataIndex: "sku",
+      key: "sku",
+    },
+    {
+      title: "Order ID",
+      dataIndex: "amazon_order_id",
+      key: "amazon_order_id",
+    },
+    {
+      title: "Product Name",
+      dataIndex: "product_name",
+      key: "product_name",
+    },
+    {
+      title: "Quantity",
+      dataIndex: "quantity",
+      key: "quantity",
+    },
+    {
+      title: "Price",
+      dataIndex: "item_price",
+      key: "item_price",
+      render: (text) => "$" + text,
+    },
+    {
+      title: "Tax",
+      dataIndex: "item_price",
+      key: "item_price",
+    },
+
+    {
+      title: "Status",
+      dataIndex: "order_status",
+      key: "order_status",
+      render: (text) => {
+        let color = "default";
+        if (text === "Completed") color = "green";
+        else if (text === "Processing") color = "orange";
+        else if (text === "Pending") color = "warning";
+
+        return (
+          <Tag color={color} className="status-tag">
+            {text}
+          </Tag>
+        );
+      },
+    },
+  ];
+
   return (
-    <Card title="New Orders" bordered={false} style={{ marginBottom: 24 }}>
+    <Card
+      title="New Orders"
+      bordered={false}
+      style={{ marginBottom: 24 }}
+      extra={
+        <DatePicker.RangePicker
+          style={{ width: "300px" }}
+          size="large"
+          value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
+          onChange={(date, dateString) => {
+            setFilterData({
+              start_date: date
+                ? dateString[0]
+                : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+              end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+            });
+          }}
+        />
+      }
+    >
       <Table
         dataSource={data}
         columns={columns}
-        pagination={{ pageSize: 5 }}
+        pagination={PaginationConfig({
+          perPage,
+          page,
+          totalPage,
+          onChange: (e, f) => {
+            setPerPage(f);
+            setPage(e);
+            getNewOrderList({
+              page: e,
+              "per-page": f,
+              start_date: filterData?.start_date,
+              end_date: filterData?.end_date,
+            });
+          },
+        })}
         bordered
+        scroll={{ x: "max-content" }}
+        loading={loading}
       />
     </Card>
   );

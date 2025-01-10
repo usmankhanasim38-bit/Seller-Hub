@@ -1,11 +1,11 @@
 export const ProjectName = "Loops";
 export const DefaultAdminPage = `/manage-user`;
 export const DefaultUserPage = `/`;
-export const ORIGIN = "";
-export const ENDPOINT = `${ORIGIN}/api/api/v1/`;
+export const ORIGIN = "http://3.28.12.136/loops_oms_php";
+export const ENDPOINT = `${ORIGIN}/api/v1/`;
 export const Types = {
   1: "admin",
-  2: "user",
+  3: "user",
 };
 
 // export const primaryColor = "#678983"; // medium

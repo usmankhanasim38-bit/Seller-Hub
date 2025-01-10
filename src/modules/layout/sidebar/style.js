@@ -9,13 +9,35 @@ export const Wrapper = styled(Sider)`
   background: #fbfbfb !important;
   // box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
   // border-right:1px dashed #bec8d0;
+  overflow-y: auto;
 
   .sidebar-view {
     overflow: auto;
     overflow-x: hidden;
     min-height: 300px;
     height: calc(100vh - 220px);
+    scrollbar-width: none; /* Hide scrollbar in modern browsers */
+    -ms-overflow-style: none; /* for Internet Explorer, Edge */
   }
+
+  .sidebar-view::-webkit-scrollbar {
+    display: none; /* Hide scrollbar in Webkit browsers */
+  }
+  .sidebar-view:hover {
+    scrollbar-width: auto; /* Show scrollbar on hover */
+  }
+  .sidebar-view:hover::-webkit-scrollbar {
+    display: block;
+    width: 5px;
+    background: #eee; /* Show scrollbar on hover */
+
+    border-radius: 10px;
+  }
+  .sidebar-view:hover::-webkit-scrollbar-thumb {
+    background: #1971c2;
+    border-radius: 10px; /* Change thumb color and border */
+  }
+
   .ant-menu {
     padding: 0 0px;
   }
@@ -107,15 +129,5 @@ export const Wrapper = styled(Sider)`
     .ant-menu-submenu-title
     > .ant-menu-title-content {
     margin: 0 !important;
-  }
-
-  .ant-menu-light .ant-menu-item-selected,
-  .ant-menu-light > .ant-menu .ant-menu-item-selected {
-    background-color: #073b4c !important;
-  }
-
-  .ant-menu-light .ant-menu-item-selected,
-  .ant-menu-light > .ant-menu .ant-menu-item-selected {
-    color: #fff !important;
   }
 `;

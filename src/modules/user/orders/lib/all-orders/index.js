@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Card,
   Table,
@@ -8,6 +8,7 @@ import {
   DatePicker,
   Select,
   Typography,
+  message,
 } from "antd";
 import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import styled from "styled-components";
@@ -15,6 +16,9 @@ import { Link } from "react-router-dom";
 import { ActionButton, FilterContainer } from "./style";
 import ProductAnalysis from "./lib/product-detail";
 import OrderDetail from "./lib/order-detail";
+import dayjs from "dayjs";
+import { MakeApiCall } from "../../../../../apis";
+import { ConvertParams } from "../../../../../config";
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -65,8 +69,54 @@ const data = [
   },
 ];
 
-const AllOrders = () => {
+const AllOrders = ({ userData }) => {
   const [selectedSkuPage, setSkuSelectedPage] = useState(false);
+
+  const [totalPage, setTotalPage] = useState(0);
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [filterData, setFilterData] = useState({
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    amazon_order_id: "",
+  });
+
+  // useEffect(() => {
+  //   getAllOrderList({
+  //     page: page,
+  //     "per-page": perPage,
+  //     start_date: filterData?.start_date,
+  //     end_date: filterData?.end_date,
+  //     marketplace_id: userData?.marketplace_id,
+  //     seller_type: userData?.seller_type,
+  //     // amazon_order_id: filterData?.amazon_order_id,
+  //   });
+  // }, [filterData]);
+
+  const getAllOrderList = async (data) => {
+    setLoading(true);
+    const response = await MakeApiCall(
+      `new-order-list${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      setTotalPage(response?.data?.pagination?.totalCount);
+      setData(response?.data?.records || []);
+    } else {
+      setData([]);
+      message.warning(response?.message);
+    }
+    setLoading(false);
+  };
+
   // Handler functions
   const handleView = (record) => {
     console.log("Viewing order:", record.orderId);
@@ -192,11 +242,21 @@ const AllOrders = () => {
     <>
       {selectedSkuPage ? (
         <>
-          <ProductAnalysis setSkuSelectedPage={setSkuSelectedPage} />
+          <ProductAnalysis
+            userData={userData}
+            loading={loading}
+            data={data}
+            setSkuSelectedPage={setSkuSelectedPage}
+          />
         </>
       ) : (
         <>
-          <OrderDetail setSkuSelectedPage={setSkuSelectedPage} />
+          <OrderDetail
+            userData={userData}
+            loading={loading}
+            data={data}
+            setSkuSelectedPage={setSkuSelectedPage}
+          />
         </>
       )}
 

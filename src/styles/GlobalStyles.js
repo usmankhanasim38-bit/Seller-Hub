@@ -16,7 +16,7 @@ const GlobalStyles = createGlobalStyle`
 }
     *::-webkit-scrollbar, .ant-table-content::-webkit-scrollbar, {
     background-color: transparent;
-    width: 8px !important;
+    width: 2px !important;
     height: 8px !important;
 }
 html {

@@ -66,8 +66,15 @@ const Page = (props) => {
   }, []);
 
   return (
-    <Wrapper>
-      <Layout className="fadeIn">
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100vh",
+        overflow: "hidden",
+      }}
+    >
+      <Layout style={{ overflow: "hidden", height: "100%" }}>
         <HeaderView
           collapsed={collapsed}
           user={user}
@@ -78,50 +85,31 @@ const Page = (props) => {
           colorBgContainer={colorBgContainer}
         />
 
-        {/* <Sidebar
-          user={user}
-          setUser={setData}
-          type={user?.loginType}
-          collapsed={collapsed}
-          location={location}
-          setData={setData}
-          handleLogout={handleLogout}
-          setCollapsed={setCollapsed}
-        /> */}
-
-        <PullToRefresh onRefresh={handleRefresh}>
-          <Layout
+        <Layout
+          style={{ display: "flex", flexDirection: "row", overflow: "hidden" }}
+        >
+          <Sidebar
+            user={user}
+            setUser={setData}
+            type={user?.loginType}
+            collapsed={collapsed}
+            location={location}
+            setData={setData}
+            handleLogout={handleLogout}
+            setCollapsed={setCollapsed}
+          />
+          {/* <PullToRefresh onRefresh={handleRefresh}> */}
+          <Content
             id="root-scroll"
             style={{
-              overflow: "auto",
-              height: "calc(100vh - 0px)",
-              minHeight: "300px",
-              marginLeft: "0px",
-              marginTop: "0px",
+              overflowY: "auto",
+              height: "calc(100vh - 64px)", // Adjust 64px based on your header height
+              marginLeft: "0px", // Adjust based on your sidebar width or padding
               paddingTop: "0px",
               borderRadius: "0px",
+              marginTop: "0px",
             }}
           >
-            <Sidebar
-              user={user}
-              setUser={setData}
-              type={user?.loginType}
-              collapsed={collapsed}
-              location={location}
-              setData={setData}
-              handleLogout={handleLogout}
-              setCollapsed={setCollapsed}
-            />
-
-            {/* <HeaderView
-              collapsed={collapsed}
-              user={user}
-              location={location}
-              setData={setData}
-              setCollapsed={setCollapsed}
-              handleLogout={handleLogout}
-              colorBgContainer={colorBgContainer}
-            /> */}
             {reloadPage ? (
               <Layout>
                 <div
@@ -206,12 +194,12 @@ const Page = (props) => {
                   <Outlet />
                 </Content>
                 {/* <Footer style={{ textAlign: 'center' }}>
-              <div class="text-dark order-2 order-md-1">
-									<span class="fw-semibold me-.0">Copyright © </span>
-									<Link to="" target="_blank" class="text-danger fw-bolder text-gray-900">Online Essentials </Link>2024.
-									<span class="fw-semibold me-1">All rights reserved.</span>
-								</div>
-              </Footer> */}
+                    <div class="text-dark order-2 order-md-1">
+                                      <span class="fw-semibold me-.0">Copyright © </span>
+                                      <Link to="" target="_blank" class="text-danger fw-bolder text-gray-900">Online Essentials </Link>2024.
+                                      <span class="fw-semibold me-1">All rights reserved.</span>
+                                  </div>
+                    </Footer> */}
               </Layout>
             ) : (
               <>
@@ -245,10 +233,11 @@ const Page = (props) => {
                 </div>
               </>
             )}
-          </Layout>
-        </PullToRefresh>
+          </Content>
+          {/* </PullToRefresh> */}
+        </Layout>
       </Layout>
-    </Wrapper>
+    </div>
   );
 };
 

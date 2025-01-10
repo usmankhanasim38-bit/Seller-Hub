@@ -21,11 +21,36 @@ export default function Sidebar({
   const [current, setCurrent] = useState(location?.pathname?.replace("/", ""));
   const { email, name } = user?.user?.user_data;
   const navigate = useNavigate();
+  const [openKeys, setOpenKeys] = useState([]);
 
-  console.log(type, "type");
   useEffect(() => {
-    setCurrent(location?.pathname?.replace("/", ""));
-  }, [location]);
+    const currentPath = location?.pathname?.replace("/", "");
+    setCurrent(currentPath);
+
+    // Set the openKeys based on the menu items and current path
+    const menuItems = FindMenus(type);
+    const parentKeys = findParentKeys(menuItems, currentPath);
+    setOpenKeys(parentKeys);
+  }, [location, type]);
+
+  // Function to find parent keys for the current path
+  const findParentKeys = (items, currentPath) => {
+    let keys = [];
+    items.forEach((item) => {
+      if (item.children) {
+        item.children.forEach((child) => {
+          if (child.key === currentPath) {
+            keys.push(item.key); // Add parent key
+          }
+        });
+      }
+    });
+    return keys;
+  };
+
+  const handleOpenChange = (keys) => {
+    setOpenKeys(keys);
+  };
 
   const menu = (
     <Menu>
@@ -128,22 +153,20 @@ export default function Sidebar({
         <div className="app-sidebar-separator"></div>
       </div> */}
       <div
-        className="sidebar-view hover-scroll"
+        className="sidebar-view "
         // style={{ marginTop: collapsed ? "65px" : 0 }}
       >
         <Menu
-          className=" mt-1 "
+          className="mt-1"
           selectedKeys={[current]}
-          onClick={(e) => {
-            setCurrent(e?.key);
-          }}
+          openKeys={openKeys}
+          onOpenChange={handleOpenChange}
+          onClick={(e) => setCurrent(e.key)}
           theme="light"
-          defaultOpenKeys={["inventory"]}
           style={{
             position: "relative",
-            right: collapsed ? "0px" : "0px",
-            // top: collapsed ? "20px" : "0px",
-            left: collapsed ? "5px" : "0px",
+            right: "0px",
+            left: "0px",
             overflow: "hidden",
           }}
           mode="inline"

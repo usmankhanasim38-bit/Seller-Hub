@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Wrapper } from "./style";
 import {
   Col,
@@ -23,6 +23,16 @@ const { Search } = Input;
 const handleFilterChange = (value, filterType) => {};
 
 function Orders() {
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+
+  // useEffect(() => {
+  //   setLoading(true);
+  //   setTimeout(() => {
+  //     setLoading(false);
+  //   }, 1000);
+  // }, []);
+
   const dataSource = [
     {
       key: "1",

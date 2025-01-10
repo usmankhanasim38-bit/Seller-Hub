@@ -1,12 +1,18 @@
 import { LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
-import { Button, Form, Input, message } from "antd";
+import { Button, Flex, Form, Input, message } from "antd";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import { MakeApiCall } from "../../../apis";
-import { DefaultAdminPage, DefaultUserPage, Types } from "../../../config";
+import {
+  DefaultAdminPage,
+  DefaultUserPage,
+  secondaryColor,
+  Types,
+} from "../../../config";
 import { setData } from "../../../redux/actions";
+import { Wrapper } from "../sign-in/style";
 const WrapperSignIn = styled.div`
   height: 100%;
   .fadeInDown {
@@ -166,155 +172,237 @@ export default function SignUp() {
   };
 
   return (
-    <WrapperSignIn>
-      <section className="login">
-        <div className="login_box fadeInDown">
-          <div className="left">
-            <div className="text-center mb-11">
-              {/*begin::Title*/}
-              <h1 className="text-gray-900 fw-bolder mb-3">Sign Up</h1>
-              {/*end::Title*/}
-              {/*begin::Subtitle*/}
-              <div className="text-gray-500 fw-semibold fs-6">
-                Turn Amazon challenges into opportunities with Elevayz.
+    <Wrapper>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          flexWrap: "wrap",
+          height: "100%",
+          backgroundColor: "#ededed",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flex: "0 0 50%",
+            alignItems: "center",
+            padding: "10px",
+            margin: "auto",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: "100%",
+              maxWidth: "450px",
+              padding: "15px",
+              paddingTop: "13px",
+              borderRadius: "20px",
+              backgroundColor: "#fff",
+              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)", // Added a subtle shadow
+              marginTop: "20px",
+            }}
+            className="fadeInDown"
+          >
+            <div
+              style={{
+                paddingTop: "0px !important",
+                width: "100%",
+              }}
+            >
+              <div style={{ textAlign: "center" }}>
+                <img
+                  alt="Logo"
+                  src="../../assets/logo-icon.png"
+                  style={{ width: "100px" }}
+                />
               </div>
-            </div>
-
-            <div className="contact">
               <Form
                 form={form}
                 name="register"
                 onFinish={onFinish}
                 scrollToFirstError
                 layout="vertical"
-                style={{ maxWidth: 300, margin: "auto" }}
+                style={{ padding: "20px", width: "100%" }}
               >
-                <Form.Item
-                  name="name"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your name!",
-                    },
-                  ]}
-                >
-                  <Input
-                    style={{
-                      background: "rgb(243 243 243)",
-                      borderRadius: 6,
-                      fontSize: "12px",
-                    }}
-                    size="large"
-                    variant="filled"
-                    placeholder="Name"
-                  />
-                </Form.Item>
+                <div style={{ padding: "16px" }}>
+                  <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                    <h1
+                      style={{
+                        color: "#212529",
+                        marginBottom: "8px",
+                        fontSize: "24px",
+                        fontWeight: 500,
+                      }}
+                    >
+                      Sign Up for an Account
+                    </h1>
+                    <div
+                      style={{
+                        color: "#6c757d",
+                        fontWeight: 500,
+                        fontSize: "16px",
+                      }}
+                    >
+                      Create a new account
+                    </div>
+                  </div>
 
-                <Form.Item
-                  name="email"
-                  rules={[
-                    {
-                      type: "email",
-                      message: "The input is not valid E-mail!",
-                    },
-                    {
-                      required: true,
-                      message: "Please input your E-mail!",
-                    },
-                  ]}
-                >
-                  <Input
-                    style={{
-                      background: "rgb(243 243 243)",
-                      borderRadius: 6,
-                      fontSize: "12px",
-                    }}
-                    size="large"
-                    variant="filled"
-                    placeholder="Email"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="password"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your password!",
-                    },
-                  ]}
-                >
-                  <Input.Password
-                    style={{
-                      background: "rgb(243 243 243)",
-                      borderRadius: 6,
-                      fontSize: "12px",
-                    }}
-                    size="large"
-                    variant="filled"
-                    placeholder="Password"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="confirm_password"
-                  dependencies={["password"]}
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please confirm your password!",
-                    },
-                    ({ getFieldValue }) => ({
-                      validator(_, value) {
-                        if (!value || getFieldValue("password") === value) {
-                          return Promise.resolve();
-                        }
-                        return Promise.reject(
-                          new Error("The two passwords do not match!")
-                        );
+                  <Form.Item
+                    name="name"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please input your name!",
                       },
-                    }),
-                  ]}
-                >
-                  <Input.Password
-                    style={{
-                      background: "rgb(243 243 243)",
-                      borderRadius: 6,
-                      fontSize: "12px",
-                    }}
-                    size="large"
-                    variant="filled"
-                    placeholder="Confirm Password"
-                  />
-                </Form.Item>
-
-                <Form.Item>
-                  <Button
-                    style={{
-                      marginTop: "10px",
-                      background: "#2273a5",
-                      color: "#FFF",
-                      border: "none",
-                    }}
-                    loading={submitLoading}
-                    size="large"
-                    htmlType="submit"
-                    block
+                    ]}
                   >
-                    Register
-                  </Button>
-                </Form.Item>
+                    <Input
+                      style={{
+                        borderRadius: 10,
+                        fontSize: "14px",
+                        height: "60px",
+                      }}
+                      size="large"
+                      placeholder="Name"
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name="email"
+                    rules={[
+                      {
+                        type: "email",
+                        message: "The input is not valid E-mail!",
+                      },
+                      {
+                        required: true,
+                        message: "Please input your E-mail!",
+                      },
+                    ]}
+                  >
+                    <Input
+                      style={{
+                        borderRadius: 10,
+                        fontSize: "14px",
+                        height: "60px",
+                      }}
+                      size="large"
+                      placeholder="Email"
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name="password"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please input your password!",
+                      },
+                    ]}
+                  >
+                    <Input.Password
+                      style={{
+                        borderRadius: 10,
+                        fontSize: "14px",
+                        height: "60px",
+                      }}
+                      size="large"
+                      placeholder="Password"
+                    />
+                  </Form.Item>
+
+                  <Form.Item
+                    name="confirm_password"
+                    dependencies={["password"]}
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please confirm your password!",
+                      },
+                      ({ getFieldValue }) => ({
+                        validator(_, value) {
+                          if (!value || getFieldValue("password") === value) {
+                            return Promise.resolve();
+                          }
+                          return Promise.reject(
+                            new Error("The two passwords do not match!")
+                          );
+                        },
+                      }),
+                    ]}
+                  >
+                    <Input.Password
+                      style={{
+                        borderRadius: 10,
+                        fontSize: "14px",
+                        height: "60px",
+                      }}
+                      size="large"
+                      placeholder="Confirm Password"
+                    />
+                  </Form.Item>
+
+                  <Form.Item>
+                    <Button
+                      style={{
+                        marginTop: "10px",
+                        backgroundColor: secondaryColor,
+                        color: "#FFF",
+                        border: "none",
+                        height: "50px",
+                      }}
+                      loading={submitLoading}
+                      size="large"
+                      htmlType="submit"
+                      block
+                    >
+                      Register
+                    </Button>
+                  </Form.Item>
+                </div>
+                <Flex
+                  justify="center"
+                  style={{ paddingTop: "8px", marginTop: "16px" }}
+                >
+                  <Flex style={{ margin: "0" }}>
+                    <span
+                      style={{
+                        color: "#6c757d",
+                        fontWeight: "500",
+                        fontSize: "16px",
+                        marginRight: "4px",
+                      }}
+                    >
+                      Already a Member?
+                    </span>
+                    <Link
+                      to="/sign-in"
+                      style={{
+                        color: "#212529",
+                        fontWeight: "500",
+                        fontSize: "16px",
+                      }}
+                    >
+                      Sign In
+                    </Link>
+                  </Flex>
+                </Flex>
               </Form>
-              <div className="sign-up-link d-flex justify-content-center">
-                <span className="">You have account?</span>
-                <Link className="" to="/sign-in">
-                  Sign In
-                </Link>
-              </div>
             </div>
           </div>
         </div>
-      </section>
-    </WrapperSignIn>
+        <div
+          style={{
+            flex: "0 0 50%",
+            backgroundImage: "url(../../assets/bew-bg.png)",
+            backgroundSize: "contain",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "right",
+          }}
+        />
+      </div>
+    </Wrapper>
   );
 }

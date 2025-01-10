@@ -215,7 +215,7 @@ export default function HeaderView({
           mode="multiple"
           defaultValue={"1"}
           options={options}
-          style={{ width: 150 }}
+          style={{ width: 250 }}
           size="large"
           className="ms-3"
         />
@@ -279,9 +279,9 @@ export default function HeaderView({
                   style={{ cursor: "pointer", borderRadius: "50%" }}
                   width={45}
                 />
-                <div style={{ fontSize: "17px", fontWeight: "600" }}>
+                {/* <div style={{ fontSize: "17px", fontWeight: "600" }}>
                   Hi, {name}
-                </div>
+                </div> */}
               </Flex>
             </Dropdown>
             <div

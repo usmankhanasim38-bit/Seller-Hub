@@ -36,7 +36,7 @@ export default function UserList(props) {
   const getUserList = async (data) => {
     setLoading(true);
     const response = await MakeApiCall(
-      `users?page=${data?.page || page || 1}&pageSize=${
+      `user?page=${data?.page || page || 1}&per-page=${
         data?.pageSize || pageSize
       }`,
       "get",
@@ -45,85 +45,85 @@ export default function UserList(props) {
       {},
       userData?.token
     );
-    const response_ = {
-      code: 200,
-      status: true,
-      message: "Data Found.",
-      data: {
-        records: [
-          {
-            id: 11,
-            rds_credential_id: null,
-            server_credential_id: null,
-            name: "Dev",
-            seller_name: "Dev",
-            user_type: 2,
-            email: "dev@gmail.com",
-            photo: null,
-            db_name: "ee_db_heyfum6ukb_dev",
-            contact_no: null,
-            status: 1,
-            pending_reports: 0,
-            user_status: 0,
-            created_at: 1728452326,
-            updated_at: 1728452394,
-            deleted_at: null,
-            deleted_by: null,
-          },
-          {
-            id: 8,
-            rds_credential_id: null,
-            server_credential_id: null,
-            name: "Jenish.D",
-            seller_name: "Jenish",
-            user_type: 2,
-            email: "cord4.jenish@gmail.com",
-            photo: null,
-            db_name: "cheddy_analytics_db_fxqd6i1d5w_jenish",
-            contact_no: null,
-            status: 1,
-            pending_reports: 0,
-            user_status: 0,
-            created_at: 1727864830,
-            updated_at: 1728383308,
-            deleted_at: null,
-            deleted_by: null,
-          },
-          {
-            id: 2,
-            rds_credential_id: null,
-            server_credential_id: null,
-            name: "john User",
-            seller_name: "john User",
-            user_type: 2,
-            email: "johnuser@gmail.com",
-            photo: null,
-            db_name: "john_db_tq2kpibvua_john_user",
-            contact_no: null,
-            status: 1,
-            pending_reports: 1,
-            user_status: 0,
-            created_at: 1724760496,
-            updated_at: 1729818004,
-            deleted_at: null,
-            deleted_by: null,
-          },
-        ],
-        pagination: {
-          totalCount: 3,
-          page: 1,
-          page_size: 10,
-          page_count: 1,
-        },
-      },
-      error: [],
-    };
-    if (response_?.status) {
-      setTotalPage(response_?.data?.pagination?.totalCount || 0);
-      setList(response_?.data?.records || []);
+    // const response_ = {
+    //   code: 200,
+    //   status: true,
+    //   message: "Data Found.",
+    //   data: {
+    //     records: [
+    //       {
+    //         id: 11,
+    //         rds_credential_id: null,
+    //         server_credential_id: null,
+    //         name: "Dev",
+    //         seller_name: "Dev",
+    //         user_type: 2,
+    //         email: "dev@gmail.com",
+    //         photo: null,
+    //         db_name: "ee_db_heyfum6ukb_dev",
+    //         contact_no: null,
+    //         status: 1,
+    //         pending_reports: 0,
+    //         user_status: 0,
+    //         created_at: 1728452326,
+    //         updated_at: 1728452394,
+    //         deleted_at: null,
+    //         deleted_by: null,
+    //       },
+    //       {
+    //         id: 8,
+    //         rds_credential_id: null,
+    //         server_credential_id: null,
+    //         name: "Jenish.D",
+    //         seller_name: "Jenish",
+    //         user_type: 2,
+    //         email: "cord4.jenish@gmail.com",
+    //         photo: null,
+    //         db_name: "cheddy_analytics_db_fxqd6i1d5w_jenish",
+    //         contact_no: null,
+    //         status: 1,
+    //         pending_reports: 0,
+    //         user_status: 0,
+    //         created_at: 1727864830,
+    //         updated_at: 1728383308,
+    //         deleted_at: null,
+    //         deleted_by: null,
+    //       },
+    //       {
+    //         id: 2,
+    //         rds_credential_id: null,
+    //         server_credential_id: null,
+    //         name: "john User",
+    //         seller_name: "john User",
+    //         user_type: 2,
+    //         email: "johnuser@gmail.com",
+    //         photo: null,
+    //         db_name: "john_db_tq2kpibvua_john_user",
+    //         contact_no: null,
+    //         status: 1,
+    //         pending_reports: 1,
+    //         user_status: 0,
+    //         created_at: 1724760496,
+    //         updated_at: 1729818004,
+    //         deleted_at: null,
+    //         deleted_by: null,
+    //       },
+    //     ],
+    //     pagination: {
+    //       totalCount: 3,
+    //       page: 1,
+    //       page_size: 10,
+    //       page_count: 1,
+    //     },
+    //   },
+    //   error: [],
+    // };
+    if (response?.status) {
+      setTotalPage(response?.data?.pagination?.totalCount || 0);
+      setList(response?.data?.records || []);
       setLoading(false);
     } else {
-      message.warning(response_?.message);
+      message.warning(response?.message);
       setLoading(false);
       setList([]);
     }
@@ -160,75 +160,78 @@ export default function UserList(props) {
 
   const SwitchAccount = async (id) => {
     const response = await MakeApiCall(
-      `switch-user`,
-      "post",
+      `user/switch-user/${id}`,
+      "get",
       {
-        id: id,
+        // id: id,
       },
       true,
       {},
       userData?.token
     );
-    const response_ = {
-      code: 200,
-      status: true,
-      message: "Data Found.",
-      data: {
-        auth_token_data: {
-          access_token:
-            "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiIiLCJhdWQiOiIiLCJqdGkiOiIiLCJpYXQiOjE3Mjk4MzE4MTYuODI4NTE2LCJleHAiOjE3Mjk4MzU3MTYuODI4NTE2LCJ1aWQiOjJ9.3JbmOuHaWe7_UOT3-ih80OMQcy6J3ZGxVGeGTUcO0NI",
-          expire_in: 1729835716,
-        },
-        user_data: {
-          id: 2,
-          rds_credential_id: null,
-          server_credential_id: null,
-          parent: 0,
-          name: "John User",
-          first_name: null,
-          last_name: null,
-          seller_name: "John User",
-          seller_id: null,
-          user_type: 2,
-          email: "Johnuser@gmail.com",
-          photo: null,
-          db_name: "John_db_tq2kpibvua_John_user",
-          contact_no: null,
-          address: null,
-          city: null,
-          country: null,
-          postal_code: null,
-          company_registration_number: null,
-          company_name: null,
-          invoice_number: null,
-          status: 1,
-          pending_reports: 1,
-          user_status: 0,
-          amazon_advertising_client_id: null,
-          amazon_advertising_client_secret: null,
-          amazon_advertising_return_url: null,
-          amazon_advertising_response: null,
-          amazon_advertising_access_token: null,
-          amazon_advertising_refresh_token: null,
-          amazon_advertising_region: null,
-          amazon_advertising_access_token_expiry: null,
-          amazon_advertising_token_type: null,
-          created_at: 1724760496,
-          updated_at: 1729818004,
-          deleted_at: null,
-          deleted_by: null,
-          is_user_credential: 1,
-        },
-      },
-      error: [],
-    };
-    if (response_?.status === true) {
-      const type = Types?.[response_?.data?.user_data?.user_type];
+    // const response_ = {
+    //   code: 200,
+    //   status: true,
+    //   message: "Data Found.",
+    //   data: {
+    //     auth_token_data: {
+    //       access_token:
+    //         "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiIiLCJhdWQiOiIiLCJqdGkiOiIiLCJpYXQiOjE3Mjk4MzE4MTYuODI4NTE2LCJleHAiOjE3Mjk4MzU3MTYuODI4NTE2LCJ1aWQiOjJ9.3JbmOuHaWe7_UOT3-ih80OMQcy6J3ZGxVGeGTUcO0NI",
+    //       expire_in: 1729835716,
+    //     },
+    //     user_data: {
+    //       id: 2,
+    //       rds_credential_id: null,
+    //       server_credential_id: null,
+    //       parent: 0,
+    //       name: "John User",
+    //       first_name: null,
+    //       last_name: null,
+    //       seller_name: "John User",
+    //       seller_id: null,
+    //       user_type: 2,
+    //       email: "Johnuser@gmail.com",
+    //       photo: null,
+    //       db_name: "John_db_tq2kpibvua_John_user",
+    //       contact_no: null,
+    //       address: null,
+    //       city: null,
+    //       country: null,
+    //       postal_code: null,
+    //       company_registration_number: null,
+    //       company_name: null,
+    //       invoice_number: null,
+    //       status: 1,
+    //       pending_reports: 1,
+    //       user_status: 0,
+    //       amazon_advertising_client_id: null,
+    //       amazon_advertising_client_secret: null,
+    //       amazon_advertising_return_url: null,
+    //       amazon_advertising_response: null,
+    //       amazon_advertising_access_token: null,
+    //       amazon_advertising_refresh_token: null,
+    //       amazon_advertising_region: null,
+    //       amazon_advertising_access_token_expiry: null,
+    //       amazon_advertising_token_type: null,
+    //       created_at: 1724760496,
+    //       updated_at: 1729818004,
+    //       deleted_at: null,
+    //       deleted_by: null,
+    //       is_user_credential: 1,
+    //     },
+    //   },
+    //   error: [],
+    // };
+    if (response?.status === true) {
+      console.log(response, "response");
+      const type = Types?.[response?.data?.user_data?.user_type];
       const obj = {
         admin: userData,
-        user: response_?.data,
+        user: response?.data,
         loginType: type,
-        token: response_?.data?.auth_token_data?.access_token,
+        token: response?.data?.auth_token,
+        marketplace_id: "ATVPDKIKX0DER",
+        seller_type: "seller",
       };
 
       setData(obj);
@@ -336,18 +339,24 @@ export default function UserList(props) {
           />
           <b className="ms-3">{record.name}</b> */}
           <div class="d-flex align-items-center">
-              <div class="symbol symbol-circle symbol-50px shadow-sm overflow-hidden me-3">
-                <img src={pic || fakeImage} alt="" />
-              </div>
-              <div class="d-flex flex-column">
-                  <a href="" class="text-dark mb-1 fw-bolder " style={{fontSize:'13px'}}>{record.name}</a>
-                  <span>{record.email}</span>
-              </div>
+            <div class="symbol symbol-circle symbol-50px shadow-sm overflow-hidden me-3">
+              <img src={pic || fakeImage} alt="" />
+            </div>
+            <div class="d-flex flex-column">
+              <a
+                href=""
+                class="text-dark mb-1 fw-bolder "
+                style={{ fontSize: "13px" }}
+              >
+                {record.name}
+              </a>
+              <span>{record.email}</span>
+            </div>
           </div>
         </>
       ),
     },
-    
+
     {
       title: "Mobile",
       dataIndex: "mobile",
@@ -364,8 +373,23 @@ export default function UserList(props) {
 
       render: (_, row) => (
         <div className="text-center d-flex justify-content-center">
-        <Link  onClick={() => SwitchAccount(row?.id)} style={{display:'flex', alignItems:'center', fontWeight:'bold'}} to><Icon icon='akar-icons:link-chain' className="me-2" width={22}></Icon>Switch Account</Link>
-          </div>
+          <Link
+            onClick={() => SwitchAccount(row?.id)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              fontWeight: "bold",
+            }}
+            to
+          >
+            <Icon
+              icon="akar-icons:link-chain"
+              className="me-2"
+              width={22}
+            ></Icon>
+            Switch Account
+          </Link>
+        </div>
       ),
     },
     {
@@ -373,13 +397,17 @@ export default function UserList(props) {
       dataIndex: "status",
       key: "status",
       render: (e) => {
-        return <>{e === '1' ? <Badge status="error" /> : <Badge status="success" />}</>;
+        return (
+          <>
+            {e === "1" ? <Badge status="error" /> : <Badge status="success" />}
+          </>
+        );
       },
     },
     {
-      title: 'Created At',
-      dataIndex: 'created_at',
-      key:'created_at',
+      title: "Created At",
+      dataIndex: "created_at",
+      key: "created_at",
       render: (timestamp) => {
         const date = new Date(timestamp * 1000); // Multiply by 1000 to convert seconds to milliseconds
         return date.toLocaleString(); // Returns date in a readable format
@@ -395,7 +423,7 @@ export default function UserList(props) {
             onClick={() => {
               handleEdit(row);
             }}
-             className="btn btn-icon shadow-sm bg-white"
+            className="btn btn-icon shadow-sm bg-white"
             type="link"
           >
             <Icon icon="solar:pen-broken" width={22} />
@@ -409,7 +437,7 @@ export default function UserList(props) {
               DeleteUser(row?.id);
             }}
           >
-            <Button type="link"  className="ms-2 btn btn-icon bg-light">
+            <Button type="link" className="ms-2 btn btn-icon bg-light">
               <Icon
                 icon="solar:trash-bin-2-broken"
                 style={{ color: "#ff5454" }}
@@ -426,14 +454,21 @@ export default function UserList(props) {
       <div className="card-header">
         <div className="card-title">User Lists</div>
         <div className="card-toolbar">
-        <Search
-      placeholder="Enter search term"
-      allowClear
-      size="large"
-      // onSearch={onSearch}
-      style={{ width: 300 }}
-    />
-          <Button color="default" size="large" className="ms-3 px-5" variant="solid">Add User</Button>
+          <Search
+            placeholder="Enter search term"
+            allowClear
+            size="large"
+            // onSearch={onSearch}
+            style={{ width: 300 }}
+          />
+          <Button
+            color="default"
+            size="large"
+            className="ms-3 px-5"
+            variant="solid"
+          >
+            Add User
+          </Button>
           {/* <AddBTN onClick={() => setVisible(true)} type="primary">
             + Add User
           </AddBTN> */}
