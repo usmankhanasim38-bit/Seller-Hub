@@ -19,7 +19,12 @@ import { render } from "@testing-library/react";
 
 import dayjs from "dayjs";
 import { MakeApiCall } from "../../../../../../apis";
-import { ConvertParams, PaginationConfig } from "../../../../../../config";
+import {
+  ConvertParams,
+  PaginationConfig,
+  primaryColor,
+} from "../../../../../../config";
+import OrderDetailDrawer from "./order-detail-drawer";
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -83,9 +88,11 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     marketplace_id: userData?.marketplace_id,
     seller_type: userData?.seller_type,
     order_status: null,
+    sort: null,
   });
-
-  console.log("filterData", filterData, userData, "userData");
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedShipment, setSelectedShipment] = useState(null);
 
   useEffect(() => {
     getAllOrderList({
@@ -96,6 +103,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       marketplace_id: filterData?.marketplace_id,
       seller_type: filterData?.seller_type,
       order_status: filterData?.order_status,
+      sort: filterData?.sort,
     });
   }, [filterData]);
 
@@ -132,20 +140,50 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     console.log("Deleting order:", record.orderId);
   };
 
-  // Columns configuration
+  const getOrderDetails = async (data) => {
+    const response = await MakeApiCall(
+      `get-order-details${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status === true) {
+      return response;
+    } else {
+      message.error(response?.message);
+      return null;
+    }
+  };
+
+  const handleOrderIdClick = async (orderId) => {
+    message.loading("Loading order details...");
+    const data = {
+      amazon_order_id: orderId,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
+    };
+    const response = await getOrderDetails(data);
+    message.destroy();
+    console.log(response, " return response");
+    setSelectedOrder(response);
+    setDrawerOpen(true);
+  };
+
   const columns = [
     {
       title: "SKU",
       dataIndex: "sku",
       key: "sku",
+      sorter: true,
       render: (text) => (
         <Button
           type="link"
+          className="ms-n4"
           onClick={() => {
             setSkuSelectedPage(true);
           }}
-          className="ms-n4"
-          disabled={true}
         >
           <Typography.Text underline>{text}</Typography.Text>
         </Button>
@@ -155,64 +193,75 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title: "Marketplace SKU",
       dataIndex: "marketplaceSku",
       key: "marketplaceSku",
+      sorter: true,
       render: (_, record) => (
         <>
-          <Flex>
-            <Typography.Text className="me-4" strong>
-              {record.marketplace}
-            </Typography.Text>
-            -<Typography.Text>{record.sku}</Typography.Text>
-          </Flex>
+          <Typography.Text strong>{record.marketplace}</Typography.Text> -{" "}
+          <Typography.Text>{record.sku}</Typography.Text>
         </>
       ),
-      // width: 200,
     },
     {
       title: "Order ID",
       dataIndex: "amazon_order_id",
       key: "amazon_order_id",
+      sorter: true,
       render: (text) => (
-        <Button
-          type="link"
-          disabled={true}
-          onClick={() => window.open("https://www.google.com", "_blank")}
+        <span
+          style={{ cursor: "pointer" }}
+          onClick={() => handleOrderIdClick(text)}
         >
-          <Typography.Text underline>{text}</Typography.Text>
-        </Button>
+          <Typography.Text
+            style={{ color: primaryColor, fontWeight: "bold" }}
+            underline
+          >
+            {text}
+          </Typography.Text>
+        </span>
       ),
     },
     {
       title: "Item Name",
       dataIndex: "product_name",
       key: "product_name",
+      sorter: true,
+      width: 300,
     },
     {
       title: "Quantity",
       dataIndex: "quantity",
       key: "quantity",
+      sorter: true,
     },
     {
       title: "Price",
       dataIndex: "item_price",
       key: "item_price",
+      sorter: true,
       render: (text) => "$" + text,
     },
-
+    ...(filterData?.order_status === "Cancelled"
+      ? [
+          {
+            title: "Reason",
+            dataIndex: "return_customer_comments",
+            key: "return_customer_comments",
+            render: (text) => <span>{text || "-"}</span>,
+          },
+        ]
+      : []),
     {
       title: "Status",
       dataIndex: "order_status",
       key: "order_status",
+      sorter: true,
       render: (text) => {
         const colorMap = {
           Shipped: "green",
           Cancelled: "red",
           Pending: "warning",
         };
-        return (
-          <Tag color={colorMap[text]} className="status-tag">
-            {text}
-          </Tag>
-        );
+        return <Tag color={colorMap[text]}>{text}</Tag>;
       },
     },
     {
@@ -241,13 +290,27 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     },
   ];
 
+  const handleTableChange = (pagination, filters, sorter) => {
+    // Handle sorting
+    if (sorter.order) {
+      const orderKey =
+        sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
+      setFilterData({ ...filterData, sort: orderKey });
+
+      // Make an API call here with the sortingKey
+      console.log("API Sorting Key:", orderKey);
+    } else {
+      setFilterData({ ...filterData, sort: null });
+    }
+  };
+
   return (
     <Card
       title="All Orders"
       bordered={false}
       extra={
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <Select
+          {/* <Select
             mode="multiple"
             showSearch
             optionFilterProp="label"
@@ -263,7 +326,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             onChange={(e) =>
               setFilterData({ ...filterData, marketplace_id: e })
             }
-          ></Select>
+          ></Select> */}
 
           <Select
             value={filterData?.order_status}
@@ -285,6 +348,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       <Table
         dataSource={data}
         columns={columns}
+        onChange={handleTableChange} // Handle sorting and other changes
         pagination={PaginationConfig({
           perPage,
           page,
@@ -300,12 +364,19 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
               marketplace_id: filterData?.marketplace_id,
               seller_type: filterData?.seller_type,
               order_status: filterData?.order_status,
+              sort: filterData?.sort,
             });
           },
         })}
         bordered
         scroll={{ x: "max-content" }}
         loading={loading}
+      />
+
+      <OrderDetailDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        orderData={selectedOrder}
       />
     </Card>
   );

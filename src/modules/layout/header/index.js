@@ -187,7 +187,7 @@ export default function HeaderView({
             ]}
           />
         </div> */}
-          <SearchDesign>
+          {/* <SearchDesign>
             <Space.Compact className="cus-search min-w-250px ms-3" size="large">
               <Input
                 addonBefore={<SearchOutlined />}
@@ -195,34 +195,15 @@ export default function HeaderView({
                 size="large"
               />
             </Space.Compact>
-          </SearchDesign>
+          </SearchDesign> */}
         </div>
       </div>
 
       <div className="d-flex align-items-center">
-        <Space>
-          <Select
-            defaultValue={"1"}
-            options={[
-              { label: "Vendor", value: "1" },
-              { label: "Seller", value: "2" },
-            ]}
-            style={{ width: 150 }}
-            size="large"
-          />
-        </Space>
-        <Select
-          mode="multiple"
-          defaultValue={"1"}
-          options={options}
-          style={{ width: 250 }}
-          size="large"
-          className="ms-3"
-        />
         <div className="d-flex align-items-center ">
           {user?.admin && (
             <div
-              className="d-flex align-items-center align-items-stretch mx-1"
+              className="d-flex align-items-center align-items-stretch mx-1 gap-5px"
               style={{
                 height: "70px",
                 display: "flex",
@@ -230,11 +211,31 @@ export default function HeaderView({
                 justifyContent: "center",
               }}
             >
+              <Select
+                defaultValue={"1"}
+                options={[
+                  { label: "Vendor", value: "1" },
+                  { label: "Seller", value: "2" },
+                ]}
+                style={{ width: 150 }}
+                size="large"
+              />
+
+              <Select
+                mode="multiple"
+                defaultValue={"1"}
+                options={options}
+                style={{ width: 250 }}
+                size="large"
+                className="ms-3"
+              />
+
               <BackToAdminWrapper
                 onClick={() => {
                   setData(user?.admin);
                   navigate(findRoutes?.[user?.admin?.loginType]);
                 }}
+                className="ms-3"
               >
                 <Icon icon="solar:logout-2-outline" width={22}></Icon>
                 Back to Admin
@@ -243,22 +244,22 @@ export default function HeaderView({
           )}
         </div>
         <div className="ms-3">
-          <Link style={{ display: "flex" }}>
+          <div style={{ display: "flex" }}>
             <Icon
               icon="solar:settings-outline"
               width={24}
               style={{ color: "#000" }}
             ></Icon>
-          </Link>
+          </div>
         </div>
         <div className="ms-5 ">
-          <Link style={{ display: "flex" }}>
+          <div style={{ display: "flex" }}>
             <Icon
               icon="solar:bell-linear"
               width={24}
               style={{ color: "#000" }}
             ></Icon>
-          </Link>
+          </div>
         </div>
 
         <div className="ms-5">

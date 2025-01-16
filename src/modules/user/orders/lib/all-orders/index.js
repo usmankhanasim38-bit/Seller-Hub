@@ -14,8 +14,8 @@ import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { ActionButton, FilterContainer } from "./style";
-import ProductAnalysis from "./lib/product-detail";
-import OrderDetail from "./lib/order-detail";
+import ProductAnalysis from "./lib/product-analysis";
+import OrderDetail from "./lib/order-list";
 import dayjs from "dayjs";
 import { MakeApiCall } from "../../../../../apis";
 import { ConvertParams } from "../../../../../config";
@@ -237,6 +237,8 @@ const AllOrders = ({ userData }) => {
       ),
     },
   ];
+
+  console.log("selectedSkuPage", selectedSkuPage);
 
   return (
     <>

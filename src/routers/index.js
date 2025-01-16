@@ -15,6 +15,7 @@ import { Admins } from "./admin";
 import { Auth } from "./auth";
 import { Users } from "./user";
 import { Spin } from "antd";
+import { DefaultAdminPage, DefaultUserPage } from "../config";
 
 export default function Routers({ loading }) {
   const dispatch = useDispatch();
@@ -30,7 +31,9 @@ export default function Routers({ loading }) {
   const router = createBrowserRouter([
     {
       path: "/",
-      element: <Navigate to="/dashboard" />,
+      element: (
+        <Navigate to={loginType == 1 ? DefaultAdminPage : DefaultUserPage} />
+      ),
     },
     ...Auth,
     ...(loginType
