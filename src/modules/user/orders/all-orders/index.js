@@ -14,11 +14,11 @@ import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { ActionButton, FilterContainer } from "./style";
-import ProductAnalysis from "./lib/product-analysis";
-import OrderDetail from "./lib/order-list";
+import ProductAnalysis from "./product-analysis/product-analysis";
+import OrderDetail from "./order-list/order-list";
 import dayjs from "dayjs";
-import { MakeApiCall } from "../../../../../apis";
-import { ConvertParams } from "../../../../../config";
+import { MakeApiCall } from "../../../../apis";
+import { ConvertParams } from "../../../../config";
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;

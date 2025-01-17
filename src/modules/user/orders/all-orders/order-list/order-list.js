@@ -18,13 +18,14 @@ import { ActionButton } from "../style";
 import { render } from "@testing-library/react";
 
 import dayjs from "dayjs";
-import { MakeApiCall } from "../../../../../../apis";
+import { MakeApiCall } from "../../../../../apis";
 import {
   ConvertParams,
   PaginationConfig,
   primaryColor,
-} from "../../../../../../config";
-import OrderDetailDrawer from "./order-detail-drawer";
+  rangePresets,
+} from "../../../../../config";
+import OrderDetailDrawer from "../../lib/order-detail-drawer";
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -90,9 +91,9 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     order_status: null,
     sort: null,
   });
-  const [selectedOrder, setSelectedOrder] = useState(null);
+
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selectedShipment, setSelectedShipment] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   useEffect(() => {
     getAllOrderList({
@@ -127,7 +128,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     }
     setLoading(false);
   };
-  // Handler functions
+
   const handleView = (record) => {
     console.log("Viewing order:", record.orderId);
   };
@@ -158,16 +159,17 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   };
 
   const handleOrderIdClick = async (orderId) => {
-    message.loading("Loading order details...");
-    const data = {
-      amazon_order_id: orderId,
-      marketplace_id: userData?.marketplace_id,
-      seller_type: userData?.seller_type,
-    };
-    const response = await getOrderDetails(data);
-    message.destroy();
-    console.log(response, " return response");
-    setSelectedOrder(response);
+    // message.loading("Loading order details...");
+    // const data = {
+    //   amazon_order_id: orderId,
+    //   marketplace_id: userData?.marketplace_id,
+    //   seller_type: userData?.seller_type,
+    // };
+    // const response = await getOrderDetails(data);
+    // message.destroy();
+    // console.log(response, " return response");
+    // setSelectedOrder(response);
+    setSelectedOrderId(orderId);
     setDrawerOpen(true);
   };
 
@@ -264,41 +266,37 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         return <Tag color={colorMap[text]}>{text}</Tag>;
       },
     },
-    {
-      title: "Actions",
-      key: "actions",
-      render: (_, record) => (
-        <Space size="small">
-          <ActionButton
-            type="primary"
-            icon={<EyeOutlined />}
-            onClick={() => handleView(record)}
-          />
-          <ActionButton
-            type="default"
-            icon={<EditOutlined />}
-            onClick={() => handleEdit(record)}
-          />
-          <ActionButton
-            type="default"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={() => handleDelete(record)}
-          />
-        </Space>
-      ),
-    },
+    // {
+    //   title: "Actions",
+    //   key: "actions",
+    //   render: (_, record) => (
+    //     <Space size="small">
+    //       <ActionButton
+    //         type="primary"
+    //         icon={<EyeOutlined />}
+    //         onClick={() => handleView(record)}
+    //       />
+    //       <ActionButton
+    //         type="default"
+    //         icon={<EditOutlined />}
+    //         onClick={() => handleEdit(record)}
+    //       />
+    //       <ActionButton
+    //         type="default"
+    //         danger
+    //         icon={<DeleteOutlined />}
+    //         onClick={() => handleDelete(record)}
+    //       />
+    //     </Space>
+    //   ),
+    // },
   ];
 
   const handleTableChange = (pagination, filters, sorter) => {
-    // Handle sorting
     if (sorter.order) {
       const orderKey =
         sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
       setFilterData({ ...filterData, sort: orderKey });
-
-      // Make an API call here with the sortingKey
-      console.log("API Sorting Key:", orderKey);
     } else {
       setFilterData({ ...filterData, sort: null });
     }
@@ -310,23 +308,19 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       bordered={false}
       extra={
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          {/* <Select
-            mode="multiple"
-            showSearch
-            optionFilterProp="label"
-            value={filterData?.marketplace_id}
-            placeholder="Marketplace"
-            style={{ width: 200 }}
-            options={[
-              {
-                label: "Amazon",
-                value: "ATVPDKIKX0DER",
-              },
-            ]}
-            onChange={(e) =>
-              setFilterData({ ...filterData, marketplace_id: e })
-            }
-          ></Select> */}
+          <DatePicker.RangePicker
+            style={{ width: "300px" }}
+            presets={rangePresets}
+            value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
+            onChange={(date, dateString) => {
+              setFilterData({
+                start_date: date
+                  ? dateString[0]
+                  : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+                end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+              });
+            }}
+          />
 
           <Select
             value={filterData?.order_status}
@@ -348,7 +342,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       <Table
         dataSource={data}
         columns={columns}
-        onChange={handleTableChange} // Handle sorting and other changes
+        onChange={handleTableChange}
         pagination={PaginationConfig({
           perPage,
           page,
@@ -376,7 +370,9 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       <OrderDetailDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        orderData={selectedOrder}
+        // orderData={selectedOrder}
+        orderId={selectedOrderId}
+        userData={userData}
       />
     </Card>
   );

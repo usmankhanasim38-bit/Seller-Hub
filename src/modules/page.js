@@ -119,7 +119,7 @@ const Page = (props) => {
                     justifyContent: "center",
                     gap: "4px",
                     // marginBottom: "1rem",
-                    padding: "10px 10px",
+                    // padding: "10px 10px",
                     margin: "14px 15px 10px 15px",
                   }}
                 >

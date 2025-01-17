@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import {
   Drawer,
@@ -10,6 +10,8 @@ import {
   Col,
   Divider,
   Statistic,
+  message,
+  Skeleton,
 } from "antd";
 import {
   ShopOutlined,
@@ -24,102 +26,11 @@ import {
   UserOutlined,
   SyncOutlined,
 } from "@ant-design/icons";
+import { MakeApiCall } from "../../../../apis";
+import { ConvertParams } from "../../../../config";
+import { DrawerWrapper } from "../style";
 
 const { Text, Title } = Typography;
-
-const DrawerWrapper = styled.div`
-  .status-section {
-    background: #f8fafc;
-    padding: 16px;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    border: 1px solid #e2e8f0;
-  }
-
-  .info-card {
-    border-radius: 8px;
-    margin-bottom: 12px;
-    border: 1px solid #e2e8f0;
-
-    .ant-card-body {
-      padding: 16px;
-    }
-
-    .ant-card-head {
-      border-bottom: 1px solid #e2e8f0;
-      padding: 0 16px;
-
-      .ant-card-head-title {
-        font-size: 16px; /* Increased font size for card titles */
-        font-weight: 600;
-      }
-    }
-  }
-
-  .detail-row {
-    display: flex;
-    align-items: center;
-    margin-bottom: 8px;
-
-    .label {
-      color: #64748b;
-      font-size: 13px;
-      font-weight: 500;
-      margin-right: 8px;
-    }
-
-    .value {
-      color: #1e293b;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .icon {
-      margin-right: 8px;
-      color: #64748b;
-      font-size: 16px;
-    }
-  }
-
-  .shipping-address {
-    font-size: 14px;
-    color: #1e293b;
-    font-weight: 500;
-    margin-top: 8px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .statistic-card {
-    background: #ffffff;
-    padding: 16px;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-
-    .ant-statistic-title {
-      color: #64748b;
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-
-    .ant-statistic-content {
-      color: #1e293b;
-      font-size: 20px;
-      font-weight: 600;
-    }
-  }
-
-  .status-tag {
-    margin-left: auto; /* Push status tag to the end of the title line */
-    .ant-tag {
-      font-size: 12px;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-  }
-`;
 
 const StatusTag = styled(Tag)`
   border-radius: 4px;
@@ -136,16 +47,58 @@ const DetailItem = ({ icon, label, value }) => (
   </div>
 );
 
-const OrderDetailDrawer = ({ open, onClose, orderData }) => {
-  const order = orderData?.data?.records?.[0];
+const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
+  const [loading, setLoading] = useState(false);
+  const [orderData, setOrderData] = useState(null);
 
-  if (!order) return null;
+  useEffect(() => {
+    if (open && orderId) {
+      fetchOrderDetails(orderId);
+    }
+  }, [open, orderId]);
+
+  const fetchOrderDetails = async (id) => {
+    setLoading(true);
+
+    const data = {
+      amazon_order_id: id,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
+    };
+
+    const response = await MakeApiCall(
+      `get-order-details${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      setLoading(false);
+      setOrderData(response.data.records[0]);
+    } else {
+      setLoading(false);
+      message.error(response?.message || "Failed to fetch order details.");
+    }
+  };
+
+  if (loading) {
+    return (
+      <Drawer open={open} onClose={onClose} width={600}>
+        <Skeleton active />
+      </Drawer>
+    );
+  }
+
+  if (!orderData) return null;
 
   const formattedAddress = [
-    order.ship_city,
-    order.ship_state,
-    order.ship_postal_code,
-    order.ship_country,
+    orderData.ship_city,
+    orderData.ship_state,
+    orderData.ship_postal_code,
+    orderData.ship_country,
   ]
     .filter(Boolean)
     .join(", ");
@@ -165,19 +118,19 @@ const OrderDetailDrawer = ({ open, onClose, orderData }) => {
         >
           <Space>
             <ShopOutlined />
-            <Text strong>{order.amazon_order_id || "-"}</Text>
+            <Text strong>{orderData.amazon_order_id || "-"}</Text>
           </Space>
           <div className="status-tag">
             <StatusTag
               color={
-                order.order_status === "Shipped"
+                orderData.order_status === "Shipped"
                   ? "green"
-                  : order.order_status === "Cancelled"
+                  : orderData.order_status === "Cancelled"
                   ? "red"
                   : "yellow"
               }
             >
-              {order.order_status}
+              {orderData.order_status}
             </StatusTag>
           </div>
         </Space>
@@ -187,12 +140,12 @@ const OrderDetailDrawer = ({ open, onClose, orderData }) => {
         <div className="status-section">
           <Row gutter={16}>
             <Col span={8}>
-              <Statistic title="Quantity" value={order.quantity} />
+              <Statistic title="Quantity" value={orderData.quantity} />
             </Col>
             <Col span={16}>
               <Statistic
                 title="Total Price"
-                value={`${order.currency} ${order.item_price}`}
+                value={`${orderData.currency} ${orderData.item_price}`}
               />
             </Col>
           </Row>
@@ -210,17 +163,17 @@ const OrderDetailDrawer = ({ open, onClose, orderData }) => {
           <DetailItem
             icon={<TagOutlined />}
             label="Product"
-            value={order.product_name}
+            value={orderData.product_name}
           />
           <DetailItem
             icon={<BarcodeOutlined />}
             label="SKU"
-            value={order.sku}
+            value={orderData.sku}
           />
           <DetailItem
             icon={<BarcodeOutlined />}
             label="ASIN"
-            value={order.asin}
+            value={orderData.asin}
           />
         </Card>
 
@@ -236,12 +189,12 @@ const OrderDetailDrawer = ({ open, onClose, orderData }) => {
           <DetailItem
             icon={<ClockCircleOutlined />}
             label="Purchase Date"
-            value={new Date(order.purchase_date).toLocaleDateString()}
+            value={new Date(orderData.purchase_date).toLocaleDateString()}
           />
           <DetailItem
             icon={<SyncOutlined />}
             label="Last Updated"
-            value={new Date(order.last_updated_date).toLocaleDateString()}
+            value={new Date(orderData.last_updated_date).toLocaleDateString()}
           />
         </Card>
 
@@ -259,24 +212,24 @@ const OrderDetailDrawer = ({ open, onClose, orderData }) => {
               <DetailItem
                 icon={<ShopOutlined />}
                 label="Sales Channel"
-                value={order.sales_channel}
+                value={orderData.sales_channel}
               />
               <DetailItem
                 icon={<BoxPlotOutlined />}
                 label="Fulfillment"
-                value={order.fulfillment_channel}
+                value={orderData.fulfillment_channel}
               />
             </Col>
             <Col span={12}>
               <DetailItem
                 icon={<GlobalOutlined />}
                 label="Marketplace"
-                value={order.marketplace}
+                value={orderData.marketplace}
               />
               <DetailItem
                 icon={<UserOutlined />}
                 label="Business Order"
-                value={order.is_business_order ? "Yes" : "No"}
+                value={orderData.is_business_order ? "Yes" : "No"}
               />
             </Col>
           </Row>
@@ -294,7 +247,7 @@ const OrderDetailDrawer = ({ open, onClose, orderData }) => {
           <DetailItem
             icon={<BoxPlotOutlined />}
             label="Service Level"
-            value={order.ship_service_level}
+            value={orderData.ship_service_level}
           />
           <Divider style={{ margin: "12px 0" }} />
           <Text type="secondary">Shipping Address</Text>

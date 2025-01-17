@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 export const ProjectName = "Loops";
 export const DefaultAdminPage = `/manage-user`;
 export const DefaultUserPage = `/dashboard`;
@@ -102,3 +104,37 @@ export const PaginationConfig = ({
       )} items`,
   };
 };
+
+export const rangePresets = [
+  {
+    label: "Today",
+    value: [dayjs().add(0, "d"), dayjs()],
+  },
+  {
+    label: "Yesterday",
+    value: [dayjs().add(-1, "d"), dayjs()],
+  },
+  {
+    label: "Last 7 Days",
+    value: [dayjs().add(-7, "d"), dayjs()],
+  },
+  {
+    label: "Last 30 Days",
+    value: [dayjs().add(-30, "d"), dayjs()],
+  },
+  {
+    label: "Last 60 Days",
+    value: [dayjs().add(-60, "d"), dayjs()],
+  },
+  {
+    label: "This Month",
+    value: [dayjs().startOf("month"), dayjs().endOf("month")],
+  },
+  {
+    label: "Last Month",
+    value: [
+      dayjs().subtract(1, "month").startOf("month"),
+      dayjs().subtract(1, "month").endOf("month"),
+    ],
+  },
+];

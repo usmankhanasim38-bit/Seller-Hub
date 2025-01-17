@@ -1,0 +1,207 @@
+import React, { useEffect, useState } from "react";
+import { Card, DatePicker, message, Table, Tag, Typography } from "antd";
+import { MakeApiCall } from "../../../../apis";
+import dayjs from "dayjs";
+import {
+  ConvertParams,
+  PaginationConfig,
+  rangePresets,
+} from "../../../../config";
+import OrderDetailDrawer from "../lib/order-detail-drawer";
+
+const Delivered = ({ userData }) => {
+  const [totalPage, setTotalPage] = useState(0);
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [filterData, setFilterData] = useState({
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    marketplace_id: userData?.marketplace_id,
+    seller_type: userData?.seller_type,
+    order_status: null,
+    sort: null,
+  });
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
+
+  useEffect(() => {
+    getDeliverdOrderList({
+      page: page,
+      "per-page": perPage,
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      marketplace_id: filterData?.marketplace_id,
+      seller_type: filterData?.seller_type,
+      sort: filterData?.sort,
+    });
+  }, [filterData]);
+
+  const getDeliverdOrderList = async (data) => {
+    setLoading(true);
+    const response = await MakeApiCall(
+      `delivered-order-list${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      setTotalPage(response?.data?.pagination?.totalCount);
+      setData(response?.data?.records || []);
+    } else {
+      setData([]);
+      message.warning(response?.message);
+    }
+    setLoading(false);
+  };
+
+  const handleOrderIdClick = async (orderId) => {
+    setSelectedOrderId(orderId);
+    setDrawerOpen(true);
+  };
+
+  const columns = [
+    {
+      title: "SKU",
+      dataIndex: "sku",
+      key: "sku",
+      sorter: true,
+    },
+    {
+      title: "Order ID",
+      dataIndex: "amazon_order_id",
+      key: "amazon_order_id",
+      sorter: true,
+      render: (text) => (
+        <span
+          style={{ cursor: "pointer" }}
+          onClick={() => handleOrderIdClick(text)}
+        >
+          <Typography.Text
+            style={{ color: "#073b4c", fontWeight: "bold" }}
+            underline
+          >
+            {text}
+          </Typography.Text>
+        </span>
+      ),
+    },
+    {
+      title: "Product Name",
+      dataIndex: "product_name",
+      key: "product_name",
+      sorter: true,
+    },
+    {
+      title: "Quantity",
+      dataIndex: "quantity",
+      key: "quantity",
+      sorter: true,
+    },
+    {
+      title: "Price",
+      dataIndex: "item_price",
+      key: "item_price",
+      sorter: true,
+      render: (text) => "$" + text,
+    },
+    // {
+    //   title: "Tax",
+    //   dataIndex: "item_price",
+    //   key: "item_price",
+    // },
+
+    {
+      title: "Status",
+      dataIndex: "order_status",
+      key: "order_status",
+      sorter: true,
+      render: (text) => {
+        let color = "default";
+        if (text === "Completed") color = "green";
+        else if (text === "Processing") color = "orange";
+        else if (text === "Pending") color = "warning";
+
+        return (
+          <Tag color={color} className="status-tag">
+            {text}
+          </Tag>
+        );
+      },
+    },
+  ];
+
+  const handleTableChange = (pagination, filters, sorter) => {
+    if (sorter.order) {
+      const orderKey =
+        sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
+      setFilterData({ ...filterData, sort: orderKey });
+    } else {
+      setFilterData({ ...filterData, sort: null });
+    }
+  };
+
+  return (
+    <>
+      <Card
+        title="New Orders"
+        bordered={false}
+        style={{ marginBottom: 24 }}
+        extra={
+          <DatePicker.RangePicker
+            style={{ width: "300px" }}
+            presets={rangePresets}
+            value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
+            onChange={(date, dateString) => {
+              setFilterData({
+                start_date: date
+                  ? dateString[0]
+                  : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+                end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+              });
+            }}
+          />
+        }
+      >
+        <Table
+          dataSource={data}
+          columns={columns}
+          onChange={handleTableChange}
+          pagination={PaginationConfig({
+            perPage,
+            page,
+            totalPage,
+            onChange: (e, f) => {
+              setPerPage(f);
+              setPage(e);
+              getDeliverdOrderList({
+                page: e,
+                "per-page": f,
+                start_date: filterData?.start_date,
+                end_date: filterData?.end_date,
+              });
+            },
+          })}
+          bordered
+          scroll={{ x: "max-content" }}
+          loading={loading}
+        />
+      </Card>
+
+      <OrderDetailDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        orderId={selectedOrderId}
+        userData={userData}
+      />
+    </>
+  );
+};
+
+export default Delivered;

@@ -9,8 +9,9 @@ import {
   Input,
   Flex,
   Select,
+  message,
 } from "antd";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   DefaultAdminPage,
@@ -25,6 +26,7 @@ import { SearchOutlined } from "@ant-design/icons";
 import { fakeImage } from "../../../config/fakeData";
 import { AddBTN } from "../../../components/button";
 import { ProfileView } from "../header/style";
+import { MakeApiCall } from "../../../apis";
 const { Header } = Layout;
 const findRoutes = {
   admin: DefaultAdminPage,
@@ -32,6 +34,12 @@ const findRoutes = {
 };
 
 const { Search } = Input;
+
+const MarketPlaceImage = {
+  "Amazon.com": "/assets/amz.png",
+  "Walmart.com":
+    "https://www.pngall.com/wp-content/uploads/12/Walmart-Logo-PNG-Image.png",
+};
 
 export default function HeaderView({
   user,
@@ -43,6 +51,14 @@ export default function HeaderView({
 }) {
   const navigate = useNavigate();
   const { email, name } = user?.user?.user_data;
+
+  console.log(user, "user");
+
+  const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(
+    user?.marketplace_id
+  );
+  const [marketPlaceListLoading, setMarketPlaceListLoading] = useState(false);
+  const [marketPlaceList, setMarketPlacelist] = useState([]);
 
   const menu = (
     <MenuView>
@@ -77,34 +93,46 @@ export default function HeaderView({
     </MenuView>
   );
 
-  const options = [
-    {
-      label: (
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <img
-            src={"/assets/amz.png"}
-            alt="Amazon"
-            style={{ width: 20, height: 20, marginRight: 8 }}
-          />
-          Amazon
-        </div>
-      ),
-      value: "1",
-    },
-    {
-      label: (
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <img
-            src="https://www.pngall.com/wp-content/uploads/12/Walmart-Logo-PNG-Image.png"
-            alt="Walmart"
-            style={{ width: 20, height: 20, marginRight: 8 }}
-          />
-          Walmart
-        </div>
-      ),
-      value: "2",
-    },
-  ];
+  useEffect(() => {
+    if (user?.loginType === "user") {
+      getMarketPlaceList();
+    }
+  }, [user?.loginType]);
+
+  const getMarketPlaceList = async () => {
+    setMarketPlaceListLoading(true);
+    const response = await MakeApiCall(
+      `marketplaces/get-marketplace-by-credential`,
+      "get",
+      null,
+      true,
+      {},
+      user?.user?.auth_token
+    );
+
+    if (response.status === true) {
+      const data = response?.data?.marketplace_list.map((item) => {
+        return {
+          label: (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <img
+                src={MarketPlaceImage[item.sales_channel]}
+                alt="Amazon"
+                style={{ width: 20, height: 20, marginRight: 8 }}
+              />
+              {item.sales_channel}
+            </div>
+          ),
+          value: item.marketplace_id,
+        };
+      });
+      setMarketPlacelist(data);
+      setMarketPlaceListLoading(false);
+    } else {
+      setMarketPlaceListLoading(false);
+      message.error(response.message);
+    }
+  };
 
   return (
     <Header
@@ -223,8 +251,9 @@ export default function HeaderView({
 
               <Select
                 mode="multiple"
-                defaultValue={"1"}
-                options={options}
+                value={selectedMarketPlaceId}
+                options={marketPlaceList}
+                loading={marketPlaceListLoading}
                 style={{ width: 250 }}
                 size="large"
                 className="ms-3"

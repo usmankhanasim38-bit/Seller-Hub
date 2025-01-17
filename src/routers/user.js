@@ -2,16 +2,17 @@ import Dashboard from "../modules/user/dashboard/index.js";
 import KPIOverView from "../modules/user/kpi-overview/index.js";
 import OrderAnalysis from "../modules/user/order-analysis/index.js";
 import Orders from "../modules/user/orders/index.js";
-import AllOrders from "../modules/user/orders/lib/all-orders/index.js";
-import Delivered from "../modules/user/orders/lib/deliverd/index.js";
-import NewOrders from "../modules/user/orders/lib/new-orders/index.js";
-import Shipping from "../modules/user/orders/lib/shipping/index.js";
+import AllOrders from "../modules/user/orders/all-orders/index.js";
+import Delivered from "../modules/user/orders/deliverd/index.js";
+import NewOrders from "../modules/user/orders/new-orders/index.js";
+import Shipping from "../modules/user/orders/shipping/index.js";
 import Ranking from "../modules/user/reports/ranking/index.js";
 import SalesTrend from "../modules/user/reports/sales-trend/index.js";
 import Top10 from "../modules/user/reports/top-10/index.js";
 import TopLoosers from "../modules/user/reports/top-loosers/index.js";
 import TopWinners from "../modules/user/reports/top-winners/index.js";
 import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
+import MarketPlaceCrdential from "../modules/user/marketplace-credential/index.js";
 
 export const Users = [
   {
@@ -77,5 +78,9 @@ export const Users = [
   {
     path: "kpi-overview",
     element: <KPIOverView />,
+  },
+  {
+    path: "marketplace-credential",
+    element: <MarketPlaceCrdential />,
   },
 ];
