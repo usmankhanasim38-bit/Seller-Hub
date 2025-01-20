@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import styled from "styled-components";
 import {
   Card,
@@ -14,6 +14,8 @@ import {
   Flex,
   Button,
   Tabs,
+  message,
+  Spin,
 } from "antd";
 import {
   ClockCircleOutlined,
@@ -35,8 +37,14 @@ import {
   ExclamationCircleOutlined,
   InfoCircleOutlined,
   FileOutlined,
+  CloseCircleOutlined,
 } from "@ant-design/icons";
 import TabPane from "antd/es/tabs/TabPane";
+import dayjs from "dayjs";
+import { MakeApiCall } from "../../../../apis";
+import { ConvertParams } from "../../../../config";
+import LoadingSkeleton from "./lib/loading-cards";
+import ShipmentDetailDrawer from "./lib/shipment-detail-drawer";
 
 const { Text, Title } = Typography;
 
@@ -273,6 +281,25 @@ const BoxIcon = styled.div`
   font-size: 24px;
 `;
 
+const ScrollableContent = styled.div`
+  height: 600px;
+  overflow-y: auto;
+  padding: 16px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+  }
+`;
+
 const statusSections = [
   {
     title: "Received",
@@ -396,232 +423,270 @@ const shipmentDetails = {
   },
 };
 
-const Shipping = () => {
-  const [selectedOrder, setSelectedOrder] = useState(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selectedShipment, setSelectedShipment] = useState(null);
-
-  const handleOrderClick = (order, status, color) => {
-    setSelectedOrder({ ...order, status, color });
-    setSelectedShipment(order.id);
-    setDrawerOpen(true);
+const transformOrdersData = (apiOrders) => {
+  // Define status configurations with the three required statuses
+  const statusConfig = {
+    Shipped: {
+      title: "Shipped",
+      icon: <SyncOutlined />,
+      color: "#52c41a",
+    },
+    Cancelled: {
+      title: "Cancelled",
+      icon: <CloseCircleOutlined />,
+      color: "#ff4d4f",
+    },
+    Pending: {
+      title: "Pending",
+      icon: <InboxOutlined />,
+      color: "#1890ff",
+    },
   };
 
-  const renderDrawerContent = () => {
-    if (!selectedShipment || !shipmentDetails[selectedShipment]) {
-      return <Text type="secondary">No data available</Text>;
-    }
+  // Initialize status sections
+  const statusSections = Object.values(statusConfig).map((config) => ({
+    ...config,
+    orders: [],
+  }));
 
-    const details = shipmentDetails[selectedShipment];
+  // Process each order
+  apiOrders.forEach((order) => {
+    const transformedOrder = {
+      id: order.amazon_order_id,
+      date: order.purchase_date_n,
+      quantity: order.quantity,
+      client: order.ship_city + ", " + order.ship_state,
+      email: "", // Placeholder if needed
+      phone: "", // Placeholder if needed
+      address: `${order.ship_city}, ${order.ship_state}, ${order.ship_postal_code}, ${order.ship_country}`,
+      notes: `Product: ${order.product_name}\nSKU: ${order.sku}`,
+      additionalInfo: {
+        price: `${order.currency} ${order.item_price}`,
+        marketplace: order.marketplace,
+        salesChannel: order.sales_channel,
+        fulfillmentChannel: order.fulfillment_channel,
+        lastUpdated: new Date(order.last_updated_date).toLocaleDateString(),
+      },
+    };
 
-    return (
-      <>
-        <Tabs defaultActiveKey="1">
-          <TabPane
-            tab={
-              <Space>
-                <InboxOutlined />
-                Item List
-              </Space>
-            }
-            key="1"
-          >
-            <ShippingInfo>
-              <AddressBlock>
-                <Space>
-                  <EnvironmentOutlined />
-                  <Text type="secondary">Ship From:</Text>
-                </Space>
-                <div>{details.shipFrom}</div>
-              </AddressBlock>
-              <AddressBlock>
-                <Space>
-                  <EnvironmentOutlined />
-                  <Text type="secondary">Ship To:</Text>
-                </Space>
-                <div>{details.shipTo}</div>
-              </AddressBlock>
-            </ShippingInfo>
-
-            <ItemList>
-              {details.source.map((item) => (
-                <ItemRow key={item.sku}>
-                  <ProductImage
-                    src={`https://picsum.photos/seed/${item.sku}/200/200`}
-                    alt={item.name}
-                  />
-                  <ProductInfo>
-                    <ProductName>{item.name}</ProductName>
-                    <ProductSKU>
-                      <BarcodeOutlined />
-                      {item.sku}
-                    </ProductSKU>
-                    <DetailsGrid>
-                      <DetailItem>
-                        <div>Multiple LP</div>
-                        <strong>{item.multipleLp || "N/A"}</strong>
-                      </DetailItem>
-                      <DetailItem>
-                        <div>UPC</div>
-                        <strong>{item.upc}</strong>
-                      </DetailItem>
-                      <DetailItem>
-                        <div>UOM</div>
-                        <strong>{item.uom}</strong>
-                      </DetailItem>
-                    </DetailsGrid>
-                  </ProductInfo>
-                  <Button
-                    type="text"
-                    icon={<CloseOutlined />}
-                    style={{ color: "#999" }}
-                  />
-                </ItemRow>
-              ))}
-            </ItemList>
-
-            <StepBlock>
-              <StepHeader>
-                <StepIcon>1</StepIcon>
-                <Text strong>Step 1: Pack Group</Text>
-              </StepHeader>
-              <Space split={<Text type="secondary">•</Text>}>
-                <Text>{details.skus} SKUs</Text>
-                <Text>{details.units} Units</Text>
-              </Space>
-              <BoxInfo>
-                <BoxIcon>
-                  <BoxPlotOutlined />
-                </BoxIcon>
-                <div>
-                  <Text strong>Box_1</Text>
-                  <div>
-                    <Text type="secondary">Missing Dimensions</Text>
-                  </div>
-                </div>
-              </BoxInfo>
-            </StepBlock>
-
-            <StepBlock>
-              <StepHeader>
-                <StepIcon>2</StepIcon>
-                <Text strong>Step 2: Confirm Shipping</Text>
-              </StepHeader>
-              <Space
-                direction="vertical"
-                size="middle"
-                style={{ width: "100%" }}
-              >
-                <Text type="secondary">
-                  Please review shipping details and confirm
-                </Text>
-                <Button type="primary" icon={<TruckOutlined />}>
-                  Confirm Shipping
-                </Button>
-              </Space>
-            </StepBlock>
-          </TabPane>
-          <TabPane
-            tab={
-              <Space>
-                <FileOutlined />
-                Attachments
-              </Space>
-            }
-            key="2"
-          >
-            <div style={{ padding: 20 }}>
-              <Text type="secondary">No attachments available</Text>
-            </div>
-          </TabPane>
-        </Tabs>
-      </>
+    // Find the matching section based on order_status
+    const targetSection = statusSections.find(
+      (section) => section.title === order.order_status
     );
+
+    // Add to appropriate section if found, otherwise skip
+    if (targetSection) {
+      targetSection.orders.push(transformedOrder);
+    }
+  });
+
+  // Return only sections that have orders
+  return statusSections;
+};
+
+const formatAPIData = (apiData) => {
+  const statusConfigs = {
+    received: {
+      title: "Received",
+      color: "#22c55e",
+      icon: <ShoppingOutlined />,
+    },
+    active: {
+      title: "Active",
+      color: "#3b82f6",
+      icon: <ShoppingOutlined />,
+    },
+    delivered: {
+      title: "Delivered",
+      color: "#a855f7",
+      icon: <ShoppingOutlined />,
+    },
+  };
+
+  return apiData.map((section) => ({
+    title: statusConfigs[section.shipment_status].title,
+    color: statusConfigs[section.shipment_status].color,
+    icon: statusConfigs[section.shipment_status].icon,
+    orders: section.shipments.map((shipment) => ({
+      id: shipment.shipment_id,
+      date: new Date(shipment.event_date).toLocaleDateString(),
+      quantity: shipment.total_items,
+      client: shipment.name,
+    })),
+  }));
+};
+
+const Shipping = ({ userData }) => {
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedShipmentId, setSelectedShipmentId] = useState(null);
+
+  const [totalPage, setTotalPage] = useState(0);
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [filterData, setFilterData] = useState({
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    marketplace_id: userData?.marketplace_id,
+    seller_type: userData?.seller_type,
+  });
+
+  const [activeStatusPage, setActiveStatusPage] = useState(0);
+  const [receivedStatusPage, setReceivedStatusPage] = useState(0);
+  const [deliverdStatusPage, setDeliverdStatusPage] = useState(0);
+
+  useEffect(() => {
+    shipmentSummeryList({
+      received_page: receivedStatusPage,
+      active_page: activeStatusPage,
+      delivered_page: deliverdStatusPage,
+      perPage: perPage,
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      marketplace_id: filterData?.marketplace_id,
+      seller_type: filterData?.seller_type,
+    });
+  }, [filterData]);
+
+  const shipmentSummeryList = async (data) => {
+    setLoading(true);
+    const response = await MakeApiCall(
+      `get-shipments-summary${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      console.log(response, "response");
+
+      const formattedData = formatAPIData(response?.data);
+      setData(formattedData);
+      // setTotalPage(response?.data?.pagination?.totalCount);
+
+      // const transformedData = transformOrdersData(response?.data?.records);
+
+      console.log(formattedData, "formattedData");
+
+      // setData(response?.data?.records || []);
+    } else {
+      setData([]);
+      message.warning(response?.message);
+    }
+    setLoading(false);
+  };
+
+  const handleScroll = useCallback((e, status) => {
+    const { scrollTop, clientHeight, scrollHeight } = e.target;
+    // Check if we've scrolled to the bottom (with a small threshold)
+    if (scrollHeight - scrollTop <= clientHeight + 50) {
+      console.log("reached bottom");
+    }
+  }, []);
+
+  const handleShipmentIdClick = (shipmentId) => {
+    console.log(shipmentId, "shipmentId");
+    setSelectedShipmentId(shipmentId);
+    setDrawerOpen(true);
   };
 
   return (
     <>
       <Row gutter={[24, 24]}>
-        {statusSections.map((section) => (
-          <Col xs={24} md={24} lg={8} key={section.title}>
-            <StyledCard
-              title={
-                <CardTitle $color={section.color}>
-                  <span className="title-icon">{section.icon}</span>
-                  <Title level={5} className="title-text">
-                    {section.title}
-                  </Title>
-                  <StatusBadge
-                    count={section.orders.length}
-                    $color={section.color}
-                  />
-                </CardTitle>
-              }
-            >
-              <List
-                dataSource={section.orders}
-                renderItem={(item) => (
-                  <OrderItem
-                    onClick={() =>
-                      handleOrderClick(item, section.title, section.color)
+        {loading ? (
+          <LoadingSkeleton />
+        ) : (
+          <>
+            {data &&
+              data.map((section) => (
+                <Col xs={24} md={24} lg={8} key={section.title}>
+                  <StyledCard
+                    title={
+                      <CardTitle $color={section.color}>
+                        <span className="title-icon">{section.icon}</span>
+                        <Title level={5} className="title-text">
+                          {section.title}
+                        </Title>
+                        <StatusBadge
+                          count={section.orders.length}
+                          $color={section.color}
+                        />
+                      </CardTitle>
                     }
                   >
-                    <OrderContent>
-                      <Flex
-                        className="mb-2"
-                        justify="space-between"
-                        align="start"
-                      >
-                        <Flex vertical="true">
-                          <Text strong style={{ fontSize: "16px" }} underline>
-                            {item.id}
-                          </Text>
-                          <InfoRow>
-                            {/* <ClockCircleOutlined /> */}
-                            <Text type="secondary" style={{ fontSize: "12px" }}>
-                              {item.date}
-                            </Text>
-                          </InfoRow>
-                        </Flex>
+                    <ScrollableContent onScroll={(e) => handleScroll(e)}>
+                      <List
+                        dataSource={section.orders}
+                        renderItem={(item) => (
+                          <OrderItem
+                            onClick={() => handleShipmentIdClick(item.id)}
+                          >
+                            <OrderContent>
+                              <Flex
+                                className="mb-2"
+                                justify="space-between"
+                                align="start"
+                              >
+                                <Flex vertical="true">
+                                  <Text
+                                    strong
+                                    style={{ fontSize: "16px" }}
+                                    underline
+                                  >
+                                    {item.id}
+                                  </Text>
+                                  <InfoRow>
+                                    {/* <ClockCircleOutlined /> */}
+                                    <Text
+                                      type="secondary"
+                                      style={{ fontSize: "12px" }}
+                                    >
+                                      {item.date}
+                                    </Text>
+                                  </InfoRow>
+                                </Flex>
 
-                        <StyledTag icon={section.icon} $color={section.color}>
-                          {section.title}
-                        </StyledTag>
-                      </Flex>
+                                <StyledTag
+                                  icon={section.icon}
+                                  $color={section.color}
+                                >
+                                  {section.title}
+                                </StyledTag>
+                              </Flex>
 
-                      <Flex vertical="true">
-                        <InfoRow>
-                          <ShoppingOutlined />
-                          <Text>{item.quantity} units</Text>
-                        </InfoRow>
-                        <InfoRow>
-                          <UserOutlined />
-                          <Text>{item.client}</Text>
-                        </InfoRow>
-                      </Flex>
-                    </OrderContent>
-                  </OrderItem>
-                )}
-              />
-            </StyledCard>
-          </Col>
-        ))}
+                              <Flex vertical="true">
+                                <InfoRow>
+                                  <ShoppingOutlined />
+                                  <Text>{item.quantity} units</Text>
+                                </InfoRow>
+                                <InfoRow>
+                                  <UserOutlined />
+                                  <Text>{item.client}</Text>
+                                </InfoRow>
+                              </Flex>
+                            </OrderContent>
+                          </OrderItem>
+                        )}
+                      />
+                    </ScrollableContent>
+                  </StyledCard>
+                </Col>
+              ))}
+
+            <ShipmentDetailDrawer
+              open={drawerOpen}
+              onClose={() => setDrawerOpen(false)}
+              shipmentId={selectedShipmentId}
+              userData={userData}
+            />
+          </>
+        )}
       </Row>
-
-      <Drawer
-        visible={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        width={700}
-        title={
-          <div>
-            <BarcodeOutlined />
-            ID: {selectedOrder?.id}
-          </div>
-        }
-        closable
-      >
-        {renderDrawerContent()}
-      </Drawer>
     </>
   );
 };

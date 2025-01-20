@@ -25,7 +25,13 @@ export default function Sidebar({
 
   useEffect(() => {
     const currentPath = location?.pathname?.replace("/", "");
-    setCurrent(currentPath);
+
+    console.log(currentPath, "currentPath");
+    if (currentPath === "callback-sp") {
+      setCurrent("settings");
+    } else {
+      setCurrent(currentPath);
+    }
 
     // Set the openKeys based on the menu items and current path
     const menuItems = FindMenus(type);
@@ -86,6 +92,7 @@ export default function Sidebar({
       </Menu.Item>
     </Menu>
   );
+
   return (
     <Wrapper
       className="slideInLeft"

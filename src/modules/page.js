@@ -9,6 +9,7 @@ import { TableLoading } from "../components/table-animation";
 import { BorderFilter, FormatUserName } from "../config";
 import { Admins } from "../routers/admin";
 import { Users } from "../routers/user";
+import dayjs from "dayjs";
 
 const { Content, Footer } = Layout;
 
@@ -193,13 +194,28 @@ const Page = (props) => {
                 >
                   <Outlet />
                 </Content>
-                {/* <Footer style={{ textAlign: 'center' }}>
-                    <div class="text-dark order-2 order-md-1">
-                                      <span class="fw-semibold me-.0">Copyright © </span>
-                                      <Link to="" target="_blank" class="text-danger fw-bolder text-gray-900">Online Essentials </Link>2024.
-                                      <span class="fw-semibold me-1">All rights reserved.</span>
-                                  </div>
-                    </Footer> */}
+                <Footer
+                  style={{
+                    textAlign: "center",
+                    position: "fixed",
+                    bottom: "0",
+                    width: "100%",
+                  }}
+                >
+                  <div class="text-dark order-2 order-md-1">
+                    <span class="fw-semibold me-.0">Copyright © </span>
+                    <Link
+                      to=""
+                      target="_blank"
+                      class="text-danger fw-bolder text-gray-900"
+                    >
+                      Online Essentials{" "}
+                    </Link>
+                    {dayjs().format("YYYY")}
+                    {"."}
+                    <span class="fw-semibold ms-1">All rights reserved.</span>
+                  </div>
+                </Footer>
               </Layout>
             ) : (
               <>

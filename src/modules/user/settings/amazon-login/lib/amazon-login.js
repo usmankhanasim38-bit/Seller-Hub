@@ -1,0 +1,79 @@
+import React from "react";
+import { Modal, Form, Input, Button, Select } from "antd";
+
+const AmazonLoginModal = ({
+  visible,
+  onClose,
+  marketplaceRegionList,
+  marketplaceRegionListLoading,
+  userEmail,
+}) => {
+  const [form] = Form.useForm();
+
+  const ClientId =
+    "amzn1.application-oa2-client.b1749d48eb7e499ba72cbd24646e5a58";
+
+  const app_id = "";
+
+  const handleFormSubmit = () => {
+    form
+      .validateFields()
+      .then((values) => {
+        console.log("Form values:", values);
+
+        // Construct the URL dynamically based on the form values
+        // const url = `https://sellercentral.amazon.com/apps/authorize/consent?application_id=${app_id}&state=${userEmail}!!${values?.seller_name.replace(
+        //   /\s/g,
+        //   ""
+        // )}!!${values?.marketplace_id}&version=beta`;
+
+        // // Open the URL in a new tab
+        // window.open(url, "_blank");
+
+        form.resetFields();
+        onClose();
+      })
+      .catch((errorInfo) => {
+        console.error("Validation failed:", errorInfo);
+      });
+  };
+
+  return (
+    <Modal
+      title="Login with Amazon"
+      open={visible}
+      onCancel={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="primary" onClick={handleFormSubmit}>
+            Submit
+          </Button>
+        </>
+      }
+    >
+      <Form form={form} layout="vertical">
+        <Form.Item
+          label="Seller Name"
+          name="seller_name"
+          rules={[{ required: true, message: "Please enter the seller name!" }]}
+        >
+          <Input placeholder="Enter Seller Name" />
+        </Form.Item>
+
+        <Form.Item
+          label="Marketplace"
+          name="marketplace_id"
+          rules={[{ required: true, message: "Please enter the marketplace!" }]}
+        >
+          <Select
+            loading={marketplaceRegionListLoading}
+            options={marketplaceRegionList}
+          />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+};
+
+export default AmazonLoginModal;

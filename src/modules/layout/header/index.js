@@ -240,10 +240,10 @@ export default function HeaderView({
               }}
             >
               <Select
-                defaultValue={"1"}
+                defaultValue={"seller"}
                 options={[
-                  { label: "Vendor", value: "1" },
-                  { label: "Seller", value: "2" },
+                  { label: "Seller", value: "seller" },
+                  { label: "Vendor", value: "vendor" },
                 ]}
                 style={{ width: 150 }}
                 size="large"

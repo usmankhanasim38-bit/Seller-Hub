@@ -83,8 +83,8 @@ export const UserMenus = [
     icon: "solar:chart-linear",
   },
   {
-    label: "Marketplace Credential",
-    key: "marketplace-credential",
+    label: "Settings",
+    key: "settings",
     icon: "lsicon:marketplace-outline",
   },
 ];

@@ -12,7 +12,7 @@ import Top10 from "../modules/user/reports/top-10/index.js";
 import TopLoosers from "../modules/user/reports/top-loosers/index.js";
 import TopWinners from "../modules/user/reports/top-winners/index.js";
 import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
-import MarketPlaceCrdential from "../modules/user/marketplace-credential/index.js";
+import Settings from "../modules/user/settings/index.js";
 
 export const Users = [
   {
@@ -79,8 +79,13 @@ export const Users = [
     path: "kpi-overview",
     element: <KPIOverView />,
   },
+
   {
-    path: "marketplace-credential",
-    element: <MarketPlaceCrdential />,
+    path: "settings",
+    element: <Settings />,
+  },
+  {
+    path: "callback-sp",
+    element: <Settings />,
   },
 ];

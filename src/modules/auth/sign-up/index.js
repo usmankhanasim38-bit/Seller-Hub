@@ -1,5 +1,5 @@
 import { LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
-import { Button, Flex, Form, Input, message } from "antd";
+import { Button, Col, Flex, Form, Input, message, Row } from "antd";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
@@ -133,6 +133,11 @@ export default function SignUp() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [submitLoading, setSubmitLoading] = useState(false);
+  const [currentStep, setCurrentStep] = useState("registration");
+  const [email, setEmail] = useState("");
+
+  const [registrationData, setRegistrationData] = useState(null);
+  const [otpVerifyLoading, setOtpVerifyLoading] = useState(false);
 
   const handleLogin = (data) => {
     const type = Types?.[data?.data?.user_data?.user_type];
@@ -154,15 +159,19 @@ export default function SignUp() {
   }, []);
 
   const onFinish = async (values) => {
-    setSubmitLoading(true);
-    const response = await MakeApiCall("sign-up", "post", {
-      ...values,
-      user_type: 2,
-    });
+    const data = {
+      first_name: values?.first_name,
+      last_name: values?.last_name,
+      email: values?.email,
+      password: values?.password,
+      email_verify: 1,
+    };
+    const response = await MakeApiCall("signup", "post", data);
 
     if (response?.status === true) {
-      // return;
-      handleLogin(response);
+      navigate("/sign-in");
+      message.success("Registration successful!");
+      // handleLogin(response);
       setSubmitLoading(false);
     } else {
       setSubmitLoading(false);
@@ -170,6 +179,221 @@ export default function SignUp() {
       message.error(response?.message);
     }
   };
+
+  const handleRegistrationNext = async (values) => {
+    setSubmitLoading(true);
+    setRegistrationData(values);
+    const response = await MakeApiCall("send-verification-email", "post", {
+      first_name: values?.first_name,
+      last_name: values?.last_name,
+      email: values?.email,
+    });
+
+    if (response?.status === true) {
+      setSubmitLoading(false);
+      console.log(response, "otp-sent-response");
+      message.success("OTP sent successfully!");
+      setCurrentStep("otp");
+    } else {
+      setSubmitLoading(false);
+      message.destroy();
+      message.error(response?.message);
+    }
+  };
+
+  const handleOtpSubmit = async (values) => {
+    setSubmitLoading(true);
+
+    const verifyOtpResponse = await MakeApiCall("verify-otp", "post", {
+      email: registrationData?.email,
+      otp: values?.otp,
+    });
+
+    if (verifyOtpResponse?.status === true) {
+      console.log(verifyOtpResponse, "otp-verify-response");
+      console.log(registrationData, "registrationData");
+      // If OTP is verified, proceed with signup
+      onFinish(registrationData);
+    } else {
+      message.error(verifyOtpResponse?.message);
+      setSubmitLoading(false);
+    }
+  };
+
+  const renderRegistrationForm = () => (
+    <Form
+      form={form}
+      onFinish={handleRegistrationNext}
+      layout="vertical"
+      style={{ paddingInline: "20px", width: "100%" }}
+    >
+      <Row gutter={16}>
+        <Col span={12}>
+          <Form.Item
+            name="first_name"
+            rules={[{ required: true, message: "Please input your name!" }]}
+          >
+            <Input
+              style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+              size="large"
+              placeholder="First Name"
+            />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="last_name"
+            rules={[{ required: true, message: "Please input your name!" }]}
+          >
+            <Input
+              style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+              size="large"
+              placeholder="Last Name"
+            />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      {/* <Form.Item
+        name="first_name"
+        rules={[{ required: true, message: "Please input your name!" }]}
+      >
+        <Input
+          style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+          size="large"
+          placeholder="First Name"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="last_name"
+        rules={[{ required: true, message: "Please input your name!" }]}
+      >
+        <Input
+          style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+          size="large"
+          placeholder="Last Name"
+        />
+      </Form.Item> */}
+
+      <Form.Item
+        name="email"
+        rules={[
+          { type: "email", message: "Invalid email format!" },
+          { required: true, message: "Please input your email!" },
+        ]}
+      >
+        <Input
+          style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+          size="large"
+          placeholder="Email"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="password"
+        rules={[{ required: true, message: "Please input your password!" }]}
+      >
+        <Input.Password
+          style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+          size="large"
+          placeholder="Password"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="confirm_password"
+        dependencies={["password"]}
+        rules={[
+          { required: true, message: "Please confirm your password!" },
+          ({ getFieldValue }) => ({
+            validator(_, value) {
+              if (!value || getFieldValue("password") === value) {
+                return Promise.resolve();
+              }
+              return Promise.reject(new Error("Passwords don't match!"));
+            },
+          }),
+        ]}
+      >
+        <Input.Password
+          style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+          size="large"
+          placeholder="Confirm Password"
+        />
+      </Form.Item>
+
+      <Form.Item>
+        <Button
+          style={{ borderRadius: 10, fontSize: "14px", height: "50px" }}
+          type="primary"
+          loading={submitLoading}
+          size="large"
+          htmlType="submit"
+          block
+        >
+          Submit
+        </Button>
+      </Form.Item>
+    </Form>
+  );
+
+  const renderOtpForm = () => (
+    <Form
+      form={form}
+      onFinish={handleOtpSubmit}
+      layout="vertical"
+      style={{ paddingInline: "20px", width: "100%" }}
+    >
+      <div style={{ textAlign: "center", marginBottom: "20px" }}>
+        <h1
+          style={{
+            color: "#212529",
+            marginBottom: "8px",
+            fontSize: "24px",
+            fontWeight: 500,
+          }}
+        >
+          Enter Your OTP
+        </h1>
+        <div style={{ color: "#6c757d", fontSize: "14px" }}>
+          We've sent a OTP to {registrationData?.email}
+        </div>
+      </div>
+
+      <Form.Item
+        name="otp"
+        rules={[{ required: true, message: "Please input the OTP!" }]}
+      >
+        <Input
+          style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
+          size="large"
+          placeholder="Enter OTP"
+        />
+      </Form.Item>
+
+      <Form.Item>
+        <Button
+          style={{ borderRadius: 10, fontSize: "14px", height: "50px" }}
+          type="primary"
+          loading={submitLoading}
+          size="large"
+          htmlType="submit"
+          block
+        >
+          Verify OTP
+        </Button>
+      </Form.Item>
+
+      {/* <Button
+        type="link"
+        onClick={() => setCurrentStep("registration")}
+        style={{ width: "100%", marginTop: "10px" }}
+      >
+        Back to Registration
+      </Button> */}
+    </Form>
+  );
 
   return (
     <Wrapper>
@@ -220,176 +444,60 @@ export default function SignUp() {
                   style={{ width: "100px" }}
                 />
               </div>
-              <Form
-                form={form}
-                name="register"
-                onFinish={onFinish}
-                scrollToFirstError
-                layout="vertical"
-                style={{ padding: "20px", width: "100%" }}
-              >
-                <div style={{ padding: "16px" }}>
-                  <div style={{ textAlign: "center", marginBottom: "20px" }}>
-                    <h1
-                      style={{
-                        color: "#212529",
-                        marginBottom: "8px",
-                        fontSize: "24px",
-                        fontWeight: 500,
-                      }}
-                    >
-                      Sign Up for an Account
-                    </h1>
-                    <div
-                      style={{
-                        color: "#6c757d",
-                        fontWeight: 500,
-                        fontSize: "16px",
-                      }}
-                    >
-                      Create a new account
+
+              <div style={{ padding: "16px" }}>
+                {currentStep === "registration" && (
+                  <>
+                    <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                      <h1
+                        style={{
+                          color: "#212529",
+                          marginBottom: "8px",
+                          fontSize: "24px",
+                          fontWeight: 500,
+                        }}
+                      >
+                        Sign Up for an Account
+                      </h1>
+                      <div
+                        style={{
+                          color: "#6c757d",
+                          fontWeight: 500,
+                          fontSize: "16px",
+                        }}
+                      >
+                        Create a new account
+                      </div>
                     </div>
-                  </div>
-
-                  <Form.Item
-                    name="name"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Please input your name!",
-                      },
-                    ]}
+                    {renderRegistrationForm()}
+                  </>
+                )}
+                {currentStep === "otp" && renderOtpForm()}
+              </div>
+              <Flex justify="center" style={{ paddingBottom: "8px" }}>
+                <Flex style={{ margin: "0" }}>
+                  <span
+                    style={{
+                      color: "#6c757d",
+                      fontWeight: "500",
+                      fontSize: "16px",
+                      marginRight: "4px",
+                    }}
                   >
-                    <Input
-                      style={{
-                        borderRadius: 10,
-                        fontSize: "14px",
-                        height: "60px",
-                      }}
-                      size="large"
-                      placeholder="Name"
-                    />
-                  </Form.Item>
-                  <Form.Item
-                    name="email"
-                    rules={[
-                      {
-                        type: "email",
-                        message: "The input is not valid E-mail!",
-                      },
-                      {
-                        required: true,
-                        message: "Please input your E-mail!",
-                      },
-                    ]}
+                    Already a Member?
+                  </span>
+                  <Link
+                    to="/sign-in"
+                    style={{
+                      color: "#212529",
+                      fontWeight: "500",
+                      fontSize: "16px",
+                    }}
                   >
-                    <Input
-                      style={{
-                        borderRadius: 10,
-                        fontSize: "14px",
-                        height: "60px",
-                      }}
-                      size="large"
-                      placeholder="Email"
-                    />
-                  </Form.Item>
-                  <Form.Item
-                    name="password"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Please input your password!",
-                      },
-                    ]}
-                  >
-                    <Input.Password
-                      style={{
-                        borderRadius: 10,
-                        fontSize: "14px",
-                        height: "60px",
-                      }}
-                      size="large"
-                      placeholder="Password"
-                    />
-                  </Form.Item>
-
-                  <Form.Item
-                    name="confirm_password"
-                    dependencies={["password"]}
-                    rules={[
-                      {
-                        required: true,
-                        message: "Please confirm your password!",
-                      },
-                      ({ getFieldValue }) => ({
-                        validator(_, value) {
-                          if (!value || getFieldValue("password") === value) {
-                            return Promise.resolve();
-                          }
-                          return Promise.reject(
-                            new Error("The two passwords do not match!")
-                          );
-                        },
-                      }),
-                    ]}
-                  >
-                    <Input.Password
-                      style={{
-                        borderRadius: 10,
-                        fontSize: "14px",
-                        height: "60px",
-                      }}
-                      size="large"
-                      placeholder="Confirm Password"
-                    />
-                  </Form.Item>
-
-                  <Form.Item>
-                    <Button
-                      style={{
-                        marginTop: "10px",
-                        backgroundColor: secondaryColor,
-                        color: "#FFF",
-                        border: "none",
-                        height: "50px",
-                      }}
-                      loading={submitLoading}
-                      size="large"
-                      htmlType="submit"
-                      block
-                    >
-                      Register
-                    </Button>
-                  </Form.Item>
-                </div>
-                <Flex
-                  justify="center"
-                  style={{ paddingTop: "8px", marginTop: "16px" }}
-                >
-                  <Flex style={{ margin: "0" }}>
-                    <span
-                      style={{
-                        color: "#6c757d",
-                        fontWeight: "500",
-                        fontSize: "16px",
-                        marginRight: "4px",
-                      }}
-                    >
-                      Already a Member?
-                    </span>
-                    <Link
-                      to="/sign-in"
-                      style={{
-                        color: "#212529",
-                        fontWeight: "500",
-                        fontSize: "16px",
-                      }}
-                    >
-                      Sign In
-                    </Link>
-                  </Flex>
+                    Sign In
+                  </Link>
                 </Flex>
-              </Form>
+              </Flex>
             </div>
           </div>
         </div>

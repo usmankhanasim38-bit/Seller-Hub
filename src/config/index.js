@@ -88,7 +88,6 @@ export const PaginationConfig = ({
   totalPage,
   onChange = () => {},
 }) => {
-  console.log(totalPage, " totalPage");
   return {
     pageSize: pageSize,
     current: currentPage,
@@ -103,6 +102,18 @@ export const PaginationConfig = ({
         total || 0
       )} items`,
   };
+};
+
+export const urlDecode = (url) => {
+  let newObj = {};
+  url?.search
+    ?.split("?")[1]
+    ?.split("&")
+    ?.forEach((e) => {
+      const obj = e?.split("=");
+      newObj = { ...newObj, [obj[0]]: obj[1] };
+    });
+  return newObj || {};
 };
 
 export const rangePresets = [
