@@ -14,6 +14,7 @@ import {
 import { ShoppingOutlined, UserOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import LoadingSkeleton from "./loading-cards";
+import { capitalizeFirstLetter } from "../../../../../config";
 
 const { Text, Title } = Typography;
 
@@ -105,7 +106,7 @@ const StyledTag = styled(Tag)`
 `;
 
 const ScrollableContent = styled.div`
-  max-height: 475px;
+  height: 475px;
   overflow-y: auto;
   padding: 16px;
   margin-bottom: 16px;
@@ -162,66 +163,75 @@ const ShipmentCard = ({
             <Title level={5} className="title-text">
               {config.title}
             </Title>
-            <StatusBadge count={totalCount || 0} $color={config.color} />
+            <StatusBadge
+              count={totalCount || 0}
+              $color={config.color}
+              overflowCount={99999}
+              showZero
+            />
           </CardTitle>
         }
       >
-        {loading ? (
-          <LoadingSkeleton />
-        ) : data?.shipments?.length === 0 ? (
-          <Empty description="No shipments found" />
-        ) : (
-          <ScrollableContent onScroll={onScroll}>
-            <List
-              dataSource={data?.shipments || []}
-              renderItem={(item) => (
-                <OrderItem onClick={() => onShipmentClick(item.shipment_id)}>
-                  <OrderContent>
-                    <Flex
-                      className="mb-2"
-                      justify="space-between"
-                      align="start"
-                    >
-                      <Flex vertical="true">
-                        <Text strong style={{ fontSize: "16px" }} underline>
-                          {item.shipment_id}
-                        </Text>
-                        <InfoRow>
-                          <Text type="secondary" style={{ fontSize: "12px" }}>
-                            {new Date(item.event_date).toLocaleDateString()}
+        <ScrollableContent onScroll={onScroll}>
+          {loading ? (
+            <LoadingSkeleton />
+          ) : data?.shipments?.length === 0 ? (
+            <Empty description="No shipments found" />
+          ) : (
+            <>
+              <List
+                dataSource={data?.shipments || []}
+                renderItem={(item) => (
+                  <OrderItem onClick={() => onShipmentClick(item.shipment_id)}>
+                    <OrderContent>
+                      <Flex
+                        className="mb-2"
+                        justify="space-between"
+                        align="start"
+                      >
+                        <Flex vertical="true">
+                          <Text strong style={{ fontSize: "16px" }} underline>
+                            {item.shipment_id}
                           </Text>
-                        </InfoRow>
+                          <InfoRow>
+                            <Text type="secondary" style={{ fontSize: "12px" }}>
+                              {new Date(item.event_date).toLocaleDateString()}
+                            </Text>
+                          </InfoRow>
+                        </Flex>
+
+                        <StyledTag icon={config.icon} $color={config.color}>
+                          <span style={{ textTransform: "capitalize" }}>
+                            {capitalizeFirstLetter(item?.shipment_status)}
+                          </span>
+                        </StyledTag>
                       </Flex>
 
-                      <StyledTag icon={config.icon} $color={config.color}>
-                        {config.title}
-                      </StyledTag>
-                    </Flex>
-
-                    <Flex vertical="true">
-                      <InfoRow>
-                        <ShoppingOutlined />
-                        <Text>{item.total_items} units</Text>
-                      </InfoRow>
-                      <InfoRow>
-                        <UserOutlined />
-                        <Text>{item.name}</Text>
-                      </InfoRow>
-                    </Flex>
-                  </OrderContent>
-                </OrderItem>
+                      <Flex vertical="true">
+                        <InfoRow>
+                          <ShoppingOutlined />
+                          <Text>{item.total_items} units</Text>
+                        </InfoRow>
+                        <InfoRow>
+                          <UserOutlined />
+                          <Text>{item.name}</Text>
+                        </InfoRow>
+                      </Flex>
+                    </OrderContent>
+                  </OrderItem>
+                )}
+              />
+              {loadingMore && (
+                <SpinnerContainer>
+                  <Spin />
+                </SpinnerContainer>
               )}
-            />
-            {loadingMore && (
-              <SpinnerContainer>
-                <Spin />
-              </SpinnerContainer>
-            )}
-            {hasReachedEnd && !loadingMore && (
-              <EndMessage>You've reached the end of the list</EndMessage>
-            )}
-          </ScrollableContent>
-        )}
+              {hasReachedEnd && !loadingMore && (
+                <EndMessage>You've reached the end of the list</EndMessage>
+              )}
+            </>
+          )}
+        </ScrollableContent>
       </StyledCard>
     </Col>
   );

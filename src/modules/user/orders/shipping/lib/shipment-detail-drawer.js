@@ -29,6 +29,7 @@ import {
 import { MakeApiCall } from "../../../../../apis";
 import { ConvertParams } from "../../../../../config";
 import Table1 from "../../../../../components/tables/table1";
+import { render } from "@testing-library/react";
 
 const { Text, Title } = Typography;
 
@@ -38,7 +39,6 @@ const ShipmentDetailDrawer = ({ open, onClose, userData, shipmentId }) => {
 
   useEffect(() => {
     if (open && shipmentId) {
-      console.log(open, shipmentId, "shipmentId Drawer");
       fetchShipmentDetails(shipmentId);
     }
   }, [open, shipmentId]);
@@ -76,11 +76,11 @@ const ShipmentDetailDrawer = ({ open, onClose, userData, shipmentId }) => {
   if (!shipmentData) return null;
 
   const columns = [
-    {
-      title: "ID",
-      dataIndex: "id",
-      key: "id",
-    },
+    // {
+    //   title: "ID",
+    //   dataIndex: "id",
+    //   key: "id",
+    // },
     {
       title: "Shipment ID",
       dataIndex: "shipment_id",

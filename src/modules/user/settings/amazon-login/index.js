@@ -17,6 +17,8 @@ import { MakeApiCall } from "../../../../apis";
 import AmazonLoginModal from "./lib/amazon-login";
 import Table1 from "../../../../components/tables/table1";
 import { ConvertParams, PaginationConfig, urlDecode } from "../../../../config";
+import dayjs from "dayjs";
+import { render } from "@testing-library/react";
 
 const transformMarketplaceData = (data) => {
   return data.map((region) => ({
@@ -46,10 +48,9 @@ const AmazonLogin = ({ userData }) => {
 
   useEffect(() => {
     getMarketplaceRegionList();
-    getUserCredentials();
     getUserCredentials({
-      page: page,
-      "per-page": perPage,
+      page: 1,
+      per_page: perPage,
       credential_type: "SP-API",
     });
   }, []);
@@ -73,6 +74,7 @@ const AmazonLogin = ({ userData }) => {
     }
     setMarketplaceRegionListLoading(false);
   };
+
   useEffect(() => {
     if (location.pathname.includes("/callback-sp")) {
       if (location?.search) {
@@ -90,7 +92,7 @@ const AmazonLogin = ({ userData }) => {
         };
         message.destroy();
         message.loading("Loading...");
-        // GenerateRefreshToken(dataView);
+        GenerateRefreshToken(dataView);
       }
     }
   }, [location]);
@@ -105,6 +107,11 @@ const AmazonLogin = ({ userData }) => {
       userData?.token
     );
     if (response?.status) {
+      getUserCredentials({
+        page: 1,
+        per_page: perPage,
+        credential_type: "SP-API",
+      });
       message.success(response?.message);
     } else {
       message.error(response?.message);
@@ -128,71 +135,59 @@ const AmazonLogin = ({ userData }) => {
       message.error(response?.message);
     }
     setUserCredLoading(false);
+    message.destroy();
   };
-  // Sample data for the table
-  const data = [
-    {
-      key: "1",
-      index: 1,
-      seller_name: "Amazon Store US",
-      profile_id: "PRF001",
-      credential_type: "OAuth 2.0",
-      client_id: "CLT123",
-      country_code: "US",
-      currency_code: "USD",
-      time_zone: "UTC-5",
-    },
-    // Add more sample data as needed
-  ];
 
   const columns = [
     {
       title: "#",
       dataIndex: "index",
       key: "index",
-      width: 75,
+      render: (_, __, i) => {
+        return <span>{(page - 1) * perPage + 1 + i}</span>;
+      },
     },
     {
       title: "Seller Account Name",
       dataIndex: "seller_name",
       key: "seller_name",
-      width: 175,
-    },
-    {
-      title: "Profile ID",
-      dataIndex: "profile_id",
-      key: "profile_id",
-      width: 100,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "Credential Type",
       dataIndex: "credential_type",
       key: "credential_type",
-      width: 150,
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Client ID",
-      dataIndex: "client_id",
-      key: "client_id",
-      width: 100,
+      title: "Marketplace",
+      dataIndex: "marketplace",
+      key: "marketplace",
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Country Code",
-      dataIndex: "country_code",
-      key: "country_code",
-      width: 125,
+      title: "Marketplace ID",
+      dataIndex: "marketplace_id",
+      key: "marketplace_id",
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Currency Code",
-      dataIndex: "currency_code",
-      key: "currency_code",
-      width: 125,
+      title: "Region",
+      dataIndex: "region",
+      key: "region",
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Time Zone",
-      dataIndex: "time_zone",
-      key: "time_zone",
-      width: 100,
+      title: "Created At",
+      dataIndex: "created_at",
+      key: "created_at",
+      render: (text) => dayjs.unix(text).format("YYYY-MM-DD"),
+    },
+    {
+      title: "Updated At",
+      dataIndex: "updated_at",
+      key: "updated_at",
+      render: (text) => dayjs.unix(text).format("YYYY-MM-DD"),
     },
   ];
 
@@ -219,7 +214,7 @@ const AmazonLogin = ({ userData }) => {
             <Table1
               columns={columns}
               dataSource={userCredData}
-              scroll={{ x: 1000 }}
+              scroll={{ x: "max-content" }}
               pagination={PaginationConfig({
                 perPage,
                 page,

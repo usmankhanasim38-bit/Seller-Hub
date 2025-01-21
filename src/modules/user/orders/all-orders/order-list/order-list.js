@@ -308,21 +308,6 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       bordered={false}
       extra={
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <DatePicker.RangePicker
-            style={{ width: "300px" }}
-            presets={rangePresets}
-            value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
-            onChange={(date, dateString) => {
-              setFilterData((prev) => ({
-                ...prev,
-                start_date: date
-                  ? dateString[0]
-                  : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
-                end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
-              }));
-            }}
-          />
-
           <Select
             value={filterData?.order_status}
             allowClear
@@ -337,6 +322,21 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             ]}
             onChange={(e) => setFilterData({ ...filterData, order_status: e })}
           ></Select>
+
+          <DatePicker.RangePicker
+            style={{ width: "300px" }}
+            presets={rangePresets}
+            value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
+            onChange={(date, dateString) => {
+              setFilterData((prev) => ({
+                ...prev,
+                start_date: date
+                  ? dateString[0]
+                  : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+                end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+              }));
+            }}
+          />
         </div>
       }
     >

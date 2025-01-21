@@ -13,7 +13,7 @@ const AmazonLoginModal = ({
   const ClientId =
     "amzn1.application-oa2-client.b1749d48eb7e499ba72cbd24646e5a58";
 
-  const app_id = "";
+  const app_id = "amzn1.sp.solution.595ae910-48c6-47e5-ba07-c07e0b14584f";
 
   const handleFormSubmit = () => {
     form
@@ -22,13 +22,13 @@ const AmazonLoginModal = ({
         console.log("Form values:", values);
 
         // Construct the URL dynamically based on the form values
-        // const url = `https://sellercentral.amazon.com/apps/authorize/consent?application_id=${app_id}&state=${userEmail}!!${values?.seller_name.replace(
-        //   /\s/g,
-        //   ""
-        // )}!!${values?.marketplace_id}&version=beta`;
+        const url = `https://sellercentral.amazon.com/apps/authorize/consent?application_id=${app_id}&state=${userEmail}!!${values?.seller_name.replace(
+          /\s/g,
+          ""
+        )}!!${values?.marketplace_id}&version=beta`;
 
-        // // Open the URL in a new tab
-        // window.open(url, "_blank");
+        // Open the URL in a new tab
+        window.open(url, "_blank");
 
         form.resetFields();
         onClose();

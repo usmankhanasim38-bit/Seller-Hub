@@ -17,6 +17,7 @@ import {
   message,
   Spin,
   DatePicker,
+  Input,
 } from "antd";
 import {
   ClockCircleOutlined,
@@ -25,20 +26,8 @@ import {
   SyncOutlined,
   CheckCircleOutlined,
   ShoppingOutlined,
-  NumberOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  EnvironmentOutlined,
-  CloseOutlined,
-  BoxPlotOutlined,
-  TruckOutlined,
-  BarcodeOutlined,
-  TagOutlined,
-  ClockCircleFilled,
-  ExclamationCircleOutlined,
-  InfoCircleOutlined,
-  FileOutlined,
   CloseCircleOutlined,
+  SearchOutlined,
 } from "@ant-design/icons";
 import TabPane from "antd/es/tabs/TabPane";
 import dayjs from "dayjs";
@@ -564,6 +553,19 @@ const Shipping = ({ userData }) => {
     delivered: false,
   });
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debounceSearchTerm, setDebounceSearchTerm] = useState(searchTerm);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebounceSearchTerm(searchTerm);
+    }, 700);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchTerm]);
+
   useEffect(() => {
     getActiveShipmentList({
       page: activeStatusPage,
@@ -573,8 +575,9 @@ const Shipping = ({ userData }) => {
       marketplace_id: filterData?.marketplace_id,
       seller_type: filterData?.seller_type,
       shipment_type: "active",
+      search_key: debounceSearchTerm,
     });
-  }, [filterData, activeStatusPerPage]);
+  }, [filterData, activeStatusPerPage, debounceSearchTerm]);
 
   useEffect(() => {
     getReceivedShipmentList({
@@ -585,8 +588,9 @@ const Shipping = ({ userData }) => {
       marketplace_id: filterData?.marketplace_id,
       seller_type: filterData?.seller_type,
       shipment_type: "received",
+      search_key: debounceSearchTerm,
     });
-  }, [filterData, receivedStatusPerPage]);
+  }, [filterData, receivedStatusPerPage, debounceSearchTerm]);
 
   useEffect(() => {
     getDeliverdShipmentList({
@@ -597,8 +601,9 @@ const Shipping = ({ userData }) => {
       marketplace_id: filterData?.marketplace_id,
       seller_type: filterData?.seller_type,
       shipment_type: "delivered",
+      search_key: debounceSearchTerm,
     });
-  }, [filterData, deliverdStatusPerPage]);
+  }, [filterData, deliverdStatusPerPage, debounceSearchTerm]);
 
   const getActiveShipmentList = async (data) => {
     if (!activeShipmentData?.length > 0) {
@@ -681,8 +686,6 @@ const Shipping = ({ userData }) => {
     const { scrollTop, scrollHeight, clientHeight } = e.target;
     const bottom = Math.abs(scrollHeight - (scrollTop + clientHeight)) < 1.5;
 
-    console.log(activeShipmentData, "activeShipmentData");
-
     const canLoadMore = (status) => {
       switch (status) {
         case "active":
@@ -740,62 +743,79 @@ const Shipping = ({ userData }) => {
 
   return (
     <>
-      <Row gutter={[24, 24]}>
-        <Col span={24}>
-          <Flex justify="flex-start" align="center">
-            <DatePicker.RangePicker
-              style={{ width: "300px" }}
-              presets={rangePresets}
-              value={[
-                dayjs(filterData?.start_date),
-                dayjs(filterData?.end_date),
-              ]}
-              onChange={(date, dateString) => {
-                setFilterData((prev) => ({
-                  ...prev,
-                  start_date: date
-                    ? dateString[0]
-                    : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
-                  end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
-                }));
-                setActiveStatusPerPage(10);
-                setReceivedStatusPerPage(10);
-                setDeliverdStatusPerPage(10);
-              }}
-            />
-          </Flex>
-        </Col>
+      <Card
+        style={{ width: "100%" }}
+        title="Shipment List"
+        extra={
+          <>
+            <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+              <Input
+                placeholder="Search..."
+                prefix={<SearchOutlined />}
+                style={{ width: 250 }}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                }}
+              />
 
-        <ShipmentCard
-          status="received"
-          data={receivedShipmentData}
-          loadingMore={loadingMoreStates.received}
-          loading={receivedShipmentLoading}
-          onShipmentClick={handleShipmentIdClick}
-          onScroll={handleScroll("received")}
-          totalCount={receivedStatusTotalCount}
-        />
+              <DatePicker.RangePicker
+                style={{ width: "300px" }}
+                presets={rangePresets}
+                value={[
+                  dayjs(filterData?.start_date),
+                  dayjs(filterData?.end_date),
+                ]}
+                onChange={(date, dateString) => {
+                  setFilterData((prev) => ({
+                    ...prev,
+                    start_date: date
+                      ? dateString[0]
+                      : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+                    end_date: date
+                      ? dateString[1]
+                      : dayjs().format("YYYY-MM-DD"),
+                  }));
+                  setActiveStatusPerPage(10);
+                  setReceivedStatusPerPage(10);
+                  setDeliverdStatusPerPage(10);
+                }}
+              />
+            </div>
+          </>
+        }
+      >
+        <Row gutter={[24, 24]}>
+          <ShipmentCard
+            status="received"
+            data={receivedShipmentData}
+            loadingMore={loadingMoreStates.received}
+            loading={receivedShipmentLoading}
+            onShipmentClick={handleShipmentIdClick}
+            onScroll={handleScroll("received")}
+            totalCount={receivedStatusTotalCount}
+          />
 
-        <ShipmentCard
-          status="active"
-          data={activeShipmentData}
-          loadingMore={loadingMoreStates.active}
-          loading={activeShipmentLoading}
-          onShipmentClick={handleShipmentIdClick}
-          onScroll={handleScroll("active")}
-          totalCount={activeStatusTotalCount}
-        />
+          <ShipmentCard
+            status="active"
+            data={activeShipmentData}
+            loadingMore={loadingMoreStates.active}
+            loading={activeShipmentLoading}
+            onShipmentClick={handleShipmentIdClick}
+            onScroll={handleScroll("active")}
+            totalCount={activeStatusTotalCount}
+          />
 
-        <ShipmentCard
-          status="delivered"
-          data={deliverdShipmentData}
-          loadingMore={loadingMoreStates.delivered}
-          loading={deliverdShipmentLoading}
-          onShipmentClick={handleShipmentIdClick}
-          onScroll={handleScroll("delivered")}
-          totalCount={deliverdStatusTotalCount}
-        />
-      </Row>
+          <ShipmentCard
+            status="delivered"
+            data={deliverdShipmentData}
+            loadingMore={loadingMoreStates.delivered}
+            loading={deliverdShipmentLoading}
+            onShipmentClick={handleShipmentIdClick}
+            onScroll={handleScroll("delivered")}
+            totalCount={deliverdStatusTotalCount}
+          />
+        </Row>
+      </Card>
 
       <ShipmentDetailDrawer
         open={drawerOpen}

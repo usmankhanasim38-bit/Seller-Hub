@@ -26,7 +26,6 @@ export default function Sidebar({
   useEffect(() => {
     const currentPath = location?.pathname?.replace("/", "");
 
-    console.log(currentPath, "currentPath");
     if (currentPath === "callback-sp") {
       setCurrent("settings");
     } else {
