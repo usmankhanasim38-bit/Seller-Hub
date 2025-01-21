@@ -49,14 +49,14 @@ const ScrollableContent = styled.div`
 
 const LoadingSkeleton = () => {
   // Create array of 3 items for skeleton cards
-  const skeletonCards = Array(3).fill(null);
+  const skeletonCards = Array(1).fill(null);
   // Create array of 4 items for skeleton list items in each card
   const skeletonItems = Array(3).fill(null);
 
   return (
     <>
       {skeletonCards.map((_, index) => (
-        <Col xs={24} md={24} lg={8} key={`skeleton-card-${index}`}>
+        <Col xs={24} md={24} lg={24} key={`skeleton-card-${index}`}>
           <SkeletonCard>
             <SkeletonCardTitle>
               <Skeleton.Avatar size="small" active />

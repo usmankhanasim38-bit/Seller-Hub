@@ -16,6 +16,7 @@ import {
   Tabs,
   message,
   Spin,
+  DatePicker,
 } from "antd";
 import {
   ClockCircleOutlined,
@@ -42,9 +43,10 @@ import {
 import TabPane from "antd/es/tabs/TabPane";
 import dayjs from "dayjs";
 import { MakeApiCall } from "../../../../apis";
-import { ConvertParams } from "../../../../config";
+import { ConvertParams, rangePresets } from "../../../../config";
 import LoadingSkeleton from "./lib/loading-cards";
 import ShipmentDetailDrawer from "./lib/shipment-detail-drawer";
+import ShipmentCard from "./lib/shipment-card";
 
 const { Text, Title } = Typography;
 
@@ -538,21 +540,71 @@ const Shipping = ({ userData }) => {
   const [receivedStatusPage, setReceivedStatusPage] = useState(0);
   const [deliverdStatusPage, setDeliverdStatusPage] = useState(0);
 
+  const [activeStatusPerPage, setActiveStatusPerPage] = useState(10);
+  const [receivedStatusPerPage, setReceivedStatusPerPage] = useState(10);
+  const [deliverdStatusPerPage, setDeliverdStatusPerPage] = useState(10);
+
+  const [activeStatusTotalCount, setActiveStatusTotalCount] = useState(0);
+  const [receivedStatusTotalCount, setReceivedStatusTotalCount] = useState(0);
+  const [deliverdStatusTotalCount, setDeliverdStatusTotalCount] = useState(0);
+
+  const [activeShipmentLoading, setActiveShipmentLoading] = useState(false);
+  const [activeShipmentData, setActiveShipmentData] = useState([]);
+
+  const [receivedShipmentLoading, setReceivedShipmentLoading] = useState(false);
+  const [receivedShipmentData, setReceivedShipmentData] = useState([]);
+
+  const [deliverdShipmentLoading, setDeliverdShipmentLoading] = useState(false);
+  const [deliverdShipmentData, setDeliverdShipmentData] = useState([]);
+
+  // Loading more states for pagination
+  const [loadingMoreStates, setLoadingMoreStates] = useState({
+    received: false,
+    active: false,
+    delivered: false,
+  });
+
   useEffect(() => {
-    shipmentSummeryList({
-      received_page: receivedStatusPage,
-      active_page: activeStatusPage,
-      delivered_page: deliverdStatusPage,
-      perPage: perPage,
+    getActiveShipmentList({
+      page: activeStatusPage,
+      per_page: activeStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
       marketplace_id: filterData?.marketplace_id,
       seller_type: filterData?.seller_type,
+      shipment_type: "active",
     });
-  }, [filterData]);
+  }, [filterData, activeStatusPerPage]);
 
-  const shipmentSummeryList = async (data) => {
-    setLoading(true);
+  useEffect(() => {
+    getReceivedShipmentList({
+      page: receivedStatusPage,
+      per_page: receivedStatusPerPage,
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      marketplace_id: filterData?.marketplace_id,
+      seller_type: filterData?.seller_type,
+      shipment_type: "received",
+    });
+  }, [filterData, receivedStatusPerPage]);
+
+  useEffect(() => {
+    getDeliverdShipmentList({
+      page: deliverdStatusPage,
+      per_page: deliverdStatusPerPage,
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      marketplace_id: filterData?.marketplace_id,
+      seller_type: filterData?.seller_type,
+      shipment_type: "delivered",
+    });
+  }, [filterData, deliverdStatusPerPage]);
+
+  const getActiveShipmentList = async (data) => {
+    if (!activeShipmentData?.length > 0) {
+      setActiveShipmentLoading(true);
+    }
+
     const response = await MakeApiCall(
       `get-shipments-summary${ConvertParams(data)}`,
       "get",
@@ -561,33 +613,124 @@ const Shipping = ({ userData }) => {
       {},
       userData?.token
     );
-
     if (response?.status === true) {
-      console.log(response, "response");
-
-      const formattedData = formatAPIData(response?.data);
-      setData(formattedData);
-      // setTotalPage(response?.data?.pagination?.totalCount);
-
-      // const transformedData = transformOrdersData(response?.data?.records);
-
-      console.log(formattedData, "formattedData");
-
-      // setData(response?.data?.records || []);
+      setActiveShipmentData(response?.data?.[0] || []);
+      setActiveStatusTotalCount(
+        response?.data?.[0]?.pagination?.totalCount || 0
+      );
     } else {
-      setData([]);
+      setActiveShipmentData([]);
       message.warning(response?.message);
     }
-    setLoading(false);
+    setActiveShipmentLoading(false);
+    setLoadingMoreStates((prev) => ({ ...prev, active: false }));
   };
 
-  const handleScroll = useCallback((e, status) => {
-    const { scrollTop, clientHeight, scrollHeight } = e.target;
-    // Check if we've scrolled to the bottom (with a small threshold)
-    if (scrollHeight - scrollTop <= clientHeight + 50) {
-      console.log("reached bottom");
+  const getDeliverdShipmentList = async (data) => {
+    if (deliverdStatusPerPage <= 10) {
+      setDeliverdShipmentLoading(true);
     }
-  }, []);
+
+    const response = await MakeApiCall(
+      `get-shipments-summary${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status === true) {
+      setDeliverdShipmentData(response?.data?.[0] || []);
+      setDeliverdStatusTotalCount(
+        response?.data?.[0]?.pagination?.totalCount || 0
+      );
+    } else {
+      setDeliverdShipmentData([]);
+      message.warning(response?.message);
+    }
+    setDeliverdShipmentLoading(false);
+    setLoadingMoreStates((prev) => ({ ...prev, delivered: false }));
+  };
+
+  const getReceivedShipmentList = async (data) => {
+    if (!receivedShipmentData?.length > 0) {
+      setReceivedShipmentLoading(true);
+    }
+    const response = await MakeApiCall(
+      `get-shipments-summary${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status === true) {
+      setReceivedShipmentData(response?.data?.[0] || []);
+      setReceivedStatusTotalCount(
+        response?.data?.[0]?.pagination?.totalCount || 0
+      );
+    } else {
+      setReceivedShipmentData([]);
+      message.warning(response?.message);
+    }
+    setReceivedShipmentLoading(false);
+    setLoadingMoreStates((prev) => ({ ...prev, received: false }));
+  };
+
+  const handleScroll = (status) => (e) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.target;
+    const bottom = Math.abs(scrollHeight - (scrollTop + clientHeight)) < 1.5;
+
+    console.log(activeShipmentData, "activeShipmentData");
+
+    const canLoadMore = (status) => {
+      switch (status) {
+        case "active":
+          return activeShipmentData?.shipments?.length < activeStatusTotalCount;
+        case "received":
+          return (
+            receivedShipmentData?.shipments?.length < receivedStatusTotalCount
+          );
+        case "delivered":
+          return (
+            deliverdShipmentData?.shipments?.length < deliverdStatusTotalCount
+          );
+        default:
+          return false;
+      }
+    };
+
+    // Check if we've scrolled to the bottom and can load more
+    if (bottom && !loadingMoreStates[status] && canLoadMore(status)) {
+      // Set loading more state for this status
+      setLoadingMoreStates((prev) => ({ ...prev, [status]: true }));
+
+      switch (status) {
+        case "active":
+          setActiveStatusPage((prev) => prev);
+          setActiveStatusPerPage((prev) => prev + 10);
+          break;
+        case "received":
+          setReceivedStatusPage((prev) => prev);
+          setReceivedStatusPerPage((prev) => prev + 10);
+          break;
+        case "delivered":
+          setDeliverdStatusPage((prev) => prev);
+          setDeliverdStatusPerPage((prev) => prev + 10);
+          break;
+        default:
+          break;
+      }
+    }
+  };
+
+  // const handleScroll = useCallback((e, status) => {
+  //   const { scrollTop, clientHeight, scrollHeight } = e.target;
+  //   // Check if we've scrolled to the bottom (with a small threshold)
+  //   if (scrollHeight - scrollTop <= clientHeight + 50) {
+  //     console.log("reached bottom");
+  //   }
+  // }, []);
 
   const handleShipmentIdClick = (shipmentId) => {
     console.log(shipmentId, "shipmentId");
@@ -598,95 +741,68 @@ const Shipping = ({ userData }) => {
   return (
     <>
       <Row gutter={[24, 24]}>
-        {loading ? (
-          <LoadingSkeleton />
-        ) : (
-          <>
-            {data &&
-              data.map((section) => (
-                <Col xs={24} md={24} lg={8} key={section.title}>
-                  <StyledCard
-                    title={
-                      <CardTitle $color={section.color}>
-                        <span className="title-icon">{section.icon}</span>
-                        <Title level={5} className="title-text">
-                          {section.title}
-                        </Title>
-                        <StatusBadge
-                          count={section.orders.length}
-                          $color={section.color}
-                        />
-                      </CardTitle>
-                    }
-                  >
-                    <ScrollableContent onScroll={(e) => handleScroll(e)}>
-                      <List
-                        dataSource={section.orders}
-                        renderItem={(item) => (
-                          <OrderItem
-                            onClick={() => handleShipmentIdClick(item.id)}
-                          >
-                            <OrderContent>
-                              <Flex
-                                className="mb-2"
-                                justify="space-between"
-                                align="start"
-                              >
-                                <Flex vertical="true">
-                                  <Text
-                                    strong
-                                    style={{ fontSize: "16px" }}
-                                    underline
-                                  >
-                                    {item.id}
-                                  </Text>
-                                  <InfoRow>
-                                    {/* <ClockCircleOutlined /> */}
-                                    <Text
-                                      type="secondary"
-                                      style={{ fontSize: "12px" }}
-                                    >
-                                      {item.date}
-                                    </Text>
-                                  </InfoRow>
-                                </Flex>
-
-                                <StyledTag
-                                  icon={section.icon}
-                                  $color={section.color}
-                                >
-                                  {section.title}
-                                </StyledTag>
-                              </Flex>
-
-                              <Flex vertical="true">
-                                <InfoRow>
-                                  <ShoppingOutlined />
-                                  <Text>{item.quantity} units</Text>
-                                </InfoRow>
-                                <InfoRow>
-                                  <UserOutlined />
-                                  <Text>{item.client}</Text>
-                                </InfoRow>
-                              </Flex>
-                            </OrderContent>
-                          </OrderItem>
-                        )}
-                      />
-                    </ScrollableContent>
-                  </StyledCard>
-                </Col>
-              ))}
-
-            <ShipmentDetailDrawer
-              open={drawerOpen}
-              onClose={() => setDrawerOpen(false)}
-              shipmentId={selectedShipmentId}
-              userData={userData}
+        <Col span={24}>
+          <Flex justify="flex-start" align="center">
+            <DatePicker.RangePicker
+              style={{ width: "300px" }}
+              presets={rangePresets}
+              value={[
+                dayjs(filterData?.start_date),
+                dayjs(filterData?.end_date),
+              ]}
+              onChange={(date, dateString) => {
+                setFilterData((prev) => ({
+                  ...prev,
+                  start_date: date
+                    ? dateString[0]
+                    : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+                  end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+                }));
+                setActiveStatusPerPage(10);
+                setReceivedStatusPerPage(10);
+                setDeliverdStatusPerPage(10);
+              }}
             />
-          </>
-        )}
+          </Flex>
+        </Col>
+
+        <ShipmentCard
+          status="received"
+          data={receivedShipmentData}
+          loadingMore={loadingMoreStates.received}
+          loading={receivedShipmentLoading}
+          onShipmentClick={handleShipmentIdClick}
+          onScroll={handleScroll("received")}
+          totalCount={receivedStatusTotalCount}
+        />
+
+        <ShipmentCard
+          status="active"
+          data={activeShipmentData}
+          loadingMore={loadingMoreStates.active}
+          loading={activeShipmentLoading}
+          onShipmentClick={handleShipmentIdClick}
+          onScroll={handleScroll("active")}
+          totalCount={activeStatusTotalCount}
+        />
+
+        <ShipmentCard
+          status="delivered"
+          data={deliverdShipmentData}
+          loadingMore={loadingMoreStates.delivered}
+          loading={deliverdShipmentLoading}
+          onShipmentClick={handleShipmentIdClick}
+          onScroll={handleScroll("delivered")}
+          totalCount={deliverdStatusTotalCount}
+        />
       </Row>
+
+      <ShipmentDetailDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        shipmentId={selectedShipmentId}
+        userData={userData}
+      />
     </>
   );
 };

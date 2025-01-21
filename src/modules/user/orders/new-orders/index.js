@@ -161,12 +161,13 @@ const NewOrders = ({ userData }) => {
             presets={rangePresets}
             value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
             onChange={(date, dateString) => {
-              setFilterData({
+              setFilterData((prev) => ({
+                ...prev,
                 start_date: date
                   ? dateString[0]
                   : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
                 end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
-              });
+              }));
             }}
           />
         }
