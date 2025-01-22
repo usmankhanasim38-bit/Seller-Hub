@@ -8,6 +8,7 @@ import Table2 from "../../../components/tables/table2";
 import {
   DefaultAdminPage,
   DefaultUserPage,
+  ORIGIN,
   primaryColor,
   Types,
 } from "../../../config";
@@ -32,6 +33,10 @@ export default function UserList(props) {
 
   const [loading, setLoading] = useState(true);
   const [list, setList] = useState([]);
+  const [fileList, setFileList] = useState([]);
+
+  const [visible, setVisible] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
 
   const getUserList = async (data) => {
     setLoading(true);
@@ -130,7 +135,7 @@ export default function UserList(props) {
   };
   const DeleteUser = async (id) => {
     message.destroy();
-    message.loading("Loading...", 0);
+    message.loading("Deleting User...", 0);
     const response = await MakeApiCall(
       `user/${id}`,
       "delete",
@@ -230,7 +235,7 @@ export default function UserList(props) {
         user: response?.data,
         loginType: type,
         token: response?.data?.auth_token,
-        marketplace_id: "ATVPDKIKX0DER",
+        // marketplace_id: "ATVPDKIKX0DER",
         seller_type: "seller",
       };
 
@@ -241,8 +246,6 @@ export default function UserList(props) {
     }
   };
 
-  const [visible, setVisible] = useState(false);
-  const [editingUser, setEditingUser] = useState(null);
   const handleCancel = () => {
     setVisible(false);
     setEditingUser(null);
@@ -250,14 +253,30 @@ export default function UserList(props) {
 
   const CreateUser = async (data) => {
     message.destroy();
-    message.loading("Loading...", 0);
+    message.loading("Creating User...", 0);
+
+    const formData = new FormData();
+    formData.append("first_name", data.first_name);
+    formData.append("last_name", data.last_name);
+    formData.append("email", data.email);
+    formData.append("contact_no", data.contact_no);
+
+    // Check if fileList is not empty
+    if (fileList.length > 0) {
+      const file = fileList[0];
+      if (file.originFileObj) {
+        formData.append("photo", file.originFileObj);
+      }
+    } else {
+      // formData.append("photo", null);
+    }
+
+    console.log(data, "data");
+
     const response = await MakeApiCall(
-      `sign-up`,
+      `user`,
       "post",
-      {
-        ...data,
-        user_type: 2,
-      },
+      formData,
       true,
       {},
       userData?.token
@@ -274,14 +293,34 @@ export default function UserList(props) {
       message.warning(response?.message || "Failed to create");
     }
   };
+
   const UpdateUser = async (data) => {
     if (!editingUser?.id) return;
     message.destroy();
-    message.loading("Loading...", 0);
+    message.loading("Upading User...", 0);
+
+    const formData = new FormData();
+    formData.append("first_name", data.first_name);
+    formData.append("last_name", data.last_name);
+    formData.append("email", data.email);
+    formData.append("contact_no", data.contact_no);
+
+    console.log(fileList[0]?.originFileObj, data, "fileList");
+
+    // Check if fileList is not empty
+    if (fileList.length > 0) {
+      const file = fileList[0];
+      if (file.originFileObj) {
+        formData.append("photo", file.originFileObj);
+      }
+    } else {
+      // formData.append("photo", null);
+    }
+
     const response = await MakeApiCall(
       `user/${editingUser?.id}`,
-      "put",
-      data,
+      "post",
+      formData,
       true,
       {},
       userData?.token
@@ -315,6 +354,7 @@ export default function UserList(props) {
 
   const handleEdit = (user) => {
     setEditingUser(user);
+    console.log(user, "user");
     setVisible(true);
   };
 
@@ -327,8 +367,8 @@ export default function UserList(props) {
     },
     {
       title: "User Details",
-      dataIndex: "pic",
-      key: "pic",
+      dataIndex: "photo",
+      key: "photo",
       sorter: (a, b) => a.name.localeCompare(b.name),
       render: (pic, record) => (
         <>
@@ -340,7 +380,7 @@ export default function UserList(props) {
           <b className="ms-3">{record.name}</b> */}
           <div class="d-flex align-items-center">
             <div class="symbol symbol-circle symbol-50px shadow-sm overflow-hidden me-3">
-              <img src={pic || fakeImage} alt="" />
+              <img src={ORIGIN + pic || fakeImage} alt="" />
             </div>
             <div class="d-flex flex-column">
               <a
@@ -449,6 +489,7 @@ export default function UserList(props) {
       ),
     },
   ];
+
   return (
     <div className="card  pulse">
       <div className="card-header">
@@ -466,6 +507,7 @@ export default function UserList(props) {
             size="large"
             className="ms-3 px-5"
             variant="solid"
+            onClick={() => setVisible(true)}
           >
             Add User
           </Button>
@@ -488,6 +530,8 @@ export default function UserList(props) {
         onCancel={handleCancel}
         onSubmit={handleSubmit}
         initialValues={editingUser}
+        fileList={fileList}
+        setFileList={setFileList}
       />
     </div>
   );

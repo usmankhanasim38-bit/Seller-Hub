@@ -544,7 +544,7 @@ function Dashboard({ userData }) {
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
               >
                 <DatePicker.RangePicker
-                  style={{ width: "300px" }}
+                  style={{ width: "230px" }}
                   presets={rangePresets}
                   value={[
                     dayjs(filterData?.start_date),

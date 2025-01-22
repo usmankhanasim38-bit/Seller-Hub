@@ -28,12 +28,14 @@ export default function SignIn() {
 
   const handleLogin = (data) => {
     const type = Types?.[data?.data?.user_data?.user_type];
+
     const obj = {
       user: data?.data,
       loginType: type,
       token: data?.data?.auth_token,
+      seller_type: "seller",
     };
-    console.log(obj, "obj");
+
     // dispatch(setData(obj));
     // navigate("/otp");
     dispatch(setData(obj));
@@ -241,6 +243,7 @@ export default function SignIn() {
                   >
                     <div />
                     <Link
+                      to="/seller-reset-password"
                       style={{
                         color: "#212529",
                         textDecoration: "none",
@@ -290,6 +293,7 @@ export default function SignIn() {
                         color: "#212529",
                         fontWeight: "500",
                         fontSize: "16px",
+                        textDecoration: "none",
                       }}
                     >
                       Sign Up

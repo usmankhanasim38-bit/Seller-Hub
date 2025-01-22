@@ -1,15 +1,36 @@
-import { Button, Form, Input, Modal } from "antd";
+import { Button, Form, Input, Modal, Upload } from "antd";
 import React, { useEffect, useState } from "react";
+import { UserOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
+import { ORIGIN } from "../../../config";
 
-const UserModal = ({ visible, onCancel, onSubmit, initialValues }) => {
+const UserModal = ({
+  visible,
+  onCancel,
+  onSubmit,
+  initialValues,
+  fileList,
+  setFileList,
+}) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (visible) {
       setLoading(false);
-      form.resetFields(); // Reset form fields when the modal is opened
-      form.setFieldsValue(initialValues || { user_type: 2 }); // Set initial values or default to user_type = 2
+      form.resetFields();
+      form.setFieldsValue(initialValues || { user_type: 2 });
+      if (initialValues?.photo) {
+        const imageUrl = `${ORIGIN}${initialValues?.photo}`;
+
+        setFileList([
+          {
+            uid: "-1",
+            name: "image.png",
+            status: "done",
+            url: imageUrl,
+          },
+        ]);
+      }
     }
   }, [visible, form, initialValues]);
 
@@ -19,16 +40,31 @@ const UserModal = ({ visible, onCancel, onSubmit, initialValues }) => {
       .then((values) => {
         setLoading(true);
         onSubmit(values);
-        // setTimeout(() => {
-        //   setLoading(false);
-        //   form.resetFields();
-        //   onCancel();
-        // }, 2000); // Simulate API call
       })
       .catch((info) => {
         console.log("Validation Failed:", info);
       });
   };
+
+  const handleUpload = async ({ file, fileList: newFileList }) => {
+    setFileList(newFileList);
+
+    // if (file.status === "done" || file.status === "uploading") {
+    //   const base64 = await getBase64(file.originFileObj);
+
+    // }
+  };
+
+  const handleRemove = async (file) => {
+    setFileList([]);
+  };
+
+  const uploadButton = (
+    <div>
+      {<PlusOutlined />}
+      <div style={{ marginTop: 8 }}>Upload</div>
+    </div>
+  );
 
   return (
     <Modal
@@ -51,11 +87,38 @@ const UserModal = ({ visible, onCancel, onSubmit, initialValues }) => {
     >
       <Form form={form} layout="vertical" name="userForm">
         <Form.Item
-          name="name"
-          label="Name"
+          name="photo"
+          label="Profile Picture"
+          // rules={[{ required: true, message: "Please input your name!" }]}
+        >
+          <Upload
+            listType="picture-card"
+            fileList={fileList}
+            name="photo"
+            beforeUpload={() => false} // Prevent automatic upload
+            accept=".png, .jpg, .jpeg"
+            // onPreview={handlePreview}
+            onChange={handleUpload}
+            onRemove={handleRemove}
+          >
+            {fileList.length >= 1 ? null : uploadButton}
+          </Upload>
+        </Form.Item>
+
+        <Form.Item
+          name="first_name"
+          label="First Name"
           rules={[{ required: true, message: "Please input your name!" }]}
         >
-          <Input placeholder="Enter your name" />
+          <Input placeholder="Enter your first name" />
+        </Form.Item>
+
+        <Form.Item
+          name="last_name"
+          label="Last Name"
+          rules={[{ required: true, message: "Please input your name!" }]}
+        >
+          <Input placeholder="Enter your last name" />
         </Form.Item>
         <Form.Item
           name="email"
@@ -63,6 +126,23 @@ const UserModal = ({ visible, onCancel, onSubmit, initialValues }) => {
           rules={[
             { required: true, message: "Please input your email!" },
             { type: "email", message: "Please enter a valid email!" },
+          ]}
+        >
+          <Input placeholder="Enter your email" />
+        </Form.Item>
+
+        <Form.Item
+          name="contact_no"
+          label="Contact Number"
+          rules={[
+            {
+              required: true,
+              message: "Please enter your Contact number!",
+            },
+            {
+              pattern: /^\+?[0-9\s]*$/,
+              message: "Invalid Contact number",
+            },
           ]}
         >
           <Input placeholder="Enter your email" />

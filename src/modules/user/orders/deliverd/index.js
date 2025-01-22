@@ -155,7 +155,7 @@ const Delivered = ({ userData }) => {
         style={{ marginBottom: 24 }}
         extra={
           <DatePicker.RangePicker
-            style={{ width: "300px" }}
+            style={{ width: "230px" }}
             presets={rangePresets}
             value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
             onChange={(date, dateString) => {

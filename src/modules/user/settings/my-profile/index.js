@@ -19,13 +19,20 @@ import { UserOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { ProfileWrapper } from "../style";
+import { ENDPOINT, ORIGIN, Types } from "../../../../config";
+import { MakeApiCall } from "../../../../apis";
 
 const { Panel } = Collapse;
 
-function ProfileSettings({ userData }) {
-  const [form] = Form.useForm();
+function ProfileSettings(props) {
+  const { userData, setData } = props;
 
+  const [form] = Form.useForm();
+  const [resetPasswordForm] = Form.useForm();
+
+  const [fileList, setFileList] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState(null);
 
   const [isEditingEmail, setIsEditingEmail] = useState(false);
@@ -37,62 +44,175 @@ function ProfileSettings({ userData }) {
   useEffect(() => {
     if (userData) {
       form.setFieldsValue({
-        fname: userData?.user?.user_data?.first_name || "",
-        lname: userData?.user?.user_data?.last_name || "",
+        first_name: userData?.user?.user_data?.first_name || "",
+        last_name: userData?.user?.user_data?.last_name || "",
         email: userData?.user?.user_data?.email || "",
-        phone: userData?.user?.user_data?.contact_no || "",
+        contact_no: userData?.user?.user_data?.contact_no || "",
+        // photo: userData?.user?.user_data?.photo || null,
       });
-      setImageUrl(userData?.user?.user_data?.photo || null);
+      const imageUrl = `${ORIGIN}${userData?.user?.user_data?.photo}`;
+
+      setFileList([
+        {
+          uid: "-1",
+          name: "image.png",
+          status: "done",
+          url: imageUrl,
+        },
+      ]);
+
+      // setImageUrl(ORIGIN + userData?.user?.user_data?.photo || null);
     }
   }, [userData, form]);
 
-  // Function to handle upload
-  const handleChange = (info) => {
-    if (info.file.status === "uploading") {
-      setLoading(true);
-      return;
+  const onSubmit = async (values) => {
+    message.destroy();
+    message.loading("Updating Profile Record...", 0);
+
+    const formData = new FormData();
+    formData.append("first_name", values.first_name);
+    formData.append("last_name", values.last_name);
+    formData.append("email", values.email);
+    formData.append("contact_no", values.contact_no);
+
+    // Check if fileList is not empty
+    if (fileList.length > 0) {
+      const file = fileList[0];
+      if (file.originFileObj) {
+        formData.append("photo", file.originFileObj);
+      }
+    } else {
+      // formData.append("photo", null);
     }
-    if (info.file.status === "done") {
-      // Get base64 image URL for preview
-      getBase64(info.file.originFileObj, (url) => {
-        setLoading(false);
-        setImageUrl(url);
+
+    // values.images.forEach((image) => {
+    //   formData.append("TemplateTypeImage[template_image][]", image);
+    // });
+
+    // if (selectedImage) {
+    //   formData.append("photo", selectedImage);
+    // }
+
+    const response = await MakeApiCall(
+      `user/${userData?.user?.user_data?.id}`,
+      "post",
+      formData,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status) {
+      console.log(response, "response");
+
+      const obj = {
+        ...userData,
+        user: {
+          auth_token: userData?.user?.auth_token,
+          user_data: response.data,
+        },
+      };
+
+      console.log(userData, "userData", obj, "obj");
+      setData(obj);
+
+      setLoading(false);
+      message.destroy();
+      message.success(response?.message || "Successfully Updated");
+    } else {
+      setLoading(false);
+      message.destroy();
+      message.warning(response?.message || "Failed to create");
+    }
+  };
+
+  // Handle form submission
+  const handleSubmit = () => {
+    form
+      .validateFields()
+      .then((values) => {
+        setLoading(true);
+        onSubmit(values);
+      })
+      .catch((info) => {
+        console.log("Validation Failed:", info);
       });
+  };
+
+  // Handle discard action
+  const handleReset = () => {
+    if (userData?.user?.user_data?.photo) {
+      const imageUrl = `${ORIGIN}${userData?.user?.user_data?.photo}`;
+      setFileList([
+        {
+          uid: "-1",
+          name: "image.png",
+          status: "done",
+          url: imageUrl,
+        },
+      ]);
+    }
+
+    form.setFieldsValue({
+      first_name: userData?.user?.user_data?.first_name || "",
+      last_name: userData?.user?.user_data?.last_name || "",
+      email: userData?.user?.user_data?.email || "",
+      contact_no: userData?.user?.user_data?.contact_no || "",
+    });
+  };
+
+  const handleUpload = async ({ file, fileList: newFileList }) => {
+    setFileList(newFileList);
+
+    // if (file.status === "done" || file.status === "uploading") {
+    //   const base64 = await getBase64(file.originFileObj);
+
+    // }
+  };
+
+  const handleRemove = async (file) => {
+    setFileList([]);
+  };
+
+  const handlePasswordSubmit = async (values) => {
+    const response = await MakeApiCall(
+      `change-password/${userData?.user?.user_data?.id}`,
+      "put",
+      { ...values },
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status) {
+      setResetPasswordLoading(false);
+      resetPasswordForm.resetFields();
+      handleCancelPassword();
+      message.destroy();
+      message.success(response?.message || "Successfully Updated");
+    } else {
+      setResetPasswordLoading(false);
+      message.destroy();
+      message.warning(response?.message || "Failed to create");
     }
   };
 
-  // Helper function to convert file to base64
-  const getBase64 = (file, callback) => {
-    const reader = new FileReader();
-    reader.addEventListener("load", () => callback(reader.result));
-    reader.readAsDataURL(file);
-  };
-
-  // Validate image before upload (optional)
-  const beforeUpload = (file) => {
-    const isJpgOrPng = file.type === "image/jpg" || file.type === "image/png";
-    if (!isJpgOrPng) {
-      message.error("You can only upload JPG/PNG files!");
-      return false;
-    }
-    const isLt2M = file.size / 1024 / 1024 < 2;
-    if (!isLt2M) {
-      message.error("Image must be smaller than 2MB!");
-      return false;
-    }
-    return true;
+  const handlePasswordReset = () => {
+    resetPasswordForm
+      .validateFields()
+      .then((values) => {
+        setResetPasswordLoading(true);
+        handlePasswordSubmit(values);
+      })
+      .catch((info) => {
+        console.log("Validation Failed:", info);
+      });
   };
 
   const uploadButton = (
     <div>
-      {loading ? <LoadingOutlined /> : <PlusOutlined />}
+      {<PlusOutlined />}
       <div style={{ marginTop: 8 }}>Upload</div>
     </div>
   );
-
-  const handleSubmit = (values) => {
-    console.log("Form values:", values);
-  };
 
   return (
     <ProfileWrapper>
@@ -104,16 +224,22 @@ function ProfileSettings({ userData }) {
             title="Profile Details"
             actions={[
               <>
-                <Button size="large" color="default" variant="filled">
+                <Button
+                  size="large"
+                  color="default"
+                  variant="filled"
+                  onClick={handleReset}
+                >
                   Discard
                 </Button>
-                ,
+
                 <Button
                   size="large"
                   color="default"
                   variant="solid"
                   className="ms-2"
-                  onClick={() => form.submit()}
+                  onClick={() => handleSubmit()}
+                  loading={loading}
                 >
                   Save Changes
                 </Button>
@@ -131,11 +257,24 @@ function ProfileSettings({ userData }) {
                   <Row gutter={16} align="center">
                     <Col span={24} className="">
                       <Upload
+                        listType="picture-card"
+                        fileList={fileList}
+                        name="photo"
+                        beforeUpload={() => false} // Prevent automatic upload
+                        accept=".png, .jpg, .jpeg"
+                        // onPreview={handlePreview}
+                        onChange={handleUpload}
+                        onRemove={handleRemove}
+                      >
+                        {fileList.length >= 1 ? null : uploadButton}
+                      </Upload>
+
+                      {/* <Upload
                         name="avatar"
                         listType="picture-card"
                         className="avatar-uploader"
                         showUploadList={false}
-                        action="/upload" // Replace with your upload URL
+                        // action="/upload" // Replace with your upload URL
                         beforeUpload={beforeUpload}
                         onChange={handleChange}
                       >
@@ -149,7 +288,7 @@ function ProfileSettings({ userData }) {
                         ) : (
                           uploadButton
                         )}
-                      </Upload>
+                      </Upload> */}
                     </Col>
                   </Row>
                 </Col>
@@ -165,7 +304,7 @@ function ProfileSettings({ userData }) {
                   <Row gutter={16} align="center">
                     <Col span={12} className="">
                       <Form.Item
-                        name="fname"
+                        name="first_name"
                         rules={[
                           { required: true, message: "First name is required" },
                         ]}
@@ -176,7 +315,7 @@ function ProfileSettings({ userData }) {
 
                     <Col span={12} className="">
                       <Form.Item
-                        name="lname"
+                        name="last_name"
                         rules={[
                           { required: true, message: "Last name is required" },
                         ]}
@@ -220,26 +359,26 @@ function ProfileSettings({ userData }) {
               <Row className=" mb-6 mx-0" style={{ alignItems: "center" }}>
                 <Col span={8} className="">
                   <label className="col-form-label required fw-bold fs-6">
-                    Contact Phone
+                    Contact No.
                   </label>
                 </Col>
                 <Col span={16} className="">
                   <Row gutter={16} align="center">
                     <Col span={24} className="">
                       <Form.Item
-                        name="phone"
+                        name="contact_no"
                         rules={[
                           {
                             required: true,
-                            message: "Please enter your phone number!",
+                            message: "Please enter your Contact number!",
                           },
                           {
                             pattern: /^\+?[0-9\s]*$/,
-                            message: "Invalid phone number",
+                            message: "Invalid Contact number",
                           },
                         ]}
                       >
-                        <Input size="large" placeholder="Phone number" />
+                        <Input size="large" placeholder="Contact number" />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -253,7 +392,7 @@ function ProfileSettings({ userData }) {
         <Col xl={12}>
           <Card style={{ minHeight: "500px" }} title="Sign-in Method">
             {/* Email Section */}
-            {!isEditingEmail ? (
+            {/* {!isEditingEmail ? (
               <div className="d-flex flex-wrap align-items-center  mb-5">
                 <div id="" className="">
                   <div className="fs-7 text-gray-800 fw-bold mb-1">
@@ -270,6 +409,7 @@ function ProfileSettings({ userData }) {
                 <div id="kt_signin_email_button" className="ms-auto">
                   <Button
                     color="default"
+                    style={{ display: "none" }}
                     size="large"
                     className="px-4"
                     variant="filled"
@@ -321,9 +461,9 @@ function ProfileSettings({ userData }) {
                   </Col>
                 </Row>
               </Form>
-            )}
+            )} */}
 
-            <Divider />
+            {/* <Divider /> */}
 
             {!isEditingPassword ? (
               <div className="d-flex flex-wrap align-items-center  mb-5">
@@ -352,38 +492,97 @@ function ProfileSettings({ userData }) {
                 </div>
               </div>
             ) : (
-              <Form layout="vertical">
+              <Form
+                form={resetPasswordForm}
+                onFinish={handlePasswordReset}
+                layout="vertical"
+              >
                 <Row gutter={16}>
                   <Col span={8}>
                     <Form.Item
-                      className="fw-bold"
-                      label="Current Password"
-                      name="currentPassword"
+                      name="current_password"
+                      rules={[
+                        {
+                          required: true,
+                          message: "Please enter your current password!",
+                        },
+                        {
+                          min: 8,
+                          message: "Password must be at least 8 characters!",
+                        },
+                      ]}
                     >
-                      <Input.Password
-                        size="large"
-                        placeholder="Current password"
+                      <Input
+                        type="password"
+                        className="form-control form-control-lg fs-7"
+                        name="current_password"
+                        id="current_password"
+                        placeholder="Current Password"
+                        autoComplete="password"
                       />
                     </Form.Item>
                   </Col>
                   <Col span={8}>
                     <Form.Item
-                      className="fw-bold"
-                      label="New Password"
-                      name="newPassword"
+                      name="new_password"
+                      rules={[
+                        {
+                          required: true,
+                          message: "Please enter your current password!",
+                        },
+                        {
+                          min: 8,
+                          message: "Password must be at least 8 characters!",
+                        },
+                      ]}
                     >
-                      <Input.Password size="large" placeholder="New password" />
+                      <Input
+                        type="password"
+                        className="form-control form-control-lg fs-7"
+                        name="new_password"
+                        id="new_password"
+                        placeholder="New Password"
+                        autoComplete="new-password"
+                      />
                     </Form.Item>
                   </Col>
                   <Col span={8}>
                     <Form.Item
-                      className="fw-bold"
-                      label="Confirm New Password"
-                      name="confirmNewPassword"
+                      name="confirm_password"
+                      dependencies={["new_password"]}
+                      rules={[
+                        {
+                          required: true,
+                          message: "Please confirm your new password!",
+                        },
+                        {
+                          min: 8,
+                          message: "Password must be at least 8 characters!",
+                        },
+                        ({ getFieldValue }) => ({
+                          validator(_, value) {
+                            if (
+                              !value ||
+                              getFieldValue("new_password") === value
+                            ) {
+                              return Promise.resolve();
+                            }
+                            return Promise.reject(
+                              new Error(
+                                "The two passwords that you entered do not match!"
+                              )
+                            );
+                          },
+                        }),
+                      ]}
                     >
-                      <Input.Password
-                        size="large"
-                        placeholder="Confirm new password"
+                      <Input
+                        type="password"
+                        className="form-control form-control-lg fs-7"
+                        name="confirm_password"
+                        id="confirm_password"
+                        placeholder="Confirm New Password"
+                        autoComplete="current-password"
                       />
                     </Form.Item>
                   </Col>
@@ -400,6 +599,8 @@ function ProfileSettings({ userData }) {
                         size="large"
                         className="px-4"
                         type="primary"
+                        loading={resetPasswordLoading}
+                        onClick={() => handlePasswordReset()}
                       >
                         Update Password
                       </Button>

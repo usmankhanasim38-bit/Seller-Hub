@@ -25,7 +25,7 @@ import AmazonLogin from "./amazon-login";
 
 const { Panel } = Collapse;
 
-const Settings = ({ userData }) => {
+const Settings = ({ userData, setData }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("settings");
@@ -53,7 +53,7 @@ const Settings = ({ userData }) => {
     {
       key: "settings",
       label: "My Profile",
-      children: <ProfileSettings userData={userData} />,
+      children: <ProfileSettings userData={userData} setData={setData} />,
     },
     {
       key: "callback-sp",

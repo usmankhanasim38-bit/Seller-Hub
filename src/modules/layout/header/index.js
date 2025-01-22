@@ -17,7 +17,9 @@ import {
   DefaultAdminPage,
   DefaultUserPage,
   FormatUserName,
+  ORIGIN,
   thirdColor,
+  Types,
 } from "../../../config";
 import { BackToAdminWrapper, MenuView, SearchDesign } from "./style";
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -54,20 +56,34 @@ export default function HeaderView({
 
   console.log(user, "user");
 
-  const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(
-    user?.marketplace_id
-  );
+  const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(null);
   const [marketPlaceListLoading, setMarketPlaceListLoading] = useState(false);
   const [marketPlaceList, setMarketPlacelist] = useState([]);
+  const [selectSellerType, setSelectSellerType] = useState(
+    user?.seller_type || null
+  );
 
   const menu = (
     <MenuView>
       <Menu className="custom-dropdown-menu">
         <div className="profile-header">
-          <Avatar size={64} src={fakeImage} />
+          {user?.user?.user_data?.photo ? (
+            <Avatar size={64} src={ORIGIN + user?.user?.user_data?.photo} />
+          ) : (
+            <Avatar
+              style={{
+                backgroundColor: "#073b4c",
+                verticalAlign: "middle",
+                fontSize: "18px",
+              }}
+              size="large"
+            >
+              {user?.user?.user_data?.name?.charAt(0).toUpperCase()}
+            </Avatar>
+          )}
           <div className="profile-info">
-            <h4 style={{ fontWeight: "700" }}>Max Smith</h4>
-            <p>max@kt.com</p>
+            <h4 style={{ fontWeight: "700" }}>{user?.user?.user_data?.name}</h4>
+            <p>{user?.user?.user_data?.email}</p>
           </div>
         </div>
         <Menu.Divider />
@@ -126,6 +142,16 @@ export default function HeaderView({
           value: item.marketplace_id,
         };
       });
+
+      if (data?.length > 0) {
+        const obj = {
+          ...user,
+          marketplace_id: data[0].value,
+        };
+        setSelectedMarketPlaceId(data[0].value);
+        setData(obj);
+      }
+
       setMarketPlacelist(data);
       setMarketPlaceListLoading(false);
     } else {
@@ -240,7 +266,8 @@ export default function HeaderView({
               }}
             >
               <Select
-                defaultValue={"seller"}
+                value={selectSellerType}
+                placeholder="Select Seller"
                 options={[
                   { label: "Seller", value: "seller" },
                   { label: "Vendor", value: "vendor" },
@@ -251,6 +278,7 @@ export default function HeaderView({
 
               <Select
                 mode="multiple"
+                placeholder="Select Marketplaces"
                 value={selectedMarketPlaceId}
                 options={marketPlaceList}
                 loading={marketPlaceListLoading}
@@ -303,12 +331,24 @@ export default function HeaderView({
               placement="bottomRight"
             >
               <Flex className="" align="center">
-                <img
-                  className="me-0 me-2"
-                  src={fakeImage}
-                  style={{ cursor: "pointer", borderRadius: "50%" }}
-                  width={45}
-                />
+                {user?.user?.user_data?.photo ? (
+                  <Avatar
+                    size={45}
+                    src={ORIGIN + user?.user?.user_data?.photo}
+                  />
+                ) : (
+                  <Avatar
+                    style={{
+                      backgroundColor: "#073b4c",
+                      verticalAlign: "middle",
+                      fontSize: "18px",
+                    }}
+                    size="large"
+                  >
+                    {user?.user?.user_data?.name?.charAt(0).toUpperCase()}
+                  </Avatar>
+                )}
+
                 {/* <div style={{ fontSize: "17px", fontWeight: "600" }}>
                   Hi, {name}
                 </div> */}

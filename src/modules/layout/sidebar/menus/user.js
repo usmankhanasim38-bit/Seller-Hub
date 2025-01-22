@@ -68,7 +68,7 @@ export const UserMenus = [
     ],
   },
   {
-    label: "Order Analyis",
+    label: "Order Analysis",
     key: "order-analysis",
     icon: "solar:document-linear",
   },

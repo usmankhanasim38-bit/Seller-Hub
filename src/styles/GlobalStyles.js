@@ -23,6 +23,11 @@ html {
     scroll-behavior: smooth;
 }
 
+    body{
+        font-family: 'Assistant', sans-serif;
+    }
+
+    
   #root {
     height: 100%;
   }

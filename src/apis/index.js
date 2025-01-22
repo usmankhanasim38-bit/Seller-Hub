@@ -11,9 +11,17 @@ export const MakeApiCall = async (
   token
 ) => {
   try {
-    const headers = {
-      "Content-Type": "application/json",
+    // const headers = {
+    //   "Content-Type": "application/json",
 
+    //   ...headers_,
+    // };
+
+    const headers = {
+      // Only include default headers if data is not FormData
+      ...(data instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
       ...headers_,
     };
 

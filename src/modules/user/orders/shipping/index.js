@@ -759,7 +759,7 @@ const Shipping = ({ userData }) => {
               />
 
               <DatePicker.RangePicker
-                style={{ width: "300px" }}
+                style={{ width: "230px" }}
                 presets={rangePresets}
                 value={[
                   dayjs(filterData?.start_date),
