@@ -27,6 +27,7 @@ const transformMarketplaceData = (data) => {
     options: Object.entries(region.marketplace_list).map(([id, country]) => ({
       label: <span>{country}</span>,
       value: id,
+      url: region.url_list[id], // Adding the URL for each marketplace
     })),
   }));
 };
@@ -80,9 +81,9 @@ const AmazonLogin = ({ userData }) => {
       if (location?.search) {
         const { selling_partner_id, spapi_oauth_code, state } =
           urlDecode(location);
-        console.log("selling_partner_id", selling_partner_id);
-        console.log("spapi_oauth_code", spapi_oauth_code);
-        console.log("state", state);
+        // console.log("selling_partner_id", selling_partner_id);
+        // console.log("spapi_oauth_code", spapi_oauth_code);
+        // console.log("state", state);
         const dataView = {
           spapi_oauth_code: spapi_oauth_code,
           selling_partner_id: selling_partner_id,
@@ -92,6 +93,7 @@ const AmazonLogin = ({ userData }) => {
         };
         message.destroy();
         message.loading("Loading...");
+        // message.loading({ content: "Loading...", key: "loading", duration: 5 }); // duration: 0 keeps it visible
         GenerateRefreshToken(dataView);
       }
     }

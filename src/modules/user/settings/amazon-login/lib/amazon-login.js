@@ -21,14 +21,33 @@ const AmazonLoginModal = ({
       .then((values) => {
         console.log("Form values:", values);
 
-        // Construct the URL dynamically based on the form values
-        const url = `https://sellercentral.amazon.com/apps/authorize/consent?application_id=${app_id}&state=${userEmail}!!${values?.seller_name.replace(
+        const flattenedOptions = marketplaceRegionList.flatMap(
+          (region) => region.options
+        );
+
+        // Find the selected marketplace based on the marketplace_id
+        const selectedMarketplace = flattenedOptions.find(
+          (marketplace) => marketplace.value === values.marketplace_id
+        );
+
+        // console.log(flattenedOptions, "flattenedOptions");
+        // console.log(selectedMarketplace, "selectedMarketplace");
+
+        // Ensure the selectedMarketplace exists
+        if (!selectedMarketplace) {
+          console.error("Invalid marketplace selected.");
+          return;
+        }
+
+        // Construct the URL dynamically based on the selected marketplace
+        const marketplaceUrl = selectedMarketplace.url || "";
+        const dynamicUrl = `${marketplaceUrl}/apps/authorize/consent?application_id=${app_id}&state=${userEmail}!!${values.seller_name.replace(
           /\s/g,
           ""
-        )}!!${values?.marketplace_id}&version=beta`;
+        )}!!${values.marketplace_id}&version=beta`;
 
         // Open the URL in a new tab
-        window.open(url, "_blank");
+        window.open(dynamicUrl, "_blank");
 
         form.resetFields();
         onClose();
@@ -67,6 +86,7 @@ const AmazonLoginModal = ({
           rules={[{ required: true, message: "Please enter the marketplace!" }]}
         >
           <Select
+            placeholder="Select Marketplace"
             loading={marketplaceRegionListLoading}
             options={marketplaceRegionList}
           />
