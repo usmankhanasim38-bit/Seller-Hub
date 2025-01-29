@@ -474,12 +474,12 @@ function Dashboard({ userData }) {
                   <div
                     style={{
                       display: "flex",
-                      justifyContent: "space-around",
+                      justifyContent: "space-between",
                       alignItems: "center",
                     }}
                   >
                     {/* Left Section */}
-                    <div className="mt-2">
+                    <Flex vertical className="mt-2">
                       <Skeleton.Input
                         active
                         size="small"
@@ -493,7 +493,7 @@ function Dashboard({ userData }) {
                         size="small"
                         style={{ height: "15px" }}
                       />
-                    </div>
+                    </Flex>
                     {/* Right Section (Avatar) */}
                     <Skeleton.Avatar active size={40} shape="square" />
                   </div>

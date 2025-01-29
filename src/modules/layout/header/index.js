@@ -39,6 +39,9 @@ const { Search } = Input;
 
 const MarketPlaceImage = {
   "Amazon.com": "/assets/amz.png",
+  "Amazon.co.uk": "/assets/amz.png",
+  "Amazon.ca": "/assets/amz.png",
+  "Amazon.sa": "/assets/amz.png",
   "Walmart.com":
     "https://www.pngall.com/wp-content/uploads/12/Walmart-Logo-PNG-Image.png",
 };

@@ -102,9 +102,9 @@ const AmazonLoginModal = ({
 
   const handleSubmit = () => {
     if (type === "ads") {
-      handleAmazonSpFormSubmit();
-    } else {
       handleAmazonAdsFormSubmit();
+    } else {
+      handleAmazonSpFormSubmit();
     }
   };
 

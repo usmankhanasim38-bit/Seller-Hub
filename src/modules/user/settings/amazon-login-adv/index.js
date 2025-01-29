@@ -61,7 +61,7 @@ const AmazonLoginAds = ({ userData }) => {
     getUserCredentials({
       page: 1,
       per_page: perPage,
-      credential_type: "ADS-API",
+      credential_type: "Advertising-API",
     });
   }, []);
 
