@@ -35,6 +35,8 @@ const Settings = ({ userData, setData }) => {
   useEffect(() => {
     if (location.pathname.includes("callback-sp")) {
       setActiveTab("callback-sp");
+    } else if (location.pathname.includes("callback-ads")) {
+      setActiveTab("callback-ads");
     } else {
       setActiveTab("settings");
     }
@@ -44,6 +46,8 @@ const Settings = ({ userData, setData }) => {
   const handleTabChange = (key) => {
     if (key === "callback-sp") {
       navigate("/callback-sp");
+    } else if (key === "callback-ads") {
+      navigate("/callback-ads");
     } else {
       navigate("/settings");
     }

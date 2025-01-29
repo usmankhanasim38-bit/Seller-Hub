@@ -88,4 +88,8 @@ export const Users = [
     path: "callback-sp",
     element: <Settings />,
   },
+  {
+    path: "callback-ads",
+    element: <Settings />,
+  },
 ];
