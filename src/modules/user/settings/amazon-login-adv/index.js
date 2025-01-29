@@ -14,11 +14,12 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import { AmazonOutlined, UploadOutlined } from "@ant-design/icons";
 import { MakeApiCall } from "../../../../apis";
-import AmazonLoginModal from "./lib/amazon-login";
 import Table1 from "../../../../components/tables/table1";
 import { ConvertParams, PaginationConfig, urlDecode } from "../../../../config";
 import dayjs from "dayjs";
 import { render } from "@testing-library/react";
+import AmazonLoginModal from "../amazon-login-sp/lib/amazon-login";
+import AdProfile from "./lib/ad-profile";
 
 const transformMarketplaceData = (data) => {
   return data.map((region) => ({
@@ -32,7 +33,7 @@ const transformMarketplaceData = (data) => {
   }));
 };
 
-const AmazonLogin = ({ userData }) => {
+const AmazonLoginAds = ({ userData }) => {
   const location = useLocation();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [totalPage, setTotalPage] = useState(0);
@@ -47,12 +48,20 @@ const AmazonLogin = ({ userData }) => {
   const [userCredLoading, setUserCredLoading] = useState(false);
   const [userCredData, setUserCredData] = useState([]);
 
+  const [isOpenAdsProfileModal, setIsOpenAdsProfileModal] = useState(false);
+  const [modalListData, setModalListData] = useState([]);
+  const [modalListDataLoading, setModalListDataLoading] = useState(true);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+
+  const advertising_client_id =
+    "amzn1.application-oa2-client.b1749d48eb7e499ba72cbd24646e5a58";
+
   useEffect(() => {
     getMarketplaceRegionList();
     getUserCredentials({
       page: 1,
       per_page: perPage,
-      credential_type: "SP-API",
+      credential_type: "ADS-API",
     });
   }, []);
 
@@ -77,31 +86,48 @@ const AmazonLogin = ({ userData }) => {
   };
 
   useEffect(() => {
-    if (location.pathname.includes("/callback-sp")) {
-      if (location?.search) {
-        const { selling_partner_id, spapi_oauth_code, state } =
-          urlDecode(location);
-        // console.log("selling_partner_id", selling_partner_id);
-        // console.log("spapi_oauth_code", spapi_oauth_code);
-        // console.log("state", state);
-        const dataView = {
-          spapi_oauth_code: spapi_oauth_code,
-          selling_partner_id: selling_partner_id,
-          app_id: process.env.REACT_APP_LWA_APPLICATION_ID,
-          seller_name: state?.split("!!")?.[1] || "",
-          marketplace_id: state?.split("!!")?.[2] || "",
-        };
-        message.destroy();
-        message.loading("Loading...");
-        // message.loading({ content: "Loading...", key: "loading", duration: 5 }); // duration: 0 keeps it visible
-        GenerateRefreshToken(dataView);
+    window.onAmazonLoginReady = function () {
+      window.amazon.Login.setClientId(advertising_client_id);
+    };
+
+    let a = document.createElement("script");
+    a.type = "text/javascript";
+    a.async = true;
+    a.id = "amazon-login-sdk";
+    a.src = "https://assets.loginwithamazon.com/sdk/na/login1.js";
+    const getRoot = document.getElementById("amazon-root");
+    getRoot.appendChild(a);
+    return () => {};
+  }, []);
+
+  useEffect(() => {
+    if (location?.search) {
+      const { code, marketplace_id, seller_name } = urlDecode(location);
+
+      if (!code) {
+        return;
       }
+
+      // localStorage.setItem("adCode", code);
+      // history.replace("/callback_ads");
+      // message.destroy();
+      // message.loading("Loading...", 0);
+
+      const requestBody = {
+        ad_code: code,
+        marketplace_id: marketplace_id,
+        seller_name: seller_name,
+      };
+      message.destroy();
+      message.loading("Loading...");
+      // message.loading({ content: "Loading...", key: "loading", duration: 5 }); // duration: 0 keeps it visible
+      GenerateRefreshToken(requestBody);
     }
   }, [location]);
 
   const GenerateRefreshToken = async (data) => {
     const response = await MakeApiCall(
-      `user-credential/generate-refresh-token`,
+      `user-credential/generate-refresh-ad-token`,
       "post",
       data,
       true,
@@ -109,13 +135,16 @@ const AmazonLogin = ({ userData }) => {
       userData?.token
     );
     if (response?.status) {
-      getUserCredentials({
-        page: 1,
-        per_page: perPage,
-        credential_type: "SP-API",
-      });
+      //   console.log(response);
+      console.log("got data", response);
+      setModalListData(JSON.parse(response?.data));
+
+      setIsOpenAdsProfileModal(true);
+      setModalListDataLoading(false);
+      message.destroy();
       message.success(response?.message);
     } else {
+      message.destroy();
       message.error(response?.message);
     }
   };
@@ -137,7 +166,6 @@ const AmazonLogin = ({ userData }) => {
       message.error(response?.message);
     }
     setUserCredLoading(false);
-    message.destroy();
   };
 
   const columns = [
@@ -197,6 +225,15 @@ const AmazonLogin = ({ userData }) => {
     setIsModalVisible(false);
   };
 
+  const handleAdsCloseModal = () => {
+    // if (location.search) {
+    //   history.replace("setting/advertising-credential");
+    // }
+    setIsOpenAdsProfileModal(false);
+    setUserCredLoading(true);
+    getUserCredentials();
+  };
+
   return (
     <div className="amazon-login-container">
       <Row className="mb-4">
@@ -235,6 +272,7 @@ const AmazonLogin = ({ userData }) => {
             />
           </Card>
         </Col>
+        <div id="amazon-root"></div>
       </Row>
 
       <AmazonLoginModal
@@ -244,9 +282,19 @@ const AmazonLogin = ({ userData }) => {
         marketplaceRegionListLoading={marketplaceRegionListLoading}
         userEmail={userData?.user?.user_data?.email}
         // userData={userData}
+        type={"ads"}
+      />
+
+      <AdProfile
+        loading={modalListDataLoading}
+        visible={isOpenAdsProfileModal}
+        data={modalListData}
+        onClose={handleAdsCloseModal}
+        selectedRowKeys={selectedRowKeys}
+        setSelectedRowKeys={setSelectedRowKeys}
       />
     </div>
   );
 };
 
-export default AmazonLogin;
+export default AmazonLoginAds;

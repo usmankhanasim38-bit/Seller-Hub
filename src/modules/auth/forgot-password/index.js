@@ -55,7 +55,6 @@ export default function ForgotPassword() {
   const location = useLocation();
 
   useEffect(() => {
-    // Extract the token from the query string
     const params = new URLSearchParams(location.search);
     const extractedToken = params.get("token");
 
@@ -63,9 +62,7 @@ export default function ForgotPassword() {
       setCurrentStep("password");
       setToken(extractedToken);
 
-      // Clear the query string (optional)
       params.delete("token");
-      //   navigate({ search: params.toString() }, { replace: true });
     } else {
       setCurrentStep("email");
     }

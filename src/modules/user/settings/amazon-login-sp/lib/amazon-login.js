@@ -7,15 +7,18 @@ const AmazonLoginModal = ({
   marketplaceRegionList,
   marketplaceRegionListLoading,
   userEmail,
+  type,
 }) => {
   const [form] = Form.useForm();
 
-  const ClientId =
+  const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
+
+  const advertising_client_id =
     "amzn1.application-oa2-client.b1749d48eb7e499ba72cbd24646e5a58";
 
   const app_id = "amzn1.sp.solution.595ae910-48c6-47e5-ba07-c07e0b14584f";
 
-  const handleFormSubmit = () => {
+  const handleAmazonSpFormSubmit = () => {
     form
       .validateFields()
       .then((values) => {
@@ -57,6 +60,54 @@ const AmazonLoginModal = ({
       });
   };
 
+  const handleAmazonAdsFormSubmit = () => {
+    form
+      .validateFields()
+      .then((values) => {
+        console.log("Form values:", values);
+
+        const flattenedOptions = marketplaceRegionList.flatMap(
+          (region) => region.options
+        );
+
+        // Find the selected marketplace based on the marketplace_id
+        const selectedMarketplace = flattenedOptions.find(
+          (marketplace) => marketplace.value === values.marketplace_id
+        );
+
+        // console.log(flattenedOptions, "flattenedOptions");
+        // console.log(selectedMarketplace, "selectedMarketplace");
+
+        // Ensure the selectedMarketplace exists
+        if (!selectedMarketplace) {
+          console.error("Invalid marketplace selected.");
+          return;
+        }
+
+        let options = {};
+        options.scope = "advertising::campaign_management";
+        options.response_type = "code";
+        window.amazon.Login.authorize(
+          options,
+          `${callback_ads_url}?marketplace_id=${values?.marketplace}&seller_name=${values?.sellerAccountName}`
+        );
+
+        form.resetFields();
+        onClose();
+      })
+      .catch((errorInfo) => {
+        console.error("Validation failed:", errorInfo);
+      });
+  };
+
+  const handleSubmit = () => {
+    if (type === "ads") {
+      handleAmazonSpFormSubmit();
+    } else {
+      handleAmazonAdsFormSubmit();
+    }
+  };
+
   return (
     <Modal
       title="Login with Amazon"
@@ -65,7 +116,7 @@ const AmazonLoginModal = ({
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="primary" onClick={handleFormSubmit}>
+          <Button type="primary" onClick={handleSubmit}>
             Submit
           </Button>
         </>

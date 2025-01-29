@@ -21,7 +21,8 @@ import { UserOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 import { Wrapper } from "./style";
 import { useLocation, useNavigate } from "react-router-dom";
 import ProfileSettings from "./my-profile";
-import AmazonLogin from "./amazon-login";
+import AmazonLoginSp from "./amazon-login-sp";
+import AmazonLoginAds from "./amazon-login-adv";
 
 const { Panel } = Collapse;
 
@@ -57,8 +58,13 @@ const Settings = ({ userData, setData }) => {
     },
     {
       key: "callback-sp",
-      label: "Login with Amazon",
-      children: <AmazonLogin userData={userData} />,
+      label: "Amazon SP API Credentials",
+      children: <AmazonLoginSp userData={userData} />,
+    },
+    {
+      key: "callback-ads",
+      label: "Amazon ADS API Credentials",
+      children: <AmazonLoginAds userData={userData} />,
     },
   ];
 

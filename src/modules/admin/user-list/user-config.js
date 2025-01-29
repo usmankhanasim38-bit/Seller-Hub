@@ -145,7 +145,7 @@ const UserModal = ({
             },
           ]}
         >
-          <Input placeholder="Enter your email" />
+          <Input placeholder="Enter your contact number" />
         </Form.Item>
 
         {!initialValues && (

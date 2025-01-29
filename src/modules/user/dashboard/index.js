@@ -20,6 +20,7 @@ import {
   Typography,
   Radio,
   message,
+  Skeleton,
 } from "antd";
 import { AppstoreOutlined, BarsOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -82,7 +83,7 @@ function Dashboard({ userData }) {
 
   const [chartData, setChartData] = useState([]);
   const [yearlyData, setYearlyData] = useState([]);
-  const [value, setValue] = useState("weekly");
+  const [radioFilterValue, setRadioFilterValue] = useState("weekly");
 
   const handleCategoryChange = (value) => setCategory(value);
   const handleSkuChange = (value) => setSku(value);
@@ -102,7 +103,8 @@ function Dashboard({ userData }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
-  console.log(userData);
+  const [cardDataLoading, setCardDataLoading] = useState(false);
+  const [cardData, setCardData] = useState([]);
 
   useEffect(() => {
     getAllOrderList({
@@ -116,6 +118,14 @@ function Dashboard({ userData }) {
       sort: filterData?.sort,
     });
   }, [filterData]);
+
+  useEffect(() => {
+    getCardData({
+      date_range_flag: radioFilterValue,
+      marketplace_id: filterData?.marketplace_id,
+      seller_type: filterData?.seller_type,
+    });
+  }, [radioFilterValue]);
 
   const getAllOrderList = async (data) => {
     setAllOrderDataLoading(true);
@@ -136,6 +146,62 @@ function Dashboard({ userData }) {
       message.warning(response?.message);
     }
     setAllOrderDataLoading(false);
+  };
+
+  const getCardData = async (data) => {
+    setCardDataLoading(true);
+
+    const response = await MakeApiCall(
+      `dashboard-card-data${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status) {
+      const data = response.data;
+      const modifiedData = [
+        {
+          title: "Today's Orders",
+          value: data.current_metrics.today_orders,
+          change: data.percentage_change.today_orders,
+          icon: "solar:calendar-linear",
+          iconColor: "#F59F5F",
+          bgColor: "#FFF4EE",
+        },
+        {
+          title: "Pending Orders",
+          value: data.current_metrics.pending_orders,
+          change: data.percentage_change.pending_orders,
+          icon: "solar:clock-circle-linear",
+          iconColor: "#2793AF",
+          bgColor: "#E8F1F7",
+        },
+        {
+          title: "Completed Orders",
+          value: data.current_metrics.completed_orders,
+          change: data.percentage_change.completed_orders,
+          icon: "solar:box-outline",
+          iconColor: "#078C01",
+          bgColor: "#E3F4E3",
+        },
+        {
+          title: "Revenue",
+          value: data.current_metrics.revenue.toLocaleString(),
+          change: data.percentage_change.revenue,
+          icon: "solar:money-bag-outline",
+          iconColor: "#e9ab1d",
+          bgColor: "#FBF5E5",
+        },
+      ];
+      setCardData(modifiedData);
+
+      setCardDataLoading(false);
+    } else {
+      setCardDataLoading(false);
+      message.warning(response?.message);
+    }
   };
 
   const handleOrderIdClick = async (orderId) => {
@@ -273,7 +339,7 @@ function Dashboard({ userData }) {
   };
 
   const handleChange = (e) => {
-    setValue(e.target.value);
+    setRadioFilterValue(e.target.value);
   };
 
   const handleCheckboxChange = (e, key) => {
@@ -366,7 +432,7 @@ function Dashboard({ userData }) {
           >
             <Radio.Group
               onChange={handleChange}
-              value={value}
+              value={radioFilterValue}
               size="large"
               style={{ width: "100%" }}
             >
@@ -401,138 +467,84 @@ function Dashboard({ userData }) {
         </Col>
 
         {/* Analytics Cards */}
-        <Col xs={24} sm={24} md={12} lg={6}>
-          <Card className="analytics-card">
-            <Flex align="center" justify="space-between">
-              <div className="p-1">
-                <span className="sub-title">Today's Orders</span>
-                <Flex align="center">
-                  <h3 className="mb-0 me-2">300</h3>
-                  <span
+        {cardDataLoading
+          ? Array.from({ length: 4 }).map((_, index) => (
+              <Col xs={24} sm={24} md={12} lg={6} key={index}>
+                <Card className="analytics-card">
+                  <div
                     style={{
                       display: "flex",
-                      fontSize: "14px",
-                      color: "#0aa90a",
+                      justifyContent: "space-around",
+                      alignItems: "center",
                     }}
                   >
-                    +2.5%{" "}
-                    <Icon
-                      icon="solar:arrow-up-linear"
-                      width={17}
-                      style={{ color: "#0aa90a" }}
-                    ></Icon>
-                  </span>
-                </Flex>
-              </div>
-              <div className="icon" style={{ backgroundColor: "#FFF4EE" }}>
-                <Icon
-                  icon="solar:calendar-linear"
-                  width={30}
-                  style={{ color: "#F59F5F" }}
-                ></Icon>
-              </div>
-            </Flex>
-          </Card>
-        </Col>
-        <Col xs={24} sm={24} md={12} lg={6}>
-          <Card className="analytics-card">
-            <Flex align="center" justify="space-between">
-              <div className="p-1">
-                <span className="sub-title">Pending Orders</span>
-                <Flex align="center">
-                  <h3 className="mb-0 me-2">124</h3>
-                  <span
-                    style={{
-                      display: "flex",
-                      fontSize: "14px",
-                      color: "#0aa90a",
-                    }}
-                  >
-                    +2.5%{" "}
-                    <Icon
-                      icon="solar:arrow-up-linear"
-                      width={17}
-                      style={{ color: "#0aa90a" }}
-                    ></Icon>
-                  </span>
-                </Flex>
-              </div>
-              <div className="icon" style={{ backgroundColor: "#E8F1F7" }}>
-                <Icon
-                  icon="solar:clock-circle-linear"
-                  width={30}
-                  style={{ color: "#2793AF" }}
-                ></Icon>
-              </div>
-            </Flex>
-          </Card>
-        </Col>
-        <Col xs={24} sm={24} md={12} lg={6}>
-          <Card className="analytics-card">
-            <Flex align="center" justify="space-between">
-              <div className="p-1">
-                <span className="sub-title">Completed Orders</span>
-                <Flex align="center">
-                  <h3 className="mb-0 me-2">3425</h3>
-                  <span
-                    style={{
-                      display: "flex",
-                      fontSize: "14px",
-                      color: "#0aa90a",
-                    }}
-                  >
-                    +2.5%{" "}
-                    <Icon
-                      icon="solar:arrow-up-linear"
-                      width={17}
-                      style={{ color: "#0aa90a" }}
-                    ></Icon>
-                  </span>
-                </Flex>
-              </div>
-              <div className="icon" style={{ backgroundColor: "#E3F4E3" }}>
-                <Icon
-                  icon="solar:box-outline"
-                  width={30}
-                  style={{ color: "#078C01" }}
-                ></Icon>
-              </div>
-            </Flex>
-          </Card>
-        </Col>
-        <Col xs={24} sm={24} md={12} lg={6}>
-          <Card className="analytics-card">
-            <Flex align="center" justify="space-between">
-              <div className="p-1">
-                <span className="sub-title">Revenue</span>
-                <Flex align="center">
-                  <h3 className="mb-0 me-2">14,2334</h3>
-                  <span
-                    style={{
-                      display: "flex",
-                      fontSize: "14px",
-                      color: "#0aa90a",
-                    }}
-                  >
-                    +2.5%{" "}
-                    <Icon
-                      icon="solar:arrow-up-linear"
-                      width={17}
-                      style={{ color: "#0aa90a" }}
-                    ></Icon>
-                  </span>
-                </Flex>
-              </div>
-              <div className="icon" style={{ backgroundColor: "#FBF5E5" }}>
-                <Icon
-                  icon="solar:money-bag-outline"
-                  width={30}
-                  style={{ color: "#e9ab1d" }}
-                ></Icon>
-              </div>
-            </Flex>
-          </Card>
-        </Col>
+                    {/* Left Section */}
+                    <div className="mt-2">
+                      <Skeleton.Input
+                        active
+                        size="small"
+                        style={{
+                          height: "20px",
+                          marginBottom: "8px",
+                        }}
+                      />
+                      <Skeleton.Input
+                        active
+                        size="small"
+                        style={{ height: "15px" }}
+                      />
+                    </div>
+                    {/* Right Section (Avatar) */}
+                    <Skeleton.Avatar active size={40} shape="square" />
+                  </div>
+                </Card>
+              </Col>
+            ))
+          : cardData.map((data, index) => (
+              <Col xs={24} sm={24} md={12} lg={6} key={index}>
+                <Card className="analytics-card">
+                  <Flex align="center" justify="space-between">
+                    <div className="p-1">
+                      <span className="sub-title">{data.title}</span>
+                      <Flex align="center">
+                        <h3 className="mb-0 me-2">{data.value}</h3>
+                        <span
+                          style={{
+                            display: "flex",
+                            fontSize: "14px",
+                            color: data.change >= 0 ? "#0aa90a" : "#ff4d4f",
+                          }}
+                        >
+                          {data.change >= 0 ? "+" : ""}
+                          {data.change}%
+                          <Icon
+                            icon={
+                              data.change >= 0
+                                ? "solar:arrow-up-linear"
+                                : "solar:arrow-down-linear"
+                            }
+                            width={17}
+                            style={{
+                              color: data.change >= 0 ? "#0aa90a" : "#ff4d4f",
+                            }}
+                          ></Icon>
+                        </span>
+                      </Flex>
+                    </div>
+                    <div
+                      className="icon"
+                      style={{ backgroundColor: data.bgColor }}
+                    >
+                      <Icon
+                        icon={data.icon}
+                        width={30}
+                        style={{ color: data.iconColor }}
+                      ></Icon>
+                    </div>
+                  </Flex>
+                </Card>
+              </Col>
+            ))}
 
         {/* All Orders */}
         <Col xs={24} sm={24} md={24} lg={24}>
