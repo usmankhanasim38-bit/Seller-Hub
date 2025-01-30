@@ -90,14 +90,24 @@ export default function HeaderView({
           </div>
         </div>
         <Menu.Divider />
-        <Menu.Item className="py-3 ps-5 fw-semibold" key="profile">
-          My Profile
-        </Menu.Item>
+        {user?.loginType === "user" && (
+          <>
+            <Menu.Item className="py-3 ps-5 fw-semibold">
+              <Link to="/settings" key="profile">
+                My Profile
+              </Link>
+            </Menu.Item>
 
-        <Menu.Item className="py-3 ps-5 fw-semibold" key="settings">
-          Account Settings
-        </Menu.Item>
-        <Menu.Divider />
+            <Menu.Item className="py-3 ps-5 fw-semibold">
+              <Link to="/settings" key="settings">
+                Account Settings
+              </Link>
+            </Menu.Item>
+
+            <Menu.Divider />
+          </>
+        )}
+
         <Menu.Item key="signout">
           <Button
             type="text"
@@ -197,7 +207,7 @@ export default function HeaderView({
           <div
             style={{
               // position: "absolute",
-              right: collapsed ? "23px" : "-10px",
+              right: collapsed ? "23px" : "-15px",
               background: "#1c1c1c ",
               margin: "auto",
               height: "40px",

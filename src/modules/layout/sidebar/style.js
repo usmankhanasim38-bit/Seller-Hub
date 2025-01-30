@@ -101,7 +101,7 @@ export const Wrapper = styled(Sider)`
   }
   .ant-menu .ant-menu-item {
     border-radius: 0px;
-    padding-left: 10px !important;
+    padding-left: 14px !important;
     font-size: 16px;
     font-weight: 600;
   }
@@ -109,7 +109,7 @@ export const Wrapper = styled(Sider)`
   .ant-menu .ant-menu-submenu,
   .ant-menu .ant-menu-submenu-title {
     border-radius: 0px;
-    padding-left: 5px !important;
+    padding-left: 7px !important;
     font-size: 16px;
     font-weight: 600;
   }
