@@ -18,8 +18,8 @@ const TrendingSales = ({ data }) => {
       show: false,
     },
     xaxis: {
+      type: "datetime",
       categories: data.map((item) => item.purchase_date),
-      title: { text: "Date" },
     },
     yaxis: {
       title: { text: "Item Price ($)" },
