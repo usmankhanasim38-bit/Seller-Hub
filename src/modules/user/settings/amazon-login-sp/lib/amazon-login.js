@@ -79,21 +79,21 @@ const AmazonLoginModal = ({
         // console.log(selectedMarketplace, "selectedMarketplace");
 
         // Ensure the selectedMarketplace exists
-        if (!selectedMarketplace) {
-          console.error("Invalid marketplace selected.");
-          return;
-        }
+        // if (!selectedMarketplace) {
+        //   console.error("Invalid marketplace selected.");
+        //   return;
+        // }
 
-        let options = {};
-        options.scope = "advertising::campaign_management";
-        options.response_type = "code";
-        window.amazon.Login.authorize(
-          options,
-          `${callback_ads_url}?marketplace_id=${values?.marketplace}&seller_name=${values?.sellerAccountName}`
-        );
+        // let options = {};
+        // options.scope = "advertising::campaign_management";
+        // options.response_type = "code";
+        // window.amazon.Login.authorize(
+        //   options,
+        //   `${callback_ads_url}?marketplace_id=${values?.marketplace}&seller_name=${values?.sellerAccountName}`
+        // );
 
-        form.resetFields();
-        onClose();
+        // form.resetFields();
+        // onClose();
       })
       .catch((errorInfo) => {
         console.error("Validation failed:", errorInfo);

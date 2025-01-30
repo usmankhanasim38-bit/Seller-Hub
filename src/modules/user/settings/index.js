@@ -67,7 +67,7 @@ const Settings = ({ userData, setData }) => {
     },
     {
       key: "callback-ads",
-      label: "Amazon ADS API Credentials",
+      label: "Amazon Advertise Credentials",
       children: <AmazonLoginAds userData={userData} />,
     },
   ];
