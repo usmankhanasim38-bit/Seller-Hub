@@ -1,78 +1,152 @@
 import React from "react";
-import { Card } from "antd";
-import Highcharts from "highcharts";
-import HighchartsReact from "highcharts-react-official";
+import Chart from "react-apexcharts";
 
-const SalesBreakdownChart = () => {
-  const chartOptions = {
-    chart: {
+const SalesBreakdown = ({ data }) => {
+  if (!data || data.length === 0) {
+    return <div>No data available</div>;
+  }
+
+  const categories = data.map((item) => item.purchase_date);
+  const totalOrders = data.map((item) => item.total_orders);
+  const quantities = data.map((item) => parseInt(item.quantity, 10));
+  const itemPrices = data.map((item) => item.item_price);
+
+  const series = [
+    {
+      name: "Total Orders",
       type: "column",
-      height: 400,
+      data: totalOrders,
     },
-    title: {
-      text: "Sales Breakdown Analysis",
+    {
+      name: "Quantity",
+      type: "column",
+      data: quantities,
     },
-    xAxis: {
-      categories: [
-        "Orders",
-        "Total Unit Sold",
-        "Gross Revenue",
-        "Total Fees",
-        "Total Tax",
-        "PPC Costs",
-      ],
-      labels: {
-        rotation: -45,
-        style: {
-          fontSize: "12px",
+    {
+      name: "Item Price",
+      type: "line",
+      data: itemPrices,
+    },
+  ];
+
+  const options = {
+    chart: {
+      height: 350,
+      type: "line",
+      stacked: false,
+      toolbar: {
+        show: false,
+      },
+    },
+    dataLabels: {
+      enabled: false,
+    },
+    stroke: {
+      width: [1, 1, 4],
+    },
+    grid: {
+      show: false, // Hide the grid lines on both x and y axes
+    },
+
+    // title: {
+    //   text: "Sales Breakdown Analysis",
+    //   align: "left",
+    //   offsetX: 110,
+    // },
+
+    xaxis: {
+      type: "datetime",
+      categories: categories,
+    },
+    yaxis: [
+      {
+        seriesName: "Total Orders",
+        axisTicks: {
+          show: true,
+        },
+        axisBorder: {
+          show: true,
+          color: "#008FFB",
+        },
+        labels: {
+          style: {
+            colors: "#008FFB",
+          },
+        },
+        title: {
+          text: "Total Orders",
+          style: {
+            color: "#008FFB",
+          },
+        },
+        tooltip: {
+          enabled: true,
         },
       },
-    },
-    yAxis: {
-      title: {
-        text: "Values",
-      },
-      labels: {
-        formatter: function () {
-          if (this.value >= 1000000)
-            return `${(this.value / 1000000).toFixed(1)}M`;
-          if (this.value >= 1000) return `${(this.value / 1000).toFixed(1)}k`;
-          return this.value;
+      {
+        seriesName: "Quantity",
+        opposite: true,
+        axisTicks: {
+          show: true,
+        },
+        axisBorder: {
+          show: true,
+          color: "#00E396",
+        },
+        labels: {
+          style: {
+            colors: "#00E396",
+          },
+        },
+        title: {
+          text: "Quantity",
+          style: {
+            color: "#00E396",
+          },
         },
       },
-    },
-    tooltip: {
-      pointFormatter: function () {
-        return `<b>${new Intl.NumberFormat("en-US", {
-          style: "currency",
-          currency: "USD",
-        }).format(this.y)}</b>`;
-      },
-    },
-    legend: {
-      layout: "horizontal",
-      align: "center",
-      verticalAlign: "bottom",
-    },
-    series: [
       {
-        name: "Orders",
-        data: [1799, 2037, 424307.33, 44267.33, 0, 42084.73],
-        color: "#1890ff", // Ant Design primary blue
-      },
-      {
-        name: "Refunds",
-        type: "spline", // Line type in Highcharts
-        data: [0, 34, 533009.73, 41648.72, 0, 0],
-        color: "#f5222d", // Ant Design red
-        marker: {
-          fillColor: "#f5222d",
+        seriesName: "Price",
+        opposite: true,
+        axisTicks: {
+          show: true,
+        },
+        axisBorder: {
+          show: true,
+          color: "#FEB019",
+        },
+        labels: {
+          style: {
+            colors: "#FEB019",
+          },
+        },
+        title: {
+          text: "Price",
+          style: {
+            color: "#FEB019",
+          },
         },
       },
     ],
+    tooltip: {
+      fixed: {
+        enabled: true,
+        position: "topLeft", // topRight, topLeft, bottomRight, bottomLeft
+        offsetY: 30,
+        offsetX: 60,
+      },
+    },
+    legend: {
+      horizontalAlign: "right",
+      offsetX: 40,
+    },
   };
 
-  return <HighchartsReact highcharts={Highcharts} options={chartOptions} />;
+  return (
+    <div id="chart">
+      <Chart options={options} series={series} type="line" height={350} />
+    </div>
+  );
 };
 
-export default SalesBreakdownChart;
+export default SalesBreakdown;

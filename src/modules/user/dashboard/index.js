@@ -21,6 +21,7 @@ import {
   Radio,
   message,
   Skeleton,
+  Spin,
 } from "antd";
 import { AppstoreOutlined, BarsOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -31,11 +32,8 @@ import {
   rangePresets,
 } from "../../../config";
 import Table1 from "../../../components/tables/table1";
-import TrendSalesChart from "./lib/trend-sales-chart";
 import TrendingSales from "./lib/trend-sales-chart";
 import dayjs from "dayjs";
-import Highcharts from "highcharts";
-import HighchartsReact from "highcharts-react-official";
 
 // Import the 'isBetween' plugin
 import isBetween from "dayjs/plugin/isBetween";
@@ -43,6 +41,7 @@ import SalesBreakdownChart from "./lib/sales-breakdown";
 import { render } from "@testing-library/react";
 import { MakeApiCall } from "../../../apis";
 import OrderDetailDrawer from "../orders/lib/order-detail-drawer";
+import SalesBreakdown from "./lib/sales-breakdown";
 
 // Extend dayjs to use the 'isBetween' plugin
 dayjs.extend(isBetween);
@@ -100,11 +99,34 @@ function Dashboard({ userData }) {
     sort: null,
   });
 
+  const [trendSalesChartFilterData, setTrendSalesChartFilterData] = useState({
+    start_date: dayjs().subtract(1, "year").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    marketplace_id: userData?.marketplace_id,
+    seller_type: userData?.seller_type,
+  });
+
+  const [salesBreakdownChartFilterData, setSalesBreakdownChartFilterData] =
+    useState({
+      start_date: dayjs().subtract(1, "year").format("YYYY-MM-DD"),
+      end_date: dayjs().format("YYYY-MM-DD"),
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
+    });
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   const [cardDataLoading, setCardDataLoading] = useState(false);
   const [cardData, setCardData] = useState([]);
+
+  const [trendSaleChartDataLoading, setTrendSalesChartDataLoading] =
+    useState(false);
+  const [trendSalesChartData, setTrendSalesChartData] = useState([]);
+
+  const [salesBreakDownChartDataLoading, setSalesBreakDownChartDataLoading] =
+    useState(false);
+  const [salesBreakDownChartData, setSalesBreakDownChartData] = useState([]);
 
   useEffect(() => {
     getAllOrderList({
@@ -112,8 +134,8 @@ function Dashboard({ userData }) {
       "per-page": perPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: filterData?.marketplace_id,
-      seller_type: filterData?.seller_type,
+      seller_type: userData?.seller_type,
+      marketplace_id: userData?.marketplace_id,
       order_status: filterData?.order_status,
       sort: filterData?.sort,
     });
@@ -122,10 +144,28 @@ function Dashboard({ userData }) {
   useEffect(() => {
     getCardData({
       date_range_flag: radioFilterValue,
-      marketplace_id: filterData?.marketplace_id,
-      seller_type: filterData?.seller_type,
+      seller_type: userData?.seller_type,
+      marketplace_id: userData?.marketplace_id,
     });
-  }, [radioFilterValue]);
+  }, [radioFilterValue, userData?.marketplace_id]);
+
+  useEffect(() => {
+    if (userData?.marketplace_id) {
+      getTrendSalesChartData({
+        start_date: trendSalesChartFilterData?.start_date,
+        end_date: trendSalesChartFilterData?.end_date,
+        seller_type: userData?.seller_type,
+        marketplace_id: userData?.marketplace_id,
+      });
+
+      getSalesBreakDownChartData({
+        start_date: salesBreakdownChartFilterData?.start_date,
+        end_date: salesBreakdownChartFilterData?.end_date,
+        seller_type: userData?.seller_type,
+        marketplace_id: userData?.marketplace_id,
+      });
+    }
+  }, [radioFilterValue, userData?.marketplace_id]);
 
   const getAllOrderList = async (data) => {
     setAllOrderDataLoading(true);
@@ -200,6 +240,50 @@ function Dashboard({ userData }) {
       setCardDataLoading(false);
     } else {
       setCardDataLoading(false);
+      message.warning(response?.message);
+    }
+  };
+
+  const getTrendSalesChartData = async (data) => {
+    setTrendSalesChartDataLoading(true);
+
+    const response = await MakeApiCall(
+      `dashboard-trend-sales-graph${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status) {
+      const data = response.data;
+
+      setTrendSalesChartData(data);
+
+      setTrendSalesChartDataLoading(false);
+    } else {
+      setTrendSalesChartDataLoading(false);
+      message.warning(response?.message);
+    }
+  };
+
+  const getSalesBreakDownChartData = async (data) => {
+    setSalesBreakDownChartDataLoading(true);
+
+    const response = await MakeApiCall(
+      `dashboard-breakdown-sales-graph${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status) {
+      const data = response.data;
+      setSalesBreakDownChartData(data);
+      setSalesBreakDownChartDataLoading(false);
+    } else {
+      setSalesBreakDownChartDataLoading(false);
       message.warning(response?.message);
     }
   };
@@ -352,66 +436,6 @@ function Dashboard({ userData }) {
 
   const handleRegionChange = (value) => {
     setRegion(value);
-  };
-
-  const handleDateRangeChange = (dates) => {
-    if (dates) {
-      const startDate = dates[0];
-      const endDate = dates[1];
-      setSelectedRange([startDate, endDate]);
-
-      // Filter data based on the selected date range
-      const filteredData = yearlyData.filter((data) => {
-        const dataDate = dayjs(data.date);
-        return dataDate.isBetween(startDate, endDate, null, "[]");
-      });
-      setChartData(filteredData);
-    }
-  };
-
-  useEffect(() => {
-    const data = generateYearlyData();
-
-    setYearlyData(data);
-    setChartData(
-      data.filter((data) => {
-        const dataDate = dayjs(data.date);
-        return dataDate.isBetween(
-          dayjs("2024-12-01"), // Start of December 2024
-          dayjs("2024-12-31"), // End of December 2024
-          null,
-          "[]"
-        );
-      })
-    );
-  }, []);
-
-  const getChartOptions = () => {
-    return {
-      title: {
-        text: "Trend Sales",
-      },
-      xAxis: {
-        categories: chartData.map((data) => data.date),
-        title: {
-          text: "Date",
-        },
-      },
-      yAxis: {
-        title: {
-          text: "Value",
-        },
-      },
-      series: [
-        {
-          name: "Sales Data",
-          data: chartData.map((data) => data.value),
-        },
-      ],
-      chart: {
-        type: "line",
-      },
-    };
   };
 
   return (
@@ -598,6 +622,7 @@ function Dashboard({ userData }) {
               dataSource={allOrderData}
               columns={columns}
               onChange={handleTableChange}
+              size="small"
               pagination={PaginationConfig({
                 perPage,
                 page,
@@ -628,19 +653,32 @@ function Dashboard({ userData }) {
         <Col xs={24} sm={24} md={24} lg={24}>
           <Card
             title={"Trending Sales"}
-            style={{ marginTop: 5 }}
+            style={{ marginTop: 5, minHeight: "400px" }}
             extra={
               <div
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
               >
-                <RangePicker
-                  value={selectedRange}
-                  onChange={handleDateRangeChange}
-                  format="YYYY-MM-DD"
+                <DatePicker.RangePicker
+                  style={{ width: "230px" }}
                   presets={rangePresets}
+                  value={[
+                    dayjs(trendSalesChartFilterData?.start_date),
+                    dayjs(trendSalesChartFilterData?.end_date),
+                  ]}
+                  onChange={(date, dateString) => {
+                    setTrendSalesChartFilterData((prev) => ({
+                      ...prev,
+                      start_date: date
+                        ? dateString[0]
+                        : dayjs().subtract(1, "year").format("YYYY-MM-DD"),
+                      end_date: date
+                        ? dateString[1]
+                        : dayjs().format("YYYY-MM-DD"),
+                    }));
+                  }}
                 />
 
-                <Select
+                {/* <Select
                   defaultValue="all"
                   style={{ width: 150 }}
                   onChange={handleCategoryChange}
@@ -659,34 +697,17 @@ function Dashboard({ userData }) {
                   <Option value="SKU123">SKU123</Option>
                   <Option value="SKU456">SKU456</Option>
                   <Option value="SKU789">SKU789</Option>
-                </Select>
-                <Select
-                  defaultValue="all"
-                  style={{ width: 150 }}
-                  onChange={handleMarketplaceChange}
-                >
-                  <Option value="all">All Marketplaces</Option>
-                  <Option value="USA">USA</Option>
-                  <Option value="Germany">Germany</Option>
-                  <Option value="Canada">Canada</Option>
-                </Select>
+                </Select> */}
               </div>
             }
           >
-            {/* <Table
-              dataSource={filteredDataTs}
-              columns={columnsTrendSales}
-              // pagination={{ pageSize: 5 }}
-            /> */}
-            {/* Date Range Picker */}
-
-            {/* Chart Component */}
-            <HighchartsReact
-              highcharts={Highcharts}
-              options={getChartOptions()}
-            />
-
-            {/* <TrendingSales /> */}
+            {trendSaleChartDataLoading ? (
+              <Flex justify="center" align="center">
+                <Spin size="large" />{" "}
+              </Flex>
+            ) : (
+              <TrendingSales data={trendSalesChartData} />
+            )}
           </Card>
         </Col>
 
@@ -694,52 +715,40 @@ function Dashboard({ userData }) {
         <Col xs={24} sm={24} md={24} lg={24}>
           <Card
             title={"Sales Breakdown"}
-            style={{ marginTop: 5 }}
-            // extra={
-            //   <div
-            //     style={{ display: "flex", alignItems: "center", gap: "16px" }}
-            //   >
-            //     <RangePicker
-            //       value={selectedRange}
-            //       onChange={handleDateRangeChange}
-            //       format="YYYY-MM-DD"
-            //       presets={rangePresets}
-            //     />
-
-            //     <Select
-            //       defaultValue="all"
-            //       style={{ width: 150 }}
-            //       onChange={handleCategoryChange}
-            //     >
-            //       <Option value="all">All Categories</Option>
-            //       <Option value="Electronics">Electronics</Option>
-            //       <Option value="Apparel">Apparel</Option>
-            //       <Option value="Home & Kitchen">Home & Kitchen</Option>
-            //     </Select>
-            //     <Select
-            //       defaultValue="all"
-            //       style={{ width: 150 }}
-            //       onChange={handleSkuChange}
-            //     >
-            //       <Option value="all">All SKUs</Option>
-            //       <Option value="SKU123">SKU123</Option>
-            //       <Option value="SKU456">SKU456</Option>
-            //       <Option value="SKU789">SKU789</Option>
-            //     </Select>
-            //     <Select
-            //       defaultValue="all"
-            //       style={{ width: 150 }}
-            //       onChange={handleMarketplaceChange}
-            //     >
-            //       <Option value="all">All Marketplaces</Option>
-            //       <Option value="USA">USA</Option>
-            //       <Option value="Germany">Germany</Option>
-            //       <Option value="Canada">Canada</Option>
-            //     </Select>
-            //   </div>
-            // }
+            style={{ marginTop: 5, minHeight: "400px" }}
+            extra={
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "16px" }}
+              >
+                <DatePicker.RangePicker
+                  style={{ width: "230px" }}
+                  presets={rangePresets}
+                  value={[
+                    dayjs(salesBreakdownChartFilterData?.start_date),
+                    dayjs(salesBreakdownChartFilterData?.end_date),
+                  ]}
+                  onChange={(date, dateString) => {
+                    setSalesBreakdownChartFilterData((prev) => ({
+                      ...prev,
+                      start_date: date
+                        ? dateString[0]
+                        : dayjs().subtract(1, "year").format("YYYY-MM-DD"),
+                      end_date: date
+                        ? dateString[1]
+                        : dayjs().format("YYYY-MM-DD"),
+                    }));
+                  }}
+                />
+              </div>
+            }
           >
-            <SalesBreakdownChart />
+            {salesBreakDownChartDataLoading ? (
+              <Flex justify="center" align="center">
+                <Spin size="large" />{" "}
+              </Flex>
+            ) : (
+              <SalesBreakdown data={salesBreakDownChartData} />
+            )}
           </Card>
         </Col>
       </Row>

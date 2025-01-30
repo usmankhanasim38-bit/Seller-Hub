@@ -104,8 +104,8 @@ const Page = (props) => {
             id="root-scroll"
             style={{
               overflowY: "auto",
-              height: "calc(100vh - 64px)", // Adjust 64px based on your header height
-              marginLeft: "0px", // Adjust based on your sidebar width or padding
+              height: "calc(100vh - 120px)",
+              marginLeft: "0px",
               paddingTop: "0px",
               borderRadius: "0px",
               marginTop: "0px",
@@ -200,6 +200,7 @@ const Page = (props) => {
                     position: "fixed",
                     bottom: "0",
                     width: "100%",
+                    height: "auto",
                   }}
                 >
                   <div class="text-dark order-2 order-md-1">

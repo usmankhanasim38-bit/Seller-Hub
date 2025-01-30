@@ -64,7 +64,7 @@ const AdProfile = ({
     onChange: onSelectChange,
   };
 
-  console.log(selectedRowKeys, "sleected row key in modal list");
+  //   console.log(selectedRowKeys, "sleected row key in modal list");
 
   const handleOk = async () => {
     const body = {
