@@ -22,6 +22,7 @@ import {
   message,
   Skeleton,
   Spin,
+  Empty,
 } from "antd";
 import { AppstoreOutlined, BarsOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -157,7 +158,11 @@ function Dashboard({ userData }) {
         seller_type: userData?.seller_type,
         marketplace_id: userData?.marketplace_id,
       });
+    }
+  }, [radioFilterValue, userData?.marketplace_id, trendSalesChartFilterData]);
 
+  useEffect(() => {
+    if (userData?.marketplace_id) {
       getSalesBreakDownChartData({
         start_date: salesBreakdownChartFilterData?.start_date,
         end_date: salesBreakdownChartFilterData?.end_date,
@@ -165,7 +170,11 @@ function Dashboard({ userData }) {
         marketplace_id: userData?.marketplace_id,
       });
     }
-  }, [radioFilterValue, userData?.marketplace_id]);
+  }, [
+    radioFilterValue,
+    userData?.marketplace_id,
+    salesBreakdownChartFilterData,
+  ]);
 
   const getAllOrderList = async (data) => {
     setAllOrderDataLoading(true);
@@ -702,11 +711,28 @@ function Dashboard({ userData }) {
             }
           >
             {trendSaleChartDataLoading ? (
-              <Flex justify="center" align="center">
+              <Flex
+                style={{ minHeight: "300px" }}
+                justify="center"
+                align="center"
+              >
                 <Spin size="large" />{" "}
               </Flex>
             ) : (
-              <TrendingSales data={trendSalesChartData} />
+              <>
+                {" "}
+                {trendSalesChartData.length > 0 ? (
+                  <TrendingSales data={trendSalesChartData} />
+                ) : (
+                  <Flex
+                    style={{ minHeight: "300px" }}
+                    justify="center"
+                    align="center"
+                  >
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                  </Flex>
+                )}
+              </>
             )}
           </Card>
         </Col>
@@ -743,11 +769,27 @@ function Dashboard({ userData }) {
             }
           >
             {salesBreakDownChartDataLoading ? (
-              <Flex justify="center" align="center">
+              <Flex
+                style={{ minHeight: "300px" }}
+                justify="center"
+                align="center"
+              >
                 <Spin size="large" />{" "}
               </Flex>
             ) : (
-              <SalesBreakdown data={salesBreakDownChartData} />
+              <>
+                {salesBreakDownChartData.length > 0 ? (
+                  <SalesBreakdown data={salesBreakDownChartData} />
+                ) : (
+                  <Flex
+                    style={{ minHeight: "300px" }}
+                    justify="center"
+                    align="center"
+                  >
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                  </Flex>
+                )}
+              </>
             )}
           </Card>
         </Col>
