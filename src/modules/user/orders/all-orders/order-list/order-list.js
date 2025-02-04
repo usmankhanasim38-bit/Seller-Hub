@@ -30,52 +30,6 @@ import OrderDetailDrawer from "../../lib/order-detail-drawer";
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 
-// Sample Data
-const data = [
-  {
-    key: "1",
-    sku: "SKU12345",
-    orderId: "ORD001",
-    itemName: "Super-Kleer KC Beer and Wine Clarifier",
-    quantity: 5,
-    price: "$20",
-    tax: "$2",
-    total: "$22",
-    customer: "John Doe",
-    orderType: "Online",
-    status: "Processing",
-    marketplace: "Amazon",
-  },
-  {
-    key: "2",
-    sku: "SKU54321",
-    orderId: "ORD002",
-    itemName: "Certified Organic Lentils",
-    quantity: 3,
-    price: "$15",
-    tax: "$1.5",
-    total: "$16.5",
-    customer: "Jane Smith",
-    orderType: "Retail",
-    status: "Completed",
-    marketplace: "Shopify",
-  },
-  {
-    key: "3",
-    sku: "SKU67890",
-    orderId: "ORD003",
-    itemName: "Curl Factory 8Pcs Hair Care Kit",
-    quantity: 2,
-    price: "$30",
-    tax: "$3",
-    total: "$33",
-    customer: "Alice Brown",
-    orderType: "Online",
-    status: "Pending",
-    marketplace: "eBay",
-  },
-];
-
 const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
@@ -86,8 +40,6 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   const [filterData, setFilterData] = useState({
     start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
-    marketplace_id: userData?.marketplace_id,
-    seller_type: userData?.seller_type,
     order_status: null,
     sort: null,
   });
@@ -101,12 +53,12 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       "per-page": perPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: filterData?.marketplace_id,
-      seller_type: filterData?.seller_type,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
       order_status: filterData?.order_status,
       sort: filterData?.sort,
     });
-  }, [filterData]);
+  }, [filterData, userData?.marketplace_id, userData?.seller_type]);
 
   const getAllOrderList = async (data) => {
     setLoading(true);
@@ -129,18 +81,6 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     setLoading(false);
   };
 
-  const handleView = (record) => {
-    console.log("Viewing order:", record.orderId);
-  };
-
-  const handleEdit = (record) => {
-    // console.log("Editing order:", record.orderId);
-  };
-
-  const handleDelete = (record) => {
-    console.log("Deleting order:", record.orderId);
-  };
-
   const getOrderDetails = async (data) => {
     const response = await MakeApiCall(
       `get-order-details${ConvertParams(data)}`,
@@ -159,16 +99,6 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   };
 
   const handleOrderIdClick = async (orderId) => {
-    // message.loading("Loading order details...");
-    // const data = {
-    //   amazon_order_id: orderId,
-    //   marketplace_id: userData?.marketplace_id,
-    //   seller_type: userData?.seller_type,
-    // };
-    // const response = await getOrderDetails(data);
-    // message.destroy();
-    // console.log(response, " return response");
-    // setSelectedOrder(response);
     setSelectedOrderId(orderId);
     setDrawerOpen(true);
   };
@@ -356,8 +286,8 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
               "per-page": f,
               start_date: filterData?.start_date,
               end_date: filterData?.end_date,
-              marketplace_id: filterData?.marketplace_id,
-              seller_type: filterData?.seller_type,
+              marketplace_id: userData?.marketplace_id,
+              seller_type: userData?.seller_type,
               order_status: filterData?.order_status,
               sort: filterData?.sort,
             });

@@ -19,8 +19,6 @@ const Delivered = ({ userData }) => {
   const [filterData, setFilterData] = useState({
     start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
-    marketplace_id: userData?.marketplace_id,
-    seller_type: userData?.seller_type,
     order_status: null,
     sort: null,
   });
@@ -34,11 +32,11 @@ const Delivered = ({ userData }) => {
       "per-page": perPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: filterData?.marketplace_id,
-      seller_type: filterData?.seller_type,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
       sort: filterData?.sort,
     });
-  }, [filterData]);
+  }, [filterData, userData?.marketplace_id, userData?.seller_type]);
 
   const getDeliverdOrderList = async (data) => {
     setLoading(true);
@@ -186,6 +184,8 @@ const Delivered = ({ userData }) => {
                 "per-page": f,
                 start_date: filterData?.start_date,
                 end_date: filterData?.end_date,
+                marketplace_id: userData?.marketplace_id,
+                seller_type: userData?.seller_type,
               });
             },
           })}

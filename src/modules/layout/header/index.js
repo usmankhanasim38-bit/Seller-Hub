@@ -57,9 +57,11 @@ export default function HeaderView({
   const navigate = useNavigate();
   const { email, name } = user?.user?.user_data;
 
-  // console.log(user, "user");
+  console.log(user, "user");
 
-  const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(null);
+  const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(
+    user?.marketplace_id || null
+  );
   const [marketPlaceListLoading, setMarketPlaceListLoading] = useState(false);
   const [marketPlaceList, setMarketPlacelist] = useState([]);
   const [selectSellerType, setSelectSellerType] = useState(
@@ -279,8 +281,12 @@ export default function HeaderView({
               }}
             >
               <Select
-                value={selectSellerType}
+                value={user?.seller_type}
                 placeholder="Select Seller"
+                onChange={(value) => {
+                  const obj = { ...user, seller_type: value };
+                  setData(obj);
+                }}
                 options={[
                   { label: "Seller", value: "seller" },
                   { label: "Vendor", value: "vendor" },
@@ -292,7 +298,11 @@ export default function HeaderView({
               <Select
                 mode="multiple"
                 placeholder="Select Marketplaces"
-                value={selectedMarketPlaceId}
+                value={user?.marketplace_id}
+                onChange={(value) => {
+                  const obj = { ...user, marketplace_id: value };
+                  setData(obj);
+                }}
                 options={marketPlaceList}
                 loading={marketPlaceListLoading}
                 style={{ width: 250 }}

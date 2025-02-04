@@ -13,6 +13,8 @@ import TopLoosers from "../modules/user/reports/top-loosers/index.js";
 import TopWinners from "../modules/user/reports/top-winners/index.js";
 import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
 import Settings from "../modules/user/settings/index.js";
+import CentralLogs from "../modules/user/application-logs/central-log/index.js";
+import SystemErrorLogs from "../modules/user/application-logs/system-error-log/index.js";
 
 export const Users = [
   {
@@ -91,5 +93,13 @@ export const Users = [
   {
     path: "callback-ads",
     element: <Settings />,
+  },
+  {
+    path: "applicatoin-logs/central-log",
+    element: <CentralLogs />,
+  },
+  {
+    path: "applicatoin-logs/system-error-log",
+    element: <SystemErrorLogs />,
   },
 ];

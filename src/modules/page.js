@@ -38,7 +38,7 @@ const Page = (props) => {
 
   const handleLogout = () => {
     setData({});
-    navigate("/login");
+    navigate("/sign-in");
   };
 
   useEffect(() => {
@@ -49,7 +49,7 @@ const Page = (props) => {
     window.addEventListener("storage", (e) => {
       if (e?.storageArea?.length === 0) {
         setData({});
-        return navigate("/login");
+        return navigate("/sign-in");
       }
       if (user) {
         const menusName = (
@@ -210,7 +210,7 @@ const Page = (props) => {
                       target="_blank"
                       class="text-danger fw-bolder text-gray-900"
                     >
-                      Online Essentials{" "}
+                      Loops{" "}
                     </Link>
                     {dayjs().format("YYYY")}
                     {"."}

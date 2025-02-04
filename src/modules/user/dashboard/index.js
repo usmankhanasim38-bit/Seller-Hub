@@ -1,21 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Wrapper } from "./style";
 import {
-  Layout,
   Card,
   Table,
   Button,
   Tag,
-  ConfigProvider,
   Row,
   Col,
   Space,
   Select,
   Flex,
-  Badge,
-  Segmented,
-  Tooltip,
-  Avatar,
   DatePicker,
   Typography,
   Radio,
@@ -36,66 +30,22 @@ import Table1 from "../../../components/tables/table1";
 import TrendingSales from "./lib/trend-sales-chart";
 import dayjs from "dayjs";
 
-// Import the 'isBetween' plugin
-import isBetween from "dayjs/plugin/isBetween";
-import SalesBreakdownChart from "./lib/sales-breakdown";
-import { render } from "@testing-library/react";
 import { MakeApiCall } from "../../../apis";
 import OrderDetailDrawer from "../orders/lib/order-detail-drawer";
 import SalesBreakdown from "./lib/sales-breakdown";
-
-// Extend dayjs to use the 'isBetween' plugin
-dayjs.extend(isBetween);
-
-const { RangePicker } = DatePicker;
-const { Option } = Select;
-
-// Function to generate random data for each month of the year
-const generateYearlyData = () => {
-  const data = [];
-  // const startOfYear = dayjs().startOf("year");
-  const startOfYear = dayjs("2024-01-01"); // Set the start of the year to 202
-
-  // Generate random data for each day of the year
-  for (let i = 0; i < 365; i++) {
-    const date = startOfYear.add(i, "day");
-    data.push({
-      date: date.format("YYYY-MM-DD"),
-      value: Math.floor(Math.random() * 100) + 50, // Random data between 50 and 150
-    });
-  }
-  return data;
-};
 
 function Dashboard({ userData }) {
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
 
-  const [region, setRegion] = useState("all");
-  const [category, setCategory] = useState("all");
-  const [sku, setSku] = useState("all");
-  const [marketplace, setMarketplace] = useState("all");
-  const [selectedRange, setSelectedRange] = useState([
-    dayjs("2024-12-01"), // Start of December 2024
-    dayjs("2024-12-31"), // End of December 2024
-  ]);
-
-  const [chartData, setChartData] = useState([]);
-  const [yearlyData, setYearlyData] = useState([]);
   const [radioFilterValue, setRadioFilterValue] = useState("weekly");
-
-  const handleCategoryChange = (value) => setCategory(value);
-  const handleSkuChange = (value) => setSku(value);
-  const handleMarketplaceChange = (value) => setMarketplace(value);
 
   const [allOrderDataLoading, setAllOrderDataLoading] = useState(false);
   const [allOrderData, setAllOrderData] = useState([]);
   const [filterData, setFilterData] = useState({
     start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
-    marketplace_id: userData?.marketplace_id,
-    seller_type: userData?.seller_type,
     order_status: null,
     sort: null,
   });
@@ -103,16 +53,12 @@ function Dashboard({ userData }) {
   const [trendSalesChartFilterData, setTrendSalesChartFilterData] = useState({
     start_date: dayjs().subtract(1, "year").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
-    marketplace_id: userData?.marketplace_id,
-    seller_type: userData?.seller_type,
   });
 
   const [salesBreakdownChartFilterData, setSalesBreakdownChartFilterData] =
     useState({
       start_date: dayjs().subtract(1, "year").format("YYYY-MM-DD"),
       end_date: dayjs().format("YYYY-MM-DD"),
-      marketplace_id: userData?.marketplace_id,
-      seller_type: userData?.seller_type,
     });
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -140,7 +86,7 @@ function Dashboard({ userData }) {
       order_status: filterData?.order_status,
       sort: filterData?.sort,
     });
-  }, [filterData]);
+  }, [filterData, userData?.marketplace_id, userData?.seller_type]);
 
   useEffect(() => {
     getCardData({
@@ -148,7 +94,7 @@ function Dashboard({ userData }) {
       seller_type: userData?.seller_type,
       marketplace_id: userData?.marketplace_id,
     });
-  }, [radioFilterValue, userData?.marketplace_id]);
+  }, [radioFilterValue, userData?.marketplace_id, userData?.seller_type]);
 
   useEffect(() => {
     if (userData?.marketplace_id) {
@@ -159,7 +105,12 @@ function Dashboard({ userData }) {
         marketplace_id: userData?.marketplace_id,
       });
     }
-  }, [radioFilterValue, userData?.marketplace_id, trendSalesChartFilterData]);
+  }, [
+    radioFilterValue,
+    userData?.marketplace_id,
+    trendSalesChartFilterData,
+    userData?.seller_type,
+  ]);
 
   useEffect(() => {
     if (userData?.marketplace_id) {
@@ -172,8 +123,9 @@ function Dashboard({ userData }) {
     }
   }, [
     radioFilterValue,
-    userData?.marketplace_id,
     salesBreakdownChartFilterData,
+    userData?.marketplace_id,
+    userData?.seller_type,
   ]);
 
   const getAllOrderList = async (data) => {
@@ -435,18 +387,6 @@ function Dashboard({ userData }) {
     setRadioFilterValue(e.target.value);
   };
 
-  const handleCheckboxChange = (e, key) => {
-    if (e.target.checked) {
-      console.log(`Row with key ${key} selected`);
-    } else {
-      console.log(`Row with key ${key} deselected`);
-    }
-  };
-
-  const handleRegionChange = (value) => {
-    setRegion(value);
-  };
-
   return (
     <Wrapper>
       <Row
@@ -644,8 +584,8 @@ function Dashboard({ userData }) {
                     "per-page": f,
                     start_date: filterData?.start_date,
                     end_date: filterData?.end_date,
-                    marketplace_id: filterData?.marketplace_id,
-                    seller_type: filterData?.seller_type,
+                    marketplace_id: userData?.marketplace_id,
+                    seller_type: userData?.seller_type,
                     order_status: filterData?.order_status,
                     sort: filterData?.sort,
                   });

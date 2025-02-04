@@ -30,7 +30,7 @@ export const MakeApiCall = async (
         headers["Authorization"] = `Bearer ${token}`;
       } else {
         localStorage.clear();
-        return window.location.assign("/login");
+        return window.location.assign("/sign-in");
       }
     }
     let url_ = ENDPOINT + url;
@@ -48,7 +48,7 @@ export const MakeApiCall = async (
       setData({});
       setSessionData({});
       localStorage.clear();
-      return window.location.assign("/login");
+      return window.location.assign("/sign-in");
     }
     // Handle errors here (e.g., log them or throw a custom error)
     return { message: error?.message };

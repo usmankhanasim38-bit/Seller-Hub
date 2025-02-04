@@ -521,8 +521,6 @@ const Shipping = ({ userData }) => {
   const [filterData, setFilterData] = useState({
     start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
-    marketplace_id: userData?.marketplace_id,
-    seller_type: userData?.seller_type,
   });
 
   const [activeStatusPage, setActiveStatusPage] = useState(0);
@@ -572,12 +570,18 @@ const Shipping = ({ userData }) => {
       per_page: activeStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: filterData?.marketplace_id,
-      seller_type: filterData?.seller_type,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
       shipment_type: "active",
       search_key: debounceSearchTerm,
     });
-  }, [filterData, activeStatusPerPage, debounceSearchTerm]);
+  }, [
+    filterData,
+    activeStatusPerPage,
+    debounceSearchTerm,
+    userData?.marketplace_id,
+    userData?.seller_type,
+  ]);
 
   useEffect(() => {
     getReceivedShipmentList({
@@ -585,12 +589,18 @@ const Shipping = ({ userData }) => {
       per_page: receivedStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: filterData?.marketplace_id,
-      seller_type: filterData?.seller_type,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
       shipment_type: "received",
       search_key: debounceSearchTerm,
     });
-  }, [filterData, receivedStatusPerPage, debounceSearchTerm]);
+  }, [
+    filterData,
+    receivedStatusPerPage,
+    debounceSearchTerm,
+    userData?.marketplace_id,
+    userData?.seller_type,
+  ]);
 
   useEffect(() => {
     getDeliverdShipmentList({
@@ -598,12 +608,18 @@ const Shipping = ({ userData }) => {
       per_page: deliverdStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: filterData?.marketplace_id,
-      seller_type: filterData?.seller_type,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
       shipment_type: "delivered",
       search_key: debounceSearchTerm,
     });
-  }, [filterData, deliverdStatusPerPage, debounceSearchTerm]);
+  }, [
+    filterData,
+    deliverdStatusPerPage,
+    debounceSearchTerm,
+    userData?.marketplace_id,
+    userData?.seller_type,
+  ]);
 
   const getActiveShipmentList = async (data) => {
     if (!activeShipmentData?.length > 0) {

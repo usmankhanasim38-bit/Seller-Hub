@@ -60,10 +60,12 @@ const AmazonLoginAds = ({ userData }) => {
     getMarketplaceRegionList();
     getUserCredentials({
       page: 1,
-      per_page: perPage,
+      "per-page": perPage,
       credential_type: "Advertising-API",
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
     });
-  }, []);
+  }, [userData?.marketplace_id, userData?.seller_type]);
 
   const getMarketplaceRegionList = async () => {
     setMarketplaceRegionListLoading(true);
@@ -231,7 +233,13 @@ const AmazonLoginAds = ({ userData }) => {
     // }
     setIsOpenAdsProfileModal(false);
     setUserCredLoading(true);
-    getUserCredentials();
+    getUserCredentials({
+      page: 1,
+      "per-page": perPage,
+      credential_type: "Advertising-API",
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
+    });
   };
 
   return (
@@ -264,7 +272,9 @@ const AmazonLoginAds = ({ userData }) => {
                   getUserCredentials({
                     page: e,
                     "per-page": f,
-                    credential_type: "SP-API",
+                    credential_type: "Advertising-API",
+                    marketplace_id: userData?.marketplace_id,
+                    seller_type: userData?.seller_type,
                   });
                 },
               })}

@@ -87,4 +87,19 @@ export const UserMenus = [
     key: "settings",
     icon: "lsicon:marketplace-outline",
   },
+  {
+    label: "Applicatoin Logs",
+    key: "applicatoin-logs",
+    icon: "lsicon:list-outline",
+    children: [
+      {
+        key: "applicatoin-logs/central-log",
+        label: "Central Log",
+      },
+      {
+        key: "applicatoin-logs/system-error-log",
+        label: "System Error Log",
+      },
+    ],
+  },
 ];

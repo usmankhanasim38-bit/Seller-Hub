@@ -2,16 +2,22 @@ import React from "react";
 import { Navigate } from "react-router-dom";
 import { isAuthenticated } from "../utils/auth"; // Adjust the path as necessary
 
-const ProtectedRoute = ({ element, user, setData, session, setSessionData }) => {
+const ProtectedRoute = ({
+  element,
+  user,
+  setData,
+  session,
+  setSessionData,
+}) => {
   return isAuthenticated(user) ? (
     React.cloneElement(element, {
       userData: user,
       setData: setData,
       setSessionData: setSessionData,
-      session: session
+      session: session,
     })
   ) : (
-    <Navigate to="/login" />
+    <Navigate to="/sign-in" />
   );
 };
 

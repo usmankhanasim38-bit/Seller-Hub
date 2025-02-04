@@ -6,19 +6,22 @@ const SalesBreakdown = ({ data }) => {
     return <div>No data available</div>;
   }
 
-  const categories = data.map((item) => item.purchase_date);
+  const categories = data.map((item) => item.report_date);
   const totalOrders = data.map((item) => item.total_orders);
   const quantities = data.map((item) => parseInt(item.quantity, 10));
   const itemPrices = data.map((item) => item.item_price);
+  const advSales = data.map((item) => item.adv_sales);
+  const advSpend = data.map((item) => item.adv_spend);
 
   const series = [
     {
       name: "Total Orders",
-      type: "column",
+      type: "line",
       data: totalOrders,
     },
     {
       name: "Quantity",
+      // type: "line",
       type: "column",
       data: quantities,
     },
@@ -26,6 +29,16 @@ const SalesBreakdown = ({ data }) => {
       name: "Item Price",
       type: "line",
       data: itemPrices,
+    },
+    {
+      name: "Advertising Sales",
+      type: "line",
+      data: advSales,
+    },
+    {
+      name: "Advertising Spend",
+      type: "line",
+      data: advSpend,
     },
   ];
 
@@ -50,13 +63,6 @@ const SalesBreakdown = ({ data }) => {
     grid: {
       show: false, // Hide the grid lines on both x and y axes
     },
-
-    // title: {
-    //   text: "Sales Breakdown Analysis",
-    //   align: "left",
-    //   offsetX: 110,
-    // },
-
     xaxis: {
       type: "datetime",
       categories: categories,
@@ -64,22 +70,23 @@ const SalesBreakdown = ({ data }) => {
     yaxis: [
       {
         seriesName: "Total Orders",
+        opposite: true,
         axisTicks: {
           show: true,
         },
         axisBorder: {
           show: true,
-          color: "#008FFB",
+          color: "#FF4560", // Bright red
         },
         labels: {
           style: {
-            colors: "#008FFB",
+            colors: "#FF4560", // Bright red
           },
         },
         title: {
           text: "Total Orders",
           style: {
-            color: "#008FFB",
+            color: "#FF4560", // Bright red
           },
         },
         tooltip: {
@@ -94,17 +101,17 @@ const SalesBreakdown = ({ data }) => {
         },
         axisBorder: {
           show: true,
-          color: "#00E396",
+          color: "#00E396", // Bright green
         },
         labels: {
           style: {
-            colors: "#00E396",
+            colors: "#00E396", // Bright green
           },
         },
         title: {
           text: "Quantity",
           style: {
-            color: "#00E396",
+            color: "#00E396", // Bright green
           },
         },
       },
@@ -116,18 +123,66 @@ const SalesBreakdown = ({ data }) => {
         },
         axisBorder: {
           show: true,
-          color: "#FEB019",
+          color: "#775DD0", // Bright purple
         },
         labels: {
           style: {
-            colors: "#FEB019",
+            colors: "#775DD0", // Bright purple
           },
         },
         title: {
           text: "Price",
           style: {
-            color: "#FEB019",
+            color: "#775DD0", // Bright purple
           },
+        },
+      },
+      {
+        seriesName: "Advertising Sales",
+        axisTicks: {
+          show: true,
+        },
+        axisBorder: {
+          show: true,
+          color: "#FEB019", // Bright orange
+        },
+        labels: {
+          style: {
+            colors: "#FEB019", // Bright orange
+          },
+        },
+        title: {
+          text: "Advertising Sales",
+          style: {
+            color: "#FEB019", // Bright orange
+          },
+        },
+        tooltip: {
+          enabled: true,
+        },
+      },
+      {
+        seriesName: "Advertising Spend",
+        axisTicks: {
+          show: true,
+        },
+        axisBorder: {
+          show: true,
+          color: "#008FFB", // Bright blue
+        },
+        labels: {
+          style: {
+            colors: "#008FFB", // Bright blue
+          },
+        },
+        title: {
+          text: "Advertising Spend",
+          style: {
+            color: "#008FFB", // Bright blue
+          },
+        },
+        tooltip: {
+          enabled: true,
         },
       },
     ],
@@ -142,7 +197,11 @@ const SalesBreakdown = ({ data }) => {
     legend: {
       horizontalAlign: "right",
       offsetX: 40,
+      markers: {
+        fillColors: ["#FF4560", "#00E396", "#775DD0", "#FEB019", "#008FFB"], // Colors for legend markers
+      },
     },
+    colors: ["#FF4560", "#00E396", "#775DD0", "#FEB019", "#008FFB"], // Colors for data series
   };
 
   return (
