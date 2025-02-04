@@ -13,6 +13,15 @@ const SalesBreakdown = ({ data }) => {
   const advSales = data.map((item) => item.adv_sales);
   const advSpend = data.map((item) => item.adv_spend);
 
+  console.log(
+    categories,
+    totalOrders,
+    quantities,
+    itemPrices,
+    advSales,
+    advSpend
+  );
+
   const series = [
     {
       name: "Total Orders",

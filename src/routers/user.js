@@ -95,11 +95,11 @@ export const Users = [
     element: <Settings />,
   },
   {
-    path: "applicatoin-logs/central-log",
+    path: "applicatiion-logs/central-log",
     element: <CentralLogs />,
   },
   {
-    path: "applicatoin-logs/system-error-log",
+    path: "applicatiion-logs/system-error-log",
     element: <SystemErrorLogs />,
   },
 ];

@@ -88,16 +88,16 @@ export const UserMenus = [
     icon: "lsicon:marketplace-outline",
   },
   {
-    label: "Applicatoin Logs",
-    key: "applicatoin-logs",
+    label: "Application Logs",
+    key: "applicatiion-logs",
     icon: "lsicon:list-outline",
     children: [
       {
-        key: "applicatoin-logs/central-log",
+        key: "applicatiion-logs/central-log",
         label: "Central Log",
       },
       {
-        key: "applicatoin-logs/system-error-log",
+        key: "applicatiion-logs/system-error-log",
         label: "System Error Log",
       },
     ],
