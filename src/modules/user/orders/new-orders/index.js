@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Card, DatePicker, message, Table, Tag, Typography } from "antd";
+import {
+  Button,
+  Card,
+  DatePicker,
+  message,
+  Table,
+  Tag,
+  Typography,
+} from "antd";
 import styled from "styled-components";
 import { MakeApiCall } from "../../../../apis";
 import dayjs from "dayjs";
@@ -10,6 +18,7 @@ import {
 } from "../../../../config";
 
 import OrderDetailDrawer from "../lib/order-detail-drawer";
+import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 
 const NewOrders = ({ userData }) => {
   const [totalPage, setTotalPage] = useState(0);
@@ -65,6 +74,45 @@ const NewOrders = ({ userData }) => {
     setDrawerOpen(true);
   };
 
+  const handleOrderAction = async (orderId, isApproved) => {
+    setLoading(true);
+
+    const data = {
+      is_order_approved: isApproved ? 1 : 2,
+    };
+    console.log(data, orderId);
+    const response = await MakeApiCall(
+      `update-order/${orderId}`,
+      "put",
+      data,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      message.success(
+        isApproved
+          ? "Order approved successfully!"
+          : "Order declined successfully!"
+      );
+      getNewOrderList({
+        page: page,
+        "per-page": perPage,
+        start_date: filterData?.start_date,
+        end_date: filterData?.end_date,
+        marketplace_id: userData?.marketplace_id,
+        seller_type: userData?.seller_type,
+        sort: filterData?.sort,
+      });
+      // setTotalPage(response?.data?.pagination?.totalCount);
+      // setData(response?.data?.records || []);
+    } else {
+      message.warning(response?.message);
+    }
+    setLoading(false);
+  };
+
   const columns = [
     {
       title: "SKU",
@@ -116,7 +164,6 @@ const NewOrders = ({ userData }) => {
       key: "item_price",
       sorter: true,
     },
-
     {
       title: "Status",
       dataIndex: "order_status",
@@ -134,6 +181,29 @@ const NewOrders = ({ userData }) => {
           </Tag>
         );
       },
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: (_, record) => (
+        <>
+          <Button
+            type="primary"
+            icon={<CheckCircleOutlined />}
+            onClick={() => handleOrderAction(record.id, true)}
+            style={{ marginRight: 8 }}
+          >
+            {/* Approve */}
+          </Button>
+          <Button
+            type="danger"
+            icon={<CloseCircleOutlined />}
+            onClick={() => handleOrderAction(record.id, false)}
+          >
+            {/* Decline */}
+          </Button>
+        </>
+      ),
     },
   ];
 
