@@ -5,7 +5,7 @@ import Orders from "../modules/user/orders/index.js";
 import AllOrders from "../modules/user/orders/all-orders/index.js";
 import Delivered from "../modules/user/orders/deliverd/index.js";
 import NewOrders from "../modules/user/orders/new-orders/index.js";
-import Shipping from "../modules/user/orders/shipping/index.js";
+
 import Ranking from "../modules/user/reports/ranking/index.js";
 import SalesTrend from "../modules/user/reports/sales-trend/index.js";
 import Top10 from "../modules/user/reports/top-10/index.js";
@@ -15,6 +15,8 @@ import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
 import Settings from "../modules/user/settings/index.js";
 import CentralLogs from "../modules/user/application-logs/central-log/index.js";
 import SystemErrorLogs from "../modules/user/application-logs/system-error-log/index.js";
+import OrderSummery from "../modules/user/orders/order-summery/index.js";
+import Shipping from "../modules/user/orders/shipping/index.js";
 
 export const Users = [
   {
@@ -28,6 +30,10 @@ export const Users = [
   {
     path: "shipping",
     element: <Shipping />,
+  },
+  {
+    path: "order-summery",
+    element: <OrderSummery />,
   },
   {
     path: "all-orders",

@@ -11,6 +11,7 @@ export const UserMenus = [
     key: "orders",
     icon: "solar:file-text-linear",
     children: [
+      { key: "order-summery", label: "Order Summery" },
       {
         key: "new-orders",
         label: "New Orders",
