@@ -19,6 +19,7 @@ import {
 
 import OrderDetailDrawer from "../lib/order-detail-drawer";
 import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
+import ShippingDetailsModal from "./shipping-detail-modal";
 
 const Shipping = ({ userData }) => {
   const [totalPage, setTotalPage] = useState(0);
@@ -35,6 +36,11 @@ const Shipping = ({ userData }) => {
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const [carrierCodeLoading, setCarrierCodeLoading] = useState(false);
+  const [carrierCodeData, setCarrierCodeData] = useState([]);
 
   useEffect(() => {
     getNewOrderList({
@@ -47,6 +53,10 @@ const Shipping = ({ userData }) => {
       sort: filterData?.sort,
     });
   }, [filterData, userData?.marketplace_id, userData?.seller_type]);
+
+  useEffect(() => {
+    getCarrierCodeList();
+  }, []);
 
   const getNewOrderList = async (data) => {
     setLoading(true);
@@ -69,9 +79,80 @@ const Shipping = ({ userData }) => {
     setLoading(false);
   };
 
+  const getCarrierCodeList = async () => {
+    setCarrierCodeLoading(true);
+    const response = await MakeApiCall(
+      `list-carrier-code`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      const list = Object.entries(response?.data).map(([key, value]) => {
+        return {
+          label: key,
+          value: value,
+        };
+      });
+
+      //   setTotalPage(response?.data?.pagination?.totalCount);
+      setCarrierCodeData(list || []);
+    } else {
+      setCarrierCodeData([]);
+      message.warning(response?.message);
+    }
+    setCarrierCodeLoading(false);
+  };
+
   const handleOrderIdClick = async (orderId) => {
     setSelectedOrderId(orderId);
     setDrawerOpen(true);
+  };
+
+  const handleAddShippingDetails = (record) => {
+    setSelectedOrder(record);
+    setIsModalVisible(true);
+  };
+
+  const handleSaveShippingDetails = async (id, data) => {
+    console.log(data, "data-----", id, "------id");
+
+    const endpoint = id
+      ? `update-order-confirmation/${id}`
+      : `update-order-confirmation/${id}`;
+    const method = id ? "PUT" : "post";
+
+    const response = await MakeApiCall(
+      `update-order-confirmation/${id}`,
+      "PUT",
+      data,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      message.destroy();
+      message.success(response?.messag || "Shipping details updated");
+      handleCancel(false);
+    } else {
+      handleCancel(false);
+      message.destroy();
+      message.error(response?.message);
+    }
+  };
+
+  const onSave = (values) => {
+    console.log("Saved values:", values);
+    handleSaveShippingDetails(selectedOrder?.amazon_order_id, values);
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
+    setSelectedOrder(null);
   };
 
   const columns = [
@@ -143,6 +224,15 @@ const Shipping = ({ userData }) => {
         );
       },
     },
+    {
+      title: "Action",
+      key: "action",
+      render: (text, record) => (
+        <Button type="primary" onClick={() => handleAddShippingDetails(record)}>
+          {record.trackingId ? "Edit Shipping Details" : "Add Shipping Details"}
+        </Button>
+      ),
+    },
   ];
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -210,6 +300,14 @@ const Shipping = ({ userData }) => {
         onClose={() => setDrawerOpen(false)}
         orderId={selectedOrderId}
         userData={userData}
+      />
+
+      <ShippingDetailsModal
+        visible={isModalVisible}
+        onCancel={handleCancel}
+        onSave={onSave}
+        selectedOrder={selectedOrder}
+        carrierCodeData={carrierCodeData}
       />
     </>
   );
