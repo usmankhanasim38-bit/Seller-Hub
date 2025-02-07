@@ -42,6 +42,9 @@ const Shipping = ({ userData }) => {
   const [carrierCodeLoading, setCarrierCodeLoading] = useState(false);
   const [carrierCodeData, setCarrierCodeData] = useState([]);
 
+  const [carrierNameListLoading, setCarrierNameListLoading] = useState(false);
+  const [carrierNameList, setCarrierNameList] = useState([]);
+
   useEffect(() => {
     getNewOrderList({
       page: page,
@@ -56,6 +59,7 @@ const Shipping = ({ userData }) => {
 
   useEffect(() => {
     getCarrierCodeList();
+    getCarrierNameList();
   }, []);
 
   const getNewOrderList = async (data) => {
@@ -105,6 +109,26 @@ const Shipping = ({ userData }) => {
       message.warning(response?.message);
     }
     setCarrierCodeLoading(false);
+  };
+
+  const getCarrierNameList = async () => {
+    setCarrierNameListLoading(true);
+    const response = await MakeApiCall(
+      `list-carrier-name`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      setCarrierNameList(response?.data || []);
+    } else {
+      setCarrierNameList([]);
+      message.warning(response?.message);
+    }
+    setCarrierNameListLoading(false);
   };
 
   const handleOrderIdClick = async (orderId) => {
@@ -229,7 +253,9 @@ const Shipping = ({ userData }) => {
       key: "action",
       render: (text, record) => (
         <Button type="primary" onClick={() => handleAddShippingDetails(record)}>
-          {record.trackingId ? "Edit Shipping Details" : "Add Shipping Details"}
+          {record.shipment_details?.is_update_amazon == 1
+            ? "Edit Shipping Details"
+            : "Add Shipping Details"}
         </Button>
       ),
     },
@@ -308,6 +334,7 @@ const Shipping = ({ userData }) => {
         onSave={onSave}
         selectedOrder={selectedOrder}
         carrierCodeData={carrierCodeData}
+        carrierNameList={carrierNameList}
       />
     </>
   );

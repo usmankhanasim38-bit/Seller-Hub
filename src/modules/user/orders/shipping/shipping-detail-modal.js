@@ -9,18 +9,21 @@ const ShippingDetailsModal = ({
   onSave,
   selectedOrder,
   carrierCodeData,
+  carrierNameList,
 }) => {
   const [form] = Form.useForm();
   const [submitLoading, setSubmitLoading] = React.useState(false);
 
   useEffect(() => {
     setSubmitLoading(false);
-    if (selectedOrder) {
+    if (selectedOrder?.shipment_details?.is_update_amazon == 1) {
       form.setFieldsValue({
-        courier_code: selectedOrder.courier_code || null,
-        carrier_name: selectedOrder.carrier_name || null,
-        tracking_number: selectedOrder.tracking_number || null,
+        courier_code: selectedOrder.shipment_details.courier_code || null,
+        carrier_name: selectedOrder.shipment_details.carrier_name || null,
+        tracking_number: selectedOrder.shipment_details.tracking_number || null,
       });
+    } else {
+      form.resetFields();
     }
   }, [selectedOrder, form]);
 
@@ -30,7 +33,7 @@ const ShippingDetailsModal = ({
       .then((values) => {
         setSubmitLoading(true);
         onSave(values);
-        form.resetFields();
+        // form.resetFields();
       })
       .catch((info) => {
         console.log("Validation Failed:", info);
@@ -67,8 +70,11 @@ const ShippingDetailsModal = ({
             placeholder="Select Carrier Code"
             options={carrierCodeData}
             onChange={(e) => {
+              console.log(e, "e");
+              console.log(carrierNameList[e], "carrierNameList[e]");
+              console.log(carrierNameList, "carrierNameList");
               form.setFieldsValue({
-                carrier_name: e,
+                carrier_name: carrierNameList[e],
               });
             }}
           ></Select>
