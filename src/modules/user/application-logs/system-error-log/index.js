@@ -95,27 +95,39 @@ const SystemErrorLogs = ({ userData }) => {
 
   const columns = [
     {
+      title: "#",
+      dataIndex: "index",
+      key: "index",
+      render: (_, __, i) => {
+        return <span>{(page - 1) * perPage + 1 + i}</span>;
+      },
+    },
+    {
       title: "Log Created At",
       dataIndex: "created_at",
       key: "created_at",
+      sorter: true,
       render: formatDate,
     },
     {
       title: "Event Name",
       dataIndex: "event_name",
       key: "event_name",
+      sorter: true,
       render: (e) => e || "-",
     },
     {
       title: "Event Type",
       dataIndex: "event_type",
       key: "event_type",
+      sorter: true,
       render: (e) => e || "-",
     },
     {
       title: "Error Message",
       dataIndex: "error_message",
       key: "error_message",
+      sorter: true,
       width: 400,
       render: (text, record) =>
         renderExpandableText(text, record, "error_message"),
@@ -124,6 +136,7 @@ const SystemErrorLogs = ({ userData }) => {
       title: "Error Data",
       dataIndex: "error_data",
       key: "error_data",
+      sorter: true,
       width: 500,
       render: (text, record) =>
         renderExpandableText(text, record, "error_data"),

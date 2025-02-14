@@ -407,6 +407,15 @@ export default function UserList(props) {
       },
     },
     {
+      title: "Pending Logs",
+      dataIndex: "pending_reports",
+      key: "pending_reports",
+      sorter: (a, b) => a.pending_reports.localeCompare(b.pending_reports),
+      render: (e) => {
+        return <>{e || "-"}</>;
+      },
+    },
+    {
       title: "Switch User",
       key: "switchUser",
       align: "center",

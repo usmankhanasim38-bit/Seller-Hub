@@ -162,6 +162,7 @@ export default function HeaderView({
         const obj = {
           ...user,
           marketplace_id: data[0].value,
+          currency_sign: response?.data?.currency_symbols?.[data[0].value],
         };
         setSelectedMarketPlaceId(data[0].value);
         setData(obj);

@@ -166,11 +166,26 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       sorter: true,
     },
     {
+      title: "Order Type",
+      dataIndex: "order_type",
+      key: "order_type",
+      sorter: true,
+      render: (text, record) => (
+        <span>
+          {record?.fulfillment_channel === "Amazon"
+            ? "FBA"
+            : record?.fulfillment_channel === "Merchant"
+            ? "FBM"
+            : record?.fulfillment_channel}
+        </span>
+      ),
+    },
+    {
       title: "Price",
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
-      render: (text) => "$" + text,
+      render: (text) => userData?.currency_sign + text,
     },
     ...(filterData?.order_status === "Cancelled"
       ? [

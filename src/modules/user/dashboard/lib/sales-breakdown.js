@@ -1,7 +1,7 @@
 import React from "react";
 import Chart from "react-apexcharts";
 
-const SalesBreakdown = ({ data }) => {
+const SalesBreakdown = ({ userData, data }) => {
   if (!data || data.length === 0) {
     return <div>No data available</div>;
   }
@@ -12,15 +12,6 @@ const SalesBreakdown = ({ data }) => {
   const itemPrices = data.map((item) => item.item_price);
   const advSales = data.map((item) => item.adv_sales);
   const advSpend = data.map((item) => item.adv_spend);
-
-  console.log(
-    categories,
-    totalOrders,
-    quantities,
-    itemPrices,
-    advSales,
-    advSpend
-  );
 
   const series = [
     {
@@ -138,6 +129,9 @@ const SalesBreakdown = ({ data }) => {
           style: {
             colors: "#775DD0", // Bright purple
           },
+          formatter: function (value) {
+            return userData?.currency_sign + value.toFixed(2); // Format with currency symbol
+          },
         },
         title: {
           text: "Price",
@@ -145,7 +139,14 @@ const SalesBreakdown = ({ data }) => {
             color: "#775DD0", // Bright purple
           },
         },
+        tooltip: {
+          enabled: true,
+          formatter: function (value) {
+            return userData?.currency_sign + value.toFixed(2); // Format tooltip with currency symbol
+          },
+        },
       },
+
       {
         seriesName: "Advertising Sales",
         axisTicks: {

@@ -1,5 +1,5 @@
 // MetricCard.js
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import {
   Layout,
@@ -9,11 +9,20 @@ import {
   Typography,
   Card,
   Table,
+  message,
+  Skeleton,
 } from "antd";
 import styled from "styled-components";
 import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { primaryColor } from "../../../config";
+import {
+  ConvertParams,
+  PaginationConfig,
+  primaryColor,
+  rangePresets,
+} from "../../../config";
+import { MakeApiCall } from "../../../apis";
+import { MetricCard, MetricCardLoading } from "./lib/metrics-card";
 
 const { Title, Text } = Typography;
 
@@ -21,7 +30,7 @@ const { RangePicker } = DatePicker;
 
 const FilterContainer = styled.div`
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-bottom: 24px;
   .ant-space {
     flex-wrap: wrap;
@@ -35,297 +44,212 @@ const MetricGrid = styled.div`
 `;
 
 const StyledCard = styled(Card)`
-  height: 100%;
+  min-height: 100%;
   .ant-card-body {
     padding: 16px;
   }
 `;
 
-const MetricValue = styled.div`
-  font-size: 24px;
-  font-weight: 700;
-  margin: 8px 0;
-`;
+const SkuPerfomance = ({ userData }) => {
+  const [totalPage, setTotalPage] = useState(0);
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [cardDataLoading, setCardDataLoading] = useState(false);
+  const [cardData, setCardData] = useState([]);
+  const [filterData, setFilterData] = useState({
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    order_status: null,
+    sort: null,
+    category_id: 1,
+  });
 
-const ComparisonGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-`;
+  const [tableFilterData, setTableFilterData] = useState({
+    sort: null,
+    category_id: 1,
+    year: dayjs().year(), // Set default as the current year
+  });
 
-const ComparisonItem = styled.div`
-  border-right: 1px solid #f0f2f5;
+  useEffect(() => {
+    getCardData({
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
+      sort: filterData?.sort,
+      category_id: filterData?.category_id,
+    });
+  }, [filterData, userData?.marketplace_id, userData?.seller_type]);
 
-  .label {
-    color: rgba(0, 0, 0, 0.45);
-    font-size: 12px;
-  }
-  .value {
-    font-size: 12px;
-    color: ${(props) =>
-      props.value > 0
-        ? "#52c41a"
-        : props.value < 0
-        ? "#f5222d"
-        : "rgba(0, 0, 0, 0.45)"};
-  }
-`;
+  useEffect(() => {
+    getTableData({
+      // page: page,
+      // "per-page": perPage,
+      marketplace_id: userData?.marketplace_id,
+      seller_type: userData?.seller_type,
+      sort: tableFilterData?.sort,
+      year: tableFilterData?.year,
+    });
+  }, [tableFilterData, userData?.marketplace_id, userData?.seller_type]);
 
-const MetricCard = ({
-  title,
-  value,
-  prevYear,
-  prevPeriod,
-  format = "number",
-}) => {
-  const formatValue = (val) => {
-    if (format === "currency") return `${val}€`;
-    if (format === "percent") return `${val}%`;
-    return val.toLocaleString();
-  };
-
-  const renderChange = (value) => {
-    if (value === 0) return value + "%";
-    const Icon = value > 0 ? CaretUpOutlined : CaretDownOutlined;
-    return (
-      <>
-        <Icon /> {Math.abs(value)}%
-      </>
+  const getTableData = async (data) => {
+    setLoading(true);
+    const response = await MakeApiCall(
+      `performance-table-data${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
     );
+
+    if (response?.status === true) {
+      setTotalPage(response?.data?.length);
+      setData(response?.data || []);
+    } else {
+      setData([]);
+      message.warning(response?.message);
+    }
+    setLoading(false);
   };
 
-  return (
-    <StyledCard>
-      <Title level={5} style={{ margin: 0, color: primaryColor }}>
-        {title}
-      </Title>
-      <MetricValue>{formatValue(value)}</MetricValue>
-      <ComparisonGrid>
-        <ComparisonItem value={prevYear}>
-          <div className="label">Previous year</div>
-          <div className="value">{renderChange(prevYear)}</div>
-        </ComparisonItem>
-        <ComparisonItem value={prevPeriod}>
-          <div className="label">Previous Period</div>
-          <div className="value">{renderChange(prevPeriod)}</div>
-        </ComparisonItem>
-      </ComparisonGrid>
-    </StyledCard>
-  );
-};
+  const transformApiData = (apiData) => {
+    return Object.keys(apiData).map((key) => ({
+      title: key
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" "),
+      value: apiData[key].current_value,
+      prevYear: apiData[key].previous_percentage,
+      prevPeriod: apiData[key].period_percentage,
+      format:
+        key.includes("Revenue") || key.includes("Spend")
+          ? "currency"
+          : key.includes("rate")
+          ? "percent"
+          : "number",
+    }));
+  };
 
-const SkuPerfomance = () => {
+  const getCardData = async (data) => {
+    setCardDataLoading(true);
+    const response = await MakeApiCall(
+      `performance-card-data${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      const data = transformApiData(response?.data);
+      console.log(response?.data, data, "response_data");
+      setCardData(data || []);
+    } else {
+      setData([]);
+      message.warning(response?.message);
+    }
+    setCardDataLoading(false);
+  };
+
   const columns = [
     {
       title: "Month And Year",
-      dataIndex: "monthAndYear",
-      key: "monthAndYear",
-      sorter: (a, b) => a.monthAndYear.localeCompare(b.monthAndYear),
-      sortDirections: ["ascend", "descend"],
+      dataIndex: "period",
+      key: "period",
+      sorter: (a, b) => a.period.localeCompare(b.period), // Sort by period
     },
     {
-      title: "Overall Revenue",
-      dataIndex: "overallRevenue",
-      key: "overallRevenue",
-      sorter: (a, b) =>
-        parseFloat(a.overallRevenue.replace("€", "").replace(".", "")) -
-        parseFloat(b.overallRevenue.replace("€", "").replace(".", "")),
-      sortDirections: ["ascend", "descend"],
+      title: "Year",
+      dataIndex: "year",
+      key: "year",
+      sorter: (a, b) => a.year - b.year, // Sort by year (numeric)
     },
     {
-      title: "Adv Revenue",
-      dataIndex: "advRevenue",
-      key: "advRevenue",
-      sorter: (a, b) =>
-        parseFloat(a.advRevenue.replace("€", "").replace(".", "")) -
-        parseFloat(b.advRevenue.replace("€", "").replace(".", "")),
-      sortDirections: ["ascend", "descend"],
-    },
-    {
-      title: "Adv Spend",
-      dataIndex: "advSpend",
-      key: "advSpend",
-      sorter: (a, b) =>
-        parseFloat(a.advSpend.replace("€", "").replace(".", "")) -
-        parseFloat(b.advSpend.replace("€", "").replace(".", "")),
-      sortDirections: ["ascend", "descend"],
+      title: "Month",
+      dataIndex: "month",
+      key: "month",
+      sorter: (a, b) => a.month - b.impressions, // Sort by numeric value
     },
     {
       title: "Adv Impressions",
-      dataIndex: "advImpressions",
-      key: "advImpressions",
-      sorter: (a, b) => a.advImpressions - b.advImpressions,
-      sortDirections: ["ascend", "descend"],
+      dataIndex: "impressions",
+      key: "impressions",
+      sorter: (a, b) => a.impressions - b.impressions, // Sort by numeric value
     },
     {
       title: "Organic Impressions",
-      dataIndex: "organicImpressions",
-      key: "organicImpressions",
-      sorter: (a, b) => a.organicImpressions - b.organicImpressions,
-      sortDirections: ["ascend", "descend"],
+      dataIndex: "organic_impressions",
+      key: "organic_impressions",
+      sorter: (a, b) => a.organic_impressions - b.organic_impressions,
     },
     {
       title: "Adv Clicks",
-      dataIndex: "advClicks",
-      key: "advClicks",
-      sorter: (a, b) => a.advClicks - b.advClicks,
-      sortDirections: ["ascend", "descend"],
+      dataIndex: "clicks",
+      key: "clicks",
+      sorter: (a, b) => a.clicks - b.clicks,
     },
     {
       title: "Organic Clicks",
-      dataIndex: "organicClicks",
-      key: "organicClicks",
-      sorter: (a, b) => a.organicClicks - b.organicClicks,
-      sortDirections: ["ascend", "descend"],
-    },
-    {
-      title: "Add To Cart",
-      dataIndex: "addToCart",
-      key: "addToCart",
-      sorter: (a, b) => a.addToCart - b.addToCart,
-      sortDirections: ["ascend", "descend"],
-    },
-    {
-      title: "Organic Add To Cart",
-      dataIndex: "organicAddToCart",
-      key: "organicAddToCart",
-      sorter: (a, b) => a.organicAddToCart - b.organicAddToCart,
-      sortDirections: ["ascend", "descend"],
-    },
-  ];
-
-  const data = [
-    {
-      key: "1",
-      monthAndYear: "May, 2024",
-      overallRevenue: "85.937,53€",
-      advRevenue: "29.723,55€",
-      advSpend: "10.516,82€",
-      advImpressions: 10602903,
-      organicImpressions: 0,
-      advClicks: 37039,
-      organicClicks: 0,
-      addToCart: 0,
-      organicAddToCart: 0,
-    },
-    {
-      key: "2",
-      monthAndYear: "April, 2024",
-      overallRevenue: "92.194,47€",
-      advRevenue: "36.416,83€",
-      advSpend: "12.265,65€",
-      advImpressions: 12300820,
-      organicImpressions: 0,
-      advClicks: 44816,
-      organicClicks: 0,
-      addToCart: 0,
-      organicAddToCart: 0,
-    },
-  ];
-  const metrics = [
-    {
-      title: "Ads Revenue",
-      value: 34908,
-      prevYear: 0,
-      prevPeriod: 1.28,
-      format: "currency",
-    },
-    {
-      title: "Ads Spend",
-      value: 12161,
-      prevYear: 0,
-      prevPeriod: -1.63,
-      format: "currency",
-    },
-    {
-      title: "Ads Clicks",
-      value: 42518,
-      prevYear: 0,
-      prevPeriod: -6.17,
-    },
-    {
-      title: "Ads Impressions",
-      value: 12050337,
-      prevYear: 0,
-      prevPeriod: -3.76,
-    },
-    {
-      title: "Ads Orders",
-      value: 541,
-      prevYear: 0,
-      prevPeriod: -1.46,
-    },
-    {
-      title: "Ads Click-Thru Rate",
-      value: 10.61415,
-      prevYear: 0,
-      prevPeriod: -6.64,
-      format: "percent",
-    },
-    {
-      title: "Overall Revenue",
-      value: 98272.13,
-      prevYear: 98.25,
-      prevPeriod: 7.89,
-      format: "currency",
-    },
-    {
-      title: "Orders",
-      value: 1470,
-      prevYear: 827.47,
-      prevPeriod: 4.11,
+      dataIndex: "organic_clicks",
+      key: "organic_clicks",
+      sorter: (a, b) => a.organic_clicks - b.organic_clicks,
     },
     {
       title: "Units Ordered",
-      value: 1522,
-      prevYear: 840.66,
-      prevPeriod: 3.61,
+      dataIndex: "unit_ordered",
+      key: "unit_ordered",
+      sorter: (a, b) => a.unit_ordered - b.unit_ordered,
     },
     {
-      title: "ACOS",
-      value: 34.84,
-      prevYear: 0,
-      prevPeriod: -2.87,
-      format: "percent",
+      title: "Overall Revenue",
+      dataIndex: "sales",
+      key: "sales",
+      sorter: (a, b) => a.sales - b.sales,
     },
     {
-      title: "TACOS",
-      value: 12.37,
-      prevYear: 0,
-      prevPeriod: -8.84,
-      format: "percent",
+      title: "Adv Spend",
+      dataIndex: "spend",
+      key: "spend",
+      sorter: (a, b) => a.spend - b.spend,
     },
     {
-      title: "ROAS",
-      value: 2.87,
-      prevYear: 0,
-      prevPeriod: 2.87,
-    },
-    {
-      title: "ROI",
-      value: 8.08,
-      prevYear: 0,
-      prevPeriod: 9.83,
-    },
-    {
-      title: "Views",
-      value: 0,
-      prevYear: 0,
-      prevPeriod: 0,
+      title: "Item Price",
+      dataIndex: "item_price",
+      key: "item_price",
+      sorter: (a, b) => a.item_price - b.item_price,
     },
     {
       title: "Add To Cart",
-      value: 0,
-      prevYear: 0,
-      prevPeriod: 0,
+      dataIndex: "add_to_cart",
+      key: "add_to_cart",
+      sorter: (a, b) => a.add_to_cart - b.add_to_cart,
+    },
+    {
+      title: "Organic Add To Cart",
+      dataIndex: "organic_add_to_cart",
+      key: "organic_add_to_cart",
+      sorter: (a, b) => a.organic_add_to_cart - b.organic_add_to_cart,
     },
   ];
 
+  const handleTableChange = (pagination, filters, sorter) => {
+    if (sorter.order) {
+      const orderKey =
+        sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
+      setFilterData({ ...filterData, sort: orderKey });
+    } else {
+      setFilterData({ ...filterData, sort: null });
+    }
+  };
   return (
     <>
       {" "}
       <FilterContainer>
-        <Space size={16}>
+        {/* <Space size={16}>
           <Select
             defaultValue="category"
             style={{ width: 120 }}
@@ -336,30 +260,90 @@ const SkuPerfomance = () => {
             style={{ width: 120 }}
             options={[{ value: "subcategory", label: "Sub Category" }]}
           />
-        </Space>
+        </Space> */}
         <Space size={16}>
-          <RangePicker
-            defaultValue={[dayjs("2024-04-27"), dayjs("2024-05-27")]}
-          />
           <Select
+            defaultValue="subcategory"
+            style={{ width: 120 }}
+            options={[{ value: "subcategory", label: "Sub Category" }]}
+          />
+          <DatePicker.RangePicker
+            style={{ width: "230px" }}
+            presets={rangePresets}
+            value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
+            onChange={(date, dateString) => {
+              setFilterData((prev) => ({
+                ...prev,
+                start_date: date
+                  ? dateString[0]
+                  : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+                end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+              }));
+            }}
+          />
+
+          {/* <Select
             defaultValue="amazon-it"
             style={{ width: 150 }}
             options={[{ value: "amazon-it", label: "Amazon Seller IT" }]}
-          />
+          /> */}
         </Space>
       </FilterContainer>
       <MetricGrid>
-        {metrics.map((metric, index) => (
-          <MetricCard key={index} {...metric} />
-        ))}
+        {cardDataLoading
+          ? Array.from({ length: 10 }).map((_, index) => (
+              <MetricCardLoading key={index} />
+            ))
+          : cardData.map((metric, index) => (
+              <MetricCard
+                key={index}
+                {...metric}
+                currency={userData?.currency_sign}
+              />
+            ))}
       </MetricGrid>
-      <Card title="Ads Performance" className="mt-5">
+      <Card
+        title="Ads Performance"
+        className="mt-5"
+        extra={
+          <DatePicker
+            value={dayjs().year(tableFilterData.year)}
+            onChange={(date) => {
+              if (date) {
+                setTableFilterData((prev) => ({
+                  ...prev,
+                  year: date.year(),
+                }));
+              }
+            }}
+            picker="year"
+          />
+        }
+      >
         <Table
-          columns={columns}
           dataSource={data}
-          size="small"
+          columns={columns}
           pagination={false}
+          // onChange={handleTableChange}
+          // pagination={PaginationConfig({
+          //   perPage,
+          //   page,
+          //   totalPage,
+          //   onChange: (e, f) => {
+          //     setPerPage(f);
+          //     setPage(e);
+          //     getTableData({
+          //       page: e,
+          //       "per-page": f,
+          //       year: tableFilterData?.year,
+          //       marketplace_id: userData?.marketplace_id,
+          //       seller_type: userData?.seller_type,
+          //     });
+          //   },
+          // })}
+          bordered
           scroll={{ x: "max-content" }}
+          loading={loading}
         />
       </Card>
     </>

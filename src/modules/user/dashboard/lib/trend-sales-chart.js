@@ -1,7 +1,7 @@
 import React from "react";
 import Chart from "react-apexcharts";
 
-const TrendingSales = ({ data }) => {
+const TrendingSales = ({ userData, data }) => {
   const chartOptions = {
     chart: {
       type: "line",
@@ -29,7 +29,7 @@ const TrendingSales = ({ data }) => {
     },
     tooltip: {
       y: {
-        formatter: (value) => `$${value.toFixed(2)}`,
+        formatter: (value) => `${userData?.currency_sign}${value.toFixed(2)}`,
       },
     },
     stroke: {

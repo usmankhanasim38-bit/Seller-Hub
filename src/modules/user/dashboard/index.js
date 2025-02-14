@@ -33,6 +33,7 @@ import dayjs from "dayjs";
 import { MakeApiCall } from "../../../apis";
 import OrderDetailDrawer from "../orders/lib/order-detail-drawer";
 import SalesBreakdown from "./lib/sales-breakdown";
+import { render } from "@testing-library/react";
 
 function Dashboard({ userData }) {
   const [totalPage, setTotalPage] = useState(0);
@@ -189,7 +190,13 @@ function Dashboard({ userData }) {
         },
         {
           title: "Revenue",
-          value: data.current_metrics.revenue.toLocaleString(),
+          value:
+            userData?.currency_sign && userData?.currency_sign.trim() !== ""
+              ? userData.currency_sign +
+                " " +
+                data.current_metrics.revenue.toLocaleString()
+              : data.current_metrics.revenue.toLocaleString(),
+
           change: data.percentage_change.revenue,
           icon: "solar:money-bag-outline",
           iconColor: "#e9ab1d",
@@ -317,11 +324,26 @@ function Dashboard({ userData }) {
       sorter: true,
     },
     {
+      title: "Order Type",
+      dataIndex: "order_type",
+      key: "order_type",
+      sorter: true,
+      render: (text, record) => (
+        <span>
+          {record?.fulfillment_channel === "Amazon"
+            ? "FBA"
+            : record?.fulfillment_channel === "Merchant"
+            ? "FBM"
+            : record?.fulfillment_channel}
+        </span>
+      ),
+    },
+    {
       title: "Price",
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
-      render: (text) => "$" + text,
+      render: (text) => userData?.currency_sign + text,
     },
     ...(filterData?.order_status === "Cancelled"
       ? [
@@ -662,7 +684,10 @@ function Dashboard({ userData }) {
               <>
                 {" "}
                 {trendSalesChartData.length > 0 ? (
-                  <TrendingSales data={trendSalesChartData} />
+                  <TrendingSales
+                    userData={userData}
+                    data={trendSalesChartData}
+                  />
                 ) : (
                   <Flex
                     style={{ minHeight: "300px" }}
@@ -719,7 +744,10 @@ function Dashboard({ userData }) {
             ) : (
               <>
                 {salesBreakDownChartData.length > 0 ? (
-                  <SalesBreakdown data={salesBreakDownChartData} />
+                  <SalesBreakdown
+                    userData={userData}
+                    data={salesBreakDownChartData}
+                  />
                 ) : (
                   <Flex
                     style={{ minHeight: "300px" }}
