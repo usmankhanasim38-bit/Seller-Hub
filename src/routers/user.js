@@ -32,7 +32,7 @@ export const Users = [
     element: <Shipping />,
   },
   {
-    path: "order-summery",
+    path: "order-Summary",
     element: <OrderSummery />,
   },
   {
