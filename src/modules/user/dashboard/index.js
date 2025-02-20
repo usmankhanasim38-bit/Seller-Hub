@@ -311,6 +311,13 @@ function Dashboard({ userData }) {
       ),
     },
     {
+      title: "Source",
+      dataIndex: "source",
+      key: "source",
+      sorter: true,
+      width: 100,
+    },
+    {
       title: "Item Name",
       dataIndex: "product_name",
       key: "product_name",

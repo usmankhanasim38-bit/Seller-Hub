@@ -91,6 +91,13 @@ const Delivered = ({ userData }) => {
       ),
     },
     {
+      title: "Source",
+      dataIndex: "source",
+      key: "source",
+      sorter: true,
+      width: 100,
+    },
+    {
       title: "Product Name",
       dataIndex: "product_name",
       key: "product_name",
