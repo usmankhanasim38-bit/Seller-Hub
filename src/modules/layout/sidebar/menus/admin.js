@@ -10,5 +10,9 @@ export const AdminMenus = [
     key: "manage-user",
     icon: "solar:users-group-rounded-line-duotone",
   },
- 
+  {
+    label: "Data Scheduler",
+    key: "data-scheduler",
+    icon: "mingcute:time-line",
+  },
 ];

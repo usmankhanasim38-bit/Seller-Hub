@@ -145,7 +145,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={16}>
               <Statistic
                 title="Total Price"
-                value={`${orderData.currency} ${orderData.item_price}`}
+                value={`${userData.currency_sign} ${orderData.item_price}`}
               />
             </Col>
           </Row>

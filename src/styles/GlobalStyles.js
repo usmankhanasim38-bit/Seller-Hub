@@ -2941,7 +2941,7 @@ cursor: pointer;
     .ant-picker-cell-in-view.ant-picker-cell-range-end:not(
       .ant-picker-cell-disabled
     ):before {
-    background: #cdd9d3 !important;
+    background: #eef3f4 !important;
   }
 
 
@@ -2950,6 +2950,25 @@ cursor: pointer;
       color: #fff !important;
     }
  
+    .ant-table-wrapper .ant-table-tbody .ant-table-row.ant-table-row-selected >.ant-table-cell {
+    background: #eef3f4 !important;
+    }   
+
+    .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
+    background: #eef3f4;
+    }
+
+    .ant-tabs-card >.ant-tabs-nav .ant-tabs-tab-active, .ant-tabs-card >div>.ant-tabs-nav .ant-tabs-tab-active {
+    color: #ffffff !important;
+    background: #073b4c !important;
+}
+
+.ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: #ffffff !important;
+    text-shadow: 0 0 0.25px currentcolor;
+}
+
+
 
 `;
 
