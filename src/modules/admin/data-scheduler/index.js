@@ -35,7 +35,7 @@ const DataScheduler = ({ userData }) => {
     sort: null,
     event_name: null,
     event_type: null,
-    process_type: null,
+    event_process_type: null,
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
@@ -65,7 +65,7 @@ const DataScheduler = ({ userData }) => {
       sort: filterData?.sort,
       event_type: filterData?.event_type,
       event_name: filterData?.event_name,
-      process_type: filterData?.process_type,
+      event_process_type: filterData?.event_process_type,
     });
   }, [filterData, userData?.marketplace_id, userData?.seller_type]);
 
@@ -264,7 +264,7 @@ const DataScheduler = ({ userData }) => {
         sort: filterData?.sort,
         event_type: filterData?.event_type,
         event_name: filterData?.event_name,
-        process_type: filterData?.process_type,
+        event_process_type: filterData?.event_process_type,
       });
       setSelectedRowKeys([]);
       setIsModalOpen(false);
@@ -302,11 +302,11 @@ const DataScheduler = ({ userData }) => {
               style={{ width: 200 }}
               placeholder="Event Process Type"
               options={filterList?.processTypeOptions}
-              value={filterData?.process_type}
+              value={filterData?.event_process_type}
               onChange={(e) => {
                 setFilterData((prev) => ({
                   ...prev,
-                  process_type: e,
+                  event_process_type: e,
                 }));
               }}
             />
@@ -359,7 +359,7 @@ const DataScheduler = ({ userData }) => {
                 sort: filterData?.sort,
                 event_type: filterData?.event_type,
                 event_name: filterData?.event_name,
-                process_type: filterData?.process_type,
+                event_process_type: filterData?.event_process_type,
               });
             },
           })}
