@@ -163,6 +163,7 @@ const CentralLogs = ({ userData }) => {
       setFilterList({});
     }
   };
+
   const handleTableChange = (pagination, filters, sorter) => {
     if (sorter.order) {
       const orderKey =

@@ -11,10 +11,11 @@ const AmazonLoginModal = ({
 }) => {
   const [form] = Form.useForm();
 
-  const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
+  // const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
+  const callback_ads_url_dummy = "https://app.aalacart.com/callback-ads";
 
   const advertising_client_id =
-    "amzn1.application-oa2-client.b1749d48eb7e499ba72cbd24646e5a58";
+    "amzn1.application-oa2-client.8691e74bc9eb43959a9f53a2b3198542";
 
   const app_id = "amzn1.sp.solution.595ae910-48c6-47e5-ba07-c07e0b14584f";
 
@@ -75,25 +76,25 @@ const AmazonLoginModal = ({
           (marketplace) => marketplace.value === values.marketplace_id
         );
 
-        // console.log(flattenedOptions, "flattenedOptions");
-        // console.log(selectedMarketplace, "selectedMarketplace");
+        console.log(flattenedOptions, "flattenedOptions");
+        console.log(selectedMarketplace, "selectedMarketplace");
 
         // Ensure the selectedMarketplace exists
-        // if (!selectedMarketplace) {
-        //   console.error("Invalid marketplace selected.");
-        //   return;
-        // }
+        if (!selectedMarketplace) {
+          console.error("Invalid marketplace selected.");
+          return;
+        }
 
-        // let options = {};
-        // options.scope = "advertising::campaign_management";
-        // options.response_type = "code";
-        // window.amazon.Login.authorize(
-        //   options,
-        //   `${callback_ads_url}?marketplace_id=${values?.marketplace}&seller_name=${values?.sellerAccountName}`
-        // );
+        let options = {};
+        options.scope = "advertising::campaign_management";
+        options.response_type = "code";
+        window.amazon.Login.authorize(
+          options,
+          `${callback_ads_url_dummy}?marketplace_id=${values?.marketplace}&seller_name=${values?.sellerAccountName}`
+        );
 
-        // form.resetFields();
-        // onClose();
+        form.resetFields();
+        onClose();
       })
       .catch((errorInfo) => {
         console.error("Validation failed:", errorInfo);

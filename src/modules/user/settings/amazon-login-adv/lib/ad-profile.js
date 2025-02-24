@@ -10,7 +10,8 @@ const AdProfile = ({
   onClose,
   setModalListData,
   selectedRowKeys,
-  setSelectedKeys,
+  setSelectedRowKeys,
+  userData,
 }) => {
   const columns = [
     {
@@ -57,7 +58,7 @@ const AdProfile = ({
 
   const onSelectChange = (newSelectedRowKeys) => {
     console.log("selectedRowKeys changed: ", newSelectedRowKeys);
-    setSelectedKeys(newSelectedRowKeys);
+    setSelectedRowKeys(newSelectedRowKeys);
   };
   const rowSelection = {
     selectedRowKeys,
@@ -70,18 +71,21 @@ const AdProfile = ({
     const body = {
       ad_profile_ids: selectedRowKeys,
     };
+
     const response = await MakeApiCall(
       `user-credential/save-ad-profile`,
       "post",
       body,
-      true
+      true,
+      {},
+      userData?.token
     );
 
     console.log(body);
     if (response?.status) {
       message.success("User Credential Added");
       console.log("got data", response);
-      setModalListData([...data]);
+      // setModalListData([...data]);
       onClose();
     } else {
       message.warning(response?.message);

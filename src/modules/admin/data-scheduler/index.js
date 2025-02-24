@@ -3,8 +3,10 @@ import {
   Button,
   Card,
   DatePicker,
+  Flex,
   Form,
   message,
+  Select,
   Table,
   Tag,
   Typography,
@@ -31,6 +33,9 @@ const DataScheduler = ({ userData }) => {
     end_date: dayjs().format("YYYY-MM-DD"),
     order_status: null,
     sort: null,
+    event_name: null,
+    event_type: null,
+    process_type: null,
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
@@ -38,6 +43,8 @@ const DataScheduler = ({ userData }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [userList, setUserList] = useState([]);
   const [form] = Form.useForm();
+  const [filterLoading, setFilterLoading] = useState(false);
+  const [filterList, setFilterList] = useState(null);
 
   const rowSelection = {
     selectedRowKeys,
@@ -48,17 +55,17 @@ const DataScheduler = ({ userData }) => {
 
   useEffect(() => {
     getUserList({});
+    getFilterList();
   }, []);
 
   useEffect(() => {
     getDataSchedulerList({
       page: page,
       "per-page": perPage,
-      //   start_date: filterData?.start_date,
-      //   end_date: filterData?.end_date,
-      //   marketplace_id: userData?.marketplace_id,
-      //   seller_type: userData?.seller_type,
       sort: filterData?.sort,
+      event_type: filterData?.event_type,
+      event_name: filterData?.event_name,
+      process_type: filterData?.process_type,
     });
   }, [filterData, userData?.marketplace_id, userData?.seller_type]);
 
@@ -109,6 +116,47 @@ const DataScheduler = ({ userData }) => {
     }
     setLoading(false);
   };
+
+  const getFilterList = async (data) => {
+    setFilterLoading(true);
+    const response = await MakeApiCall(
+      `admin-data-scheduler-event-list`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    if (response?.status === true) {
+      const { event_process_type, event_name, event_type } = response.data;
+
+      // Create label and option array for event_process_type
+      const processTypeOptions = Object.keys(event_process_type).map((key) => ({
+        label: event_process_type[key],
+        value: key,
+      }));
+
+      // Create label and option array for event_name
+      const eventNameOptions = Object.keys(event_name).map((key) => ({
+        label: event_name[key],
+        value: key,
+      }));
+
+      // Create label and option array for event_type
+      const eventTypeOptions = Object.keys(event_type).map((key) => ({
+        label: event_type[key],
+        value: key,
+      }));
+
+      setFilterList(
+        { processTypeOptions, eventNameOptions, eventTypeOptions } || {}
+      );
+    } else {
+      setFilterLoading(false);
+      setFilterList({});
+    }
+  };
+
   const columns = [
     {
       title: "ID",
@@ -141,60 +189,9 @@ const DataScheduler = ({ userData }) => {
       key: "previous_days",
     },
     {
-      title: "Previous Status",
-      dataIndex: "previous_status",
-      key: "previous_status",
-    },
-    {
       title: "Update Daily Days",
       dataIndex: "update_daily_days",
       key: "update_daily_days",
-    },
-    {
-      title: "Update Daily Status",
-      dataIndex: "update_daily_status",
-      key: "update_daily_status",
-    },
-    {
-      title: "Request Delay",
-      dataIndex: "request_delay",
-      key: "request_delay",
-    },
-    {
-      title: "GroupBy Days",
-      dataIndex: "groupby_days",
-      key: "groupby_days",
-    },
-    {
-      title: "Current Day Delay Frequency",
-      dataIndex: "current_day_delay_hr_frequency",
-      key: "current_day_delay_hr_frequency",
-    },
-    {
-      title: "Current Day Frequency",
-      dataIndex: "current_day_hr_frequency",
-      key: "current_day_hr_frequency",
-    },
-    {
-      title: "Last Execution Time",
-      dataIndex: "last_execution_time",
-      key: "last_execution_time",
-      render: (time) => (time ? new Date(time * 1000).toLocaleString() : "N/A"),
-    },
-    {
-      title: "Daily Frequency",
-      dataIndex: "daily_frequency",
-      key: "daily_frequency",
-    },
-    {
-      title: "Frequency Status",
-      dataIndex: "frequency_status",
-      key: "frequency_status",
-    },
-    {
-      title: "Hourly Frequency",
-      dataIndex: "hourly_frequency",
-      key: "hourly_frequency",
     },
     {
       title: "Daily Frequency Slots",
@@ -208,11 +205,6 @@ const DataScheduler = ({ userData }) => {
       key: "sync_process",
     },
     {
-      title: "Is Dependent",
-      dataIndex: "is_dependent",
-      key: "is_dependent",
-    },
-    {
       title: "Seller Type",
       dataIndex: "seller_type",
       key: "seller_type",
@@ -221,17 +213,6 @@ const DataScheduler = ({ userData }) => {
       title: "Marketplace",
       dataIndex: "marketplace",
       key: "marketplace",
-    },
-    {
-      title: "Marketplace ID",
-      dataIndex: "marketplace_id",
-      key: "marketplace_id",
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status) => (status === 1 ? "Active" : "Inactive"),
     },
     {
       title: "Created At",
@@ -266,8 +247,6 @@ const DataScheduler = ({ userData }) => {
   };
 
   const handleSubmit = async (values) => {
-    console.log("Form Submitted:", values);
-
     const response = await MakeApiCall(
       `admin-data-scheduler`,
       "put",
@@ -283,6 +262,9 @@ const DataScheduler = ({ userData }) => {
         page: page,
         "per-page": perPage,
         sort: filterData?.sort,
+        event_type: filterData?.event_type,
+        event_name: filterData?.event_name,
+        process_type: filterData?.process_type,
       });
       setSelectedRowKeys([]);
       setIsModalOpen(false);
@@ -298,14 +280,60 @@ const DataScheduler = ({ userData }) => {
         bordered={false}
         style={{ marginBottom: 24 }}
         extra={
-          <Button
-            type="primary"
-            disabled={selectedRowKeys.length === 0}
-            onClick={handleOpenModal}
-            style={{ marginTop: 16 }}
-          >
-            Update Scheduler
-          </Button>
+          <Flex alignItems="center" gap={10}>
+            <Select
+              showSearch
+              allowClear
+              style={{ width: 200 }}
+              placeholder="Event Name"
+              options={filterList?.eventNameOptions}
+              value={filterData?.event_name}
+              onChange={(e) => {
+                setFilterData((prev) => ({
+                  ...prev,
+                  event_name: e,
+                }));
+              }}
+            />
+
+            <Select
+              showSearch
+              allowClear
+              style={{ width: 200 }}
+              placeholder="Event Process Type"
+              options={filterList?.processTypeOptions}
+              value={filterData?.process_type}
+              onChange={(e) => {
+                setFilterData((prev) => ({
+                  ...prev,
+                  process_type: e,
+                }));
+              }}
+            />
+
+            <Select
+              showSearch
+              allowClear
+              style={{ width: 200 }}
+              placeholder="Event Type"
+              options={filterList?.eventTypeOptions}
+              value={filterData?.event_type}
+              onChange={(e) => {
+                setFilterData((prev) => ({
+                  ...prev,
+                  event_type: e,
+                }));
+              }}
+            />
+
+            <Button
+              type="primary"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleOpenModal}
+            >
+              Update Scheduler
+            </Button>
+          </Flex>
         }
       >
         <Table
@@ -327,10 +355,11 @@ const DataScheduler = ({ userData }) => {
               getDataSchedulerList({
                 page: e,
                 "per-page": f,
-                start_date: filterData?.start_date,
-                end_date: filterData?.end_date,
-                marketplace_id: userData?.marketplace_id,
-                seller_type: userData?.seller_type,
+
+                sort: filterData?.sort,
+                event_type: filterData?.event_type,
+                event_name: filterData?.event_name,
+                process_type: filterData?.process_type,
               });
             },
           })}

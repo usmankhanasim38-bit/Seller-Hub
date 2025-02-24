@@ -18,7 +18,7 @@ import Table1 from "../../../../components/tables/table1";
 import { ConvertParams, PaginationConfig, urlDecode } from "../../../../config";
 import dayjs from "dayjs";
 import { render } from "@testing-library/react";
-import AmazonLoginModal from "../amazon-login-sp/lib/amazon-login";
+import AmazonLoginModal from "../lib/amazon-login";
 import AdProfile from "./lib/ad-profile";
 
 const transformMarketplaceData = (data) => {
@@ -53,8 +53,11 @@ const AmazonLoginAds = ({ userData }) => {
   const [modalListDataLoading, setModalListDataLoading] = useState(true);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
-  const advertising_client_id =
-    "amzn1.application-oa2-client.b1749d48eb7e499ba72cbd24646e5a58";
+  // const advertising_client_id =
+  //   "amzn1.application-oa2-client.b1749d48eb7e499ba72cbd24646e5a58";
+
+  const advertising_client_id_dummy =
+    "amzn1.application-oa2-client.8691e74bc9eb43959a9f53a2b3198542";
 
   useEffect(() => {
     getMarketplaceRegionList();
@@ -89,7 +92,7 @@ const AmazonLoginAds = ({ userData }) => {
 
   useEffect(() => {
     window.onAmazonLoginReady = function () {
-      window.amazon.Login.setClientId(advertising_client_id);
+      window.amazon.Login.setClientId(advertising_client_id_dummy);
     };
 
     let a = document.createElement("script");
@@ -103,6 +106,14 @@ const AmazonLoginAds = ({ userData }) => {
   }, []);
 
   useEffect(() => {
+    if (
+      location?.pathname === "/callback-ads" &&
+      window.location.href.includes("app.aalacart.com")
+    ) {
+      window.location.href = "https://sellerhub.loops.sa/callback-ads";
+      return;
+    }
+
     if (location?.search) {
       const { code, marketplace_id, seller_name } = urlDecode(location);
 
@@ -302,6 +313,7 @@ const AmazonLoginAds = ({ userData }) => {
         onClose={handleAdsCloseModal}
         selectedRowKeys={selectedRowKeys}
         setSelectedRowKeys={setSelectedRowKeys}
+        userData={userData}
       />
     </div>
   );

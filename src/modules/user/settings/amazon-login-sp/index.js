@@ -14,7 +14,7 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import { AmazonOutlined, UploadOutlined } from "@ant-design/icons";
 import { MakeApiCall } from "../../../../apis";
-import AmazonLoginModal from "./lib/amazon-login";
+import AmazonLoginModal from "../lib/amazon-login";
 import Table1 from "../../../../components/tables/table1";
 import { ConvertParams, PaginationConfig, urlDecode } from "../../../../config";
 import dayjs from "dayjs";
