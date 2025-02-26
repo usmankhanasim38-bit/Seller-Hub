@@ -94,6 +94,18 @@ const Delivered = ({ userData }) => {
       title: "Source",
       dataIndex: "source",
       key: "source",
+      render: (text) => (
+        <span>
+          {text === "amazon" ? (
+            <img
+              src="/assets/amz.png"
+              alt="Amazon"
+              style={{ height: "20px", marginLeft: "15px" }}
+            />
+          ) : null}
+          {/* {text} */}
+        </span>
+      ),
       sorter: true,
       width: 100,
     },
