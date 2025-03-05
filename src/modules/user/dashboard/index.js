@@ -83,19 +83,31 @@ function Dashboard({ userData }) {
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
       seller_type: userData?.seller_type,
-      marketplace_id: userData?.marketplace_id,
+      // marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
       order_status: filterData?.order_status,
       sort: filterData?.sort,
     });
-  }, [filterData, userData?.marketplace_id, userData?.seller_type]);
+  }, [
+    filterData,
+    userData?.marketplace_id,
+    userData?.seller_type,
+    userData?.source,
+  ]);
 
   useEffect(() => {
     getCardData({
       date_range_flag: radioFilterValue,
       seller_type: userData?.seller_type,
       marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
     });
-  }, [radioFilterValue, userData?.marketplace_id, userData?.seller_type]);
+  }, [
+    radioFilterValue,
+    userData?.marketplace_id,
+    userData?.seller_type,
+    userData?.source,
+  ]);
 
   useEffect(() => {
     if (userData?.marketplace_id) {
@@ -104,6 +116,7 @@ function Dashboard({ userData }) {
         end_date: trendSalesChartFilterData?.end_date,
         seller_type: userData?.seller_type,
         marketplace_id: userData?.marketplace_id,
+        source: userData?.source,
       });
     }
   }, [
@@ -111,6 +124,7 @@ function Dashboard({ userData }) {
     userData?.marketplace_id,
     trendSalesChartFilterData,
     userData?.seller_type,
+    userData?.source,
   ]);
 
   useEffect(() => {
@@ -120,6 +134,7 @@ function Dashboard({ userData }) {
         end_date: salesBreakdownChartFilterData?.end_date,
         seller_type: userData?.seller_type,
         marketplace_id: userData?.marketplace_id,
+        source: userData?.source,
       });
     }
   }, [
@@ -127,6 +142,7 @@ function Dashboard({ userData }) {
     salesBreakdownChartFilterData,
     userData?.marketplace_id,
     userData?.seller_type,
+    userData?.source,
   ]);
 
   const getAllOrderList = async (data) => {
@@ -626,6 +642,7 @@ function Dashboard({ userData }) {
                     start_date: filterData?.start_date,
                     end_date: filterData?.end_date,
                     marketplace_id: userData?.marketplace_id,
+                    source: userData?.source,
                     seller_type: userData?.seller_type,
                     order_status: filterData?.order_status,
                     sort: filterData?.sort,

@@ -51,11 +51,11 @@ const Shipping = ({ userData }) => {
       "per-page": perPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
       seller_type: userData?.seller_type,
       sort: filterData?.sort,
     });
-  }, [filterData, userData?.marketplace_id, userData?.seller_type]);
+  }, [filterData, userData?.seller_type, userData?.sourc]);
 
   useEffect(() => {
     getCarrierCodeList();
@@ -344,7 +344,7 @@ const Shipping = ({ userData }) => {
                 "per-page": f,
                 start_date: filterData?.start_date,
                 end_date: filterData?.end_date,
-                marketplace_id: userData?.marketplace_id,
+                source: userData?.source,
                 seller_type: userData?.seller_type,
               });
             },

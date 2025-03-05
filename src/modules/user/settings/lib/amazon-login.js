@@ -11,8 +11,8 @@ const AmazonLoginModal = ({
 }) => {
   const [form] = Form.useForm();
 
-  // const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
-  const callback_ads_url_dummy = "https://app.aalacart.com/callback-ads";
+  const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
+  // const callback_ads_url_dummy = "https://app.aalacart.com/callback-ads";
 
   const advertising_client_id =
     "amzn1.application-oa2-client.8691e74bc9eb43959a9f53a2b3198542";
@@ -85,12 +85,18 @@ const AmazonLoginModal = ({
           return;
         }
 
+        // console.log(
+        //   `${callback_ads_url}?marketplace_id=${values?.marketplace_id}&seller_name=${values?.seller_name}`,
+        //   "callback_ads_url"
+        // );
+
         let options = {};
+
         options.scope = "advertising::campaign_management";
         options.response_type = "code";
         window.amazon.Login.authorize(
           options,
-          `${callback_ads_url_dummy}?marketplace_id=${values?.marketplace}&seller_name=${values?.sellerAccountName}`
+          `${callback_ads_url}?marketplace_id=${values?.marketplace_id}&seller_name=${values?.seller_name}`
         );
 
         form.resetFields();

@@ -62,8 +62,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
 
     const data = {
       amazon_order_id: id,
-      marketplace_id: userData?.marketplace_id,
+      // marketplace_id: userData?.marketplace_id,
       seller_type: userData?.seller_type,
+      source: userData?.source,
     };
 
     const response = await MakeApiCall(

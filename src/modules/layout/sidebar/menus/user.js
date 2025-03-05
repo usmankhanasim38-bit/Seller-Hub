@@ -11,7 +11,7 @@ export const UserMenus = [
     key: "orders",
     icon: "solar:file-text-linear",
     children: [
-      { key: "order-Summary", label: "Order Summary" },
+      { key: "order-summary", label: "Order Summary" },
       {
         key: "new-orders",
         label: "New Orders",
@@ -21,7 +21,7 @@ export const UserMenus = [
         label: "Shipping",
       },
       {
-        key: "deliverd",
+        key: "delivered",
         label: "Delivered",
       },
       {

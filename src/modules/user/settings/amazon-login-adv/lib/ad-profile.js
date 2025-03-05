@@ -39,19 +39,51 @@ const AdProfile = ({
       },
     },
     {
-      title: "Marketplace String ID",
-      dataIndex: "accountInfo",
-      key: "marketplaceStringId",
+      title: "Timezone",
+      dataIndex: "timezone",
+      key: "timezone",
       render: (e) => {
-        return <span>{e.marketplaceStringId || "-"}</span>;
+        return <span>{e || "-"}</span>;
       },
     },
     {
-      title: "Seller String ID",
-      dataIndex: "accountInfo",
-      key: "sellerStringId",
+      title: "Marketplace String ID",
+      dataIndex: ["accountInfo", "marketplaceStringId"],
+      key: "marketplaceStringId",
       render: (e) => {
-        return <span>{e.sellerStringId || "-"}</span>;
+        return <span>{e || "-"}</span>;
+      },
+    },
+    {
+      title: "Account ID",
+      dataIndex: ["accountInfo", "id"],
+      key: "accountId",
+      render: (e) => {
+        return <span>{e || "-"}</span>;
+      },
+    },
+    {
+      title: "Account Type",
+      dataIndex: ["accountInfo", "type"],
+      key: "accountType",
+      render: (e) => {
+        return <span>{e || "-"}</span>;
+      },
+    },
+    {
+      title: "Account Name",
+      dataIndex: ["accountInfo", "name"],
+      key: "accountName",
+      render: (e) => {
+        return <span>{e || "-"}</span>;
+      },
+    },
+    {
+      title: "Valid Payment Method",
+      dataIndex: ["accountInfo", "validPaymentMethod"],
+      key: "validPaymentMethod",
+      render: (e) => {
+        return <span>{e ? "Yes" : "No"}</span>;
       },
     },
   ];
@@ -99,7 +131,7 @@ const AdProfile = ({
 
   return (
     <Modal
-      title="List Modal"
+      title="Marketplace Ads Credentials"
       width={1000}
       open={visible}
       onOk={handleOk}

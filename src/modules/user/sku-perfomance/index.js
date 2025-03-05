@@ -76,23 +76,24 @@ const SkuPerfomance = ({ userData }) => {
     getCardData({
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
       seller_type: userData?.seller_type,
       sort: filterData?.sort,
       category_id: filterData?.category_id,
     });
-  }, [filterData, userData?.marketplace_id, userData?.seller_type]);
+  }, [filterData, userData?.source, userData?.seller_type]);
 
   useEffect(() => {
     getTableData({
       // page: page,
       // "per-page": perPage,
-      marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
+
       seller_type: userData?.seller_type,
       sort: tableFilterData?.sort,
       year: tableFilterData?.year,
     });
-  }, [tableFilterData, userData?.marketplace_id, userData?.seller_type]);
+  }, [tableFilterData, userData?.source, userData?.seller_type]);
 
   const getTableData = async (data) => {
     setLoading(true);
@@ -146,7 +147,7 @@ const SkuPerfomance = ({ userData }) => {
 
     if (response?.status === true) {
       const data = transformApiData(response?.data);
-      console.log(response?.data, data, "response_data");
+
       setCardData(data || []);
     } else {
       setData([]);
@@ -162,18 +163,18 @@ const SkuPerfomance = ({ userData }) => {
       key: "period",
       sorter: (a, b) => a.period.localeCompare(b.period), // Sort by period
     },
-    {
-      title: "Year",
-      dataIndex: "year",
-      key: "year",
-      sorter: (a, b) => a.year - b.year, // Sort by year (numeric)
-    },
-    {
-      title: "Month",
-      dataIndex: "month",
-      key: "month",
-      sorter: (a, b) => a.month - b.impressions, // Sort by numeric value
-    },
+    // {
+    //   title: "Year",
+    //   dataIndex: "year",
+    //   key: "year",
+    //   sorter: (a, b) => a.year - b.year, // Sort by year (numeric)
+    // },
+    // {
+    //   title: "Month",
+    //   dataIndex: "month",
+    //   key: "month",
+    //   sorter: (a, b) => a.month - b.impressions, // Sort by numeric value
+    // },
     {
       title: "Adv Impressions",
       dataIndex: "impressions",

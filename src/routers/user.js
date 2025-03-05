@@ -32,7 +32,7 @@ export const Users = [
     element: <Shipping />,
   },
   {
-    path: "order-Summary",
+    path: "order-summary",
     element: <OrderSummery />,
   },
   {
@@ -40,7 +40,7 @@ export const Users = [
     element: <AllOrders />,
   },
   {
-    path: "deliverd",
+    path: "delivered",
     element: <Delivered />,
   },
   {
@@ -107,5 +107,9 @@ export const Users = [
   {
     path: "applicatiion-logs/system-error-log",
     element: <SystemErrorLogs />,
+  },
+  {
+    path: "callback-salla",
+    element: <Settings />,
   },
 ];

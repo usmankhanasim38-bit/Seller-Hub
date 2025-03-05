@@ -69,7 +69,9 @@ export const ConvertParams = (values) => {
           value?.length !== 0
       )
       .reduce((acc, [key, value]) => {
-        acc[key] = encodeURIComponent(value);
+        acc[key] = Array.isArray(value)
+          ? value.join(",") // Join arrays with commas
+          : encodeURIComponent(value);
 
         return acc;
       }, {})
@@ -79,6 +81,7 @@ export const ConvertParams = (values) => {
     })
     ?.join("");
 };
+
 export const AddCommas = (number) => {
   return number?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };

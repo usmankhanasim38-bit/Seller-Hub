@@ -570,7 +570,8 @@ const OrderSummery = ({ userData }) => {
       per_page: activeStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: userData?.marketplace_id,
+      // marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
       seller_type: userData?.seller_type,
       shipment_type: "active",
       search_key: debounceSearchTerm,
@@ -581,6 +582,7 @@ const OrderSummery = ({ userData }) => {
     debounceSearchTerm,
     userData?.marketplace_id,
     userData?.seller_type,
+    userData?.source,
   ]);
 
   useEffect(() => {
@@ -589,7 +591,8 @@ const OrderSummery = ({ userData }) => {
       per_page: receivedStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      marketplace_id: userData?.marketplace_id,
+      // marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
       seller_type: userData?.seller_type,
       shipment_type: "received",
       search_key: debounceSearchTerm,
@@ -600,6 +603,7 @@ const OrderSummery = ({ userData }) => {
     debounceSearchTerm,
     userData?.marketplace_id,
     userData?.seller_type,
+    userData?.source,
   ]);
 
   useEffect(() => {
@@ -609,6 +613,7 @@ const OrderSummery = ({ userData }) => {
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
       marketplace_id: userData?.marketplace_id,
+      source: userData?.source,
       seller_type: userData?.seller_type,
       shipment_type: "delivered",
       search_key: debounceSearchTerm,
@@ -619,6 +624,7 @@ const OrderSummery = ({ userData }) => {
     debounceSearchTerm,
     userData?.marketplace_id,
     userData?.seller_type,
+    userData?.source,
   ]);
 
   const getActiveShipmentList = async (data) => {

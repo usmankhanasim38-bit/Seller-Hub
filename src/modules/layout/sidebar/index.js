@@ -26,7 +26,11 @@ export default function Sidebar({
   useEffect(() => {
     const currentPath = location?.pathname?.replace("/", "");
 
-    if (currentPath === "callback-sp" || currentPath === "callback-ads") {
+    if (
+      currentPath === "callback-sp" ||
+      currentPath === "callback-ads" ||
+      currentPath === "callback-salla"
+    ) {
       setCurrent("settings");
     } else {
       setCurrent(currentPath);

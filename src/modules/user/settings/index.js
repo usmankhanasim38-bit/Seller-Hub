@@ -23,6 +23,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ProfileSettings from "./my-profile";
 import AmazonLoginSp from "./amazon-login-sp";
 import AmazonLoginAds from "./amazon-login-adv";
+import SallaLogin from "./salla-login";
 
 const { Panel } = Collapse;
 
@@ -37,6 +38,8 @@ const Settings = ({ userData, setData }) => {
       setActiveTab("callback-sp");
     } else if (location.pathname.includes("callback-ads")) {
       setActiveTab("callback-ads");
+    } else if (location.pathname.includes("/callback-salla")) {
+      navigate("/callback-salla");
     } else {
       setActiveTab("settings");
     }
@@ -48,6 +51,8 @@ const Settings = ({ userData, setData }) => {
       navigate("/callback-sp");
     } else if (key === "callback-ads") {
       navigate("/callback-ads");
+    } else if (key === "callback-salla") {
+      navigate("/callback-salla");
     } else {
       navigate("/settings");
     }
@@ -69,6 +74,11 @@ const Settings = ({ userData, setData }) => {
       key: "callback-ads",
       label: "Amazon Advertise Credentials",
       children: <AmazonLoginAds userData={userData} />,
+    },
+    {
+      key: "callback-salla",
+      label: "Salla Credentials",
+      children: <SallaLogin userData={userData} />,
     },
   ];
 

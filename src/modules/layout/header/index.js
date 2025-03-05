@@ -67,6 +67,12 @@ export default function HeaderView({
   const [selectSellerType, setSelectSellerType] = useState(
     user?.seller_type || null
   );
+  const [selectedSource, setSelecteSource] = useState(
+    "Amazon" || user?.source || null
+  );
+
+  const [sourceListLoading, setSourceListLoading] = useState(false);
+  const [sourceList, setSourceList] = useState([]);
 
   const menu = (
     <MenuView>
@@ -126,7 +132,8 @@ export default function HeaderView({
 
   useEffect(() => {
     if (user?.loginType === "user") {
-      getMarketPlaceList();
+      // getMarketPlaceList();
+      getSourceList();
     }
   }, [user?.loginType]);
 
@@ -161,7 +168,7 @@ export default function HeaderView({
       if (data?.length > 0) {
         const obj = {
           ...user,
-          marketplace_id: data[0].value,
+          // marketplace_id: data[0].value,
           currency_sign: response?.data?.currency_symbols?.[data[0].value],
         };
         setSelectedMarketPlaceId(data[0].value);
@@ -172,6 +179,55 @@ export default function HeaderView({
       setMarketPlaceListLoading(false);
     } else {
       setMarketPlaceListLoading(false);
+      message.error(response.message);
+    }
+  };
+
+  const getSourceList = async () => {
+    setSourceListLoading(true);
+    const response = await MakeApiCall(
+      // `marketplaces/get-marketplace-by-credential`,
+      `marketplaces/get-source-list`,
+      "get",
+      null,
+      true,
+      {},
+      user?.user?.auth_token
+    );
+
+    if (response.status === true) {
+      const data = response?.data?.source_list.map((item) => {
+        return {
+          label: (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <img
+                src={"https://api.sellerhub.loops.sa/" + item?.logo}
+                alt="Amazon"
+                style={{ width: 20, height: 20, marginRight: 8 }}
+              />
+              {item.source}
+            </div>
+          ),
+          value: item.source.charAt(0).toLowerCase() + item.source.slice(1),
+        };
+      });
+
+      if (data?.length > 0) {
+        const obj = {
+          ...user,
+          source: data[0].value,
+          // marketplace_id: data[0].value,
+          // currency_sign: response?.data?.currency_symbols?.[data[0].value],
+          currency_sign: "﷼",
+        };
+        setSelecteSource(data[0].value);
+        setData(obj);
+      }
+
+      setSourceList(data);
+      setSourceListLoading(false);
+    } else {
+      setSourceListLoading(false);
       message.error(response.message);
     }
   };
@@ -296,7 +352,7 @@ export default function HeaderView({
                 size="large"
               />
 
-              <Select
+              {/* <Select
                 mode="multiple"
                 placeholder="Select Marketplaces"
                 value={user?.marketplace_id}
@@ -306,6 +362,21 @@ export default function HeaderView({
                 }}
                 options={marketPlaceList}
                 loading={marketPlaceListLoading}
+                style={{ width: 250 }}
+                size="large"
+                className="ms-3"
+              /> */}
+
+              <Select
+                mode="multiple"
+                placeholder="Select Source"
+                value={user?.source}
+                onChange={(value) => {
+                  const obj = { ...user, source: value };
+                  setData(obj);
+                }}
+                options={sourceList}
+                loading={sourceListLoading}
                 style={{ width: 250 }}
                 size="large"
                 className="ms-3"
