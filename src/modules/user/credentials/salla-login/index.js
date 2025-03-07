@@ -78,7 +78,7 @@ const SallaLogin = ({ userData }) => {
 
   const GenerateRefreshToken = async (data) => {
     const response = await MakeApiCall(
-      `user-credential/generate-refresh-token`,
+      `salla/generate-refresh-token`,
       "post",
       data,
       true,
@@ -89,7 +89,7 @@ const SallaLogin = ({ userData }) => {
       getUserCredentials({
         page: 1,
         "per-page": perPage,
-        credential_type: "SP-API",
+        credential_type: "Salla-API",
         marketplace_id: userData?.marketplace_id,
         seller_type: userData?.seller_type,
       });
@@ -104,22 +104,17 @@ const SallaLogin = ({ userData }) => {
   useEffect(() => {
     if (location.pathname.includes("/callback-salla")) {
       if (location?.search) {
-        const { selling_partner_id, spapi_oauth_code, state } =
-          urlDecode(location);
+        const { selling_partner_id, code, state } = urlDecode(location);
         // console.log("selling_partner_id", selling_partner_id);
-        // console.log("spapi_oauth_code", spapi_oauth_code);
+        // localStorage.setItem("oauth_code", code);
+        // console.log("oauth_code", code);
         // console.log("state", state);
         const dataView = {
-          spapi_oauth_code: spapi_oauth_code,
-          selling_partner_id: selling_partner_id,
-          app_id: process.env.REACT_APP_LWA_APPLICATION_ID,
-          seller_name: state?.split("!!")?.[1] || "",
-          marketplace_id: state?.split("!!")?.[2] || "",
+          oauth_code: code,
         };
         message.destroy();
         message.loading("Loading...");
 
-        // message.loading("Loading...", [10]);
         GenerateRefreshToken(dataView);
       }
     }
@@ -207,7 +202,7 @@ const SallaLogin = ({ userData }) => {
         <Row className="mb-4">
           <Col span={24}>
             <Card
-              title="Add New Amazon Seller Account"
+              title="Add New Salla Seller Account"
               extra={
                 <Button
                   type="primary"
@@ -216,7 +211,11 @@ const SallaLogin = ({ userData }) => {
                     const dynamicUrl = `https://accounts.salla.sa/oauth2/auth?client_id=34bf56d2-98b0-4fa1-9f94-12a8f2f4ee4b&response_type=code&redirect_uri=https://sellerhub.loops.sa/callback-salla&scope=offline_access&state=54645455`;
 
                     // Open the URL in a new tab
-                    window.open(dynamicUrl, "_blank");
+                    window.open(
+                      dynamicUrl,
+                      "SallaLogin",
+                      "width=500,height=600,left=100,top=100,resizable=no"
+                    );
                   }}
                 >
                   Login with Salla
@@ -237,7 +236,7 @@ const SallaLogin = ({ userData }) => {
                     getUserCredentials({
                       page: e,
                       "per-page": f,
-                      credential_type: "SP-API",
+                      credential_type: "Salla-API",
                       marketplace_id: userData?.marketplace_id,
                       seller_type: userData?.seller_type,
                     });

@@ -84,8 +84,13 @@ export const UserMenus = [
     icon: "solar:chart-linear",
   },
   {
-    label: "Settings",
-    key: "settings",
+    label: "My Profile",
+    key: "my-profile",
+    icon: "iconamoon:profile",
+  },
+  {
+    label: "Add Credentials",
+    key: "callback-sp",
     icon: "lsicon:marketplace-outline",
   },
   {

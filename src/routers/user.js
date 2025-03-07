@@ -12,11 +12,12 @@ import Top10 from "../modules/user/reports/top-10/index.js";
 import TopLoosers from "../modules/user/reports/top-loosers/index.js";
 import TopWinners from "../modules/user/reports/top-winners/index.js";
 import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
-import Settings from "../modules/user/settings/index.js";
+import Settings from "../modules/user/credentials/index.js";
 import CentralLogs from "../modules/user/application-logs/central-log/index.js";
 import SystemErrorLogs from "../modules/user/application-logs/system-error-log/index.js";
 import OrderSummery from "../modules/user/orders/order-summery/index.js";
 import Shipping from "../modules/user/orders/shipping/index.js";
+import MyProfile from "../modules/user/my-profile/index.js";
 
 export const Users = [
   {
@@ -111,5 +112,9 @@ export const Users = [
   {
     path: "callback-salla",
     element: <Settings />,
+  },
+  {
+    path: "my-profile",
+    element: <MyProfile />,
   },
 ];

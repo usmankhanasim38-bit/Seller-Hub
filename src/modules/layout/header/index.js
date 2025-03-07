@@ -57,7 +57,7 @@ export default function HeaderView({
   const navigate = useNavigate();
   const { email, name } = user?.user?.user_data;
 
-  console.log(user, "user");
+  // console.log(user, "user");
 
   const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(
     user?.marketplace_id || null

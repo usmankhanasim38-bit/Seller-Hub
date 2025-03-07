@@ -18,13 +18,14 @@ import {
 import { UserOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 
 import { useLocation, useNavigate } from "react-router-dom";
-import { ProfileWrapper } from "../style";
-import { ENDPOINT, ORIGIN, Types } from "../../../../config";
-import { MakeApiCall } from "../../../../apis";
+
+import { ProfileWrapper } from "./style";
+import { MakeApiCall } from "../../../apis";
+import { ORIGIN } from "../../../config";
 
 const { Panel } = Collapse;
 
-function ProfileSettings(props) {
+function MyProfile(props) {
   const { userData, setData } = props;
 
   const [form] = Form.useForm();
@@ -625,4 +626,4 @@ function ProfileSettings(props) {
   );
 }
 
-export default ProfileSettings;
+export default MyProfile;

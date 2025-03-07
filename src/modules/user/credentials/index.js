@@ -1,26 +1,9 @@
 import React, { useEffect, useState } from "react";
 
-import {
-  Collapse,
-  Form,
-  Input,
-  Button,
-  Upload,
-  message,
-  Row,
-  Col,
-  Card,
-  Avatar,
-  Space,
-  Divider,
-  Tabs,
-} from "antd";
+import { Collapse, Tabs } from "antd";
 
-import { UserOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
-
-import { Wrapper } from "./style";
 import { useLocation, useNavigate } from "react-router-dom";
-import ProfileSettings from "./my-profile";
+
 import AmazonLoginSp from "./amazon-login-sp";
 import AmazonLoginAds from "./amazon-login-adv";
 import SallaLogin from "./salla-login";
@@ -32,20 +15,16 @@ const Settings = ({ userData, setData }) => {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("settings");
 
-  // Update active tab based on URL path
   useEffect(() => {
     if (location.pathname.includes("callback-sp")) {
       setActiveTab("callback-sp");
     } else if (location.pathname.includes("callback-ads")) {
       setActiveTab("callback-ads");
     } else if (location.pathname.includes("/callback-salla")) {
-      navigate("/callback-salla");
-    } else {
-      setActiveTab("settings");
+      setActiveTab("callback-salla");
     }
   }, [location.pathname]);
 
-  // Handle tab change
   const handleTabChange = (key) => {
     if (key === "callback-sp") {
       navigate("/callback-sp");
@@ -53,18 +32,16 @@ const Settings = ({ userData, setData }) => {
       navigate("/callback-ads");
     } else if (key === "callback-salla") {
       navigate("/callback-salla");
-    } else {
-      navigate("/settings");
     }
     setActiveTab(key);
   };
 
   const items = [
-    {
-      key: "settings",
-      label: "My Profile",
-      children: <ProfileSettings userData={userData} setData={setData} />,
-    },
+    // {
+    //   key: "settings",
+    //   label: "My Profile",
+    //   children: <ProfileSettings userData={userData} setData={setData} />,
+    // },
     {
       key: "callback-sp",
       label: "Amazon SP API Credentials",

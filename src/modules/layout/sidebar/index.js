@@ -31,7 +31,7 @@ export default function Sidebar({
       currentPath === "callback-ads" ||
       currentPath === "callback-salla"
     ) {
-      setCurrent("settings");
+      setCurrent("callback-sp");
     } else {
       setCurrent(currentPath);
     }

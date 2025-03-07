@@ -14,8 +14,8 @@ const AmazonLoginModal = ({
   const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
   // const callback_ads_url_dummy = "https://app.aalacart.com/callback-ads";
 
-  const advertising_client_id =
-    "amzn1.application-oa2-client.8691e74bc9eb43959a9f53a2b3198542";
+  // const advertising_client_id =
+  //   "amzn1.application-oa2-client.8691e74bc9eb43959a9f53a2b3198542";
 
   const app_id = "amzn1.sp.solution.595ae910-48c6-47e5-ba07-c07e0b14584f";
 
