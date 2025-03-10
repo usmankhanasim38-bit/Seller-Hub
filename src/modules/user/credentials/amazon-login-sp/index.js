@@ -119,6 +119,7 @@ const AmazonLoginSp = ({ userData }) => {
         message.destroy();
         message.loading("Loading...");
 
+        window.history.replaceState(null, "", window.location.pathname); // to clean url
         // message.loading("Loading...", [10]);
         GenerateRefreshToken(dataView);
       }

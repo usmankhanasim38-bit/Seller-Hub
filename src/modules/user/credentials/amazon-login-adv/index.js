@@ -133,6 +133,8 @@ const AmazonLoginAds = ({ userData }) => {
       };
       message.destroy();
       message.loading("Loading...");
+
+      window.history.replaceState(null, "", window.location.pathname);
       // message.loading({ content: "Loading...", key: "loading", duration: 5 }); // duration: 0 keeps it visible
       GenerateRefreshToken(requestBody);
     }

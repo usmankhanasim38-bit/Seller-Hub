@@ -113,6 +113,7 @@ export const Users = [
     path: "callback-salla",
     element: <Settings />,
   },
+  { path: "callback-zid", element: <Settings /> },
   {
     path: "my-profile",
     element: <MyProfile />,

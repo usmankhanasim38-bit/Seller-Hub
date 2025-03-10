@@ -29,7 +29,8 @@ export default function Sidebar({
     if (
       currentPath === "callback-sp" ||
       currentPath === "callback-ads" ||
-      currentPath === "callback-salla"
+      currentPath === "callback-salla" ||
+      currentPath === "callback-zid"
     ) {
       setCurrent("callback-sp");
     } else {

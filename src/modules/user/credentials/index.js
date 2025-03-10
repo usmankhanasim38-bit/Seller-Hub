@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AmazonLoginSp from "./amazon-login-sp";
 import AmazonLoginAds from "./amazon-login-adv";
 import SallaLogin from "./salla-login";
+import ZidLogin from "./zid-login";
 
 const { Panel } = Collapse;
 
@@ -22,6 +23,8 @@ const Settings = ({ userData, setData }) => {
       setActiveTab("callback-ads");
     } else if (location.pathname.includes("/callback-salla")) {
       setActiveTab("callback-salla");
+    } else if (location.pathname.includes("/callback-zid")) {
+      setActiveTab("callback-zid");
     }
   }, [location.pathname]);
 
@@ -32,6 +35,8 @@ const Settings = ({ userData, setData }) => {
       navigate("/callback-ads");
     } else if (key === "callback-salla") {
       navigate("/callback-salla");
+    } else if (key === "callback-zid") {
+      navigate("/callback-zid");
     }
     setActiveTab(key);
   };
@@ -56,6 +61,11 @@ const Settings = ({ userData, setData }) => {
       key: "callback-salla",
       label: "Salla Credentials",
       children: <SallaLogin userData={userData} />,
+    },
+    {
+      key: "callback-zid",
+      label: "Zid Credentials",
+      children: <ZidLogin userData={userData} />,
     },
   ];
 

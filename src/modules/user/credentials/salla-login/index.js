@@ -115,6 +115,7 @@ const SallaLogin = ({ userData }) => {
         message.destroy();
         message.loading("Loading...");
 
+        window.history.replaceState(null, "", window.location.pathname);
         GenerateRefreshToken(dataView);
       }
     }
