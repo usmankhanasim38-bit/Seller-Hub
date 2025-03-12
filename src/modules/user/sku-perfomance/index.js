@@ -11,6 +11,7 @@ import {
   Table,
   message,
   Skeleton,
+  Empty,
 } from "antd";
 import styled from "styled-components";
 import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons";
@@ -58,12 +59,15 @@ const SkuPerfomance = ({ userData }) => {
   const [data, setData] = useState([]);
   const [cardDataLoading, setCardDataLoading] = useState(false);
   const [cardData, setCardData] = useState([]);
+  const [categoryOptionsLoading, setCategoryOptionsLoading] = useState(false);
+  const [categoryOptions, setCategoryOptions] = useState([]);
+
   const [filterData, setFilterData] = useState({
     start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
     order_status: null,
     sort: null,
-    category_id: 1,
+    category_id: null,
   });
 
   const [tableFilterData, setTableFilterData] = useState({
@@ -71,6 +75,10 @@ const SkuPerfomance = ({ userData }) => {
     category_id: 1,
     year: dayjs().year(), // Set default as the current year
   });
+
+  useEffect(() => {
+    getCategoryOptions();
+  }, []);
 
   useEffect(() => {
     getCardData({
@@ -94,6 +102,32 @@ const SkuPerfomance = ({ userData }) => {
       year: tableFilterData?.year,
     });
   }, [tableFilterData, userData?.source, userData?.seller_type]);
+
+  const getCategoryOptions = async (data) => {
+    setCategoryOptionsLoading(true);
+    const response = await MakeApiCall(
+      `list-categories-name`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      const data = response?.data?.map((item) => {
+        return {
+          label: item?.name,
+          value: item?.id,
+        };
+      });
+      setCategoryOptions(data);
+    } else {
+      setCategoryOptions([]);
+      message.warning(response?.message);
+    }
+    setCategoryOptionsLoading(false);
+  };
 
   const getTableData = async (data) => {
     setLoading(true);
@@ -246,6 +280,7 @@ const SkuPerfomance = ({ userData }) => {
       setFilterData({ ...filterData, sort: null });
     }
   };
+
   return (
     <>
       {" "}
@@ -264,9 +299,24 @@ const SkuPerfomance = ({ userData }) => {
         </Space> */}
         <Space size={16}>
           <Select
-            defaultValue="subcategory"
-            style={{ width: 120 }}
-            options={[{ value: "subcategory", label: "Sub Category" }]}
+            value={filterData?.category_id}
+            placeholder="Select Category Id"
+            allowClear
+            style={{ width: "100%" }}
+            options={categoryOptions}
+            loading={categoryOptionsLoading}
+            onChange={(value) => {
+              setFilterData((prev) => ({
+                ...prev,
+                category_id: value,
+              }));
+            }}
+            onClear={() => {
+              setFilterData((prev) => ({
+                ...prev,
+                category_id: null,
+              }));
+            }}
           />
           <DatePicker.RangePicker
             style={{ width: "230px" }}
@@ -291,17 +341,21 @@ const SkuPerfomance = ({ userData }) => {
         </Space>
       </FilterContainer>
       <MetricGrid>
-        {cardDataLoading
-          ? Array.from({ length: 10 }).map((_, index) => (
-              <MetricCardLoading key={index} />
-            ))
-          : cardData.map((metric, index) => (
-              <MetricCard
-                key={index}
-                {...metric}
-                currency={userData?.currency_sign}
-              />
-            ))}
+        {cardDataLoading ? (
+          Array.from({ length: 10 }).map((_, index) => (
+            <MetricCardLoading key={index} />
+          ))
+        ) : cardData.length > 0 ? (
+          cardData.map((metric, index) => (
+            <MetricCard
+              key={index}
+              {...metric}
+              currency={userData?.currency_sign}
+            />
+          ))
+        ) : (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        )}
       </MetricGrid>
       <Card
         title="Ads Performance"

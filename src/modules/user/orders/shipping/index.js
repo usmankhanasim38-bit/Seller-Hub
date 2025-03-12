@@ -215,9 +215,25 @@ const Shipping = ({ userData }) => {
             <img
               src="/assets/amz.png"
               alt="Amazon"
+              title="Amazon"
               style={{ height: "20px", marginLeft: "15px" }}
             />
-          ) : null}
+          ) : text === "salla" ? (
+            <img
+              src="/assets/salla-logo.png"
+              alt="Amazon"
+              title="salla"
+              style={{ height: "20px", marginLeft: "15px" }}
+            />
+          ) : text === "zid" ? (
+            <img
+              src="/assets/zid-logo.png"
+              alt="Amazon"
+              style={{ height: "20px", marginLeft: "15px" }}
+            />
+          ) : (
+            "-"
+          )}
           {/* {text} */}
         </span>
       ),
