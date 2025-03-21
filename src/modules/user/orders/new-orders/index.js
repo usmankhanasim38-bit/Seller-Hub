@@ -13,6 +13,7 @@ import { MakeApiCall } from "../../../../apis";
 import dayjs from "dayjs";
 import {
   ConvertParams,
+  formatNumber,
   PaginationConfig,
   rangePresets,
 } from "../../../../config";
@@ -207,14 +208,14 @@ const NewOrders = ({ userData }) => {
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
-      render: (text) => userData?.currency_sign + text,
+      render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
       title: "Tax",
       dataIndex: "item_tax",
       key: "item_tax",
       sorter: true,
-      render: (text) => userData?.currency_sign + text,
+      render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
       title: "Status",

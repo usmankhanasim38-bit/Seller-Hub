@@ -57,8 +57,6 @@ export default function HeaderView({
   const navigate = useNavigate();
   const { email, name } = user?.user?.user_data;
 
-  // console.log(user, "user");
-
   const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(
     user?.marketplace_id || null
   );
@@ -215,7 +213,8 @@ export default function HeaderView({
       if (data?.length > 0) {
         const obj = {
           ...user,
-          source: data[0].value,
+          source: user?.source || data[0].value,
+          // source: data[0].value,
           // marketplace_id: data[0].value,
           // currency_sign: response?.data?.currency_symbols?.[data[0].value],
           currency_sign: "﷼",

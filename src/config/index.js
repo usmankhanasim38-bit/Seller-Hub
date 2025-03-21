@@ -85,6 +85,43 @@ export const ConvertParams = (values) => {
 export const AddCommas = (number) => {
   return number?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
+
+export function formatNumber(No, showCurrency = false) {
+  // Convert input to a number
+  const number = Number(No);
+
+  // If input is not a valid number, return it as-is
+  if (isNaN(number)) {
+    return No;
+  }
+
+  // Determine the sign of the number
+  const isNegative = number < 0;
+
+  // Absolute value for formatting
+  const absoluteNumber = Math.abs(number);
+
+  // Use toFixed(2) to ensure exactly 2 decimal places
+  const fixedNumber = absoluteNumber.toFixed(2);
+
+  // Split into integer and decimal parts
+  const [integerPart, decimalPart] = fixedNumber.toString().split(".");
+
+  // Format the integer part with commas as thousand separators
+  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+  // Combine the formatted integer and decimal parts
+  const formattedNumber = decimalPart
+    ? `${formattedInteger}.${decimalPart}`
+    : formattedInteger;
+
+  // Add currency symbol if required
+  const result = showCurrency ? `${formattedNumber} ﷼` : formattedNumber;
+
+  // Add negative sign if the number was negative
+  return isNegative ? `-${result}` : result;
+}
+
 export const PaginationConfig = ({
   pageSize,
   currentPage,

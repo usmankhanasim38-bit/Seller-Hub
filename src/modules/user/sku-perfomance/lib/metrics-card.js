@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Typography, Card, Skeleton } from "antd";
 import styled from "styled-components";
 import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons";
-import { primaryColor } from "../../../../config";
+import { AddCommas, formatNumber, primaryColor } from "../../../../config";
 
 const { Title, Text } = Typography;
 
@@ -54,8 +54,8 @@ export const MetricCard = ({
   currency,
 }) => {
   const formatValue = (val) => {
-    if (format === "currency") return `${val}${currency}`;
-    if (format === "percent") return `${val}%`;
+    if (format === "currency") return `${formatNumber(val, true)} `;
+    if (format === "percent") return `${formatNumber(val)}%`;
     return val.toLocaleString();
   };
 

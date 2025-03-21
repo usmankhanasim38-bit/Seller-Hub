@@ -17,13 +17,16 @@ import styled from "styled-components";
 import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import {
+  AddCommas,
   ConvertParams,
+  formatNumber,
   PaginationConfig,
   primaryColor,
   rangePresets,
 } from "../../../config";
 import { MakeApiCall } from "../../../apis";
 import { MetricCard, MetricCardLoading } from "./lib/metrics-card";
+import { render } from "@testing-library/react";
 
 const { Title, Text } = Typography;
 
@@ -213,61 +216,78 @@ const SkuPerfomance = ({ userData }) => {
       title: "Adv Impressions",
       dataIndex: "impressions",
       key: "impressions",
-      sorter: (a, b) => a.impressions - b.impressions, // Sort by numeric value
+      sorter: (a, b) => a.impressions - b.impressions,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Organic Impressions",
       dataIndex: "organic_impressions",
       key: "organic_impressions",
       sorter: (a, b) => a.organic_impressions - b.organic_impressions,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Adv Clicks",
       dataIndex: "clicks",
       key: "clicks",
       sorter: (a, b) => a.clicks - b.clicks,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Organic Clicks",
       dataIndex: "organic_clicks",
       key: "organic_clicks",
       sorter: (a, b) => a.organic_clicks - b.organic_clicks,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Units Ordered",
       dataIndex: "unit_ordered",
       key: "unit_ordered",
       sorter: (a, b) => a.unit_ordered - b.unit_ordered,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Overall Revenue",
+      dataIndex: "overall_revenue",
+      key: "overall_revenue",
+      sorter: (a, b) => a.overall_revenue - b.overall_revenue,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
+    },
+    {
+      title: "Adv Sales",
       dataIndex: "sales",
       key: "sales",
       sorter: (a, b) => a.sales - b.sales,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Adv Spend",
       dataIndex: "spend",
       key: "spend",
       sorter: (a, b) => a.spend - b.spend,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Item Price",
       dataIndex: "item_price",
       key: "item_price",
       sorter: (a, b) => a.item_price - b.item_price,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Add To Cart",
       dataIndex: "add_to_cart",
       key: "add_to_cart",
       sorter: (a, b) => a.add_to_cart - b.add_to_cart,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
       title: "Organic Add To Cart",
       dataIndex: "organic_add_to_cart",
       key: "organic_add_to_cart",
       sorter: (a, b) => a.organic_add_to_cart - b.organic_add_to_cart,
+      render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
   ];
 

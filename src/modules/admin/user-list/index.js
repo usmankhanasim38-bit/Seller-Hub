@@ -9,6 +9,7 @@ import {
   DefaultAdminPage,
   DefaultUserPage,
   ORIGIN,
+  PaginationConfig,
   primaryColor,
   Types,
 } from "../../../config";
@@ -28,7 +29,7 @@ export default function UserList(props) {
   const navigate = useNavigate();
 
   const [totalPage, setTotalPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
@@ -42,7 +43,7 @@ export default function UserList(props) {
     setLoading(true);
     const response = await MakeApiCall(
       `user?page=${data?.page || page || 1}&per-page=${
-        data?.pageSize || pageSize
+        data?.perPage || perPage
       }`,
       "get",
       null,
@@ -133,6 +134,7 @@ export default function UserList(props) {
       setList([]);
     }
   };
+
   const DeleteUser = async (id) => {
     message.destroy();
     message.loading("Deleting User...", 0);
@@ -157,8 +159,10 @@ export default function UserList(props) {
   };
 
   useEffect(() => {
-    setLoading(true);
-    getUserList();
+    getUserList({
+      page: page,
+      "per-page": perPage,
+    });
 
     return () => {};
   }, []);
@@ -531,7 +535,19 @@ export default function UserList(props) {
           columns={columns}
           loading={loading}
           dataSource={list}
-          pagination={false}
+          pagination={PaginationConfig({
+            perPage,
+            page,
+            totalPage,
+            onChange: (e, f) => {
+              setPerPage(f);
+              setPage(e);
+              getUserList({
+                page: e,
+                "per-page": f,
+              });
+            },
+          })}
         />
       </div>
       <UserModal

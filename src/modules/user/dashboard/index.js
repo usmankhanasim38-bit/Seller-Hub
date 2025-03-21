@@ -22,6 +22,7 @@ import { AppstoreOutlined, BarsOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import {
   ConvertParams,
+  formatNumber,
   PaginationConfig,
   primaryColor,
   rangePresets,
@@ -394,7 +395,8 @@ function Dashboard({ userData }) {
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
-      render: (text) => userData?.currency_sign + text,
+      // render: (text) => userData?.currency_sign + text,
+      render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     ...(filterData?.order_status === "Cancelled"
       ? [
