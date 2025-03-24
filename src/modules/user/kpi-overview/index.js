@@ -1,10 +1,27 @@
-import React from "react";
-import { Card, Row, Col, Table, Typography, Statistic, Space } from "antd";
+import React, { useEffect, useState } from "react";
+import {
+  Card,
+  Row,
+  Col,
+  Table,
+  Typography,
+  Statistic,
+  Space,
+  message,
+  Empty,
+} from "antd";
 import { ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import styled from "styled-components";
 import MetricsCard from "./lib/metrics-card";
+import dayjs from "dayjs";
+import { MakeApiCall } from "../../../apis";
+import { ConvertParams } from "../../../config";
+import {
+  MetricsCardSkeleton,
+  MetricsSkeletonGrid,
+} from "./lib/metric-card-skeleton";
 
 const { Title } = Typography;
 
@@ -159,9 +176,88 @@ const chartOptions = {
   },
 };
 
-const KPIOverView = () => {
+const KPIOverView = ({ userData }) => {
+  const [filterData, setFilterData] = useState({
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    order_status: null,
+    sort: null,
+    category_id: null,
+  });
+  const [cardDataLoading, setCardDataLoading] = useState(false);
+  const [cardData, setCardData] = useState([]);
+
+  useEffect(() => {
+    getCardData({
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      source: userData?.source,
+      seller_type: userData?.seller_type,
+      sort: filterData?.sort,
+      category_id: filterData?.category_id,
+    });
+  }, [filterData, userData?.source, userData?.seller_type]);
+
+  const getCardData = async (data) => {
+    setCardDataLoading(true);
+    const response = await MakeApiCall(
+      `kpi-card-data${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      console.log(response, "response");
+      const data = transformApiToCardData(response);
+
+      setCardData(data || []);
+    } else {
+      setCardData([]);
+      message.warning(response?.message);
+    }
+    setCardDataLoading(false);
+  };
+
+  function transformApiToCardData(apiResponse) {
+    // Get all metric keys (sales, units_sold, etc.)
+    const metricKeys = Object.keys(apiResponse.data).filter(
+      (key) =>
+        typeof apiResponse.data[key] === "object" &&
+        !Array.isArray(apiResponse.data[key]) &&
+        key !== "request_type"
+    );
+
+    // Transform each metric to card format
+    return metricKeys.map((key) => {
+      const metric = apiResponse.data[key];
+      const title = key
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+
+      return {
+        title,
+        value: metric.current,
+        weekAvg: metric.previous,
+        range: `${metric.previous} - ${metric.current}`,
+        change: metric.percentage_change,
+        status:
+          metric.trend_data?.trend.charAt(0).toUpperCase() +
+          metric.trend_data?.trend.slice(1),
+        difference: metric.difference,
+        miniChartData:
+          metric.graph?.map((point) =>
+            typeof point.date === "string" ? parseFloat(point.date) : point.date
+          ) || [],
+      };
+    });
+  }
+
   // Updated cardData
-  const cardData = [
+  const cardData1 = [
     {
       title: "Sales",
       value: 80891,
@@ -311,11 +407,36 @@ const KPIOverView = () => {
         <Row gutter={[16, 16]}>
           <Col xs={24} md={16} lg={12}>
             <Row gutter={[16, 16]}>
-              {cardData.map((card, index) => (
+              {cardDataLoading ? (
+                Array.from({ length: 5 }).map((_, index) => (
+                  <Col xs={24} sm={12} md={8} key={index}>
+                    <MetricsCardSkeleton key={index} />
+                  </Col>
+                ))
+              ) : cardData.length > 0 ? (
+                cardData
+                  .filter(
+                    (metric) =>
+                      metric.title !== "View" && metric.title !== "Add To Cart"
+                  )
+                  .map((metric, index) => (
+                    <Col xs={24} sm={12} md={8} key={index}>
+                      <MetricsCard
+                        key={index}
+                        {...metric}
+                        currency={userData?.currency_sign}
+                      />
+                    </Col>
+                  ))
+              ) : (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              )}
+
+              {/* {cardData1.map((card, index) => (
                 <Col xs={24} sm={12} md={8} key={index}>
                   <MetricsCard {...card} />
                 </Col>
-              ))}
+              ))} */}
             </Row>
           </Col>
           <Col xs={24} md={8} lg={12}>

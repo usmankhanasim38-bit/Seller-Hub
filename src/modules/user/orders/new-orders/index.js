@@ -6,6 +6,7 @@ import {
   message,
   Table,
   Tag,
+  Tooltip,
   Typography,
 } from "antd";
 import styled from "styled-components";
@@ -240,21 +241,25 @@ const NewOrders = ({ userData }) => {
       key: "action",
       render: (_, record) => (
         <>
-          <Button
-            type="primary"
-            icon={<CheckCircleOutlined />}
-            onClick={() => handleOrderAction(record.id, true)}
-            style={{ marginRight: 8 }}
-          >
-            {/* Approve */}
-          </Button>
-          <Button
-            type="danger"
-            icon={<CloseCircleOutlined />}
-            onClick={() => handleOrderAction(record.id, false)}
-          >
-            {/* Decline */}
-          </Button>
+          <Tooltip title="Click to Approve Order">
+            <Button
+              type="primary"
+              icon={<CheckCircleOutlined />}
+              onClick={() => handleOrderAction(record.id, true)}
+              style={{ marginRight: 8 }}
+            >
+              {/* Approve */}
+            </Button>
+          </Tooltip>
+          <Tooltip title="Click to Decline Order">
+            <Button
+              type="danger"
+              icon={<CloseCircleOutlined />}
+              onClick={() => handleOrderAction(record.id, false)}
+            >
+              {/* Decline */}
+            </Button>
+          </Tooltip>
         </>
       ),
     },

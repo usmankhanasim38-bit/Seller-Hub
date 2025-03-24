@@ -50,7 +50,7 @@ export const MetricCard = ({
   prevYear,
   prevPeriod,
   format = "number",
-  loading = false, // Add loading prop
+  loading = false,
   currency,
 }) => {
   const formatValue = (val) => {

@@ -12,7 +12,7 @@ import Top10 from "../modules/user/reports/top-10/index.js";
 import TopLoosers from "../modules/user/reports/top-loosers/index.js";
 import TopWinners from "../modules/user/reports/top-winners/index.js";
 import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
-import Settings from "../modules/user/credentials/index.js";
+import AddCredentials from "../modules/user/credentials/index.js";
 import CentralLogs from "../modules/user/application-logs/central-log/index.js";
 import SystemErrorLogs from "../modules/user/application-logs/system-error-log/index.js";
 import OrderSummery from "../modules/user/orders/order-summery/index.js";
@@ -91,15 +91,15 @@ export const Users = [
 
   {
     path: "settings",
-    element: <Settings />,
+    element: <AddCredentials />,
   },
   {
     path: "callback-sp",
-    element: <Settings />,
+    element: <AddCredentials />,
   },
   {
     path: "callback-ads",
-    element: <Settings />,
+    element: <AddCredentials />,
   },
   {
     path: "applicatiion-logs/central-log",
@@ -111,9 +111,9 @@ export const Users = [
   },
   {
     path: "callback-salla",
-    element: <Settings />,
+    element: <AddCredentials />,
   },
-  { path: "callback-zid", element: <Settings /> },
+  { path: "callback-zid", element: <AddCredentials /> },
   {
     path: "my-profile",
     element: <MyProfile />,

@@ -1,36 +1,11 @@
-// MetricCard.js
 import React, { useEffect, useState } from "react";
 
-import {
-  Layout,
-  Select,
-  DatePicker,
-  Space,
-  Typography,
-  Card,
-  Table,
-  message,
-  Skeleton,
-  Empty,
-} from "antd";
+import { Select, DatePicker, Space, Card, Table, message, Empty } from "antd";
 import styled from "styled-components";
-import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import {
-  AddCommas,
-  ConvertParams,
-  formatNumber,
-  PaginationConfig,
-  primaryColor,
-  rangePresets,
-} from "../../../config";
+import { ConvertParams, formatNumber, rangePresets } from "../../../config";
 import { MakeApiCall } from "../../../apis";
 import { MetricCard, MetricCardLoading } from "./lib/metrics-card";
-import { render } from "@testing-library/react";
-
-const { Title, Text } = Typography;
-
-const { RangePicker } = DatePicker;
 
 const FilterContainer = styled.div`
   display: flex;
@@ -45,13 +20,6 @@ const MetricGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 16px;
-`;
-
-const StyledCard = styled(Card)`
-  min-height: 100%;
-  .ant-card-body {
-    padding: 16px;
-  }
 `;
 
 const SkuPerfomance = ({ userData }) => {
@@ -76,7 +44,7 @@ const SkuPerfomance = ({ userData }) => {
   const [tableFilterData, setTableFilterData] = useState({
     sort: null,
     category_id: 1,
-    year: dayjs().year(), // Set default as the current year
+    year: dayjs().year(),
   });
 
   useEffect(() => {
@@ -291,32 +259,9 @@ const SkuPerfomance = ({ userData }) => {
     },
   ];
 
-  const handleTableChange = (pagination, filters, sorter) => {
-    if (sorter.order) {
-      const orderKey =
-        sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
-      setFilterData({ ...filterData, sort: orderKey });
-    } else {
-      setFilterData({ ...filterData, sort: null });
-    }
-  };
-
   return (
     <>
-      {" "}
       <FilterContainer>
-        {/* <Space size={16}>
-          <Select
-            defaultValue="category"
-            style={{ width: 120 }}
-            options={[{ value: "category", label: "Category" }]}
-          />
-          <Select
-            defaultValue="subcategory"
-            style={{ width: 120 }}
-            options={[{ value: "subcategory", label: "Sub Category" }]}
-          />
-        </Space> */}
         <Space size={16}>
           <Select
             value={filterData?.category_id}
@@ -352,12 +297,6 @@ const SkuPerfomance = ({ userData }) => {
               }));
             }}
           />
-
-          {/* <Select
-            defaultValue="amazon-it"
-            style={{ width: 150 }}
-            options={[{ value: "amazon-it", label: "Amazon Seller IT" }]}
-          /> */}
         </Space>
       </FilterContainer>
       <MetricGrid>
@@ -366,13 +305,18 @@ const SkuPerfomance = ({ userData }) => {
             <MetricCardLoading key={index} />
           ))
         ) : cardData.length > 0 ? (
-          cardData.map((metric, index) => (
-            <MetricCard
-              key={index}
-              {...metric}
-              currency={userData?.currency_sign}
-            />
-          ))
+          cardData
+            .filter(
+              (metric) =>
+                metric.title !== "View" && metric.title !== "Add To Cart"
+            )
+            .map((metric, index) => (
+              <MetricCard
+                key={index}
+                {...metric}
+                currency={userData?.currency_sign}
+              />
+            ))
         ) : (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         )}
@@ -399,23 +343,6 @@ const SkuPerfomance = ({ userData }) => {
           dataSource={data}
           columns={columns}
           pagination={false}
-          // onChange={handleTableChange}
-          // pagination={PaginationConfig({
-          //   perPage,
-          //   page,
-          //   totalPage,
-          //   onChange: (e, f) => {
-          //     setPerPage(f);
-          //     setPage(e);
-          //     getTableData({
-          //       page: e,
-          //       "per-page": f,
-          //       year: tableFilterData?.year,
-          //       marketplace_id: userData?.marketplace_id,
-          //       seller_type: userData?.seller_type,
-          //     });
-          //   },
-          // })}
           bordered
           scroll={{ x: "max-content" }}
           loading={loading}

@@ -5,6 +5,7 @@ import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
 import styled, { css } from "styled-components";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { formatNumber } from "../../../../config";
 
 const { Text } = Typography;
 
@@ -111,6 +112,7 @@ const MetricsCard = ({
   change,
   status,
   miniChartData,
+  difference,
 }) => {
   const changeValue = parseFloat(change);
   const isNegative = changeValue < 0;
@@ -161,21 +163,22 @@ const MetricsCard = ({
             <MainValue>
               {title.includes("Ratio") || title.includes("Margin")
                 ? `${value}%`
-                : `$${value.toLocaleString()}`}
+                : `${formatNumber(value, true)}`}
             </MainValue>
-            <SubValue>{`$${weekAvg.toLocaleString()} (7W-Avg)`}</SubValue>
-            <RangeValue>52-Week Range</RangeValue>
-            <RangeValue>{range}</RangeValue>
+            <SubValue>{` ${formatNumber(weekAvg, true)} `}</SubValue>
+            {/* <RangeValue>52-Week Range</RangeValue>
+            <RangeValue>{range}</RangeValue> */}
           </div>
           <Flex vertical align="end" style={{ width: "70px" }}>
             {" "}
             {/* Reduced width */}
-            <Tooltip title="Percentage Change">
+            <Tooltip title="Difference">
               <Change type={isNegative ? "negative" : "positive"}>
-                {isNegative ? "" : "+"}${Math.abs(changeValue).toLocaleString()}
+                {isNegative ? "" : "+"}
+                {formatNumber(difference, true)}
               </Change>
             </Tooltip>
-            <Tooltip title="Value Change">
+            <Tooltip title="Percent Change">
               <Change type={isNegative ? "negative" : "positive"}>
                 {isNegative ? "" : "+"}
                 {change}%

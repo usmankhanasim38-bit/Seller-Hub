@@ -200,7 +200,7 @@ const Delivered = ({ userData }) => {
   return (
     <>
       <Card
-        title="New Orders"
+        title="Delivered Orders"
         bordered={false}
         style={{ marginBottom: 24 }}
         extra={

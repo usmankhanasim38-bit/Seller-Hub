@@ -11,10 +11,10 @@ import ZidLogin from "./zid-login";
 
 const { Panel } = Collapse;
 
-const Settings = ({ userData, setData }) => {
+const AddCredentials = ({ userData, setData }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState("settings");
+  const [activeTab, setActiveTab] = useState("callback-sp");
 
   useEffect(() => {
     if (location.pathname.includes("callback-sp")) {
@@ -82,4 +82,4 @@ const Settings = ({ userData, setData }) => {
   );
 };
 
-export default Settings;
+export default AddCredentials;
