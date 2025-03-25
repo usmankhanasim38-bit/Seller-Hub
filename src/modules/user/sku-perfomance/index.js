@@ -6,21 +6,7 @@ import dayjs from "dayjs";
 import { ConvertParams, formatNumber, rangePresets } from "../../../config";
 import { MakeApiCall } from "../../../apis";
 import { MetricCard, MetricCardLoading } from "./lib/metrics-card";
-
-const FilterContainer = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 24px;
-  .ant-space {
-    flex-wrap: wrap;
-  }
-`;
-
-const MetricGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-`;
+import { FilterContainer, MetricGrid } from "./style";
 
 const SkuPerfomance = ({ userData }) => {
   const [totalPage, setTotalPage] = useState(0);

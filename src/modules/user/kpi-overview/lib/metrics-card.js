@@ -1,4 +1,3 @@
-// Updated MetricsCard.jsx
 import React from "react";
 import { Card, Flex, Typography, Tooltip } from "antd";
 import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
@@ -10,24 +9,26 @@ import { formatNumber } from "../../../../config";
 const { Text } = Typography;
 
 const StyledCard = styled(Card)`
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
-  height: 100%;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  height: 140px; /* Increased height */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
   transition: transform 0.2s ease-in-out;
 
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   }
 
   .ant-card-body {
-    padding: 8px; /* Reduced padding */
+    padding: 16px; /* Increased padding */
+    height: 100%;
   }
 
   ${(props) =>
     props.status === "Falling" &&
     css`
-      border-left: 3px solid #dc3545;
+      border-left: 4px solid #dc3545;
       .status-icon {
         color: #dc3545;
       }
@@ -36,7 +37,7 @@ const StyledCard = styled(Card)`
   ${(props) =>
     props.status === "Rising" &&
     css`
-      border-left: 3px solid #28a745;
+      border-left: 4px solid #28a745;
       .status-icon {
         color: #28a745;
       }
@@ -45,7 +46,7 @@ const StyledCard = styled(Card)`
    ${(props) =>
     props.status === "Neutral" &&
     css`
-      border-left: 3px solid #6c757d;
+      border-left: 4px solid #6c757d;
       .status-icon {
         color: #6c757d;
       }
@@ -53,55 +54,58 @@ const StyledCard = styled(Card)`
 `;
 
 const Title = styled(Text)`
-  font-size: 12px; /* Reduced font size */
-  font-weight: 500;
+  font-size: 18px; /* Increased font size */
+  font-weight: 600;
   color: #333;
-  margin-bottom: 3px; /* Reduced margin */
+  margin-bottom: 8px; /* Increased margin */
   display: block;
 `;
 
 const MainValue = styled(Text)`
-  font-size: 16px; /* Reduced font size */
+  font-size: 22px; /* Increased font size */
   font-weight: bold;
   display: block;
-  line-height: 1.1;
+  line-height: 1.2;
+  margin: 8px 0; /* Added margin */
 `;
 
 const SubValue = styled(Text)`
-  font-size: 10px; /* Reduced font size */
+  font-size: 14px; /* Increased font size */
   color: #666;
   display: block;
-  margin: 3px 0; /* Reduced margin */
+  margin: 6px 0; /* Increased margin */
 `;
 
 const RangeValue = styled(Text)`
-  font-size: 10px; /* Reduced font size */
+  font-size: 12px; /* Increased font size */
   color: #999;
   display: block;
-  margin-top: 1px; /* Reduced margin */
+  margin-top: 4px; /* Increased margin */
 `;
 
 const Change = styled(Text)`
-  font-size: 10px; /* Reduced font size */
-  font-weight: 500;
+  font-size: 14px; /* Increased font size */
+  font-weight: 600;
   color: ${(props) => (props.type === "negative" ? "#dc3545" : "#28a745")};
   text-align: right;
+  margin: 4px 0; /* Added margin */
 `;
 
 const StatusIconContainer = styled(Flex)`
   align-items: flex-end;
-  margin-bottom: 3px; /* Reduced margin */
+  margin-bottom: 6px; /* Increased margin */
 `;
 
 const StatusIcon = styled(Flex)`
   color: #6c757d;
-  font-size: 14px; /* Reduced font size */
-  padding-left: 4px; /* Reduced padding */
+  font-size: 18px; /* Increased font size */
+  padding-left: 6px; /* Increased padding */
 `;
 
 const MiniChartContainer = styled.div`
-  width: 60px; /* Further Reduced width of the mini chart */
-  height: 25px; /* Further Reduced height of the mini chart */
+  width: 80px; /* Increased width of the mini chart */
+  height: 35px; /* Increased height of the mini chart */
+  margin-top: 8px; /* Added margin */
 `;
 
 const MetricsCard = ({
@@ -111,8 +115,10 @@ const MetricsCard = ({
   range,
   change,
   status,
+  graph,
   miniChartData,
   difference,
+  handleGraphChange,
 }) => {
   const changeValue = parseFloat(change);
   const isNegative = changeValue < 0;
@@ -120,8 +126,8 @@ const MetricsCard = ({
   const miniChartOptions = {
     chart: {
       type: "line",
-      height: 25, // adjusted height for mini chart
-      width: 60, // adjusted width for mini chart
+      height: 35, // increased height for mini chart
+      width: 80, // increased width for mini chart
       backgroundColor: "transparent",
       margin: [0, 0, 0, 0],
     },
@@ -132,7 +138,7 @@ const MetricsCard = ({
       {
         data: miniChartData || [65, 63, 60, 58, 55, 53, 50],
         color: isNegative ? "#dc3545" : "#28a745",
-        lineWidth: 1,
+        lineWidth: 1.5,
         marker: { enabled: false },
       },
     ],
@@ -142,7 +148,11 @@ const MetricsCard = ({
   };
 
   return (
-    <StyledCard status={status} bodyStyle={{ padding: "8px" }}>
+    <StyledCard
+      onClick={() => handleGraphChange(graph, title)}
+      status={status}
+      bodyStyle={{ padding: "16px" }}
+    >
       <Flex vertical style={{ height: "100%" }}>
         <Flex justify="space-between">
           <Title>{title}</Title>
@@ -158,20 +168,28 @@ const MetricsCard = ({
             </StatusIcon>
           </StatusIconContainer>
         </Flex>
-        <Flex justify="space-between" align="start">
+        <Flex
+          className="cursor-pointer"
+          justify="space-between"
+          align="start"
+          style={{ flex: 1 }}
+        >
           <div>
             <MainValue>
               {title.includes("Ratio") || title.includes("Margin")
-                ? `${value}%`
+                ? `${Number(value).toFixed(2)}%`
                 : `${formatNumber(value, true)}`}
             </MainValue>
-            <SubValue>{` ${formatNumber(weekAvg, true)} `}</SubValue>
+            <Tooltip title="Previous Value">
+              <SubValue>{` ${formatNumber(weekAvg, true)} `}</SubValue>
+            </Tooltip>
+
             {/* <RangeValue>52-Week Range</RangeValue>
             <RangeValue>{range}</RangeValue> */}
           </div>
-          <Flex vertical align="end" style={{ width: "70px" }}>
+          <Flex vertical align="end" style={{ width: "90px" }}>
             {" "}
-            {/* Reduced width */}
+            {/* Increased width */}
             <Tooltip title="Difference">
               <Change type={isNegative ? "negative" : "positive"}>
                 {isNegative ? "" : "+"}
@@ -184,12 +202,12 @@ const MetricsCard = ({
                 {change}%
               </Change>
             </Tooltip>
-            <MiniChartContainer>
+            {/* <MiniChartContainer>
               <HighchartsReact
                 highcharts={Highcharts}
                 options={miniChartOptions}
               />
-            </MiniChartContainer>
+            </MiniChartContainer> */}
           </Flex>
         </Flex>
       </Flex>

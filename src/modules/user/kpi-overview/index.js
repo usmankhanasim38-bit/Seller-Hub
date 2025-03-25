@@ -9,6 +9,9 @@ import {
   Space,
   message,
   Empty,
+  DatePicker,
+  Flex,
+  Spin,
 } from "antd";
 import { ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
 import Highcharts from "highcharts";
@@ -17,11 +20,16 @@ import styled from "styled-components";
 import MetricsCard from "./lib/metrics-card";
 import dayjs from "dayjs";
 import { MakeApiCall } from "../../../apis";
-import { ConvertParams } from "../../../config";
+import { ConvertParams, rangePresets } from "../../../config";
 import {
   MetricsCardSkeleton,
   MetricsSkeletonGrid,
 } from "./lib/metric-card-skeleton";
+import MetricsChart from "./lib/metric-chart";
+import isoWeek from "dayjs/plugin/isoWeek";
+import { FilterContainer } from "../sku-perfomance/style";
+
+dayjs.extend(isoWeek);
 
 const { Title } = Typography;
 
@@ -178,14 +186,16 @@ const chartOptions = {
 
 const KPIOverView = ({ userData }) => {
   const [filterData, setFilterData] = useState({
-    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
-    end_date: dayjs().format("YYYY-MM-DD"),
+    start_date: dayjs().format("YYYY-MM-DD"),
+    end_date: dayjs().endOf("week").format("YYYY-MM-DD"),
     order_status: null,
     sort: null,
     category_id: null,
   });
   const [cardDataLoading, setCardDataLoading] = useState(false);
+  const [graphDataLoading, setGraphDataLoading] = useState(false);
   const [cardData, setCardData] = useState([]);
+  const [graphData, setGraphData] = useState([]);
 
   useEffect(() => {
     getCardData({
@@ -199,9 +209,15 @@ const KPIOverView = ({ userData }) => {
   }, [filterData, userData?.source, userData?.seller_type]);
 
   const getCardData = async (data) => {
+    const payload = {
+      ...data,
+      start_date: dayjs(data?.start_date).startOf("week").format("YYYY-MM-DD"),
+      end_date: dayjs(data?.end_date).format("YYYY-MM-DD"),
+    };
     setCardDataLoading(true);
+    setGraphDataLoading(true);
     const response = await MakeApiCall(
-      `kpi-card-data${ConvertParams(data)}`,
+      `kpi-card-data${ConvertParams(payload)}`,
       "get",
       null,
       true,
@@ -212,6 +228,7 @@ const KPIOverView = ({ userData }) => {
     if (response?.status === true) {
       console.log(response, "response");
       const data = transformApiToCardData(response);
+      setGraphData(data[0]?.graph);
 
       setCardData(data || []);
     } else {
@@ -219,10 +236,10 @@ const KPIOverView = ({ userData }) => {
       message.warning(response?.message);
     }
     setCardDataLoading(false);
+    setGraphDataLoading(false);
   };
 
   function transformApiToCardData(apiResponse) {
-    // Get all metric keys (sales, units_sold, etc.)
     const metricKeys = Object.keys(apiResponse.data).filter(
       (key) =>
         typeof apiResponse.data[key] === "object" &&
@@ -230,7 +247,6 @@ const KPIOverView = ({ userData }) => {
         key !== "request_type"
     );
 
-    // Transform each metric to card format
     return metricKeys.map((key) => {
       const metric = apiResponse.data[key];
       const title = key
@@ -248,6 +264,7 @@ const KPIOverView = ({ userData }) => {
           metric.trend_data?.trend.charAt(0).toUpperCase() +
           metric.trend_data?.trend.slice(1),
         difference: metric.difference,
+        graph: metric.graph,
         miniChartData:
           metric.graph?.map((point) =>
             typeof point.date === "string" ? parseFloat(point.date) : point.date
@@ -401,14 +418,47 @@ const KPIOverView = ({ userData }) => {
     },
   ];
 
+  const handleGraphChange = (data) => {
+    setGraphDataLoading(true);
+    setTimeout(() => {
+      setGraphDataLoading(false);
+    }, 1000);
+    setGraphData(data);
+  };
+
   return (
     <>
       <Space direction="vertical" size="large">
+        <FilterContainer>
+          <Space size={16}>
+            <DatePicker
+              value={dayjs(filterData.start_date)}
+              onChange={(date, dateString) => {
+                if (date) {
+                  const startOfWeek = date.format("YYYY-MM-DD");
+                  const endOfWeek = date.endOf("week").format("YYYY-MM-DD");
+
+                  console.log(`Selected week: ${startOfWeek} to ${endOfWeek}`);
+
+                  setFilterData({
+                    ...filterData,
+                    start_date: startOfWeek,
+                    end_date: endOfWeek,
+                  });
+                }
+              }}
+              picker="week"
+              format="YYYY-MM-DD"
+              size="large"
+            />
+          </Space>
+        </FilterContainer>
+
         <Row gutter={[16, 16]}>
           <Col xs={24} md={16} lg={12}>
             <Row gutter={[16, 16]}>
               {cardDataLoading ? (
-                Array.from({ length: 5 }).map((_, index) => (
+                Array.from({ length: 9 }).map((_, index) => (
                   <Col xs={24} sm={12} md={8} key={index}>
                     <MetricsCardSkeleton key={index} />
                   </Col>
@@ -425,6 +475,7 @@ const KPIOverView = ({ userData }) => {
                         key={index}
                         {...metric}
                         currency={userData?.currency_sign}
+                        handleGraphChange={handleGraphChange}
                       />
                     </Col>
                   ))
@@ -441,7 +492,31 @@ const KPIOverView = ({ userData }) => {
           </Col>
           <Col xs={24} md={8} lg={12}>
             <ChartCard>
-              <HighchartsReact highcharts={Highcharts} options={chartOptions} />
+              {graphDataLoading ? (
+                <Flex
+                  style={{ minHeight: "350px" }}
+                  justify="center"
+                  align="center"
+                >
+                  <Spin size="large" />{" "}
+                </Flex>
+              ) : (
+                <>
+                  {" "}
+                  {graphData.length > 0 ? (
+                    <MetricsChart data={graphData} />
+                  ) : (
+                    <Flex
+                      style={{ minHeight: "300px" }}
+                      justify="center"
+                      align="center"
+                    >
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                    </Flex>
+                  )}
+                </>
+              )}
+              {/* {graphData && <MetricsChart data={graphData} />} */}
             </ChartCard>
           </Col>
         </Row>

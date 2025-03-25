@@ -226,13 +226,13 @@ const AmazonLoginAds = ({ userData }) => {
       title: "Created At",
       dataIndex: "created_at",
       key: "created_at",
-      render: (text) => dayjs.unix(text).format("YYYY-MM-DD"),
+      render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
     },
     {
       title: "Updated At",
       dataIndex: "updated_at",
       key: "updated_at",
-      render: (text) => dayjs.unix(text).format("YYYY-MM-DD"),
+      render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
     },
   ];
 

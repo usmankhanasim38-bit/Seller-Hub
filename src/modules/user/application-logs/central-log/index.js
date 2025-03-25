@@ -269,8 +269,8 @@ const CentralLogs = ({ userData }) => {
       dataIndex: "execution_time",
       key: "execution_time",
       sorter: true,
-      render: (e) => e || "-",
-      // render: (e) => `${e} sec` || "-",
+      // render: (e) => e || "-",
+      render: (e) => `${Number(e).toFixed(2)} ` || "-",
     },
     {
       title: "Request Time",

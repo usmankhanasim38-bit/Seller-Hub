@@ -25,7 +25,7 @@ const ValueSkeleton = styled(Skeleton.Input)`
 `;
 
 const SmallSkeleton = styled(Skeleton.Input)`
-  width: 80px !important;
+  width: 100px !important;
   height: 16px !important;
 `;
 
@@ -62,7 +62,14 @@ const MetricsCardSkeleton = () => {
           style={{ marginTop: "12px" }}
         >
           <div>
-            <SmallSkeleton active={true} size="large" />
+            {/* <Skeleton.Input
+              active={true}
+              size={"large"}
+              block={false}
+              style={{ width: 100 }}
+            /> */}
+            <Skeleton.Node active={true} style={{ width: 160, height: 30 }} />
+            {/* <SmallSkeleton active={true} size="large" /> */}
 
             {/* <div style={{ marginTop: "8px" }}>
               <SmallSkeleton active={true} size="small" />
