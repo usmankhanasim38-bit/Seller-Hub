@@ -7,6 +7,10 @@ import { primaryColor, ProjectName, secondaryColor } from "./config";
 import { persistor, store } from "./redux/store";
 import Routers from "./routers";
 import GlobalStyles from "./styles/GlobalStyles";
+import dayjs from "dayjs";
+import isoWeek from "dayjs/plugin/isoWeek";
+
+dayjs.extend(isoWeek);
 
 function App() {
   document.title = ProjectName;

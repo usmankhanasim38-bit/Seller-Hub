@@ -5,7 +5,6 @@ import {
   Col,
   Table,
   Typography,
-  Statistic,
   Space,
   message,
   Empty,
@@ -14,8 +13,6 @@ import {
   Spin,
 } from "antd";
 import { ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
-import Highcharts from "highcharts";
-import HighchartsReact from "highcharts-react-official";
 import styled from "styled-components";
 import MetricsCard from "./lib/metrics-card";
 import dayjs from "dayjs";
@@ -26,61 +23,14 @@ import {
   MetricsSkeletonGrid,
 } from "./lib/metric-card-skeleton";
 import MetricsChart from "./lib/metric-chart";
-import isoWeek from "dayjs/plugin/isoWeek";
-import { FilterContainer } from "../sku-perfomance/style";
-
-dayjs.extend(isoWeek);
 
 const { Title } = Typography;
-
-const DashboardContainer = styled.div`
-  padding: 24px;
-  background: #f0f2f5;
-  min-height: 100vh;
-`;
-
-const StyledCard = styled(Card)`
-  height: 100%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-
-  &:hover {
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    transform: translateY(-2px);
-  }
-
-  .ant-card-body {
-    padding: 20px;
-  }
-
-  .ant-statistic-title {
-    color: #8c8c8c;
-    font-size: 14px;
-    margin-bottom: 12px;
-    font-weight: 500;
-  }
-
-  .ant-statistic-content {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      "Helvetica Neue", Arial;
-  }
-
-  .ant-statistic-content-value {
-    font-size: 24px;
-    font-weight: 600;
-  }
-
-  .secondary-statistic {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #f0f0f0;
-  }
-`;
 
 const ChartCard = styled(Card)`
   border-radius: 6px;
   overflow: hidden;
   height: 100%;
+  width: 100%;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   transition: transform 0.3s ease-in-out;
   .ant-card-body {
@@ -91,98 +41,6 @@ const ChartCard = styled(Card)`
     transform: translateY(-2px);
   }
 `;
-const SummaryTable = styled(Card)`
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-
-  .ant-card-body {
-    padding: 20px;
-  }
-
-  .ant-table-thead > tr > th {
-    background: #fafafa;
-    font-weight: 600;
-  }
-`;
-
-// Chart configuration
-const chartOptions = {
-  chart: {
-    height: 300, // Reduced chart height
-    style: {
-      fontFamily:
-        '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial',
-    },
-  },
-  title: {
-    text: "Metrics Trend",
-    style: {
-      fontSize: "11px", // Reduced title font size
-      fontWeight: "500",
-    },
-  },
-  xAxis: {
-    categories: ["Aug 24", "Aug 25", "Aug 26", "Aug 27", "Aug 28", "Aug 29"],
-    labels: {
-      style: {
-        color: "#8c8c8c",
-        fontSize: "10px", // Reduced x-axis label font size
-      },
-    },
-  },
-  yAxis: {
-    title: {
-      text: "Value",
-      style: {
-        color: "#8c8c8c",
-        fontSize: "10px", // Reduced y-axis title font size
-      },
-    },
-    gridLineColor: "#f0f0f0",
-    labels: {
-      style: {
-        fontSize: "10px", // Reduced y-axis label font size
-      },
-    },
-  },
-  series: [
-    {
-      name: "Sales",
-      data: [3000, 4000, 3500, 4500, 4100, 3800],
-      color: "#1890ff",
-      lineWidth: 2, // Reduced line width
-    },
-    {
-      name: "Impressions",
-      data: [1000, 2000, 1500, 2500, 2100, 1800],
-      color: "#52c41a",
-      lineWidth: 2,
-    },
-  ],
-  credits: {
-    enabled: false,
-  },
-  legend: {
-    enabled: false,
-  },
-  plotOptions: {
-    series: {
-      marker: {
-        enabled: true,
-        radius: 3, // Reduced marker radius
-        symbol: "circle",
-      },
-    },
-  },
-  tooltip: {
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    borderColor: "#f0f0f0",
-    borderRadius: 4,
-    shadow: true,
-    style: {
-      fontSize: "10px", // Reduced tooltip font size
-    },
-  },
-};
 
 const KPIOverView = ({ userData }) => {
   const [filterData, setFilterData] = useState({
@@ -196,6 +54,7 @@ const KPIOverView = ({ userData }) => {
   const [graphDataLoading, setGraphDataLoading] = useState(false);
   const [cardData, setCardData] = useState([]);
   const [graphData, setGraphData] = useState([]);
+  const [graphTitle, setGraphTitle] = useState(null);
 
   useEffect(() => {
     getCardData({
@@ -226,9 +85,9 @@ const KPIOverView = ({ userData }) => {
     );
 
     if (response?.status === true) {
-      console.log(response, "response");
       const data = transformApiToCardData(response);
       setGraphData(data[0]?.graph);
+      setGraphTitle(data[0]?.title);
 
       setCardData(data || []);
     } else {
@@ -418,18 +277,19 @@ const KPIOverView = ({ userData }) => {
     },
   ];
 
-  const handleGraphChange = (data) => {
+  const handleGraphChange = (data, title) => {
     setGraphDataLoading(true);
     setTimeout(() => {
       setGraphDataLoading(false);
     }, 1000);
+    setGraphTitle(title);
     setGraphData(data);
   };
 
   return (
     <>
       <Space direction="vertical" size="large">
-        <FilterContainer>
+        <Flex justify="flex-end">
           <Space size={16}>
             <DatePicker
               value={dayjs(filterData.start_date)}
@@ -438,7 +298,7 @@ const KPIOverView = ({ userData }) => {
                   const startOfWeek = date.format("YYYY-MM-DD");
                   const endOfWeek = date.endOf("week").format("YYYY-MM-DD");
 
-                  console.log(`Selected week: ${startOfWeek} to ${endOfWeek}`);
+                  // console.log(`Selected week: ${startOfWeek} to ${endOfWeek}`);
 
                   setFilterData({
                     ...filterData,
@@ -452,7 +312,7 @@ const KPIOverView = ({ userData }) => {
               size="large"
             />
           </Space>
-        </FilterContainer>
+        </Flex>
 
         <Row gutter={[16, 16]}>
           <Col xs={24} md={16} lg={12}>
@@ -494,7 +354,7 @@ const KPIOverView = ({ userData }) => {
             <ChartCard>
               {graphDataLoading ? (
                 <Flex
-                  style={{ minHeight: "350px" }}
+                  style={{ height: "400px" }}
                   justify="center"
                   align="center"
                 >
@@ -504,10 +364,12 @@ const KPIOverView = ({ userData }) => {
                 <>
                   {" "}
                   {graphData.length > 0 ? (
-                    <MetricsChart data={graphData} />
+                    <div className="mt-10">
+                      <MetricsChart data={graphData} title={graphTitle} />
+                    </div>
                   ) : (
                     <Flex
-                      style={{ minHeight: "300px" }}
+                      style={{ height: "400px" }}
                       justify="center"
                       align="center"
                     >

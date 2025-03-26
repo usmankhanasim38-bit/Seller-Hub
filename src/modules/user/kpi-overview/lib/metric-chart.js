@@ -1,3 +1,4 @@
+import { color } from "highcharts";
 import React from "react";
 import Chart from "react-apexcharts";
 
@@ -14,6 +15,16 @@ const MetricsChart = ({ title, data }) => {
         enabled: false,
       },
     },
+    title: {
+      text: title,
+      align: "center",
+      margin: 10,
+      style: {
+        fontSize: "18px",
+        fontWeight: "bold",
+        color: "#073b4c",
+      },
+    },
     dataLabels: {
       enabled: false,
     },
@@ -25,27 +36,41 @@ const MetricsChart = ({ title, data }) => {
       categories: data.map((item) => item.date),
     },
     yaxis: {
-      title: { text: "Year" },
+      //   title: { text: "Value" },
     },
     tooltip: {
       y: {
         formatter: (value) => `${value.toFixed(2)}`,
       },
+      marker: {
+        show: true,
+        fillColors: ["#073b4c"], // Color for the hover point marker
+      },
     },
     stroke: {
-      curve: "smooth",
+      width: 2,
+      colors: ["#073b4c"], // Color for the line
+    },
+    markers: {
+      colors: ["#073b4c"], // Color for the points on the line
+      hover: {
+        size: 5,
+        sizeOffset: 0,
+      },
     },
   };
 
   const series = [
     {
-      name: title,
+      name: title, // This will be shown in the legend
       data: data.map((item) => item.value),
     },
   ];
 
   return (
-    <Chart options={chartOptions} series={series} type="line" height={350} />
+    <div>
+      <Chart options={chartOptions} series={series} type="line" height={350} />
+    </div>
   );
 };
 

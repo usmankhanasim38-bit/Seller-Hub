@@ -216,7 +216,28 @@ const CentralLogs = ({ userData }) => {
       key: "event_type",
       sorter: true,
       render: (e) => (
-        <Tag color={e === "SP API Report" ? "blue" : "green"}>{e || "-"}</Tag>
+        // <Tag
+        //   color={
+        //     e === "SP API Report"
+        //       ? "blue"
+        //       : e === "Advertising Report"
+        //       ? "volcano"
+        //       : e === "Salla API"
+        //       ? "purple"
+        //       : e === "Catalog API"
+        //       ? "orange"
+        //       : e === "Financial API"
+        //       ? "geekblue"
+        //       : e === "Shipment API"
+        //       ? "gold"
+        //       : e === "SP API Report"
+        //       ? "magenta"
+        //       : "green"
+        //   }
+        // >
+        //   {e || "-"}
+        // </Tag>
+        <Typography.Text strong>{e || "-"}</Typography.Text>
       ),
     },
     {
@@ -252,7 +273,10 @@ const CentralLogs = ({ userData }) => {
       key: "priority",
       sorter: true,
       render: (e) => (
-        <Tag color={e === 1 ? "red" : e === 2 ? "orange" : "green"}>
+        <Tag
+          bordered={false}
+          color={e === 1 ? "red" : e === 2 ? "orange" : "green"}
+        >
           {priorityValues[e] || "-"}
         </Tag>
       ),
@@ -305,9 +329,14 @@ const CentralLogs = ({ userData }) => {
       dataIndex: "seller_type",
       key: "seller_type",
       sorter: true,
-      render: (e) => (
-        <Tag color={e === "seller" ? "blue" : "purple"}>{e || "-"}</Tag>
-      ),
+      render: (e) =>
+        e ? (
+          <Tag bordered={false} color={e === "seller" ? "cyan" : ""}>
+            {e.charAt(0).toUpperCase() + e.slice(1) || "-"}
+          </Tag>
+        ) : (
+          "-"
+        ),
     },
     {
       title: "Region",

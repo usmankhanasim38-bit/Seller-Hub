@@ -154,7 +154,7 @@ const MetricsCard = ({
       bodyStyle={{ padding: "16px" }}
     >
       <Flex vertical style={{ height: "100%" }}>
-        <Flex justify="space-between">
+        <Flex align="center" justify="space-between">
           <Title>{title}</Title>
           <StatusIconContainer>
             <StatusIcon className="status-icon">
@@ -187,7 +187,7 @@ const MetricsCard = ({
             {/* <RangeValue>52-Week Range</RangeValue>
             <RangeValue>{range}</RangeValue> */}
           </div>
-          <Flex vertical align="end" style={{ width: "90px" }}>
+          <Flex vertical align="center" style={{ width: "90px" }}>
             {" "}
             {/* Increased width */}
             <Tooltip title="Difference">

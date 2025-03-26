@@ -43,20 +43,38 @@ export default function Sidebar({
     setOpenKeys(parentKeys);
   }, [location, type]);
 
-  // Function to find parent keys for the current path
-  const findParentKeys = (items, currentPath) => {
-    let keys = [];
-    items.forEach((item) => {
-      if (item.children) {
-        item.children.forEach((child) => {
-          if (child.key === currentPath) {
-            keys.push(item.key); // Add parent key
-          }
-        });
+  const findParentKeys = (items, currentPath, keys = []) => {
+    for (const item of items) {
+      if (item.key === currentPath) {
+        return keys;
       }
-    });
-    return keys;
+      if (item.children) {
+        const foundKeys = findParentKeys(item.children, currentPath, [
+          ...keys,
+          item.key,
+        ]);
+        if (foundKeys) {
+          return foundKeys;
+        }
+      }
+    }
+    return null;
   };
+
+  // Function to find parent keys for the current path
+  // const findParentKeys = (items, currentPath) => {
+  //   let keys = [];
+  //   items.forEach((item) => {
+  //     if (item.children) {
+  //       item.children.forEach((child) => {
+  //         if (child.key === currentPath) {
+  //           keys.push(item.key); // Add parent key
+  //         }
+  //       });
+  //     }
+  //   });
+  //   return keys;
+  // };
 
   const handleOpenChange = (keys) => {
     setOpenKeys(keys);
