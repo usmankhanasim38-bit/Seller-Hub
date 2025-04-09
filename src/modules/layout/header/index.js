@@ -217,6 +217,7 @@ export default function HeaderView({
           // source: data[0].value,
           // marketplace_id: data[0].value,
           // currency_sign: response?.data?.currency_symbols?.[data[0].value],
+          // currency_sign: "﷼",
           currency_sign: "﷼",
         };
         setSelecteSource(data[0].value);

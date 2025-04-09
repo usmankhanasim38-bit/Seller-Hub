@@ -74,6 +74,7 @@ const AmazonLoginSp = ({ userData }) => {
     } else {
       message.error(response?.message);
     }
+    setMarketplaceRegionListLoading(false);
   };
 
   const GenerateRefreshToken = async (data) => {
