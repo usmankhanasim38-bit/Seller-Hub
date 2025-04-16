@@ -86,7 +86,7 @@ export const AddCommas = (number) => {
   return number?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
 
-export function formatNumber(No, showCurrency = false) {
+export function formatNumberOld(No, showCurrency = false) {
   // Convert input to a number
   const number = Number(No);
 
@@ -120,6 +120,36 @@ export function formatNumber(No, showCurrency = false) {
 
   // Add negative sign if the number was negative
   return isNegative ? `-${result}` : result;
+}
+
+export function formatNumber(No, showCurrency = false) {
+  const number = Number(No);
+  if (isNaN(number)) return No;
+
+  const isNegative = number < 0;
+  const absoluteNumber = Math.abs(number);
+  const fixedNumber = absoluteNumber.toFixed(2);
+  const [integerPart, decimalPart] = fixedNumber.split(".");
+  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const formattedNumber = `${formattedInteger}.${decimalPart}`;
+
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center" }}>
+      {isNegative && <span>-</span>}
+      {showCurrency && (
+        <img
+          src="/assets/SAR.png"
+          alt="Currency"
+          style={{
+            height: "1em",
+            marginRight: "6px",
+            verticalAlign: "middle",
+          }}
+        />
+      )}
+      {formattedNumber}
+    </span>
+  );
 }
 
 export const PaginationConfig = ({
@@ -193,4 +223,12 @@ export const rangePresets = [
 export function capitalizeFirstLetter(str) {
   if (!str || typeof str !== "string") return "";
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
+
+export function suppressConsoleLogs() {
+  if (process.env.NODE_ENV === "production") {
+    for (let method of ["log", "warn", "info", "debug"]) {
+      console[method] = () => {}; // Replace console methods with no-op
+    }
+  }
 }

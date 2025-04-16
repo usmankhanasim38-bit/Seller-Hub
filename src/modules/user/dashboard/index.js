@@ -207,12 +207,7 @@ function Dashboard({ userData }) {
         },
         {
           title: "Revenue",
-          value:
-            userData?.currency_sign && userData?.currency_sign.trim() !== ""
-              ? userData.currency_sign +
-                " " +
-                data.current_metrics.revenue.toLocaleString()
-              : data.current_metrics.revenue.toLocaleString(),
+          value: formatNumber(data.current_metrics.revenue, true),
 
           change: data.percentage_change.revenue,
           icon: "solar:money-bag-outline",

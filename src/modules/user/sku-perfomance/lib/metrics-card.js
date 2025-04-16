@@ -54,7 +54,6 @@ export const MetricCard = ({
   currency,
 }) => {
   const formatValue = (val) => {
-    if (format === "currency") return `${formatNumber(val, true)} `;
     if (format === "percent") return `${formatNumber(val)}%`;
     return val.toLocaleString();
   };
@@ -75,7 +74,13 @@ export const MetricCard = ({
         <Title level={5} style={{ margin: 0, color: primaryColor }}>
           {title}
         </Title>
-        <MetricValue>{formatValue(value)}</MetricValue>
+        <MetricValue>
+          <span>
+            {format === "currency"
+              ? formatNumber(value, true)
+              : formatValue(value)}
+          </span>
+        </MetricValue>
         <ComparisonGrid>
           <ComparisonItem value={prevYear}>
             <div className="label">Previous year</div>

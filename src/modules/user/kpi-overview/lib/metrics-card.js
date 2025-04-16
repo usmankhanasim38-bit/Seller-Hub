@@ -178,10 +178,10 @@ const MetricsCard = ({
             <MainValue>
               {title.includes("Ratio") || title.includes("Margin")
                 ? `${Number(value).toFixed(2)}%`
-                : `${formatNumber(value, true)}`}
+                : formatNumber(value, true)}
             </MainValue>
             <Tooltip title="Previous Value">
-              <SubValue>{` ${formatNumber(weekAvg, true)} `}</SubValue>
+              <SubValue>{formatNumber(weekAvg, true)}</SubValue>
             </Tooltip>
 
             {/* <RangeValue>52-Week Range</RangeValue>

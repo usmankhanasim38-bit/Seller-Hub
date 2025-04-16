@@ -2,6 +2,7 @@ import React from "react";
 import { Card, Typography, Table } from "antd";
 import styled from "styled-components";
 import { render } from "@testing-library/react";
+import { formatNumber } from "../../../config";
 
 const StyledCard = styled.div`
   .ant-card {
@@ -118,29 +119,19 @@ const OrderAnalysis = () => {
       key: "category",
       rowScope: "row",
       width: "20%",
-      render: (text) => <span className="text-primary">{text}</span>,
+      render: (text) => <span className="text-dark fw-bold">{text}</span>,
     },
     {
       title: "Sales",
       dataIndex: "sales",
       key: "sales",
-      render: (value) =>
-        `$${value.toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}`,
-      align: "right",
+      render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
       title: "Comp.",
       dataIndex: "comp",
       key: "comp",
-      render: (value) =>
-        `$${value.toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}`,
-      align: "right",
+      render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
       title: "Chg",
@@ -148,11 +139,7 @@ const OrderAnalysis = () => {
       key: "chg",
       render: (value) => (
         <ChangeValue $isPositive={value > 0}>
-          $
-          {value.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
+          {formatNumber(value, true) || "-"}
         </ChangeValue>
       ),
       align: "right",
@@ -178,18 +165,16 @@ const OrderAnalysis = () => {
   ];
 
   return (
-    <StyledCard>
-      <Card>
-        <Table
-          columns={columns}
-          dataSource={data}
-          pagination={true}
-          rowKey="key"
-          bordered
-          scroll={{ x: "max-content" }}
-        />
-      </Card>
-    </StyledCard>
+    <Card title="Order Analysis">
+      <Table
+        columns={columns}
+        dataSource={data}
+        pagination={true}
+        rowKey="key"
+        bordered
+        scroll={{ x: "max-content" }}
+      />
+    </Card>
   );
 };
 
