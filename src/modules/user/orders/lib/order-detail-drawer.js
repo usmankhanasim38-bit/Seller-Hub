@@ -27,7 +27,7 @@ import {
   SyncOutlined,
 } from "@ant-design/icons";
 import { MakeApiCall } from "../../../../apis";
-import { ConvertParams } from "../../../../config";
+import { ConvertParams, formatNumber } from "../../../../config";
 import { DrawerWrapper } from "../style";
 
 const { Text, Title } = Typography;
@@ -146,7 +146,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={16}>
               <Statistic
                 title="Total Price"
-                value={`${userData.currency_sign} ${orderData.item_price}`}
+                value={orderData.item_price}
+                formatter={(value) => formatNumber(value, true)}
               />
             </Col>
           </Row>

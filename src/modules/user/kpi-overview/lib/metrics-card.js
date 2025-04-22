@@ -5,108 +5,9 @@ import styled, { css } from "styled-components";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import { formatNumber } from "../../../../config";
+import { StyledMetricsCard } from "../style";
 
 const { Text } = Typography;
-
-const StyledCard = styled(Card)`
-  border-radius: 8px;
-  overflow: hidden;
-  height: 140px; /* Increased height */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
-  transition: transform 0.2s ease-in-out;
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  }
-
-  .ant-card-body {
-    padding: 16px; /* Increased padding */
-    height: 100%;
-  }
-
-  ${(props) =>
-    props.status === "Falling" &&
-    css`
-      border-left: 4px solid #dc3545;
-      .status-icon {
-        color: #dc3545;
-      }
-    `}
-
-  ${(props) =>
-    props.status === "Rising" &&
-    css`
-      border-left: 4px solid #28a745;
-      .status-icon {
-        color: #28a745;
-      }
-    `}
-
-   ${(props) =>
-    props.status === "Neutral" &&
-    css`
-      border-left: 4px solid #6c757d;
-      .status-icon {
-        color: #6c757d;
-      }
-    `}
-`;
-
-const Title = styled(Text)`
-  font-size: 18px; /* Increased font size */
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 8px; /* Increased margin */
-  display: block;
-`;
-
-const MainValue = styled(Text)`
-  font-size: 22px; /* Increased font size */
-  font-weight: bold;
-  display: block;
-  line-height: 1.2;
-  margin: 8px 0; /* Added margin */
-`;
-
-const SubValue = styled(Text)`
-  font-size: 14px; /* Increased font size */
-  color: #666;
-  display: block;
-  margin: 6px 0; /* Increased margin */
-`;
-
-const RangeValue = styled(Text)`
-  font-size: 12px; /* Increased font size */
-  color: #999;
-  display: block;
-  margin-top: 4px; /* Increased margin */
-`;
-
-const Change = styled(Text)`
-  font-size: 14px; /* Increased font size */
-  font-weight: 600;
-  color: ${(props) => (props.type === "negative" ? "#dc3545" : "#28a745")};
-  text-align: right;
-  margin: 4px 0; /* Added margin */
-`;
-
-const StatusIconContainer = styled(Flex)`
-  align-items: flex-end;
-  margin-bottom: 6px; /* Increased margin */
-`;
-
-const StatusIcon = styled(Flex)`
-  color: #6c757d;
-  font-size: 18px; /* Increased font size */
-  padding-left: 6px; /* Increased padding */
-`;
-
-const MiniChartContainer = styled.div`
-  width: 80px; /* Increased width of the mini chart */
-  height: 35px; /* Increased height of the mini chart */
-  margin-top: 8px; /* Added margin */
-`;
 
 const MetricsCard = ({
   title,
@@ -122,12 +23,13 @@ const MetricsCard = ({
 }) => {
   const changeValue = parseFloat(change);
   const isNegative = changeValue < 0;
+  const isPercentage = title.includes("Ratio") || title.includes("Margin");
 
   const miniChartOptions = {
     chart: {
       type: "line",
-      height: 35, // increased height for mini chart
-      width: 80, // increased width for mini chart
+      height: 35,
+      width: 80,
       backgroundColor: "transparent",
       margin: [0, 0, 0, 0],
     },
@@ -148,70 +50,53 @@ const MetricsCard = ({
   };
 
   return (
-    <StyledCard
+    <StyledMetricsCard
       onClick={() => handleGraphChange(graph, title)}
       status={status}
-      bodyStyle={{ padding: "16px" }}
     >
-      <Flex vertical style={{ height: "100%" }}>
-        <Flex align="center" justify="space-between">
-          <Title>{title}</Title>
-          <StatusIconContainer>
-            <StatusIcon className="status-icon">
-              {status === "Rising" ? (
-                <CaretUpOutlined />
-              ) : status === "Falling" ? (
-                <CaretDownOutlined />
-              ) : (
-                ""
-              )}
-            </StatusIcon>
-          </StatusIconContainer>
-        </Flex>
-        <Flex
-          className="cursor-pointer"
-          justify="space-between"
-          align="start"
-          style={{ flex: 1 }}
-        >
-          <div>
-            <MainValue>
-              {title.includes("Ratio") || title.includes("Margin")
-                ? `${Number(value).toFixed(2)}%`
-                : formatNumber(value, true)}
-            </MainValue>
-            <Tooltip title="Previous Value">
-              <SubValue>{formatNumber(weekAvg, true)}</SubValue>
-            </Tooltip>
-
-            {/* <RangeValue>52-Week Range</RangeValue>
-            <RangeValue>{range}</RangeValue> */}
-          </div>
-          <Flex vertical align="center" style={{ width: "90px" }}>
-            {" "}
-            {/* Increased width */}
-            <Tooltip title="Difference">
-              <Change type={isNegative ? "negative" : "positive"}>
-                {isNegative ? "" : "+"}
-                {formatNumber(difference, true)}
-              </Change>
-            </Tooltip>
-            <Tooltip title="Percent Change">
-              <Change type={isNegative ? "negative" : "positive"}>
-                {isNegative ? "" : "+"}
-                {change}%
-              </Change>
-            </Tooltip>
-            {/* <MiniChartContainer>
-              <HighchartsReact
-                highcharts={Highcharts}
-                options={miniChartOptions}
-              />
-            </MiniChartContainer> */}
-          </Flex>
+      <Flex justify="space-between" align="flex-start">
+        <Text className="metrics-title">{title}</Text>
+        <Flex className="status-icon">
+          {status === "Rising" ? (
+            <CaretUpOutlined />
+          ) : status === "Falling" ? (
+            <CaretDownOutlined />
+          ) : null}
         </Flex>
       </Flex>
-    </StyledCard>
+
+      <Flex justify="space-between" align="flex-start" style={{ flex: 1 }}>
+        <div>
+          <Text className={`metrics-value ${isPercentage ? "percentage" : ""}`}>
+            {isPercentage
+              ? `${Number(value).toFixed(2)}%`
+              : formatNumber(value, true)}
+          </Text>
+          <Tooltip title="Previous Value">
+            <Text className="metrics-subvalue">
+              {formatNumber(weekAvg, true)}
+            </Text>
+          </Tooltip>
+        </div>
+
+        <div className="change-container">
+          <Tooltip title="Difference">
+            <Text className={`change-value ${isNegative ? "" : "positive"}`}>
+              {formatNumber(difference)}
+            </Text>
+          </Tooltip>
+          <Tooltip title="Percent Change">
+            <Text
+              className={`change-value percentage ${
+                isNegative ? "" : "positive"
+              }`}
+            >
+              {Math.abs(changeValue).toFixed(2)}
+            </Text>
+          </Tooltip>
+        </div>
+      </Flex>
+    </StyledMetricsCard>
   );
 };
 

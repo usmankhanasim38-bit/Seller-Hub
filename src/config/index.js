@@ -131,7 +131,7 @@ export function formatNumber(No, showCurrency = false) {
   const fixedNumber = absoluteNumber.toFixed(2);
   const [integerPart, decimalPart] = fixedNumber.split(".");
   const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const formattedNumber = `${formattedInteger}.${decimalPart}`;
+  const formattedNumber = `${formattedInteger}`;
 
   return (
     <span style={{ display: "inline-flex", alignItems: "center" }}>

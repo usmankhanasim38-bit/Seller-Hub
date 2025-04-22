@@ -1,4 +1,4 @@
-import { Layout, Skeleton, theme } from "antd";
+import { Layout, Skeleton, theme, Grid } from "antd";
 import React, { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import PullToRefresh from "react-simple-pull-to-refresh";
@@ -11,6 +11,7 @@ import { Admins } from "../routers/admin";
 import { Users } from "../routers/user";
 import dayjs from "dayjs";
 
+const { useBreakpoint } = Grid;
 const { Content, Footer } = Layout;
 
 const Page = (props) => {
@@ -32,13 +33,41 @@ const Page = (props) => {
   const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
+  const [collapsedButtonClick, setCollapsedButtonClick] = useState(false);
+  const [visible, setVisible] = useState(false);
+
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
 
+  const screens = useBreakpoint();
+
   const handleLogout = () => {
     setData({});
     navigate("/sign-in");
+  };
+  const handleCollapsed = () => {
+    setCollapsedButtonClick(!collapsedButtonClick);
+  };
+
+  useEffect(() => {
+    if (!collapsedButtonClick) {
+      setCollapsed(false);
+    } else {
+      setCollapsed(!collapsed);
+    }
+  }, [collapsedButtonClick]);
+
+  // useEffect(() => {
+  //   const isSmallScreen = screens.lg === false;
+  //   setVisible(false);
+  //   setCollapsed(isSmallScreen ? false : collapsedButtonClick);
+  // }, []);
+
+  const handleOverlayClick = () => {
+    if (screens.lg === false) {
+      setVisible(false);
+    }
   };
 
   useEffect(() => {
@@ -84,6 +113,10 @@ const Page = (props) => {
           setCollapsed={setCollapsed}
           handleLogout={handleLogout}
           colorBgContainer={colorBgContainer}
+          setVisible={setVisible}
+          visible={visible}
+          handleCollapsed={handleCollapsed}
+          isSmallScreen={screens.lg === false}
         />
 
         <Layout
@@ -98,7 +131,28 @@ const Page = (props) => {
             setData={setData}
             handleLogout={handleLogout}
             setCollapsed={setCollapsed}
+            isSmallScreen={screens.lg === false}
+            visible={visible}
+            collapsedButtonClick={collapsedButtonClick}
+            handleCollapsed={handleCollapsed}
+            setVisible={setVisible}
           />
+          {/* Overlay for small screens */}
+          {screens.lg === false && visible && (
+            <div
+              style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                backgroundColor: "rgba(0, 0, 0, 0.5)",
+                zIndex: 1053,
+              }}
+              onClick={handleOverlayClick}
+            ></div>
+          )}
+
           {/* <PullToRefresh onRefresh={handleRefresh}> */}
           <Content
             id="root-scroll"

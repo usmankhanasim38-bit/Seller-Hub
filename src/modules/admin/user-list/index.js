@@ -405,7 +405,7 @@ export default function UserList(props) {
       title: "Mobile",
       dataIndex: "mobile",
       key: "mobile",
-      sorter: (a, b) => a.mobile.localeCompare(b.mobile),
+      // sorter: (a, b) => a.mobile.localeCompare(b.mobile),
       render: (e) => {
         return <>{e || "-"}</>;
       },
@@ -414,7 +414,7 @@ export default function UserList(props) {
       title: "Pending Logs",
       dataIndex: "pending_reports",
       key: "pending_reports",
-      sorter: (a, b) => a.pending_reports.localeCompare(b.pending_reports),
+      sorter: (a, b) => a.pending_reports - b.pending_reports,
       render: (e) => {
         return <>{e || "-"}</>;
       },

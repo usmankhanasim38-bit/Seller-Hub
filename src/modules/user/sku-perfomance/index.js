@@ -206,7 +206,7 @@ const SkuPerfomance = ({ userData }) => {
       dataIndex: "overall_revenue",
       key: "overall_revenue",
       sorter: (a, b) => a.overall_revenue - b.overall_revenue,
-      render: (text) => <span>{formatNumber(text) || "-"}</span>,
+      render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
       title: "Adv Sales",

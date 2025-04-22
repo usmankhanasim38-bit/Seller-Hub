@@ -683,7 +683,11 @@ const KPIOverView = ({ userData }) => {
             extra={
               <>
                 <Flex align="center" justify="start">
-                  <Tag bordered={false} color="#073b4c">
+                  <Tag
+                    bordered={false}
+                    style={{ height: "28px", padding: "4px" }}
+                    color="#073b4c"
+                  >
                     {summeryFilterData?.selection_type
                       .split("_")
                       .map(

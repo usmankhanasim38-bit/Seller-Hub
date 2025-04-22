@@ -53,13 +53,13 @@ function Dashboard({ userData }) {
   });
 
   const [trendSalesChartFilterData, setTrendSalesChartFilterData] = useState({
-    start_date: dayjs().subtract(1, "year").format("YYYY-MM-DD"),
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
   });
 
   const [salesBreakdownChartFilterData, setSalesBreakdownChartFilterData] =
     useState({
-      start_date: dayjs().subtract(1, "year").format("YYYY-MM-DD"),
+      start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
       end_date: dayjs().format("YYYY-MM-DD"),
     });
 
@@ -78,17 +78,19 @@ function Dashboard({ userData }) {
   const [salesBreakDownChartData, setSalesBreakDownChartData] = useState([]);
 
   useEffect(() => {
-    getAllOrderList({
-      page: page,
-      "per-page": perPage,
-      start_date: filterData?.start_date,
-      end_date: filterData?.end_date,
-      seller_type: userData?.seller_type,
-      // marketplace_id: userData?.marketplace_id,
-      source: userData?.source,
-      order_status: filterData?.order_status,
-      sort: filterData?.sort,
-    });
+    if (userData?.source) {
+      getAllOrderList({
+        page: page,
+        "per-page": perPage,
+        start_date: filterData?.start_date,
+        end_date: filterData?.end_date,
+        seller_type: userData?.seller_type,
+        // marketplace_id: userData?.marketplace_id,
+        source: userData?.source,
+        order_status: filterData?.order_status,
+        sort: filterData?.sort,
+      });
+    }
   }, [
     filterData,
     userData?.marketplace_id,
@@ -97,12 +99,14 @@ function Dashboard({ userData }) {
   ]);
 
   useEffect(() => {
-    getCardData({
-      date_range_flag: radioFilterValue,
-      seller_type: userData?.seller_type,
-      marketplace_id: userData?.marketplace_id,
-      source: userData?.source,
-    });
+    if (userData?.source) {
+      getCardData({
+        date_range_flag: radioFilterValue,
+        seller_type: userData?.seller_type,
+        marketplace_id: userData?.marketplace_id,
+        source: userData?.source,
+      });
+    }
   }, [
     radioFilterValue,
     userData?.marketplace_id,
@@ -111,12 +115,12 @@ function Dashboard({ userData }) {
   ]);
 
   useEffect(() => {
-    if (userData?.marketplace_id) {
+    if (userData?.source) {
       getTrendSalesChartData({
         start_date: trendSalesChartFilterData?.start_date,
         end_date: trendSalesChartFilterData?.end_date,
         seller_type: userData?.seller_type,
-        marketplace_id: userData?.marketplace_id,
+        // marketplace_id: userData?.marketplace_id,
         source: userData?.source,
       });
     }
@@ -129,12 +133,12 @@ function Dashboard({ userData }) {
   ]);
 
   useEffect(() => {
-    if (userData?.marketplace_id) {
+    if (userData?.source) {
       getSalesBreakDownChartData({
         start_date: salesBreakdownChartFilterData?.start_date,
         end_date: salesBreakdownChartFilterData?.end_date,
         seller_type: userData?.seller_type,
-        marketplace_id: userData?.marketplace_id,
+        // marketplace_id: userData?.marketplace_id,
         source: userData?.source,
       });
     }

@@ -53,6 +53,10 @@ export default function HeaderView({
   collapsed,
   setCollapsed,
   handleLogout,
+  visible,
+  setVisible,
+  handleCollapsed,
+  isSmallScreen,
 }) {
   const navigate = useNavigate();
   const { email, name } = user?.user?.user_data;
@@ -277,7 +281,12 @@ export default function HeaderView({
               border: `1px solid rgb(50 50 50)`,
             }}
             onClick={() => {
-              setCollapsed(!collapsed);
+              if (isSmallScreen) {
+                setCollapsed(false);
+                setVisible(!visible);
+              } else {
+                setCollapsed(!collapsed);
+              }
             }}
             className="d-flex align-items-center justify-content-center"
           >

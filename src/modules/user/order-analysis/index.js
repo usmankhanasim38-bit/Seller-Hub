@@ -1,8 +1,15 @@
-import React from "react";
-import { Card, Typography, Table } from "antd";
+import React, { useEffect, useState } from "react";
+import { Card, Typography, Table, message, DatePicker } from "antd";
 import styled from "styled-components";
 import { render } from "@testing-library/react";
-import { formatNumber } from "../../../config";
+import {
+  ConvertParams,
+  formatNumber,
+  PaginationConfig,
+  rangePresets,
+} from "../../../config";
+import dayjs from "dayjs";
+import { MakeApiCall } from "../../../apis";
 
 const StyledCard = styled.div`
   .ant-card {
@@ -18,99 +25,52 @@ const ChangeValue = styled.span`
   gap: 4px;
 `;
 
-const OrderAnalysis = () => {
-  const data = [
-    {
-      key: "1",
-      category: "Moisturizers(Amazon)",
-      sales: 705658.0,
-      comp: 673704.49,
-      chg: 31953.51,
-      chgPercent: 4.74,
-      units: 32736,
-    },
-    {
-      key: "2",
-      category: "Creams & Moisturizers(Amazon)",
-      sales: 350193.4,
-      comp: 954852.06,
-      chg: -604658.66,
-      chgPercent: -63.32,
-      units: 10820,
-    },
-    {
-      key: "3",
-      category: "Minerals(Amazon)",
-      sales: 282137.09,
-      comp: 1659946.91,
-      chg: -1377809.82,
-      chgPercent: -83,
-      units: 11293,
-    },
-    {
-      key: "4",
-      category: "Minerals(Amazon)",
-      sales: 217594.66,
-      comp: 1659946.91,
-      chg: -1442352.25,
-      chgPercent: -86.89,
-      units: 7040,
-    },
-    {
-      key: "5",
-      category: "Vitamins(Amazon)",
-      sales: 209051.17,
-      comp: 898978.15,
-      chg: -689926.98,
-      chgPercent: -76.75,
-      units: 6341,
-    },
-    {
-      key: "6",
-      category: "Minerals(Amazon)",
-      sales: 196761.18,
-      comp: 1659946.91,
-      chg: -1463185.73,
-      chgPercent: -88.15,
-      units: 11587,
-    },
-    {
-      key: "7",
-      category: "Vitamins(Amazon)",
-      sales: 178127.91,
-      comp: 898978.15,
-      chg: -720850.24,
-      chgPercent: -80.19,
-      units: 6153,
-    },
-    {
-      key: "8",
-      category: "Fruit Extracts(Amazon)",
-      sales: 172415.51,
-      comp: 260416.04,
-      chg: -88000.53,
-      chgPercent: -33.79,
-      units: 3450,
-    },
-    {
-      key: "9",
-      category: "Vitamins, Minerals & Supplements(Amazon)",
-      sales: 112864.64,
-      comp: 544129.19,
-      chg: -431264.55,
-      chgPercent: -79.26,
-      units: 3137,
-    },
-    {
-      key: "10",
-      category: "Creams & Moisturizers(Amazon)",
-      sales: 84179.81,
-      comp: 954852.06,
-      chg: -870672.25,
-      chgPercent: -91.18,
-      units: 6171,
-    },
-  ];
+const OrderAnalysis = ({ userData }) => {
+  const [totalPage, setTotalPage] = useState(0);
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [filterData, setFilterData] = useState({
+    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    end_date: dayjs().format("YYYY-MM-DD"),
+    order_status: null,
+    sort: null,
+  });
+
+  useEffect(() => {
+    getOrderAnalysisData({
+      // page: page,
+      // "per-page": perPage,
+      start_date: filterData?.start_date,
+      end_date: filterData?.end_date,
+      source: userData?.source,
+      // seller_type: userData?.seller_type,
+      sort: filterData?.sort,
+    });
+  }, [filterData, userData?.seller_type, userData?.source]);
+
+  const getOrderAnalysisData = async (data) => {
+    setLoading(true);
+    const response = await MakeApiCall(
+      `order-analysis-list${ConvertParams(data)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      setTotalPage(response?.data?.pagination?.totalCount);
+      setData(response?.data || []);
+    } else {
+      setData([]);
+      message.warning(response?.message);
+    }
+    setLoading(false);
+  };
 
   const columns = [
     {
@@ -142,37 +102,79 @@ const OrderAnalysis = () => {
           {formatNumber(value, true) || "-"}
         </ChangeValue>
       ),
-      align: "right",
     },
     {
       title: "Chg %",
-      dataIndex: "chgPercent",
-      key: "chgPercent",
+      dataIndex: "chg_percent",
+      key: "chg_percent",
       render: (value) => (
         <ChangeValue $isPositive={value > 0}>
           {value > 0 ? "↑" : "↓"} {Math.abs(value).toFixed(2)}%
         </ChangeValue>
       ),
-      align: "right",
     },
     {
       title: "Units",
       dataIndex: "units",
       key: "units",
       render: (value) => value.toLocaleString(),
-      align: "right",
     },
   ];
 
+  const handleTableChange = (pagination, filters, sorter) => {
+    if (sorter.order) {
+      const orderKey =
+        sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
+      setFilterData({ ...filterData, sort: orderKey });
+    } else {
+      setFilterData({ ...filterData, sort: null });
+    }
+  };
+
   return (
-    <Card title="Order Analysis">
+    <Card
+      title="Order Analysis"
+      extra={
+        <DatePicker.RangePicker
+          style={{ width: "230px" }}
+          presets={rangePresets}
+          value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
+          onChange={(date, dateString) => {
+            setFilterData((prev) => ({
+              ...prev,
+              start_date: date
+                ? dateString[0]
+                : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+              end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+            }));
+          }}
+        />
+      }
+    >
       <Table
-        columns={columns}
         dataSource={data}
-        pagination={true}
-        rowKey="key"
+        columns={columns}
+        onChange={handleTableChange}
+        pagination={PaginationConfig({
+          perPage,
+          page,
+          totalPage,
+          onChange: (e, f) => {
+            setPerPage(f);
+            setPage(e);
+            getOrderAnalysisData({
+              page: e,
+              "per-page": f,
+              start_date: filterData?.start_date,
+              end_date: filterData?.end_date,
+              source: userData?.source,
+              seller_type: userData?.seller_type,
+            });
+          },
+        })}
         bordered
         scroll={{ x: "max-content" }}
+        loading={loading}
       />
     </Card>
   );
