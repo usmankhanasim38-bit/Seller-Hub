@@ -225,7 +225,14 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
       title="Product Analysis"
       bordered={false}
       extra={
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "16px",
+            flexWrap: "wrap",
+          }}
+        >
           <Button
             onClick={() => {
               setSkuSelectedPage(false);

@@ -253,7 +253,7 @@ const SkuPerfomance = ({ userData }) => {
             value={filterData?.category_id}
             placeholder="Select Category Id"
             allowClear
-            style={{ width: "100%" }}
+            style={{ minWidth: 160 }}
             options={categoryOptions}
             loading={categoryOptionsLoading}
             onChange={(value) => {

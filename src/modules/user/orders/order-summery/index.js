@@ -770,7 +770,14 @@ const OrderSummery = ({ userData }) => {
         title="Shipment List"
         extra={
           <>
-            <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "16px",
+                flexWrap: "wrap",
+              }}
+            >
               <Input
                 placeholder="Search..."
                 prefix={<SearchOutlined />}

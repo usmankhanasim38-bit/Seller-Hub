@@ -127,16 +127,7 @@ export default function SignIn() {
           backgroundColor: "#ededed",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            flex: "0 0 50%",
-            alignItems: "center",
-            padding: "10px",
-            margin: "auto",
-          }}
-        >
+        <div className="form-section">
           <div
             style={{
               display: "flex",
@@ -304,15 +295,7 @@ export default function SignIn() {
             </div>
           </div>
         </div>
-        <div
-          style={{
-            flex: "0 0 50%",
-            backgroundImage: "url(../../assets/bew-bg.png)",
-            backgroundSize: "contain",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: "right",
-          }}
-        />
+        <div className="bg-section" />
       </div>
     </Wrapper>
   );

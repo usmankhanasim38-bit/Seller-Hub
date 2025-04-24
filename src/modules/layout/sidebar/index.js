@@ -19,6 +19,7 @@ export default function Sidebar({
   setCollapsed,
   isSmallScreen,
   visible,
+  setVisible,
 }) {
   const [current, setCurrent] = useState(location?.pathname?.replace("/", ""));
   const { email, name } = user?.user?.user_data;
@@ -110,7 +111,10 @@ export default function Sidebar({
           selectedKeys={[current]}
           openKeys={openKeys}
           onOpenChange={handleOpenChange}
-          onClick={(e) => setCurrent(e.key)}
+          onClick={(e) => {
+            setCurrent(e?.key);
+            setVisible(false);
+          }}
           theme="light"
           style={{
             position: "relative",

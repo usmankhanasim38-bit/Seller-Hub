@@ -238,8 +238,6 @@ const AllOrders = ({ userData }) => {
     },
   ];
 
-  console.log("selectedSkuPage", selectedSkuPage);
-
   return (
     <>
       {selectedSkuPage ? (

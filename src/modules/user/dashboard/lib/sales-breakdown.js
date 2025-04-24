@@ -1,5 +1,6 @@
 import React from "react";
 import Chart from "react-apexcharts";
+import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 
 const SalesBreakdown = ({ userData, data }) => {
   if (!data || data.length === 0) {
@@ -129,9 +130,9 @@ const SalesBreakdown = ({ userData, data }) => {
           style: {
             colors: "#775DD0", // Bright purple
           },
-          formatter: function (value) {
-            return userData?.currency_sign + value.toFixed(2); // Format with currency symbol
-          },
+          // formatter: function (value) {
+          //   return userData?.currency_sign + value.toFixed(2); // Format with currency symbol
+          // },
         },
         title: {
           text: "Price",
@@ -141,9 +142,9 @@ const SalesBreakdown = ({ userData, data }) => {
         },
         tooltip: {
           enabled: true,
-          formatter: function (value) {
-            return userData?.currency_sign + value.toFixed(2); // Format tooltip with currency symbol
-          },
+          // formatter: function (value) {
+          //   return userData?.currency_sign + value.toFixed(2); // Format tooltip with currency symbol
+          // },
         },
       },
 
@@ -202,6 +203,18 @@ const SalesBreakdown = ({ userData, data }) => {
         position: "topLeft", // topRight, topLeft, bottomRight, bottomLeft
         offsetY: 30,
         offsetX: 60,
+      },
+      y: {
+        formatter: (value, { seriesIndex, series, dataPointIndex, w }) => {
+          const seriesName = w.globals.seriesNames[seriesIndex];
+          if (seriesName === "Item Price") {
+            return `<img src="${saudiCurrencyBase64}" style="height:1em;vertical-align:middle;margin-right:6px;" /> ${value.toFixed(
+              2
+            )}`;
+          } else {
+            return value;
+          }
+        },
       },
     },
     legend: {

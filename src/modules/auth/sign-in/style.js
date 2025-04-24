@@ -193,4 +193,30 @@ export const Wrapper = styled.div`
   .ant-input::placeholder {
     color: #b1b1b1;
   }
+
+  .form-section {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 50%;
+    align-items: center;
+    padding: 10px;
+    margin: auto;
+
+    @media (max-width: 768px) {
+      flex: 0 0 100%;
+      width: 100%;
+    }
+  }
+
+  .bg-section {
+    flex: 0 0 50%;
+    background-image: url(../../assets/bew-bg.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: right;
+
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
 `;

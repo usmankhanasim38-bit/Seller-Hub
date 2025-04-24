@@ -219,7 +219,7 @@ function MyProfile(props) {
     <ProfileWrapper>
       <Row gutter={[24, 24]}>
         {/* Profile Details */}
-        <Col xl={12}>
+        <Col xl={12} sm={24} xs={24}>
           <Card
             style={{ minHeight: "500px" }}
             title="Profile Details"
@@ -390,8 +390,8 @@ function MyProfile(props) {
         </Col>
 
         {/* Sign-in Method */}
-        <Col xl={12}>
-          <Card style={{ minHeight: "500px" }} title="Sign-in Method">
+        <Col xl={12} sm={24} xs={24}>
+          <Card style={{ minHeight: "510px" }} title="Sign-in Method">
             {/* Email Section */}
             {/* {!isEditingEmail ? (
               <div className="d-flex flex-wrap align-items-center  mb-5">

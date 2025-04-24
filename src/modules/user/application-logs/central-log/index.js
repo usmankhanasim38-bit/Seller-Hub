@@ -368,7 +368,7 @@ const CentralLogs = ({ userData }) => {
         bordered={false}
         style={{ marginBottom: 24 }}
         extra={
-          <Flex alignItems="center" gap={10}>
+          <Flex alignItems="center" gap={10} wrap="wrap">
             <DatePicker.RangePicker
               style={{ width: "230px" }}
               presets={rangePresets}

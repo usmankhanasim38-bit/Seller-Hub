@@ -1,5 +1,6 @@
 import React from "react";
 import Chart from "react-apexcharts";
+import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 
 const TrendingSales = ({ userData, data }) => {
   const chartOptions = {
@@ -29,7 +30,10 @@ const TrendingSales = ({ userData, data }) => {
     },
     tooltip: {
       y: {
-        formatter: (value) => `${userData?.currency_sign}${value.toFixed(2)}`,
+        formatter: (value) =>
+          `<img src="${saudiCurrencyBase64}" style="height:1em;vertical-align:middle;margin-right:6px;" /> ${value.toFixed(
+            2
+          )}`,
       },
     },
     stroke: {

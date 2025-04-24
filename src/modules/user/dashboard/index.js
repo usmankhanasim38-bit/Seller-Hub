@@ -600,7 +600,12 @@ function Dashboard({ userData }) {
             bordered={false}
             extra={
               <div
-                style={{ display: "flex", alignItems: "center", gap: "16px" }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "16px",
+                  flexWrap: "wrap",
+                }}
               >
                 <DatePicker.RangePicker
                   style={{ width: "230px" }}

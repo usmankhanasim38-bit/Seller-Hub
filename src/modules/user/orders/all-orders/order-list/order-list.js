@@ -289,7 +289,14 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title="All Orders"
       bordered={false}
       extra={
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "16px",
+            flexWrap: "wrap",
+          }}
+        >
           <Select
             value={filterData?.order_status}
             allowClear
