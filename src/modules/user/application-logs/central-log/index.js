@@ -384,6 +384,7 @@ const CentralLogs = ({ userData }) => {
                     : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
                   end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
                 }));
+                setPage(1);
               }}
             />
 
@@ -399,6 +400,7 @@ const CentralLogs = ({ userData }) => {
                   ...prev,
                   event_name: e,
                 }));
+                setPage(1);
               }}
             />
 
@@ -414,6 +416,7 @@ const CentralLogs = ({ userData }) => {
                   ...prev,
                   event_status: e,
                 }));
+                setPage(1);
               }}
             />
 
@@ -429,6 +432,7 @@ const CentralLogs = ({ userData }) => {
                   ...prev,
                   event_type: e,
                 }));
+                setPage(1);
               }}
             />
 
@@ -444,6 +448,7 @@ const CentralLogs = ({ userData }) => {
                   ...prev,
                   priority: e,
                 }));
+                setPage(1);
               }}
             />
           </Flex>

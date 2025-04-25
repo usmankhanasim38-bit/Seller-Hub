@@ -153,14 +153,15 @@ export function formatNumber(No, showCurrency = false) {
 }
 
 export const PaginationConfig = ({
-  pageSize,
-  currentPage,
+  perPage,
+  page,
   totalPage,
   onChange = () => {},
 }) => {
+  // Default values
   return {
-    pageSize: pageSize,
-    current: currentPage,
+    pageSize: perPage,
+    current: page,
     total: totalPage,
     onChange: (e, f) => {
       onChange(e, f);

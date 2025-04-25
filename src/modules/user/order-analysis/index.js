@@ -147,6 +147,7 @@ const OrderAnalysis = ({ userData }) => {
                 : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
               end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
             }));
+            setPage(1);
           }}
         />
       }

@@ -624,6 +624,7 @@ function Dashboard({ userData }) {
                         ? dateString[1]
                         : dayjs().format("YYYY-MM-DD"),
                     }));
+                    setPage(1);
                   }}
                 />
 
@@ -639,9 +640,10 @@ function Dashboard({ userData }) {
                     { label: "Cancelled", value: "Cancelled" },
                     { label: "Pending", value: "Pending" },
                   ]}
-                  onChange={(e) =>
-                    setFilterData({ ...filterData, order_status: e })
-                  }
+                  onChange={(e) => {
+                    setFilterData({ ...filterData, order_status: e });
+                    setPage(1);
+                  }}
                 ></Select>
               </div>
             }
