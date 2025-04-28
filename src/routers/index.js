@@ -16,6 +16,7 @@ import { Auth } from "./auth";
 import { Users } from "./user";
 import { Spin } from "antd";
 import { DefaultAdminPage, DefaultUserPage } from "../config";
+import SignIn from "../modules/auth/sign-in";
 
 export default function Routers({ loading }) {
   const dispatch = useDispatch();
@@ -72,6 +73,14 @@ export default function Routers({ loading }) {
     {
       path: "*",
       element: <Navigate to="/sign-in" />,
+    },
+    {
+      path: "salla-webhook",
+      element: <SignIn />,
+    },
+    {
+      path: "zid-webhook",
+      element: <SignIn />,
     },
   ]);
 

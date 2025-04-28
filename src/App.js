@@ -1,4 +1,4 @@
-import { ConfigProvider } from "antd";
+import { ConfigProvider, message } from "antd";
 import "antd/dist/reset.css";
 import React, { useEffect } from "react";
 import { Provider } from "react-redux";
@@ -9,6 +9,8 @@ import Routers from "./routers";
 import GlobalStyles from "./styles/GlobalStyles";
 import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
+import { MakeApiCall } from "./apis";
+import { useLocation } from "react-router-dom";
 
 dayjs.extend(isoWeek);
 
@@ -22,6 +24,42 @@ function App() {
     window.addEventListener("load", handleLoad);
     return () => {};
   }, []);
+
+  const sallWebhookApi = async () => {
+    const response = await MakeApiCall(`salla-webhook`, "post", null, false);
+    if (response?.status) {
+      message.destroy();
+      // message.success(response?.message);
+    } else {
+      message.destroy();
+      // message.error(response?.message);
+    }
+  };
+
+  const zidlWebhookApi = async () => {
+    const response = await MakeApiCall(`zid-webhook`, "get", null, false);
+    if (response?.status) {
+      message.destroy();
+      // message.success(response?.message);
+    } else {
+      message.destroy();
+      // message.error(response?.message);
+    }
+  };
+
+  useEffect(() => {
+    if (window.location.pathname.includes("/salla-webhook")) {
+      localStorage.clear();
+      sallWebhookApi();
+    }
+  }, [window.location]);
+
+  useEffect(() => {
+    if (window.location.pathname.includes("/zid-webhook")) {
+      localStorage.clear();
+      zidlWebhookApi();
+    }
+  }, [window.location]);
 
   return (
     <Provider store={store}>
