@@ -1,37 +1,7 @@
 import React, { useEffect, useState } from "react";
-import styled from "styled-components";
-import {
-  Drawer,
-  Typography,
-  Space,
-  Card,
-  Tag,
-  Row,
-  Col,
-  Divider,
-  Statistic,
-  message,
-  Skeleton,
-} from "antd";
-import {
-  ShopOutlined,
-  DollarOutlined,
-  GlobalOutlined,
-  BarcodeOutlined,
-  ShoppingOutlined,
-  ClockCircleOutlined,
-  EnvironmentOutlined,
-  TagOutlined,
-  BoxPlotOutlined,
-  UserOutlined,
-  SyncOutlined,
-} from "@ant-design/icons";
+import { Drawer, message, Skeleton } from "antd";
 import { MakeApiCall } from "../../../../../apis";
-import { ConvertParams } from "../../../../../config";
 import Table1 from "../../../../../components/tables/table1";
-import { render } from "@testing-library/react";
-
-const { Text, Title } = Typography;
 
 const ShipmentDetailDrawer = ({ open, onClose, userData, shipmentId }) => {
   const [loading, setLoading] = useState(false);

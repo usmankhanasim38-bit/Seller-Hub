@@ -1,6 +1,6 @@
 import { ConfigProvider, message } from "antd";
 import "antd/dist/reset.css";
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { primaryColor, ProjectName, secondaryColor } from "./config";
@@ -11,6 +11,8 @@ import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
 import { MakeApiCall } from "./apis";
 import { useLocation } from "react-router-dom";
+import "react-international-phone/style.css";
+import LogoAnimation from "./components/logo-animation";
 
 dayjs.extend(isoWeek);
 
@@ -47,19 +49,19 @@ function App() {
     }
   };
 
-  useEffect(() => {
-    if (window.location.pathname.includes("/salla-webhook")) {
-      localStorage.clear();
-      sallWebhookApi();
-    }
-  }, [window.location]);
+  // useEffect(() => {
+  //   if (window.location.pathname.includes("/salla-webhook")) {
+  //     localStorage.clear();
+  //     sallWebhookApi();
+  //   }
+  // }, [window.location]);
 
-  useEffect(() => {
-    if (window.location.pathname.includes("/zid-webhook")) {
-      localStorage.clear();
-      zidlWebhookApi();
-    }
-  }, [window.location]);
+  // useEffect(() => {
+  //   if (window.location.pathname.includes("/zid-webhook")) {
+  //     localStorage.clear();
+  //     zidlWebhookApi();
+  //   }
+  // }, [window.location]);
 
   return (
     <Provider store={store}>
@@ -102,7 +104,9 @@ function App() {
           }}
         >
           <GlobalStyles />
-          <Routers />
+          <Suspense fallback={<LogoAnimation />}>
+            <Routers />
+          </Suspense>
         </ConfigProvider>
       </PersistGate>
     </Provider>

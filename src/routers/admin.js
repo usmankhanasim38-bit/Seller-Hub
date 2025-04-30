@@ -1,5 +1,7 @@
-import DataScheduler from "../modules/admin/data-scheduler";
-import UserList from "../modules/admin/user-list";
+import { lazy } from "react";
+
+const DataScheduler = lazy(() => import("../modules/admin/data-scheduler"));
+const UserList = lazy(() => import("../modules/admin/user-list"));
 
 export const Admins = [
   {

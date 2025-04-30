@@ -311,7 +311,7 @@ export default function HeaderView({
               margin: "auto",
               height: isSmallScreen ? "35px" : "40px",
               width: isSmallScreen ? "35px" : "40px",
-              marginInlineStart: "10px",
+              marginInlineStart: "20px",
               borderRadius: "8px",
               transform: collapsed ? "rotate(180deg)" : "rotate(0deg)",
               border: `1px solid rgb(50 50 50)`,

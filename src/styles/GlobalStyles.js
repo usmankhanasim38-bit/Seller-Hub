@@ -2967,13 +2967,42 @@ cursor: pointer;
     text-shadow: 0 0 0.25px currentcolor;
 }
 
-// .ant-menu-submenu-popup.ant-menu-submenu , .ant-menu-light .ant-menu-item-selected, .ant-menu-light>.ant-menu .ant-menu-item-selected {
-//     background-color: #073b4c !important;
-//     color: #fff;
-//     .ant-btn-link, a {
-//     color: #000 !important;
-//     }
-// }
+
+  /* submenu popup when sidebar is collapsed */
+.ant-menu-submenu-popup > .ant-menu.ant-menu-vertical {
+
+  .ant-menu-item.ant-menu-item-selected {
+    background-color: #073b4c !important;
+  }
+
+  .ant-menu-item.ant-menu-item-selected a {
+    color: #fff !important;
+  }
+
+  .ant-menu-item a:hover {
+    color: #fff !important;
+  }
+
+  .ant-menu-item:hover {
+    background-color:#073b4c !important;
+    color: #fff !important;
+  }
+}
+
+@media (max-width: 1200px) {
+ .ant-card .ant-card-extra {
+        margin-top: 20px !important;
+    }
+}
+   
+  .ant-list-split .ant-list-item:last-child {
+      border-block-end: 1px solid #f0f0f0 !important;
+    }
+
+    .custom-phone-input input::placeholder {
+        color: #ccc !important;
+        opacity: 1; /* Optional: ensure it's visible in some browsers */
+    }
 
 `;
 

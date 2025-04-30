@@ -284,14 +284,8 @@ function Dashboard({ userData }) {
       key: "sku",
       sorter: true,
       render: (text) => (
-        <Button
-          type="link"
-          className="ms-n4"
-          // onClick={() => {
-          //   setSkuSelectedPage(true);
-          // }}
-        >
-          <Typography.Text underline>{text}</Typography.Text>
+        <Button type="link" className="ms-n4">
+          <Typography.Text>{text}</Typography.Text>
         </Button>
       ),
     },

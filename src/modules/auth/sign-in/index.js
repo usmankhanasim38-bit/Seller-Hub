@@ -38,6 +38,7 @@ export default function SignIn() {
 
     // dispatch(setData(obj));
     // navigate("/otp");
+
     dispatch(setData(obj));
     navigate(findRoutes?.[type]);
   };

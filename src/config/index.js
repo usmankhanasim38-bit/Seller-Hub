@@ -20,6 +20,7 @@ export const primaryColor = "#073b4c"; // medium
 export const secondaryColor = "#073b4c"; // dark
 export const thirdColor = "#C4DAD2"; // light
 export const BorderFilter = `1px solid ${primaryColor}`;
+
 export const FormatUserName = (userName) => {
   // Replace hyphens with spaces
   let formattedName = userName?.replace(/-/g, " ");

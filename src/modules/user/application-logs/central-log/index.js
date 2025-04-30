@@ -112,49 +112,51 @@ const CentralLogs = ({ userData }) => {
     if (response?.status === true) {
       const data = response?.data;
       const transformedData = {
-        eventNameOptions: Object.entries(data.event_name).map(
-          ([key, value]) => ({
+        eventNameOptions:
+          data.event_name &&
+          Object.entries(data.event_name).map(([key, value]) => ({
             label: value,
             value: key,
-          })
-        ),
+          })),
 
-        eventTypeOptions: Object.entries(data.event_type).map(
-          ([key, value]) => ({
+        eventTypeOptions:
+          data.event_type &&
+          Object.entries(data.event_type).map(([key, value]) => ({
             label: value,
             value: key,
-          })
-        ),
+          })),
 
-        eventStatusOptions: data.event_status.map((status) => ({
-          label: status,
-          value: status,
-        })),
+        eventStatusOptions:
+          data.event_status &&
+          data.event_status.map((status) => ({
+            label: status,
+            value: status,
+          })),
 
-        priorityListOptions: Object.entries(data.priority_list).map(
-          ([key, value]) => ({
+        priorityListOptions:
+          data.priority_list &&
+          Object.entries(data.priority_list).map(([key, value]) => ({
             label: key,
             value: value,
-          })
-        ),
+          })),
 
-        eventFilterListOptions: Object.entries(data.event_filter_list).map(
-          ([key, values]) => ({
+        eventFilterListOptions:
+          data.event_filter_list &&
+          Object.entries(data.event_filter_list).map(([key, values]) => ({
             label: key,
             value: key,
             children: values.map((item) => ({
               label: item,
               value: item,
             })),
-          })
-        ),
+          })),
 
-        marketplaceListOptions: Object.entries(data.marketplace_list).map(
-          ([key, value]) => ({
+        marketplaceListOptions:
+          data.marketplace_list &&
+          Object.entries(data.marketplace_list).map(([key, value]) => ({
             label: value,
             value: key,
-          })
-        ),
+          })),
       };
 
       setFilterList(transformedData || {});

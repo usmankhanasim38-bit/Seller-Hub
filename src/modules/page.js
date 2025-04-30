@@ -1,5 +1,5 @@
-import { Layout, Skeleton, theme, Grid, message } from "antd";
-import React, { useEffect, useState } from "react";
+import { Layout, Skeleton, theme, Grid, message, Spin } from "antd";
+import React, { Suspense, useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import PullToRefresh from "react-simple-pull-to-refresh";
 import HeaderView from "./layout/header";
@@ -11,6 +11,7 @@ import { Admins } from "../routers/admin";
 import { Users } from "../routers/user";
 import dayjs from "dayjs";
 import { MakeApiCall } from "../apis";
+import { LoadingOutlined } from "@ant-design/icons";
 
 const { useBreakpoint } = Grid;
 const { Content, Footer } = Layout;
@@ -247,7 +248,21 @@ const Page = (props) => {
                     borderRadius: borderRadiusLG,
                   }}
                 >
-                  <Outlet />
+                  <Suspense
+                    fallback={
+                      <div
+                        className="d-flex justify-content-center align-items-center"
+                        style={{ height: "50vh" }}
+                      >
+                        <Spin
+                          indicator={<LoadingOutlined spin />}
+                          size="large"
+                        />
+                      </div>
+                    }
+                  >
+                    <Outlet />
+                  </Suspense>
                 </Content>
                 <Footer
                   style={{

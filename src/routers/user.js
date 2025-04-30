@@ -1,23 +1,30 @@
-import Dashboard from "../modules/user/dashboard/index.js";
-import KPIOverView from "../modules/user/kpi-overview/index.js";
-import OrderAnalysis from "../modules/user/order-analysis/index.js";
-import Orders from "../modules/user/orders/index.js";
-import AllOrders from "../modules/user/orders/all-orders/index.js";
-import Delivered from "../modules/user/orders/deliverd/index.js";
-import NewOrders from "../modules/user/orders/new-orders/index.js";
+import { lazy } from "react";
 
-import Ranking from "../modules/user/reports/ranking/index.js";
-import SalesTrend from "../modules/user/reports/sales-trend/index.js";
-import Top10 from "../modules/user/reports/top-10/index.js";
-import TopLoosers from "../modules/user/reports/top-loosers/index.js";
-import TopWinners from "../modules/user/reports/top-winners/index.js";
-import SkuPerfomance from "../modules/user/sku-perfomance/index.js";
-import AddCredentials from "../modules/user/credentials/index.js";
-import CentralLogs from "../modules/user/application-logs/central-log/index.js";
-import SystemErrorLogs from "../modules/user/application-logs/system-error-log/index.js";
-import OrderSummery from "../modules/user/orders/order-summery/index.js";
-import Shipping from "../modules/user/orders/shipping/index.js";
-import MyProfile from "../modules/user/my-profile/index.js";
+const Dashboard = lazy(() => import("../modules/user/dashboard"));
+const KPIOverView = lazy(() => import("../modules/user/kpi-overview"));
+const OrderAnalysis = lazy(() => import("../modules/user/order-analysis"));
+const Orders = lazy(() => import("../modules/user/orders"));
+const AllOrders = lazy(() => import("../modules/user/orders/all-orders"));
+const Delivered = lazy(() => import("../modules/user/orders/deliverd"));
+const NewOrders = lazy(() => import("../modules/user/orders/new-orders"));
+const OrderSummery = lazy(() => import("../modules/user/orders/order-summery"));
+const Shipping = lazy(() => import("../modules/user/orders/shipping"));
+
+const Ranking = lazy(() => import("../modules/user/reports/ranking"));
+const SalesTrend = lazy(() => import("../modules/user/reports/sales-trend"));
+const Top10 = lazy(() => import("../modules/user/reports/top-10"));
+const TopLoosers = lazy(() => import("../modules/user/reports/top-loosers"));
+const TopWinners = lazy(() => import("../modules/user/reports/top-winners"));
+
+const SkuPerfomance = lazy(() => import("../modules/user/sku-perfomance"));
+const AddCredentials = lazy(() => import("../modules/user/credentials"));
+const CentralLogs = lazy(() =>
+  import("../modules/user/application-logs/central-log")
+);
+const SystemErrorLogs = lazy(() =>
+  import("../modules/user/application-logs/system-error-log")
+);
+const MyProfile = lazy(() => import("../modules/user/my-profile"));
 
 export const Users = [
   {

@@ -253,6 +253,7 @@ export default function UserList(props) {
   const handleCancel = () => {
     setVisible(false);
     setEditingUser(null);
+    setFileList([]);
   };
 
   const CreateUser = async (data) => {
@@ -343,6 +344,7 @@ export default function UserList(props) {
   };
 
   const handleSubmit = (values) => {
+    console.log(values, "values");
     if (editingUser) {
       console.log("Updated values:", values, editingUser);
       // Handle update logic here
@@ -352,8 +354,6 @@ export default function UserList(props) {
       console.log("Submitted values:", values);
       // Handle create logic here
     }
-    setVisible(false);
-    setEditingUser(null);
   };
 
   const handleEdit = (user) => {
@@ -554,7 +554,7 @@ export default function UserList(props) {
         visible={visible}
         onCancel={handleCancel}
         onSubmit={handleSubmit}
-        initialValues={editingUser}
+        data={editingUser}
         fileList={fileList}
         setFileList={setFileList}
       />

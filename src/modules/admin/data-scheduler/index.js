@@ -19,6 +19,7 @@ import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import { MakeApiCall } from "../../../apis";
 import { ConvertParams, PaginationConfig, rangePresets } from "../../../config";
 import EventModal from "./lib/data-scheduler-modal";
+import { render } from "@testing-library/react";
 const users = ["John Doe", "Jane Smith", "Alice Brown", "Robert Johnson"];
 
 const DataScheduler = ({ userData }) => {
@@ -167,31 +168,37 @@ const DataScheduler = ({ userData }) => {
       title: "Event Process Type",
       dataIndex: "event_process_type",
       key: "event_process_type",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Event Type",
       dataIndex: "event_type",
       key: "event_type",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Event Name",
       dataIndex: "event_name",
       key: "event_name",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Event Label",
       dataIndex: "event_label",
       key: "event_label",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Previous Days",
       dataIndex: "previous_days",
       key: "previous_days",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Update Daily Days",
       dataIndex: "update_daily_days",
       key: "update_daily_days",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Daily Frequency Slots",
@@ -203,16 +210,19 @@ const DataScheduler = ({ userData }) => {
       title: "Sync Process",
       dataIndex: "sync_process",
       key: "sync_process",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Seller Type",
       dataIndex: "seller_type",
       key: "seller_type",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Marketplace",
       dataIndex: "marketplace",
       key: "marketplace",
+      render: (e) => <span>{e || "-"}</span>,
     },
     {
       title: "Created At",
@@ -294,6 +304,7 @@ const DataScheduler = ({ userData }) => {
                   event_name: e,
                 }));
               }}
+              size="large"
             />
 
             <Select
@@ -309,6 +320,7 @@ const DataScheduler = ({ userData }) => {
                   event_process_type: e,
                 }));
               }}
+              size="large"
             />
 
             <Select
@@ -324,12 +336,14 @@ const DataScheduler = ({ userData }) => {
                   event_type: e,
                 }));
               }}
+              size="large"
             />
 
             <Button
               type="primary"
               disabled={selectedRowKeys.length === 0}
               onClick={handleOpenModal}
+              size="large"
             >
               Update Scheduler
             </Button>

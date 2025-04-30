@@ -42,14 +42,14 @@ export default function Routers({ loading }) {
           {
             path: "/",
             element: (
-              <Suspense fallback={<LogoAnimation />}>
-                <Page
-                  user={user}
-                  setData={(e) => dispatch(setData(e))}
-                  setSessionData={(e) => dispatch(setSessionData(e))}
-                  session={session}
-                />
-              </Suspense>
+              // <Suspense fallback={<LogoAnimation />}>
+              <Page
+                user={user}
+                setData={(e) => dispatch(setData(e))}
+                setSessionData={(e) => dispatch(setSessionData(e))}
+                session={session}
+              />
+              // </Suspense>
             ),
             children: (pages[loginType] || []).map((d, i) => ({
               path: d.path,

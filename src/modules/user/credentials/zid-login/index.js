@@ -212,12 +212,7 @@ const ZidLogin = ({ userData }) => {
                   onClick={() => {
                     const dynamicUrl = `https://oauth.zid.sa/oauth/authorize?client_id=4519&redirect_uri=https://sellerhub.loops.sa/callback-zid&response_type=code`;
 
-                    // Open the URL in a new tab
-                    window.open(
-                      dynamicUrl,
-                      "ZidLogin",
-                      "width=500,height=600,left=100,top=100,resizable=no"
-                    );
+                    window.open(dynamicUrl, "_blank");
                   }}
                 >
                   Login with Zid
