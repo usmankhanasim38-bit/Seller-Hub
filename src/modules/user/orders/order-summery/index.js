@@ -780,7 +780,7 @@ const OrderSummery = ({ userData }) => {
             >
               <Input
                 placeholder="Search..."
-                prefix={<SearchOutlined />}
+                suffix={<SearchOutlined />}
                 style={{ width: 250 }}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);

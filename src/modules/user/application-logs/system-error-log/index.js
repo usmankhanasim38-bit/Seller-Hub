@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { MakeApiCall } from "../../../../apis";
 import {
   ConvertParams,
+  generateDynamicColumnsWithWidth,
   PaginationConfig,
   rangePresets,
 } from "../../../../config";
@@ -169,7 +170,7 @@ const SystemErrorLogs = ({ userData }) => {
       >
         <Table
           dataSource={data}
-          columns={columns}
+          columns={data && generateDynamicColumnsWithWidth(columns, data)}
           onChange={handleTableChange}
           pagination={PaginationConfig({
             perPage,
@@ -189,6 +190,7 @@ const SystemErrorLogs = ({ userData }) => {
             },
           })}
           bordered
+          sticky={true}
           scroll={{ x: "max-content" }}
           loading={loading}
         />

@@ -1,9 +1,9 @@
 import { Icon } from "@iconify/react/dist/iconify.js";
-import { Button, Dropdown, Image, Menu } from "antd";
+import { Avatar, Button, Dropdown, Flex, Image, Menu } from "antd";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AddBTN } from "../../../components/button";
-import { primaryColor, thirdColor } from "../../../config";
+import { ORIGIN, primaryColor, thirdColor } from "../../../config";
 import { fakeImage } from "../../../config/fakeData";
 import { ProfileView } from "../header/style";
 import { FindMenus } from "./menus";
@@ -126,6 +126,37 @@ export default function Sidebar({
           items={FindMenus(type)}
         />
       </div>
+      <Flex
+        justify="space-between"
+        align="start"
+        gap={10}
+        className="mb-5 ms-5"
+        style={{ position: "absolute", bottom: 0 }}
+      >
+        <div>
+          {user?.user?.user_data?.photo ? (
+            <Avatar
+              size={isSmallScreen ? 38 : 44}
+              src={ORIGIN + user?.user?.user_data?.photo}
+            />
+          ) : (
+            <Avatar
+              style={{
+                backgroundColor: "#073b4c",
+                verticalAlign: "middle",
+                fontSize: isSmallScreen ? "16px" : "18px",
+              }}
+              size={isSmallScreen ? "default" : "large"}
+            >
+              {user?.user?.user_data?.name?.charAt(0).toUpperCase()}
+            </Avatar>
+          )}
+        </div>
+        <div>
+          <h4 style={{ fontWeight: "700" }}>{user?.user?.user_data?.name}</h4>
+          <p>{user?.user?.user_data?.email}</p>
+        </div>
+      </Flex>
     </Wrapper>
   );
 }

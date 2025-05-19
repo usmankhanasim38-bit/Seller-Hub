@@ -3004,6 +3004,11 @@ cursor: pointer;
         opacity: 1; /* Optional: ensure it's visible in some browsers */
     }
 
+
+    .ant-table-wrapper .ant-table-thead>tr>th, .ant-table-wrapper .ant-table-thead>tr>td {
+        font-size: 12.5px !important;
+    }
+
 `;
 
 export default GlobalStyles;

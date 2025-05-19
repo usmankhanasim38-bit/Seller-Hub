@@ -234,3 +234,32 @@ export function suppressConsoleLogs() {
     }
   }
 }
+
+export const generateDynamicColumnsWithWidth = (columns, data) => {
+  const estimateTextWidth = (text, charWidth = 8) => {
+    if (!text) return 0;
+    return String(text).length * charWidth;
+  };
+
+  const getColumnWidth = (title, sampleData, dataIndex) => {
+    const headerWidth = estimateTextWidth(title, 10) + 20; // header + padding/sort icon
+    const maxContentWidth = Math.max(
+      ...sampleData.map((item) =>
+        estimateTextWidth(item?.[dataIndex] ?? "", 8)
+      ),
+      0
+    );
+    return Math.max(headerWidth, maxContentWidth) + 0; // extra padding
+  };
+
+  return columns.map((col) => {
+    // Skip if column has width defined or no dataIndex
+    if (col.width || !col.dataIndex) return col;
+
+    const dynamicWidth = getColumnWidth(col.title, data, col.dataIndex);
+    return {
+      ...col,
+      width: dynamicWidth,
+    };
+  });
+};

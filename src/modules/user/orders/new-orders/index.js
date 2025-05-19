@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   DatePicker,
+  Flex,
   message,
   Table,
   Tag,
@@ -15,12 +16,14 @@ import dayjs from "dayjs";
 import {
   ConvertParams,
   formatNumber,
+  generateDynamicColumnsWithWidth,
   PaginationConfig,
   rangePresets,
 } from "../../../../config";
 
 import OrderDetailDrawer from "../lib/order-detail-drawer";
 import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
+import DebouncedSearch from "../../../../components/debounced-search";
 
 const NewOrders = ({ userData }) => {
   const [totalPage, setTotalPage] = useState(0);
@@ -37,6 +40,7 @@ const NewOrders = ({ userData }) => {
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     getNewOrderList({
@@ -47,8 +51,9 @@ const NewOrders = ({ userData }) => {
       source: userData?.source,
       seller_type: userData?.seller_type,
       sort: filterData?.sort,
+      search,
     });
-  }, [filterData, userData?.seller_type, userData?.source]);
+  }, [filterData, userData?.seller_type, userData?.source, search]);
 
   const getNewOrderList = async (data) => {
     setLoading(true);
@@ -120,7 +125,6 @@ const NewOrders = ({ userData }) => {
       title: "SKU",
       dataIndex: "sku",
       key: "sku",
-      sorter: true,
     },
     {
       title: "Order ID",
@@ -173,7 +177,7 @@ const NewOrders = ({ userData }) => {
           {/* {text} */}
         </span>
       ),
-      sorter: true,
+
       width: 100,
     },
     ,
@@ -193,7 +197,7 @@ const NewOrders = ({ userData }) => {
       title: "Order Type",
       dataIndex: "order_type",
       key: "order_type",
-      sorter: true,
+
       render: (text, record) => (
         <span>
           {record?.fulfillment_channel === "Amazon"
@@ -222,7 +226,6 @@ const NewOrders = ({ userData }) => {
       title: "Status",
       dataIndex: "order_status",
       key: "order_status",
-      sorter: true,
       render: (text) => {
         let color = "default";
         if (text === "Completed") color = "green";
@@ -282,25 +285,45 @@ const NewOrders = ({ userData }) => {
         bordered={false}
         style={{ marginBottom: 24 }}
         extra={
-          <DatePicker.RangePicker
-            style={{ width: "230px" }}
-            presets={rangePresets}
-            value={[dayjs(filterData?.start_date), dayjs(filterData?.end_date)]}
-            onChange={(date, dateString) => {
-              setFilterData((prev) => ({
-                ...prev,
-                start_date: date
-                  ? dateString[0]
-                  : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
-                end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
-              }));
-            }}
-          />
+          <Flex
+            justify="space-between"
+            align="center"
+            style={{ width: "100%" }}
+            gap={10}
+          >
+            {" "}
+            {/* <DebouncedSearch
+              onDebouncedChange={(value) => {
+                setSearch(value);
+                setPage(1);
+              }}
+              placeholder="Enter search term"
+              style={{ width: 300 }}
+            /> */}
+            <DatePicker.RangePicker
+              style={{ width: "230px" }}
+              presets={rangePresets}
+              value={[
+                dayjs(filterData?.start_date),
+                dayjs(filterData?.end_date),
+              ]}
+              onChange={(date, dateString) => {
+                setFilterData((prev) => ({
+                  ...prev,
+                  start_date: date
+                    ? dateString[0]
+                    : dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+                  end_date: date ? dateString[1] : dayjs().format("YYYY-MM-DD"),
+                }));
+                setPage(1);
+              }}
+            />
+          </Flex>
         }
       >
         <Table
           dataSource={data}
-          columns={columns}
+          columns={data && generateDynamicColumnsWithWidth(columns, data)}
           onChange={handleTableChange}
           pagination={PaginationConfig({
             perPage,
@@ -320,6 +343,7 @@ const NewOrders = ({ userData }) => {
             },
           })}
           bordered
+          sticky={true}
           scroll={{ x: "max-content" }}
           loading={loading}
         />

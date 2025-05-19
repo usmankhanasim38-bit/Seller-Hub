@@ -77,7 +77,6 @@ export default function HeaderView({
   const [sourceListLoading, setSourceListLoading] = useState(false);
   const [sourceList, setSourceList] = useState([]);
 
-  // State for popovers
   const [sellerPopoverVisible, setSellerPopoverVisible] = useState(false);
   const [sourcePopoverVisible, setSourcePopoverVisible] = useState(false);
 
@@ -87,7 +86,11 @@ export default function HeaderView({
         <div className="profile-header">
           {user?.user?.user_data?.photo ? (
             <Avatar
-              size={isSmallScreen ? 48 : 64}
+              style={{
+                width: 90,
+                height: 50,
+              }}
+              size={isSmallScreen ? 28 : 54}
               src={ORIGIN + user?.user?.user_data?.photo}
             />
           ) : (
@@ -438,7 +441,7 @@ export default function HeaderView({
           </div>
         )}
 
-        <div className={isSmallScreen ? "ms-2" : "ms-3"}>
+        {/* <div className={isSmallScreen ? "ms-2" : "ms-3"}>
           <div style={{ display: "flex" }}>
             <Icon
               icon="solar:settings-outline"
@@ -455,7 +458,7 @@ export default function HeaderView({
               style={{ color: "#000" }}
             />
           </div>
-        </div>
+        </div> */}
 
         <div className={isSmallScreen ? "ms-3" : "ms-5"}>
           <div className="d-flex align-items-center justify-content-center">

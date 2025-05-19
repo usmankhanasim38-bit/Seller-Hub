@@ -30,6 +30,7 @@ import dayjs from "dayjs";
 import { MakeApiCall } from "../../../../apis";
 import {
   ConvertParams,
+  generateDynamicColumnsWithWidth,
   PaginationConfig,
   rangePresets,
 } from "../../../../config";
@@ -458,7 +459,7 @@ const CentralLogs = ({ userData }) => {
       >
         <Table
           dataSource={data}
-          columns={columns}
+          columns={data && generateDynamicColumnsWithWidth(columns, data)}
           onChange={handleTableChange}
           pagination={PaginationConfig({
             perPage,
@@ -479,6 +480,7 @@ const CentralLogs = ({ userData }) => {
           })}
           bordered
           scroll={{ x: "max-content" }}
+          sticky={true}
           loading={loading}
         />
       </Card>

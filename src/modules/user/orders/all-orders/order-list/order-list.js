@@ -10,6 +10,7 @@ import {
   Typography,
   message,
   Flex,
+  Input,
 } from "antd";
 import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import styled from "styled-components";
@@ -22,11 +23,13 @@ import { MakeApiCall } from "../../../../../apis";
 import {
   ConvertParams,
   formatNumber,
+  generateDynamicColumnsWithWidth,
   PaginationConfig,
   primaryColor,
   rangePresets,
 } from "../../../../../config";
 import OrderDetailDrawer from "../../lib/order-detail-drawer";
+import DebouncedSearch from "../../../../../components/debounced-search";
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -48,6 +51,8 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
+  const [search, setSearch] = useState("");
+
   useEffect(() => {
     getAllOrderList({
       page: page,
@@ -58,8 +63,9 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       seller_type: userData?.seller_type,
       order_status: filterData?.order_status,
       sort: filterData?.sort,
+      search: search,
     });
-  }, [filterData, userData?.seller_type, userData?.source]);
+  }, [filterData, userData?.seller_type, userData?.source, search]);
 
   const getAllOrderList = async (data) => {
     setLoading(true);
@@ -109,7 +115,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title: "SKU",
       dataIndex: "sku",
       key: "sku",
-      sorter: true,
+      // sorter: true,
       render: (text) => (
         <Button
           type="link"
@@ -126,7 +132,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title: "Marketplace SKU",
       dataIndex: "marketplaceSku",
       key: "marketplaceSku",
-      sorter: true,
+      // sorter: true,
       render: (_, record) => (
         <>
           <Typography.Text strong>{record.marketplace}</Typography.Text> -{" "}
@@ -186,7 +192,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
           {/* {text} */}
         </span>
       ),
-      sorter: true,
+      // sorter: true,
       width: 100,
     },
     {
@@ -206,14 +212,13 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title: "Order Type",
       dataIndex: "order_type",
       key: "order_type",
-      sorter: true,
       render: (text, record) => (
         <span>
           {record?.fulfillment_channel === "Amazon"
             ? "FBA"
             : record?.fulfillment_channel === "Merchant"
             ? "FBM"
-            : record?.fulfillment_channel}
+            : record?.fulfillment_channel || "-"}
         </span>
       ),
     },
@@ -238,7 +243,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title: "Status",
       dataIndex: "order_status",
       key: "order_status",
-      sorter: true,
+      // sorter: true,
       render: (text) => {
         const colorMap = {
           Shipped: "green",
@@ -284,6 +289,8 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     }
   };
 
+  console.log(page, perPage, totalPage);
+
   return (
     <Card
       title="All Orders"
@@ -297,6 +304,15 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             flexWrap: "wrap",
           }}
         >
+          {/* <DebouncedSearch
+            onDebouncedChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            placeholder="Enter search term"
+            style={{ width: 300 }}
+          /> */}
+
           <Select
             value={filterData?.order_status}
             allowClear
@@ -335,7 +351,8 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     >
       <Table
         dataSource={data}
-        columns={columns}
+        columns={data && generateDynamicColumnsWithWidth(columns, data)}
+        // columns={columns}
         onChange={handleTableChange}
         pagination={PaginationConfig({
           perPage,
@@ -358,6 +375,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
           },
         })}
         bordered
+        sticky={true}
         scroll={{ x: "max-content" }}
         loading={loading}
       />

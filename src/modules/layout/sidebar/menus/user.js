@@ -41,33 +41,33 @@ export const UserMenus = [
   //   key: "inventory",
   //   icon: "solar:clipboard-check-linear",
   // },
-  {
-    label: "Reports",
-    key: "reports",
-    icon: "solar:file-corrupted-outline",
-    children: [
-      {
-        key: "ranking",
-        label: "Ranking",
-      },
-      {
-        key: "sales-trend",
-        label: "Sales Trend",
-      },
-      {
-        key: "top-10",
-        label: "Top10",
-      },
-      {
-        key: "top-winners",
-        label: "Top Winners",
-      },
-      {
-        key: "top-loosers",
-        label: "Top Loosers",
-      },
-    ],
-  },
+  // {
+  //   label: "Reports",
+  //   key: "reports",
+  //   icon: "solar:file-corrupted-outline",
+  //   children: [
+  //     {
+  //       key: "ranking",
+  //       label: "Ranking",
+  //     },
+  //     {
+  //       key: "sales-trend",
+  //       label: "Sales Trend",
+  //     },
+  //     {
+  //       key: "top-10",
+  //       label: "Top10",
+  //     },
+  //     {
+  //       key: "top-winners",
+  //       label: "Top Winners",
+  //     },
+  //     {
+  //       key: "top-loosers",
+  //       label: "Top Loosers",
+  //     },
+  //   ],
+  // },
   {
     label: "Order Analysis",
     key: "order-analysis",
