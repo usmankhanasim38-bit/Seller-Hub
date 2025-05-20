@@ -211,9 +211,9 @@ const ZidLogin = ({ userData }) => {
                   //   icon={<AmazonOutlined />}
                   onClick={() => {
                     const dynamicUrl = `https://oauth.zid.sa/oauth/authorize?client_id=4519&redirect_uri=https://sellerhub.loops.sa/callback-zid&response_type=code`;
-
                     window.open(dynamicUrl, "_blank");
                   }}
+                  disabled={userCredData?.length >= 1}
                 >
                   Login with Zid
                 </Button>

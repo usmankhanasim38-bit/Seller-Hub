@@ -46,7 +46,7 @@ function Dashboard({ userData }) {
   const [allOrderDataLoading, setAllOrderDataLoading] = useState(false);
   const [allOrderData, setAllOrderData] = useState([]);
   const [filterData, setFilterData] = useState({
-    start_date: dayjs().subtract(30, "day").format("YYYY-MM-DD"),
+    start_date: dayjs().subtract(7, "day").format("YYYY-MM-DD"),
     end_date: dayjs().format("YYYY-MM-DD"),
     order_status: null,
     sort: null,
@@ -282,18 +282,14 @@ function Dashboard({ userData }) {
       title: "SKU",
       dataIndex: "sku",
       key: "sku",
-      sorter: true,
-      render: (text) => (
-        <Button type="link" className="ms-n4">
-          <Typography.Text>{text}</Typography.Text>
-        </Button>
-      ),
+
+      render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: "Marketplace SKU",
       dataIndex: "marketplaceSku",
       key: "marketplaceSku",
-      sorter: true,
+
       render: (_, record) => (
         <>
           <Typography.Text strong>{record.marketplace}</Typography.Text> -{" "}
@@ -379,7 +375,7 @@ function Dashboard({ userData }) {
             ? "FBA"
             : record?.fulfillment_channel === "Merchant"
             ? "FBM"
-            : record?.fulfillment_channel}
+            : record?.fulfillment_channel || "-"}
         </span>
       ),
     },

@@ -213,6 +213,7 @@ const SallaLogin = ({ userData }) => {
 
                     window.open(dynamicUrl, "_blank");
                   }}
+                  disabled={userCredData?.length >= 1}
                 >
                   Login with Salla
                 </Button>

@@ -3009,6 +3009,17 @@ cursor: pointer;
         font-size: 12.5px !important;
     }
 
+    
+    .ant-table-body {
+  overflow: auto hidden;          /* Enables scrolling */
+  scrollbar-width: none;   /* Firefox */
+  -ms-overflow-style: none;/* Internet Explorer and Edge */
+}
+
+.ant-table-body::-webkit-scrollbar {
+  display: none;           /* Chrome, Safari, Opera */
+}
+
 `;
 
 export default GlobalStyles;

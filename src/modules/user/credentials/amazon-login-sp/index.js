@@ -215,6 +215,7 @@ const AmazonLoginSp = ({ userData }) => {
                   type="primary"
                   icon={<AmazonOutlined />}
                   onClick={() => setIsModalVisible(true)}
+                  disabled={userCredData?.length >= 1}
                 >
                   Login with Amazon
                 </Button>

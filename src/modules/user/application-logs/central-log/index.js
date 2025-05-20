@@ -194,6 +194,7 @@ const CentralLogs = ({ userData }) => {
       render: (_, __, i) => {
         return <span>{(page - 1) * perPage + 1 + i}</span>;
       },
+      width: 80,
     },
     {
       title: "Event Date",

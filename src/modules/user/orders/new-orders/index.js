@@ -177,8 +177,6 @@ const NewOrders = ({ userData }) => {
           {/* {text} */}
         </span>
       ),
-
-      width: 100,
     },
     ,
     {
@@ -265,6 +263,7 @@ const NewOrders = ({ userData }) => {
           </Tooltip>
         </>
       ),
+      width: 150,
     },
   ];
 
@@ -344,7 +343,7 @@ const NewOrders = ({ userData }) => {
           })}
           bordered
           sticky={true}
-          scroll={{ x: "max-content" }}
+          // scroll={{ x: "max-content" }}
           loading={loading}
         />
       </Card>

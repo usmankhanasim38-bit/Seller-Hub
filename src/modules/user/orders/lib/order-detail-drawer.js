@@ -196,7 +196,11 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <DetailItem
             icon={<SyncOutlined />}
             label="Last Updated"
-            value={new Date(orderData.last_updated_date).toLocaleDateString()}
+            value={
+              orderData.last_updated_date
+                ? new Date(orderData.last_updated_date).toLocaleDateString()
+                : "-"
+            }
           />
         </Card>
 
