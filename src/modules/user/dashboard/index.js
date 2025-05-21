@@ -76,6 +76,7 @@ function Dashboard({ userData }) {
   const [salesBreakDownChartDataLoading, setSalesBreakDownChartDataLoading] =
     useState(false);
   const [salesBreakDownChartData, setSalesBreakDownChartData] = useState([]);
+  const [orderStatus, setOrderStatus] = useState([]);
 
   useEffect(() => {
     if (userData?.source) {
@@ -149,6 +150,35 @@ function Dashboard({ userData }) {
     userData?.seller_type,
     userData?.source,
   ]);
+  useEffect(() => {
+    getOrderStatus({
+      source: userData?.source,
+    });
+  }, [userData?.source]);
+
+  const getOrderStatus = async (data) => {
+    const response = await MakeApiCall(
+      `list-order-status`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      console.log("response", response);
+      setOrderStatus(
+        response?.data?.map((item) => ({
+          label: item,
+          value: item,
+        }))
+      );
+    } else {
+      setOrderStatus([]);
+      message.warning(response?.message);
+    }
+  };
 
   const getAllOrderList = async (data) => {
     setAllOrderDataLoading(true);
@@ -545,27 +575,30 @@ function Dashboard({ userData }) {
                       <span className="sub-title">{data.title}</span>
                       <Flex align="center">
                         <h3 className="mb-0 me-2">{data.value}</h3>
-                        <span
-                          style={{
-                            display: "flex",
-                            fontSize: "14px",
-                            color: data.change >= 0 ? "#0aa90a" : "#ff4d4f",
-                          }}
-                        >
-                          {data.change >= 0 ? "+" : ""}
-                          {data.change}%
-                          <Icon
-                            icon={
-                              data.change >= 0
-                                ? "solar:arrow-up-linear"
-                                : "solar:arrow-down-linear"
-                            }
-                            width={17}
+                        {console.log(data, "cardData")}
+                        {data.value > 0 && (
+                          <span
                             style={{
+                              display: "flex",
+                              fontSize: "14px",
                               color: data.change >= 0 ? "#0aa90a" : "#ff4d4f",
                             }}
-                          ></Icon>
-                        </span>
+                          >
+                            {data.change >= 0 ? "+" : ""}
+                            {data.change}%
+                            <Icon
+                              icon={
+                                data.change >= 0
+                                  ? "solar:arrow-up-linear"
+                                  : "solar:arrow-down-linear"
+                              }
+                              width={17}
+                              style={{
+                                color: data.change >= 0 ? "#0aa90a" : "#ff4d4f",
+                              }}
+                            ></Icon>
+                          </span>
+                        )}
                       </Flex>
                     </div>
                     <div
@@ -625,11 +658,7 @@ function Dashboard({ userData }) {
                   optionFilterProp="label"
                   placeholder="Order Status"
                   style={{ width: 160 }}
-                  options={[
-                    { label: "Shipped", value: "Shipped" },
-                    { label: "Cancelled", value: "Cancelled" },
-                    { label: "Pending", value: "Pending" },
-                  ]}
+                  options={orderStatus}
                   onChange={(e) => {
                     setFilterData({ ...filterData, order_status: e });
                     setPage(1);

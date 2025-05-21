@@ -16,7 +16,7 @@ const useDebounce = (value, delay = 500) => {
   return debouncedValue;
 };
 
-const DebouncedSearch = ({ onDebouncedChange, delay = 500, ...props }) => {
+const DebouncedSearch = ({ onDebouncedChange, delay = 800, ...props }) => {
   const [inputValue, setInputValue] = useState("");
   const debouncedValue = useDebounce(inputValue, delay);
   const lastNotifiedValue = useRef("");

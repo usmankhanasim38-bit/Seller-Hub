@@ -53,6 +53,8 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
 
   const [search, setSearch] = useState("");
 
+  const [orderStatus, setOrderStatus] = useState([]);
+
   useEffect(() => {
     getAllOrderList({
       page: page,
@@ -63,9 +65,39 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       seller_type: userData?.seller_type,
       order_status: filterData?.order_status,
       sort: filterData?.sort,
-      search: search,
+      search_data: search,
     });
   }, [filterData, userData?.seller_type, userData?.source, search]);
+
+  useEffect(() => {
+    getOrderStatus({
+      source: userData?.source,
+    });
+  }, [userData?.source]);
+
+  const getOrderStatus = async (data) => {
+    const response = await MakeApiCall(
+      `list-order-status`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      console.log("response", response);
+      setOrderStatus(
+        response?.data?.map((item) => ({
+          label: item,
+          value: item,
+        }))
+      );
+    } else {
+      setOrderStatus([]);
+      message.warning(response?.message);
+    }
+  };
 
   const getAllOrderList = async (data) => {
     setLoading(true);
@@ -127,6 +159,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
           <Typography.Text underline>{text}</Typography.Text>
         </Button>
       ),
+      width: 150,
     },
     {
       title: "Marketplace SKU",
@@ -289,8 +322,6 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     }
   };
 
-  console.log(page, perPage, totalPage);
-
   return (
     <Card
       title="All Orders"
@@ -304,14 +335,14 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             flexWrap: "wrap",
           }}
         >
-          {/* <DebouncedSearch
+          <DebouncedSearch
             onDebouncedChange={(value) => {
               setSearch(value);
               setPage(1);
             }}
             placeholder="Enter search term"
-            style={{ width: 300 }}
-          /> */}
+            style={{ width: 200 }}
+          />
 
           <Select
             value={filterData?.order_status}
@@ -320,11 +351,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             optionFilterProp="label"
             placeholder="Order Status"
             style={{ width: 160 }}
-            options={[
-              { label: "Shipped", value: "Shipped" },
-              { label: "Cancelled", value: "Cancelled" },
-              { label: "Pending", value: "Pending" },
-            ]}
+            options={orderStatus}
             onChange={(e) => {
               setFilterData({ ...filterData, order_status: e });
               setPage(1);

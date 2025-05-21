@@ -51,7 +51,7 @@ const NewOrders = ({ userData }) => {
       source: userData?.source,
       seller_type: userData?.seller_type,
       sort: filterData?.sort,
-      search,
+      search_data: search,
     });
   }, [filterData, userData?.seller_type, userData?.source, search]);
 
@@ -202,7 +202,7 @@ const NewOrders = ({ userData }) => {
             ? "FBA"
             : record?.fulfillment_channel === "Merchant"
             ? "FBM"
-            : record?.fulfillment_channel}
+            : record?.fulfillment_channel || "-"}
         </span>
       ),
     },
@@ -291,14 +291,14 @@ const NewOrders = ({ userData }) => {
             gap={10}
           >
             {" "}
-            {/* <DebouncedSearch
+            <DebouncedSearch
               onDebouncedChange={(value) => {
                 setSearch(value);
                 setPage(1);
               }}
               placeholder="Enter search term"
-              style={{ width: 300 }}
-            /> */}
+              style={{ width: 200 }}
+            />
             <DatePicker.RangePicker
               style={{ width: "230px" }}
               presets={rangePresets}

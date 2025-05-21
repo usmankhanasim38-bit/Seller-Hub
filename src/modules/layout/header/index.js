@@ -87,7 +87,7 @@ export default function HeaderView({
           {user?.user?.user_data?.photo ? (
             <Avatar
               style={{
-                width: 90,
+                width: 50,
                 height: 50,
               }}
               size={isSmallScreen ? 28 : 54}
@@ -279,6 +279,8 @@ export default function HeaderView({
     />
   );
 
+  console.log("user", user);
+
   return (
     <Header
       className="slideInDown"
@@ -350,7 +352,7 @@ export default function HeaderView({
       </div>
 
       <div className="d-flex align-items-center">
-        {user?.admin && (
+        {user?.loginType === "user" && (
           <div
             className="d-flex align-items-center"
             style={{
@@ -426,16 +428,21 @@ export default function HeaderView({
                   className="ms-3"
                 />
 
-                <BackToAdminWrapper
-                  onClick={() => {
-                    setData(user?.admin);
-                    navigate(findRoutes?.[user?.admin?.loginType]);
-                  }}
-                  className="ms-3"
-                >
-                  <Icon icon="solar:logout-2-outline" width={22}></Icon>
-                  Back to Admin
-                </BackToAdminWrapper>
+                {user?.admin && (
+                  <>
+                    {" "}
+                    <BackToAdminWrapper
+                      onClick={() => {
+                        setData(user?.admin);
+                        navigate(findRoutes?.[user?.admin?.loginType]);
+                      }}
+                      className="ms-3"
+                    >
+                      <Icon icon="solar:logout-2-outline" width={22}></Icon>
+                      Back to Admin
+                    </BackToAdminWrapper>
+                  </>
+                )}
               </>
             )}
           </div>
