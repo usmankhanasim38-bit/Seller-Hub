@@ -63,6 +63,8 @@ function App() {
   //   }
   // }, [window.location]);
 
+  console.log("test commit");
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
