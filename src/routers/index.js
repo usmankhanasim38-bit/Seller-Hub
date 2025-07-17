@@ -17,6 +17,7 @@ import { Users } from "./user";
 import { Spin } from "antd";
 import { DefaultAdminPage, DefaultUserPage } from "../config";
 import SignIn from "../modules/auth/sign-in";
+import ZidRedirect from "../modules/auth/zid-redirect";
 
 export default function Routers({ loading }) {
   const dispatch = useDispatch();
@@ -81,6 +82,10 @@ export default function Routers({ loading }) {
     {
       path: "zid-webhook",
       element: <SignIn />,
+    },
+    {
+      path: "redirect-zid",
+      element: <ZidRedirect />,
     },
   ]);
 
