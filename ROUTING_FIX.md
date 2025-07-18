@@ -7,31 +7,46 @@ The `/redirect-zid` route was redirecting to `/dashboard` instead of rendering t
 The issue was in the router configuration in `src/routers/index.js`. The catch-all route `{ path: "*", element: <Navigate to="/" /> }` was being processed before the specific `/redirect-zid` route because of the order of routes in the array.
 
 ## Solution
-Reordered the routes in `src/routers/index.js` to ensure that special routes (like `/redirect-zid`, `/salla-webhook`, `/zid-webhook`) are handled before authentication checks and catch-all routes.
+The issue was that `/redirect-zid` was not included in the user routes array, so when a user is authenticated, it gets caught by the catch-all `*` route that redirects to `/dashboard`. 
 
-### Before (Problematic Order):
+**Fixed by:**
+1. Adding `/redirect-zid` to the user routes array in `src/routers/user.js`
+2. Importing the `ZidRedirect` component in the user routes file
+3. Removing the duplicate route from the main router
+
+### Before (Problematic):
 ```javascript
-const router = createBrowserRouter([
-  { path: "/", element: <Navigate to={...} /> },
-  ...Auth,
-  ...(loginType ? [protected routes, { path: "*", element: <Navigate to="/" /> }] : []),
-  { path: "*", element: <Navigate to="/sign-in" /> },
-  { path: "redirect-zid", element: <ZidRedirect /> }, // ❌ Too late!
-]);
+// In src/routers/user.js - /redirect-zid was missing
+export const Users = [
+  { path: "dashboard", element: <Dashboard /> },
+  { path: "callback-zid", element: <AddCredentials /> },
+  // ❌ /redirect-zid was missing here!
+];
+
+// In src/routers/index.js - catch-all route caught /redirect-zid
+...(loginType ? [
+  {
+    path: "/",
+    element: <Page />,
+    children: userRoutes,
+  },
+  {
+    path: "*", // ❌ This caught /redirect-zid and redirected to /
+    element: <Navigate to="/" />,
+  },
+] : [])
 ```
 
-### After (Fixed Order):
+### After (Fixed):
 ```javascript
-const router = createBrowserRouter([
-  // Special routes that should be handled before authentication checks
-  { path: "salla-webhook", element: <SignIn /> },
-  { path: "zid-webhook", element: <SignIn /> },
-  { path: "redirect-zid", element: <ZidRedirect /> }, // ✅ Handled first!
-  { path: "/", element: <Navigate to={...} /> },
-  ...Auth,
-  ...(loginType ? [protected routes, { path: "*", element: <Navigate to="/" /> }] : []),
-  { path: "*", element: <Navigate to="/sign-in" /> },
-]);
+// In src/routers/user.js - /redirect-zid added to user routes
+export const Users = [
+  { path: "dashboard", element: <Dashboard /> },
+  { path: "callback-zid", element: <AddCredentials /> },
+  { path: "redirect-zid", element: <ZidRedirect /> }, // ✅ Added here!
+];
+
+// Now /redirect-zid is handled within the protected route structure
 ```
 
 ## Testing
@@ -62,10 +77,10 @@ console.log('Current path:', window.location.pathname);
 ```
 
 ## Files Modified
-1. `src/routers/index.js` - Fixed route ordering
-2. `src/components/RoutingDebugger.js` - Added debugging component
-3. `src/App.js` - Added routing debugger for development
-4. `test-routing.js` - Added test script
+1. `src/routers/user.js` - Added `/redirect-zid` route to user routes array
+2. `src/routers/index.js` - Removed duplicate `/redirect-zid` route
+3. `src/components/RoutingDebugger.js` - Added debugging component
+4. `test-redirect-zid-fix.js` - Added comprehensive test script
 
 ## Expected Behavior
 - `/redirect-zid` should render the `ZidRedirect` component

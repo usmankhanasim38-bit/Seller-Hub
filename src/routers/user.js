@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import ZidRedirect from "../modules/auth/zid-redirect";
 
 const Dashboard = lazy(() => import("../modules/user/dashboard"));
 const KPIOverView = lazy(() => import("../modules/user/kpi-overview"));
@@ -121,6 +122,7 @@ export const Users = [
     element: <AddCredentials />,
   },
   { path: "callback-zid", element: <AddCredentials /> },
+  { path: "redirect-zid", element: <ZidRedirect /> },
   {
     path: "my-profile",
     element: <MyProfile />,

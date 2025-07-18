@@ -40,10 +40,6 @@ export default function Routers({ loading }) {
       path: "zid-webhook",
       element: <SignIn />,
     },
-    {
-      path: "redirect-zid",
-      element: <ZidRedirect />,
-    },
     // Root redirect
     {
       path: "/",
