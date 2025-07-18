@@ -31,26 +31,40 @@ export default function Routers({ loading }) {
   };
 
   const router = createBrowserRouter([
+    // Special routes that should be handled before authentication checks
+    {
+      path: "salla-webhook",
+      element: <SignIn />,
+    },
+    {
+      path: "zid-webhook",
+      element: <SignIn />,
+    },
+    {
+      path: "redirect-zid",
+      element: <ZidRedirect />,
+    },
+    // Root redirect
     {
       path: "/",
       element: (
         <Navigate to={loginType == 1 ? DefaultAdminPage : DefaultUserPage} />
       ),
     },
+    // Auth routes
     ...Auth,
+    // Protected routes for authenticated users
     ...(loginType
       ? [
           {
             path: "/",
             element: (
-              // <Suspense fallback={<LogoAnimation />}>
               <Page
                 user={user}
                 setData={(e) => dispatch(setData(e))}
                 setSessionData={(e) => dispatch(setSessionData(e))}
                 session={session}
               />
-              // </Suspense>
             ),
             children: (pages[loginType] || []).map((d, i) => ({
               path: d.path,
@@ -71,21 +85,10 @@ export default function Routers({ loading }) {
           },
         ]
       : []),
+    // Catch-all for unauthenticated users
     {
       path: "*",
       element: <Navigate to="/sign-in" />,
-    },
-    {
-      path: "salla-webhook",
-      element: <SignIn />,
-    },
-    {
-      path: "zid-webhook",
-      element: <SignIn />,
-    },
-    {
-      path: "redirect-zid",
-      element: <ZidRedirect />,
     },
   ]);
 
