@@ -10,8 +10,8 @@ const RedirectContainer = styled.div`
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: white;
+  color: #333;
 `;
 
 const RedirectContent = styled.div`
@@ -36,10 +36,10 @@ const ZidRedirect = () => {
     <RedirectContainer>
       <RedirectContent>
         <Spin size="large" style={{ marginBottom: '1rem' }} />
-        <Text style={{ color: 'white', fontSize: '1.2rem', display: 'block', marginBottom: '0.5rem' }}>
+        <Text style={{ color: '#333', fontSize: '1.2rem', display: 'block', marginBottom: '0.5rem' }}>
           Redirecting to Zid...
         </Text>
-        <Text style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.9rem' }}>
+        <Text style={{ color: '#666', fontSize: '0.9rem' }}>
           Please wait while we redirect you to Zid for authentication.
         </Text>
       </RedirectContent>
