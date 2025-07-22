@@ -21,7 +21,7 @@ const RedirectContent = styled.div`
 `;
 
 const ZidRedirect = () => {
-  const zidOAuthUrl = 'https://oauth.zid.sa/oauth/authorize?client_id=4923&redirect_uri=https://sellerhub.staging.loops.sa/callback-zid&response_type=code';
+  const zidOAuthUrl = 'https://oauth.zid.sa/oauth/authorize?client_id=4519&redirect_uri=https://sellerhub.staging.loops.sa/callback-zid&response_type=code';
 
   useEffect(() => {
     // Add a small delay to show the loading state
