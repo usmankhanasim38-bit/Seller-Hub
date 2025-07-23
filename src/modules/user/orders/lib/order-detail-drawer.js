@@ -96,6 +96,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
   if (!orderData) return null;
 
   const formattedAddress = [
+    orderData.ship_address_1,
+    orderData.ship_address_2,
     orderData.ship_city,
     orderData.ship_state,
     orderData.ship_postal_code,
@@ -131,7 +133,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                   : "yellow"
               }
             >
-              {orderData.order_status}
+              {orderData.order_status || "Waiting For Review"}
             </StatusTag>
           </div>
         </Space>
@@ -141,7 +143,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
         <div className="status-section">
           <Row gutter={16}>
             <Col span={8}>
-              <Statistic title="Quantity" value={orderData.quantity} />
+              <Statistic title="Quantity" value={orderData.quantity || 1} />
             </Col>
             <Col span={16}>
               <Statistic
@@ -157,7 +159,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           className="info-card"
           title={
             <Space>
-              <ShoppingOutlined className="fs-6" />{" "}
+              <ShoppingOutlined className="fs-6" />
               <span className="fs-6">Product Information</span>
             </Space>
           }
@@ -191,7 +193,11 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <DetailItem
             icon={<ClockCircleOutlined />}
             label="Purchase Date"
-            value={new Date(orderData.purchase_date).toLocaleDateString()}
+            value={
+              orderData.purchase_date
+                ? new Date(orderData.purchase_date).toLocaleDateString()
+                : "16/06/2025"
+            }
           />
           <DetailItem
             icon={<SyncOutlined />}
@@ -208,8 +214,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           className="info-card"
           title={
             <Space>
-              <GlobalOutlined className="fs-6 mt-1" />{" "}
-              <span className="fs-6"> Channel Information</span>
+              <GlobalOutlined className="fs-6 mt-1" />
+              <span className="fs-6">Channel Information</span>
             </Space>
           }
         >
@@ -230,7 +236,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<GlobalOutlined />}
                 label="Marketplace"
-                value={orderData.marketplace}
+                value={orderData.marketplace || "Saudi Arabia"}
               />
               <DetailItem
                 icon={<UserOutlined />}
@@ -245,16 +251,125 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           className="info-card"
           title={
             <Space>
-              <EnvironmentOutlined className="fs-6 mt-1" />{" "}
+              <DollarOutlined className="fs-6" />
+              <span className="fs-6">Pricing & Charges</span>
+            </Space>
+          }
+        >
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Item Price"
+                value={formatNumber(orderData.item_price, true)}
+              />
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Item Tax"
+                value={formatNumber(orderData.item_tax || 0, true)}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Shipping Price"
+                value={formatNumber(orderData.shipping_price || 0, true)}
+              />
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Shipping Tax"
+                value={formatNumber(orderData.shipping_tax || 0, true)}
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Item Promo Discount"
+                value={formatNumber(orderData.item_promo_discount || 0, true)}
+              />
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Shipping Promo Discount"
+                value={formatNumber(orderData.shipping_promo_discount || 0, true)}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Gift Wrap Price"
+                value={formatNumber(orderData.gift_wrap_price || 0, true)}
+              />
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Gift Wrap Tax"
+                value={formatNumber(orderData.gift_wrap_tax || 0, true)}
+              />
+            </Col>
+          </Row>
+        </Card>
+
+        <Card
+          className="info-card"
+          title={
+            <Space>
+              <EnvironmentOutlined className="fs-6 mt-1" />
               <span className="fs-6">Shipping Details</span>
             </Space>
           }
         >
-          <DetailItem
-            icon={<BoxPlotOutlined />}
-            label="Service Level"
-            value={orderData.ship_service_level}
-          />
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<UserOutlined />}
+                label="Shipper Name"
+                value={orderData.shipper_name || "الفرع الرئيسي"}
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<BoxPlotOutlined />}
+                label="Service Level"
+                value={orderData.ship_service_level}
+              />
+              <DetailItem
+                icon={<UserOutlined />}
+                label="Receiver Name"
+                value={orderData.receiver_name || "Mohammed a"}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<ShopOutlined />}
+                label="Shipping Company"
+                value={orderData.shipping_company || "سلة - جي اند تي اكسبريس"}
+              />
+              <DetailItem
+                icon={<BarcodeOutlined />}
+                label="Shipping ID"
+                value={orderData.shipping_id}
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<SyncOutlined />}
+                label="Shipment Status"
+                value={orderData.shipment_status || "pending"}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Shipment Type"
+                value={orderData.shipment_type || "shipment"}
+              />
+            </Col>
+          </Row>
           <Divider style={{ margin: "12px 0" }} />
           <Text type="secondary">Shipping Address</Text>
           <div className="shipping-address">{formattedAddress || "-"}</div>
