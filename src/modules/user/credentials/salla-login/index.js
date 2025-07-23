@@ -47,6 +47,11 @@ const SallaLogin = ({ userData }) => {
   const [userCredLoading, setUserCredLoading] = useState(false);
   const [userCredData, setUserCredData] = useState([]);
 
+  // New state for callback handling
+  const [callbackModalVisible, setCallbackModalVisible] = useState(false);
+  const [callbackData, setCallbackData] = useState(null);
+  const [linkingStore, setLinkingStore] = useState(false);
+
   useEffect(() => {
     getMarketplaceRegionList();
     getUserCredentials({
@@ -101,22 +106,82 @@ const SallaLogin = ({ userData }) => {
     }
   };
 
+  // New function to handle callback with link_store_token
+  const handleCallbackWithToken = async (linkStoreToken, storeId, storeName) => {
+    setLinkingStore(true);
+    message.loading("Linking store...", 0);
+
+    try {
+      const response = await MakeApiCall(
+        `api/v1/callback-salla?link_store_token=${linkStoreToken}`,
+        "post",
+        {},
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status) {
+        message.destroy();
+        message.success("Store linked successfully!");
+        
+        // Refresh user credentials
+        getUserCredentials({
+          page: 1,
+          "per-page": perPage,
+          credential_type: "Salla-API",
+          marketplace_id: userData?.marketplace_id,
+          seller_type: userData?.seller_type,
+        });
+        
+        // Close modal and clean URL
+        setCallbackModalVisible(false);
+        setCallbackData(null);
+        window.history.replaceState(null, "", window.location.pathname);
+      } else {
+        message.destroy();
+        message.error(response?.message || "Failed to link store");
+      }
+    } catch (error) {
+      message.destroy();
+      message.error("Error linking store: " + (error.message || "Unknown error"));
+    } finally {
+      setLinkingStore(false);
+    }
+  };
+
   useEffect(() => {
     if (location.pathname.includes("/callback-salla")) {
       if (location?.search) {
-        const { selling_partner_id, code, state } = urlDecode(location);
-        // console.log("selling_partner_id", selling_partner_id);
-        // localStorage.setItem("oauth_code", code);
-        // console.log("oauth_code", code);
-        // console.log("state", state);
-        const dataView = {
-          oauth_code: code,
-        };
-        message.destroy();
-        message.loading("Loading...");
+        const urlParams = new URLSearchParams(location.search);
+        const linkStoreToken = urlParams.get('link_store_token');
+        const storeId = urlParams.get('id');
+        const storeName = urlParams.get('name');
+        const code = urlParams.get('code');
+        const state = urlParams.get('state');
 
-        window.history.replaceState(null, "", window.location.pathname);
-        GenerateRefreshToken(dataView);
+        // Handle link_store_token callback (new flow)
+        if (linkStoreToken && storeId && storeName) {
+          setCallbackData({
+            linkStoreToken,
+            storeId,
+            storeName: decodeURIComponent(storeName)
+          });
+          setCallbackModalVisible(true);
+          return;
+        }
+
+        // Handle OAuth code callback (existing flow)
+        if (code) {
+          const dataView = {
+            oauth_code: code,
+          };
+          message.destroy();
+          message.loading("Loading...");
+
+          window.history.replaceState(null, "", window.location.pathname);
+          GenerateRefreshToken(dataView);
+        }
       }
     }
   }, [location]);
@@ -197,6 +262,22 @@ const SallaLogin = ({ userData }) => {
     setIsModalVisible(false);
   };
 
+  const handleCallbackModalCancel = () => {
+    setCallbackModalVisible(false);
+    setCallbackData(null);
+    window.history.replaceState(null, "", window.location.pathname);
+  };
+
+  const handleConfirmLinkStore = () => {
+    if (callbackData) {
+      handleCallbackWithToken(
+        callbackData.linkStoreToken,
+        callbackData.storeId,
+        callbackData.storeName
+      );
+    }
+  };
+
   return (
     <>
       <div className="amazon-login-container">
@@ -244,6 +325,32 @@ const SallaLogin = ({ userData }) => {
             </Card>
           </Col>
         </Row>
+
+        {/* Callback Confirmation Modal */}
+        <Modal
+          title="Link Salla Store"
+          open={callbackModalVisible}
+          onOk={handleConfirmLinkStore}
+          onCancel={handleCallbackModalCancel}
+          confirmLoading={linkingStore}
+          okText="Link Store"
+          cancelText="Cancel"
+          okButtonProps={{ type: "primary" }}
+        >
+          {callbackData && (
+            <div>
+              <p>Are you sure you want to link this Salla store to your account?</p>
+              <div style={{ background: '#f5f5f5', padding: '16px', borderRadius: '6px', marginTop: '16px' }}>
+                <p><strong>Store Name:</strong> {callbackData.storeName}</p>
+                <p><strong>Store ID:</strong> {callbackData.storeId}</p>
+                <p><strong>Token:</strong> <code style={{ fontSize: '12px', wordBreak: 'break-all' }}>{callbackData.linkStoreToken}</code></p>
+              </div>
+              <p style={{ marginTop: '16px', color: '#666', fontSize: '14px' }}>
+                This will connect your SellerHub account with this Salla store and enable data synchronization.
+              </p>
+            </div>
+          )}
+        </Modal>
 
         <AmazonLoginModal
           visible={isModalVisible}
