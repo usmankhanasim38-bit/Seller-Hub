@@ -113,9 +113,11 @@ const SallaLogin = ({ userData }) => {
 
     try {
       const response = await MakeApiCall(
-        `api/v1/callback-salla?link_store_token=${linkStoreToken}`,
+        `callback-salla?link_store_token=${linkStoreToken}`,
         "post",
-        {},
+        {
+          link_store_token: linkStoreToken
+        },
         true,
         {},
         userData?.token
