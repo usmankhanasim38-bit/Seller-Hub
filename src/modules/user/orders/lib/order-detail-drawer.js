@@ -12,6 +12,7 @@ import {
   Statistic,
   message,
   Skeleton,
+  Table,
 } from "antd";
 import {
   ShopOutlined,
@@ -37,6 +38,59 @@ const StatusTag = styled(Tag)`
   padding: 4px 8px;
   font-weight: 500;
   margin: 0;
+`;
+
+const StyledTable = styled(Table)`
+  .summary-row {
+    background-color: #f5f5f5;
+    font-weight: 600;
+    
+    td {
+      border-top: 2px solid #d9d9d9;
+    }
+  }
+  
+  .ant-table-tbody > tr.summary-row:hover > td {
+    background-color: #f0f0f0;
+  }
+
+  .ant-table-thead > tr > th {
+    background-color: #fafafa;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+
+  .ant-table-tbody > tr > td {
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  .ant-table {
+    font-size: 12px;
+  }
+
+  .product-info-cell {
+    max-width: 200px;
+    overflow: hidden;
+  }
+
+  .product-name {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+
+  .product-sku {
+    font-size: 11px;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
 `;
 
 const DetailItem = ({ icon, label, value }) => (
@@ -106,11 +160,143 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     .filter(Boolean)
     .join(", ");
 
+  // Custom formatter for currency with 2 decimal places
+  const formatCurrency = (value) => {
+    if (value === null || value === undefined) return (
+      <span>
+        <img
+          src="/assets/SAR.png"
+          alt="SAR"
+          style={{
+            height: "1em",
+            marginRight: "6px",
+            verticalAlign: "middle",
+          }}
+        />
+        0.00
+      </span>
+    );
+    return (
+      <span>
+        <img
+          src="/assets/SAR.png"
+          alt="SAR"
+          style={{
+            height: "1em",
+            marginRight: "6px",
+            verticalAlign: "middle",
+          }}
+        />
+        {parseFloat(value).toFixed(2)}
+      </span>
+    );
+  };
+
+  // Prepare products table data
+  const productsTableData = orderData.products?.map((product, index) => ({
+    key: product.id,
+    no: index + 1,
+    productName: product.product_name,
+    sku: product.product_sku,
+    units: product.quantity,
+    unitCost: product.price_with_out_tax,
+    total: product.quantity * product.price_with_out_tax,
+    tax: product.tax_amount,
+    couponsDiscounts: product.coupon_discount,
+    finalTotal: (product.quantity * product.price_with_out_tax + product.tax_amount) - product.coupon_discount,
+    product_thumbnail: product.product_thumbnail,
+  })) || [];
+
+  // Calculate totals
+  const totalSum = productsTableData.reduce((sum, product) => sum + product.finalTotal, 0);
+  const totalTax = productsTableData.reduce((sum, product) => sum + product.tax, 0);
+  const totalDiscounts = productsTableData.reduce((sum, product) => sum + product.couponsDiscounts, 0);
+  const totalBeforeTax = productsTableData.reduce((sum, product) => sum + product.total, 0);
+  const totalQuantity = productsTableData.reduce((sum, product) => sum + product.units, 0);
+  const totalUnitCost = productsTableData.reduce((sum, product) => sum + product.unitCost, 0);
+
+  // Add summary row
+  const tableDataWithSummary = [
+    ...productsTableData,
+    {
+      key: 'summary',
+      no: '',
+      productName: <Text strong>Total</Text>,
+      sku: '',
+      units: <Text strong>{totalQuantity}</Text>,
+      unitCost: <Text strong>{formatCurrency(totalUnitCost)}</Text>,
+      total: <Text strong>{formatCurrency(totalBeforeTax)}</Text>,
+      tax: '',
+      couponsDiscounts: '',
+      finalTotal: '',
+      product_thumbnail: '',
+    }
+  ];
+
+  const productsColumns = [
+    {
+      title: 'No',
+      dataIndex: 'no',
+      key: 'no',
+      width: 35,
+      render: (text, record) => record.key === 'summary' ? '' : text,
+    },
+    {
+      title: 'Product Name & SKU',
+      key: 'productInfo',
+      width: 180,
+      render: (_, record) => {
+        if (record.key === 'summary') return '';
+        return (
+          <div className="product-info-cell" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {record.product_thumbnail && (
+              <img 
+                src={record.product_thumbnail} 
+                alt={record.productName}
+                style={{ width: 24, height: 24, objectFit: 'cover', borderRadius: 3, flexShrink: 0 }}
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                }}
+              />
+            )}
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="product-name">{record.productName}</div>
+              <div className="product-sku">{record.sku}</div>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Quantity x Unit Cost',
+      key: 'quantityUnitCost',
+      width: 120,
+      align: 'right',
+      render: (_, record) => {
+        if (record.key === 'summary') return '';
+        return (
+          <div>
+            <div style={{ fontWeight: 500 }}>{record.units} × {formatCurrency(record.unitCost)}</div>
+            <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(record.total)}</div>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Total',
+      dataIndex: 'total',
+      key: 'total',
+      width: 70,
+      align: 'right',
+      render: (text, record) => record.key === 'summary' ? text : formatCurrency(text),
+    },
+  ];
+
   return (
     <Drawer
       open={open}
       onClose={onClose}
-      width={600}
+      width={800}
       title={
         <Space
           style={{
@@ -122,6 +308,13 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <Space>
             <ShopOutlined />
             <Text strong>{orderData.amazon_order_id || "-"}</Text>
+            {orderData.merchant_order_id && (
+              <>
+                <Text type="secondary" style={{ marginLeft: 8 }}>
+                  (Ref: {orderData.merchant_order_id})
+                </Text>
+              </>
+            )}
           </Space>
           <div className="status-tag">
             <StatusTag
@@ -148,8 +341,20 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={16}>
               <Statistic
                 title="Total Price"
-                value={orderData.item_price}
-                formatter={(value) => formatNumber(value, true)}
+                value={
+                  (totalBeforeTax + 
+                  (orderData.item_tax || 0) + 
+                  (orderData.cash_on_delivery_fees || 0) + 
+                  (orderData.shipping_price || 0) + 
+                  (orderData.shipping_tax || 0) + 
+                  (orderData.gift_wrap_price || 0) + 
+                  (orderData.gift_wrap_tax || 0)) - 
+                  ((orderData.item_promotion_discount || 0) + 
+                  (orderData.ship_promotion_discount || 0) + 
+                  productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0) + 
+                  productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))
+                }
+                formatter={(value) => formatCurrency(value)}
               />
             </Col>
           </Row>
@@ -164,21 +369,204 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </Space>
           }
         >
-          <DetailItem
-            icon={<TagOutlined />}
-            label="Product"
-            value={orderData.product_name}
-          />
-          <DetailItem
-            icon={<BarcodeOutlined />}
-            label="SKU"
-            value={orderData.sku}
-          />
-          <DetailItem
-            icon={<BarcodeOutlined />}
-            label="ASIN"
-            value={orderData.asin}
-          />
+          {orderData.products && orderData.products.length > 0 ? (
+            <div style={{ overflowX: 'auto', marginTop: 16 }}>
+              <StyledTable
+                dataSource={tableDataWithSummary}
+                columns={productsColumns}
+                pagination={false}
+                size="small"
+                bordered
+                scroll={{ x: 650 }}
+                style={{ 
+                  fontSize: '12px',
+                  minWidth: '100%'
+                }}
+                rowClassName={(record) => record.key === 'summary' ? 'summary-row' : ''}
+              />
+            </div>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>
+              No products found for this order
+            </div>
+          )}
+        </Card>
+
+        {/* Order Details Section */}
+        <Card
+          className="info-card"
+          title={
+            <Space>
+              <DollarOutlined className="fs-6" />
+              <span className="fs-6">Order Details</span>
+            </Space>
+          }
+        >
+          {/* Item Costs and Taxes */}
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Item Cost"
+                value={formatCurrency(totalBeforeTax)}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Item Tax"
+                value={formatCurrency(orderData.item_tax || 0)}
+              />
+            </Col>
+          </Row>
+
+          {/* Additional Charges */}
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Cash on Delivery Fees"
+                value={formatCurrency(orderData.cash_on_delivery_fees || 0)}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Shipping Price"
+                value={formatCurrency(orderData.shipping_price || 0)}
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Shipping Tax"
+                value={formatCurrency(orderData.shipping_tax || 0)}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Gift Wrap Price"
+                value={formatCurrency(orderData.gift_wrap_price || 0)}
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Gift Wrap Tax"
+                value={formatCurrency(orderData.gift_wrap_tax || 0)}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label=""
+                value=""
+              />
+            </Col>
+          </Row>
+
+          {/* Subtotal */}
+          <Divider style={{ margin: "12px 0" }} />
+          <Row gutter={16}>
+            <Col span={24}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Subtotal"
+                value={formatCurrency(
+                  totalBeforeTax + 
+                  (orderData.item_tax || 0) + 
+                  (orderData.cash_on_delivery_fees || 0) + 
+                  (orderData.shipping_price || 0) + 
+                  (orderData.shipping_tax || 0) + 
+                  (orderData.gift_wrap_price || 0) + 
+                  (orderData.gift_wrap_tax || 0)
+                )}
+              />
+            </Col>
+          </Row>
+
+          {/* Discounts and Coupons */}
+          <Divider style={{ margin: "12px 0" }} />
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Item Promotion Discount"
+                value={formatCurrency(orderData.item_promotion_discount || 0)}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Shipping Promotion Discount"
+                value={formatCurrency(orderData.ship_promotion_discount || 0)}
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Product Discounts"
+                value={formatCurrency(productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0))}
+              />
+            </Col>
+            <Col span={12}>
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Product Coupons"
+                value={formatCurrency(productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))}
+              />
+            </Col>
+          </Row>
+
+          {/* Total Discounts */}
+          <Row gutter={16}>
+            <Col span={24}>
+              <DetailItem
+                icon={<TagOutlined />}
+                label="Total Discounts & Coupons"
+                value={formatCurrency(
+                  (orderData.item_promotion_discount || 0) + 
+                  (orderData.ship_promotion_discount || 0) + 
+                  productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0) + 
+                  productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0)
+                )}
+              />
+            </Col>
+          </Row>
+
+          {/* Final Total */}
+          <Divider style={{ margin: "12px 0" }} />
+          <Row gutter={16}>
+            <Col span={24}>
+              <DetailItem
+                icon={<DollarOutlined />}
+                label="Final Total"
+                value={formatCurrency(
+                  (totalBeforeTax + 
+                  (orderData.item_tax || 0) + 
+                  (orderData.cash_on_delivery_fees || 0) + 
+                  (orderData.shipping_price || 0) + 
+                  (orderData.shipping_tax || 0) + 
+                  (orderData.gift_wrap_price || 0) + 
+                  (orderData.gift_wrap_tax || 0)) - 
+                  ((orderData.item_promotion_discount || 0) + 
+                  (orderData.ship_promotion_discount || 0) + 
+                  productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0) + 
+                  productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))
+                )}
+              />
+            </Col>
+          </Row>
         </Card>
 
         <Card
