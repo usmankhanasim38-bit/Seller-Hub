@@ -201,8 +201,10 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     units: product.quantity,
     unitCost: product.price_with_out_tax,
     unitPrice: product.price_with_out_tax,
+    unitListingPrice: product.unit_listing_price,
     total: product.quantity * product.price_with_out_tax,
     totalUnitPrice: product.quantity * product.price_with_out_tax,
+    totalUnitListingPrice: product.quantity * product.unit_listing_price,
     tax: product.tax_amount,
     couponsDiscounts: product.coupon_discount,
     finalTotal: (product.quantity * product.price_with_out_tax + product.tax_amount) - product.coupon_discount,
@@ -230,6 +232,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       units: <Text strong>{totalQuantity}</Text>,
       unitCost: <Text strong>{formatCurrency(totalUnitCost)}</Text>,
       unitPrice: <Text strong>{formatCurrency(totalUnitPriceCost)}</Text>,
+      totalUnitListingPrice: '',
       total: <Text strong>{formatCurrency(totalBeforeTax)}</Text>,
       totalUnitPrice: <Text strong>{formatCurrency(totalUnitPrice)}</Text>,
       tax: '',
@@ -269,6 +272,21 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <div className="product-name">{record.productName}</div>
               <div className="product-sku">{record.sku}</div>
             </div>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Quantity x Unit Listing Price',
+      key: 'quantityUnitListingPrice',
+      width: 120,
+      align: 'right',
+      render: (_, record) => {
+        if (record.key === 'summary') return '';
+        return (
+          <div>
+            <div style={{ fontWeight: 500 }}>{record.units} × {formatCurrency(record.unitListingPrice)}</div>
+            <div style={{ fontSize: '11px', color: '#666' }}>{formatCurrency(record.totalUnitListingPrice)}</div>
           </div>
         );
       },
