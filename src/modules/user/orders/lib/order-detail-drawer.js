@@ -199,11 +199,13 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     productName: product.product_name,
     sku: product.product_sku,
     units: product.quantity,
-    unitCost: product.unit_listing_price || product.price_with_out_tax,
-    total: product.quantity * (product.unit_listing_price || product.price_with_out_tax),
+    unitCost: product.price_with_out_tax,
+    unitPrice: product.price_with_out_tax,
+    total: product.quantity * product.price_with_out_tax,
+    totalUnitPrice: product.quantity * product.price_with_out_tax,
     tax: product.tax_amount,
     couponsDiscounts: product.coupon_discount,
-    finalTotal: (product.quantity * (product.unit_listing_price || product.price_with_out_tax) + product.tax_amount) - product.coupon_discount,
+    finalTotal: (product.quantity * product.price_with_out_tax + product.tax_amount) - product.coupon_discount,
     product_thumbnail: product.product_thumbnail,
   })) || [];
 
@@ -212,8 +214,10 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
   const totalTax = productsTableData.reduce((sum, product) => sum + product.tax, 0);
   const totalDiscounts = productsTableData.reduce((sum, product) => sum + product.couponsDiscounts, 0);
   const totalBeforeTax = productsTableData.reduce((sum, product) => sum + product.total, 0);
+  const totalUnitPrice = productsTableData.reduce((sum, product) => sum + product.totalUnitPrice, 0);
   const totalQuantity = productsTableData.reduce((sum, product) => sum + product.units, 0);
   const totalUnitCost = productsTableData.reduce((sum, product) => sum + product.unitCost, 0);
+  const totalUnitPriceCost = productsTableData.reduce((sum, product) => sum + product.unitPrice, 0);
 
   // Add summary row
   const tableDataWithSummary = [
@@ -225,7 +229,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       sku: '',
       units: <Text strong>{totalQuantity}</Text>,
       unitCost: <Text strong>{formatCurrency(totalUnitCost)}</Text>,
+      unitPrice: <Text strong>{formatCurrency(totalUnitPriceCost)}</Text>,
       total: <Text strong>{formatCurrency(totalBeforeTax)}</Text>,
+      totalUnitPrice: <Text strong>{formatCurrency(totalUnitPrice)}</Text>,
       tax: '',
       couponsDiscounts: '',
       finalTotal: '',
@@ -268,16 +274,16 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       },
     },
     {
-      title: 'Quantity x Unit Listing Price',
-      key: 'quantityUnitCost',
+      title: 'Quantity x Unit Price',
+      key: 'quantityUnitPrice',
       width: 120,
       align: 'right',
       render: (_, record) => {
         if (record.key === 'summary') return '';
         return (
           <div>
-            <div style={{ fontWeight: 500 }}>{record.units} × {formatCurrency(record.unitCost)}</div>
-            <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(record.total)}</div>
+            <div style={{ fontWeight: 500 }}>{record.units} × {formatCurrency(record.unitPrice)}</div>
+            <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(record.totalUnitPrice)}</div>
           </div>
         );
       },
@@ -408,7 +414,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<DollarOutlined />}
                 label="Item Cost"
-                value={formatCurrency(totalBeforeTax)}
+                value={formatCurrency(totalUnitPrice)}
               />
             </Col>
             <Col span={12}>
@@ -553,7 +559,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                 label="Final Total"
                 value={formatCurrency(
                   (totalBeforeTax + 
-                  (orderData.item_tax || 0) + 
+                  (orderData.item_vat || orderData.item_tax || 0) + 
                   (orderData.cash_on_delivery_fees || 0) + 
                   (orderData.shipping_price || 0) + 
                   (orderData.shipping_tax || 0) + 
