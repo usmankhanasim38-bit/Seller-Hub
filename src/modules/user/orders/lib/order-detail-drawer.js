@@ -199,11 +199,11 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     productName: product.product_name,
     sku: product.product_sku,
     units: product.quantity,
-    unitCost: product.price_with_out_tax,
-    total: product.quantity * product.price_with_out_tax,
+    unitCost: product.unit_listing_price || product.price_with_out_tax,
+    total: product.quantity * (product.unit_listing_price || product.price_with_out_tax),
     tax: product.tax_amount,
     couponsDiscounts: product.coupon_discount,
-    finalTotal: (product.quantity * product.price_with_out_tax + product.tax_amount) - product.coupon_discount,
+    finalTotal: (product.quantity * (product.unit_listing_price || product.price_with_out_tax) + product.tax_amount) - product.coupon_discount,
     product_thumbnail: product.product_thumbnail,
   })) || [];
 
@@ -268,7 +268,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       },
     },
     {
-      title: 'Quantity x Unit Cost',
+      title: 'Quantity x Unit Listing Price',
       key: 'quantityUnitCost',
       width: 120,
       align: 'right',
@@ -343,7 +343,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                 title="Total Price"
                 value={
                   (totalBeforeTax + 
-                  (orderData.item_tax || 0) + 
+                  (orderData.item_vat || orderData.item_tax || 0) + 
                   (orderData.cash_on_delivery_fees || 0) + 
                   (orderData.shipping_price || 0) + 
                   (orderData.shipping_tax || 0) + 
@@ -415,7 +415,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<DollarOutlined />}
                 label="Item Tax"
-                value={formatCurrency(orderData.item_tax || 0)}
+                value={formatCurrency(orderData.item_vat || orderData.item_tax || 0)}
               />
             </Col>
           </Row>
@@ -481,7 +481,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                 label="Subtotal"
                 value={formatCurrency(
                   totalBeforeTax + 
-                  (orderData.item_tax || 0) + 
+                  (orderData.item_vat || orderData.item_tax || 0) + 
                   (orderData.cash_on_delivery_fees || 0) + 
                   (orderData.shipping_price || 0) + 
                   (orderData.shipping_tax || 0) + 
@@ -654,7 +654,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<DollarOutlined />}
                 label="Item Tax"
-                value={formatNumber(orderData.item_tax || 0, true)}
+                value={formatNumber(orderData.item_vat || orderData.item_tax || 0, true)}
               />
             </Col>
             <Col span={12}>
