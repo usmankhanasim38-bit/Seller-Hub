@@ -207,6 +207,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     totalUnitListingPrice: product.quantity * product.unit_listing_price,
     tax: product.tax_amount,
     couponsDiscounts: product.coupon_discount,
+    discount_amount: product.discount_amount,
+    discount_type: product.discount_type,
     finalTotal: (product.quantity * product.price_with_out_tax + product.tax_amount) - product.coupon_discount,
     product_thumbnail: product.product_thumbnail,
   })) || [];
@@ -375,7 +377,13 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                   (orderData.gift_wrap_tax || 0)) - 
                   ((orderData.item_promotion_discount || 0) + 
                   (orderData.ship_promotion_discount || 0) + 
-                  productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0) + 
+                  productsTableData.reduce((sum, product) => {
+                    // Exclude discount_amount when discount_type is "bundle_offer"
+                    if (product.discount_type === "bundle_offer") {
+                      return sum;
+                    }
+                    return sum + (product.discount_amount || 0);
+                  }, 0) + 
                   productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))
                 }
                 formatter={(value) => formatCurrency(value)}
@@ -540,7 +548,19 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<TagOutlined />}
                 label="Product Discounts"
-                value={formatCurrency(productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0))}
+                value={
+                  <div>
+                    {formatCurrency(productsTableData.reduce((sum, product) => {
+                      // Include discount_amount for bundle_offer and other discount types
+                      return sum + (product.discount_amount || 0);
+                    }, 0))}
+                    {productsTableData.some(product => product.discount_type === "bundle_offer") && (
+                      <div style={{ fontSize: '11px', color: '#666', marginTop: '2px' }}>
+                        (includes bundle offer)
+                      </div>
+                    )}
+                  </div>
+                }
               />
             </Col>
             <Col span={12}>
@@ -561,7 +581,13 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                 value={formatCurrency(
                   (orderData.item_promotion_discount || 0) + 
                   (orderData.ship_promotion_discount || 0) + 
-                  productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0) + 
+                  productsTableData.reduce((sum, product) => {
+                    // Exclude discount_amount when discount_type is "bundle_offer"
+                    if (product.discount_type === "bundle_offer") {
+                      return sum;
+                    }
+                    return sum + (product.discount_amount || 0);
+                  }, 0) + 
                   productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0)
                 )}
               />
@@ -585,7 +611,13 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                   (orderData.gift_wrap_tax || 0)) - 
                   ((orderData.item_promotion_discount || 0) + 
                   (orderData.ship_promotion_discount || 0) + 
-                  productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0) + 
+                  productsTableData.reduce((sum, product) => {
+                    // Exclude discount_amount when discount_type is "bundle_offer"
+                    if (product.discount_type === "bundle_offer") {
+                      return sum;
+                    }
+                    return sum + (product.discount_amount || 0);
+                  }, 0) + 
                   productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))
                 )}
               />
