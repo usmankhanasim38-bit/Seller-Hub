@@ -133,6 +133,15 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     if (response?.status === true) {
       setLoading(false);
       setOrderData(response.data.records[0]);
+      // Debug: Log the first product to see available fields
+      if (response.data.records[0]?.products?.length > 0) {
+        console.log('First product data:', response.data.records[0].products[0]);
+        console.log('Coupon discount fields available:', {
+          coupon_discount: response.data.records[0].products[0].coupon_discount,
+          couponDiscount: response.data.records[0].products[0].couponDiscount,
+          coupon_discount_amount: response.data.records[0].products[0].coupon_discount_amount
+        });
+      }
     } else {
       setLoading(false);
       message.error(response?.message || "Failed to fetch order details.");
@@ -141,7 +150,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
 
   if (loading) {
     return (
-      <Drawer open={open} onClose={onClose} width={600}>
+              <Drawer open={open} onClose={onClose} width={800}>
         <Skeleton active />
       </Drawer>
     );
@@ -193,35 +202,94 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
   };
 
   // Prepare products table data
-  const productsTableData = orderData.products?.map((product, index) => ({
-    key: product.id,
-    no: index + 1,
-    productName: product.product_name,
-    sku: product.product_sku,
-    units: product.quantity,
-    unitCost: product.price_with_out_tax,
-    unitPrice: product.price_with_out_tax,
-    unitListingPrice: product.unit_listing_price,
-    total: product.quantity * product.price_with_out_tax,
-    totalUnitPrice: product.quantity * product.price_with_out_tax,
-    totalUnitListingPrice: product.quantity * product.unit_listing_price,
-    tax: product.tax_amount,
-    couponsDiscounts: product.coupon_discount,
-    discount_amount: product.discount_amount,
-    discount_type: product.discount_type,
-    finalTotal: (product.quantity * product.price_with_out_tax + product.tax_amount) - product.coupon_discount,
-    product_thumbnail: product.product_thumbnail,
-  })) || [];
+  const productsTableData = orderData.products?.map((product, index) => {
+    const originalPrice = product.unit_sales_price || product.price_with_out_tax;
+    const productCouponDiscount = product.coupon_discount || 0;
+    const productDiscountAmount = product.discount_amount || 0;
+    
+    // If net price would be negative, use original price instead of capping at 0
+    const netUnitPrice = (originalPrice - productCouponDiscount - productDiscountAmount) < 0 ? originalPrice : (originalPrice - productCouponDiscount - productDiscountAmount);
+    
+    return {
+      key: product.id,
+      no: index + 1,
+      productName: product.product_name,
+      sku: product.product_sku,
+      quantity: product.quantity,
+      unitSalesPrice: netUnitPrice,
+      unitSalesPriceTotal: netUnitPrice * product.quantity,
+      unit_sales_price: originalPrice,
+      price_with_out_tax: product.price_with_out_tax,
+      tax: product.tax_amount,
+      taxPercentage: product.tax_percentage,
+      // Calculate tax based on net unit sales price × tax percentage × quantity
+      calculatedTax: product.tax_percentage ? netUnitPrice * product.tax_percentage * product.quantity : 0,
+      discount: productCouponDiscount + productDiscountAmount, // Combined discount + coupon discount
+      discount_amount: productDiscountAmount,
+      coupon_discount: productCouponDiscount,
+      total: product.final_price || (netUnitPrice * product.quantity + (product.tax_percentage ? netUnitPrice * product.tax_percentage * product.quantity : 0)),
+      product_thumbnail: product.product_thumbnail,
+    };
+  }) || [];
 
   // Calculate totals
-  const totalSum = productsTableData.reduce((sum, product) => sum + product.finalTotal, 0);
-  const totalTax = productsTableData.reduce((sum, product) => sum + product.tax, 0);
-  const totalDiscounts = productsTableData.reduce((sum, product) => sum + product.couponsDiscounts, 0);
-  const totalBeforeTax = productsTableData.reduce((sum, product) => sum + product.total, 0);
-  const totalUnitPrice = productsTableData.reduce((sum, product) => sum + product.totalUnitPrice, 0);
-  const totalQuantity = productsTableData.reduce((sum, product) => sum + product.units, 0);
-  const totalUnitCost = productsTableData.reduce((sum, product) => sum + product.unitCost, 0);
-  const totalUnitPriceCost = productsTableData.reduce((sum, product) => sum + product.unitPrice, 0);
+  const totalQuantity = productsTableData.reduce((sum, product) => sum + product.quantity, 0);
+  const totalUnitSalesPrice = productsTableData.reduce((sum, product) => sum + product.unitSalesPrice, 0);
+  const totalUnitSalesPriceTotal = productsTableData.reduce((sum, product) => sum + product.unitSalesPriceTotal, 0);
+  const totalTax = productsTableData.reduce((sum, product) => sum + product.calculatedTax, 0);
+  const totalDiscount = productsTableData.reduce((sum, product) => sum + product.discount, 0);
+  const totalCouponDiscount = productsTableData.reduce((sum, product) => sum + (product.coupon_discount || 0), 0);
+  
+  // Debug logging for coupon discount calculation
+  console.log('Coupon discount calculation:', {
+    productsTableData: productsTableData.map(p => ({
+      id: p.key,
+      coupon_discount: p.coupon_discount
+    })),
+    totalCouponDiscount: totalCouponDiscount
+  });
+  const totalAmount = productsTableData.reduce((sum, product) => sum + product.total, 0);
+  const totalItemCostWithoutTax = productsTableData.reduce((sum, product) => sum + (product.quantity * (product.unitSalesPrice || product.unitCost)), 0);
+  
+  // Calculate final total
+  const shippingTax = ((orderData?.shipping_price || 0) - (orderData?.ship_promotion_discount || 0)) * 0.15;
+  const cashOnDeliveryTax = shippingTax > 0 ? ((orderData?.cash_on_delivery_fees || 0) * 0.15) : 0;
+  
+  const finalTotal = (totalUnitSalesPriceTotal + 
+    (() => {
+      // Calculate Item Tax using the same formula as in Item Tax section
+      const orderCouponAmount = orderData?.order_coupon_amount || 0;
+      
+      // Products with tax_percentage = 0 are excluded from tax calculation
+      // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
+      let totalWeightedTax = 0;
+      let totalTaxableNetValue = 0;
+      
+      productsTableData.forEach(product => {
+        // Use the already calculated netUnitPrice from productsTableData
+        const netProductValue = product.unitSalesPriceTotal;
+        const productTaxPercentage = product.taxPercentage || 0;
+        
+        if (productTaxPercentage > 0) {
+          // Include only taxable products in tax calculation
+          totalWeightedTax += netProductValue * productTaxPercentage;
+          totalTaxableNetValue += netProductValue;
+        }
+      });
+      
+      const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
+      const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
+      return taxableTaxBase * weightedTaxPercentage;
+    })() + 
+    (orderData?.cash_on_delivery_fees || 0) + 
+    cashOnDeliveryTax + 
+    (orderData?.shipping_price || 0) + 
+    shippingTax + 
+    (orderData?.gift_wrap_price || 0) + 
+    (orderData?.gift_wrap_tax || 0)) - 
+    ((orderData?.item_promotion_discount || 0) + 
+    (orderData?.ship_promotion_discount || 0) + 
+    (orderData?.order_coupon_amount || 0));
 
   // Add summary row
   const tableDataWithSummary = [
@@ -231,15 +299,35 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       no: '',
       productName: <Text strong>Total</Text>,
       sku: '',
-      units: <Text strong>{totalQuantity}</Text>,
-      unitCost: <Text strong>{formatCurrency(totalUnitCost)}</Text>,
-      unitPrice: <Text strong>{formatCurrency(totalUnitPriceCost)}</Text>,
-      totalUnitListingPrice: '',
-      total: <Text strong>{formatCurrency(totalBeforeTax)}</Text>,
-      totalUnitPrice: <Text strong>{formatCurrency(totalUnitPrice)}</Text>,
-      tax: '',
-      couponsDiscounts: '',
-      finalTotal: '',
+      quantity: <Text strong>{totalQuantity}</Text>,
+      unitSalesPrice: <Text strong>{formatCurrency(totalUnitSalesPriceTotal)}</Text>,
+      calculatedTax: <Text strong>{formatCurrency((() => {
+        // Calculate Item Tax using the same formula as in Item Tax section
+        const orderCouponAmount = orderData?.order_coupon_amount || 0;
+        
+        // Products with tax_percentage = 0 are excluded from tax calculation
+        // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
+        let totalWeightedTax = 0;
+        let totalTaxableNetValue = 0;
+        
+        productsTableData.forEach(product => {
+          // Use the already calculated netUnitPrice from productsTableData
+          const netProductValue = product.unitSalesPriceTotal;
+          const productTaxPercentage = product.taxPercentage || 0;
+          
+          if (productTaxPercentage > 0) {
+            // Include only taxable products in tax calculation
+            totalWeightedTax += netProductValue * productTaxPercentage;
+            totalTaxableNetValue += netProductValue;
+          }
+        });
+        
+        const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
+        const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
+        return taxableTaxBase * weightedTaxPercentage;
+      })())}</Text>,
+      discount: <Text strong>{formatCurrency(totalDiscount)}</Text>,
+      total: <Text strong>{formatCurrency(totalAmount)}</Text>,
       product_thumbnail: '',
     }
   ];
@@ -255,7 +343,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     {
       title: 'Product Name & SKU',
       key: 'productInfo',
-      width: 180,
+      width: 200,
       render: (_, record) => {
         if (record.key === 'summary') return '';
         return (
@@ -279,40 +367,105 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       },
     },
     {
-      title: 'Quantity x Unit Listing Price',
-      key: 'quantityUnitListingPrice',
-      width: 120,
+      title: 'Quantity',
+      dataIndex: 'quantity',
+      key: 'quantity',
+      width: 80,
+      align: 'center',
+      render: (text, record) => record.key === 'summary' ? text : text,
+    },
+    {
+      title: 'Unit Sales Price × Quantity',
+      key: 'unitSalesPriceTotal',
+      width: 140,
       align: 'right',
       render: (_, record) => {
-        if (record.key === 'summary') return '';
+        if (record.key === 'summary') return record.unitSalesPrice;
+        
+        const originalPrice = record.unit_sales_price || record.price_with_out_tax;
+        const couponDiscount = record.coupon_discount || 0;
+        const ruleDiscount = record.discount_amount || 0;
+        const netPrice = Math.max(0, originalPrice - couponDiscount - ruleDiscount);
+        
         return (
           <div>
-            <div style={{ fontWeight: 500 }}>{record.units} × {formatCurrency(record.unitListingPrice)}</div>
-            <div style={{ fontSize: '11px', color: '#666' }}>{formatCurrency(record.totalUnitListingPrice)}</div>
+            <div style={{ fontWeight: 500 }}>{record.quantity} × {formatCurrency(record.unitSalesPrice)}</div>
+            <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(record.unitSalesPriceTotal)}</div>
+            {(couponDiscount > 0 || ruleDiscount > 0) && (
+              <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
+                <Tag size="small" color="orange">Net: {formatCurrency(netPrice)}</Tag>
+                {couponDiscount > 0 && <Tag size="small" color="green" style={{ marginLeft: '4px' }}>-{formatCurrency(couponDiscount)}</Tag>}
+                {ruleDiscount > 0 && <Tag size="small" color="blue" style={{ marginLeft: '4px' }}>-{formatCurrency(ruleDiscount)}</Tag>}
+              </div>
+            )}
           </div>
         );
       },
     },
     {
-      title: 'Quantity x Unit Price',
-      key: 'quantityUnitPrice',
-      width: 120,
+      title: 'Tax',
+      dataIndex: 'calculatedTax',
+      key: 'calculatedTax',
+      width: 100,
       align: 'right',
-      render: (_, record) => {
-        if (record.key === 'summary') return '';
+      render: (text, record) => {
+        if (record.key === 'summary') return text;
         return (
           <div>
-            <div style={{ fontWeight: 500 }}>{record.units} × {formatCurrency(record.unitPrice)}</div>
-            <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(record.totalUnitPrice)}</div>
+            <div style={{ fontWeight: 500 }}>{formatCurrency(record.calculatedTax)}</div>
+            {record.taxPercentage && (
+              <div style={{ fontSize: '11px', color: '#666' }}>({(record.taxPercentage * 100).toFixed(0)}%)</div>
+            )}
           </div>
         );
+      },
+    },
+    {
+      title: 'Discount',
+      dataIndex: 'discount',
+      key: 'discount',
+      width: 120,
+      align: 'right',
+      render: (text, record) => {
+        if (record.key === 'summary') return text;
+        
+        const discountAmount = record.discount_amount || 0;
+        const couponDiscount = record.coupon_discount || 0;
+        
+        if (discountAmount > 0 && couponDiscount > 0) {
+          return (
+            <div>
+              <div style={{ fontWeight: 500 }}>{formatCurrency(discountAmount + couponDiscount)}</div>
+              <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
+                <Tag size="small" color="blue" style={{ marginRight: '4px' }}>Rule: {formatCurrency(discountAmount)}</Tag>
+                <Tag size="small" color="green">Coupon: {formatCurrency(couponDiscount)}</Tag>
+              </div>
+            </div>
+          );
+        } else if (discountAmount > 0) {
+          return (
+            <div>
+              <div style={{ fontWeight: 500 }}>{formatCurrency(discountAmount)}</div>
+              <Tag size="small" color="blue" style={{ fontSize: '10px', marginTop: '2px' }}>Rule Discount</Tag>
+            </div>
+          );
+        } else if (couponDiscount > 0) {
+          return (
+            <div>
+              <div style={{ fontWeight: 500 }}>{formatCurrency(couponDiscount)}</div>
+              <Tag size="small" color="green" style={{ fontSize: '10px', marginTop: '2px' }}>Coupon</Tag>
+            </div>
+          );
+        } else {
+          return formatCurrency(0);
+        }
       },
     },
     {
       title: 'Total',
       dataIndex: 'total',
       key: 'total',
-      width: 70,
+      width: 100,
       align: 'right',
       render: (text, record) => record.key === 'summary' ? text : formatCurrency(text),
     },
@@ -322,7 +475,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     <Drawer
       open={open}
       onClose={onClose}
-      width={800}
+      width={900}
       title={
         <Space
           style={{
@@ -367,25 +520,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={16}>
               <Statistic
                 title="Total Price"
-                value={
-                  (totalBeforeTax + 
-                  (orderData.item_vat || orderData.item_tax || 0) + 
-                  (orderData.cash_on_delivery_fees || 0) + 
-                  (orderData.shipping_price || 0) + 
-                  (orderData.shipping_tax || 0) + 
-                  (orderData.gift_wrap_price || 0) + 
-                  (orderData.gift_wrap_tax || 0)) - 
-                  ((orderData.item_promotion_discount || 0) + 
-                  (orderData.ship_promotion_discount || 0) + 
-                  productsTableData.reduce((sum, product) => {
-                    // Exclude discount_amount when discount_type is "bundle_offer"
-                    if (product.discount_type === "bundle_offer") {
-                      return sum;
-                    }
-                    return sum + (product.discount_amount || 0);
-                  }, 0) + 
-                  productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))
-                }
+                value={finalTotal}
                 formatter={(value) => formatCurrency(value)}
               />
             </Col>
@@ -409,7 +544,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                 pagination={false}
                 size="small"
                 bordered
-                scroll={{ x: 650 }}
+                scroll={{ x: 775 }}
                 style={{ 
                   fontSize: '12px',
                   minWidth: '100%'
@@ -435,194 +570,268 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           }
         >
           {/* Item Costs and Taxes */}
-          <Row gutter={16}>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Item Cost"
-                value={formatCurrency(totalUnitPrice)}
-              />
-            </Col>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Item Tax"
-                value={formatCurrency(orderData.item_vat || orderData.item_tax || 0)}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Item Cost (without tax)</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(totalUnitSalesPriceTotal)}
+            </div>
+          </div>
+          <div style={{ fontSize: '11px', color: '#666', marginLeft: '24px', marginBottom: '16px' }}>
+            Sum of Unit Sales Price × Quantity
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Item Tax</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency((() => {
+                // Calculate tax based on (TAXABLE products NET total - order_coupon_amount) × weighted average tax percentage
+                const orderCouponAmount = orderData.order_coupon_amount || 0;
+                
+                // Calculate weighted average tax percentage and total taxable NET value
+                // Products with tax_percentage = 0 are excluded from tax calculation
+                // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
+                let totalWeightedTax = 0;
+                let totalTaxableNetValue = 0; // Only taxable products, NET amount
+                let taxableProducts = [];
+                let taxExemptProducts = [];
+                
+                productsTableData.forEach(product => {
+                  // Use the already calculated netUnitPrice from productsTableData
+                  const netProductValue = product.unitSalesPriceTotal;
+                  const productTaxPercentage = product.taxPercentage || 0;
+                  
+                  if (productTaxPercentage > 0) {
+                    // Include only taxable products in tax calculation
+                    totalWeightedTax += netProductValue * productTaxPercentage;
+                    totalTaxableNetValue += netProductValue;
+                    taxableProducts.push({
+                      name: product.productName,
+                      netValue: netProductValue,
+                      taxPercentage: productTaxPercentage,
+                      weightedTax: netProductValue * productTaxPercentage
+                    });
+                  } else {
+                    // Track tax-exempt products for debugging
+                    taxExemptProducts.push({
+                      name: product.productName,
+                      netValue: netProductValue,
+                      taxPercentage: productTaxPercentage
+                    });
+                  }
+                });
+                
+                // Calculate weighted average tax percentage
+                const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
+                
+                // Calculate final tax: (TAXABLE NET total - order_coupon_amount) × weighted_average_tax_percentage
+                const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
+                const calculatedTax = taxableTaxBase * weightedTaxPercentage;
+                
+                console.log('Item Tax calculation:', {
+                  totalUnitSalesPriceTotal,
+                  totalTaxableNetValue,
+                  order_coupon_amount: orderCouponAmount,
+                  taxableTaxBase,
+                  weightedTaxPercentage,
+                  calculatedTax,
+                  totalWeightedTax,
+                  taxableProducts,
+                  taxExemptProducts
+                });
+                
+                return calculatedTax;
+              })())}
+            </div>
+          </div>
 
           {/* Additional Charges */}
-          <Row gutter={16}>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Cash on Delivery Fees"
-                value={formatCurrency(orderData.cash_on_delivery_fees || 0)}
-              />
-            </Col>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Shipping Price"
-                value={formatCurrency(orderData.shipping_price || 0)}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Cash on Delivery Fees</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(orderData.cash_on_delivery_fees || 0)}
+            </div>
+          </div>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Shipping Tax"
-                value={formatCurrency(orderData.shipping_tax || 0)}
-              />
-            </Col>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Gift Wrap Price"
-                value={formatCurrency(orderData.gift_wrap_price || 0)}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Cash on Delivery Tax</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(cashOnDeliveryTax)}
+            </div>
+          </div>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Gift Wrap Tax"
-                value={formatCurrency(orderData.gift_wrap_tax || 0)}
-              />
-            </Col>
-            <Col span={12}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label=""
-                value=""
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Shipping Price</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(orderData.shipping_price || 0)}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Shipping Tax</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(shippingTax)}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Gift Wrap Price</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(orderData.gift_wrap_price || 0)}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Gift Wrap Tax</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(orderData.gift_wrap_tax || 0)}
+            </div>
+          </div>
 
           {/* Subtotal */}
           <Divider style={{ margin: "12px 0" }} />
-          <Row gutter={16}>
-            <Col span={24}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Subtotal"
-                value={formatCurrency(
-                  totalBeforeTax + 
-                  (orderData.item_vat || orderData.item_tax || 0) + 
-                  (orderData.cash_on_delivery_fees || 0) + 
-                  (orderData.shipping_price || 0) + 
-                  (orderData.shipping_tax || 0) + 
-                  (orderData.gift_wrap_price || 0) + 
-                  (orderData.gift_wrap_tax || 0)
-                )}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span style={{ fontWeight: '600' }}>Subtotal</span>
+            </div>
+            <div style={{ fontWeight: '600', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(
+                totalUnitSalesPriceTotal + 
+                (() => {
+                  // Calculate Item Tax using the same formula as in Item Tax section
+                  const orderCouponAmount = orderData.order_coupon_amount || 0;
+                  
+                  // Products with tax_percentage = 0 are excluded from tax calculation
+                  // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
+                  let totalWeightedTax = 0;
+                  let totalTaxableNetValue = 0;
+                  
+                  productsTableData.forEach(product => {
+                    // Use the already calculated netUnitPrice from productsTableData
+                    const netProductValue = product.unitSalesPriceTotal;
+                    const productTaxPercentage = product.taxPercentage || 0;
+                    
+                    if (productTaxPercentage > 0) {
+                      // Include only taxable products in tax calculation
+                      totalWeightedTax += netProductValue * productTaxPercentage;
+                      totalTaxableNetValue += netProductValue;
+                    }
+                  });
+                  
+                  const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
+                  const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
+                  return taxableTaxBase * weightedTaxPercentage;
+                })() + 
+                (orderData.cash_on_delivery_fees || 0) + 
+                cashOnDeliveryTax + 
+                (orderData.shipping_price || 0) + 
+                shippingTax + 
+                (orderData.gift_wrap_price || 0) + 
+                (orderData.gift_wrap_tax || 0)
+              )}
+            </div>
+          </div>
 
           {/* Discounts and Coupons */}
           <Divider style={{ margin: "12px 0" }} />
-          <Row gutter={16}>
-            <Col span={12}>
-              <DetailItem
-                icon={<TagOutlined />}
-                label="Item Promotion Discount"
-                value={formatCurrency(orderData.item_promotion_discount || 0)}
-              />
-            </Col>
-            <Col span={12}>
-              <DetailItem
-                icon={<TagOutlined />}
-                label="Shipping Promotion Discount"
-                value={formatCurrency(orderData.ship_promotion_discount || 0)}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Item Promotion Discount</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(orderData.item_promotion_discount || 0)}
+            </div>
+          </div>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <DetailItem
-                icon={<TagOutlined />}
-                label="Product Discounts"
-                value={
-                  <div>
-                    {formatCurrency(productsTableData.reduce((sum, product) => {
-                      // Include discount_amount for bundle_offer and other discount types
-                      return sum + (product.discount_amount || 0);
-                    }, 0))}
-                    {productsTableData.some(product => product.discount_type === "bundle_offer") && (
-                      <div style={{ fontSize: '11px', color: '#666', marginTop: '2px' }}>
-                        (includes bundle offer)
-                      </div>
-                    )}
-                  </div>
-                }
-              />
-            </Col>
-            <Col span={12}>
-              <DetailItem
-                icon={<TagOutlined />}
-                label="Product Coupons"
-                value={formatCurrency(productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Shipping Promotion Discount</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(orderData.ship_promotion_discount || 0)}
+            </div>
+          </div>
+
+          {/* <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Product Discounts</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(productsTableData.reduce((sum, product) => {
+                // Include discount_amount for bundle_offer and other discount types
+                return sum + (product.discount_amount || 0);
+              }, 0))}
+            </div>
+          </div>
+          {productsTableData.some(product => product.discount_type === "bundle_offer") && (
+            <div style={{ fontSize: '11px', color: '#666', marginLeft: '24px', marginBottom: '8px' }}>
+              (includes bundle offer)
+            </div>
+          )} */}
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span>Order Coupons</span>
+            </div>
+            <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(orderData.order_coupon_amount || 0)}
+            </div>
+          </div>
 
           {/* Total Discounts */}
-          <Row gutter={16}>
-            <Col span={24}>
-              <DetailItem
-                icon={<TagOutlined />}
-                label="Total Discounts & Coupons"
-                value={formatCurrency(
-                  (orderData.item_promotion_discount || 0) + 
-                  (orderData.ship_promotion_discount || 0) + 
-                  productsTableData.reduce((sum, product) => {
-                    // Exclude discount_amount when discount_type is "bundle_offer"
-                    if (product.discount_type === "bundle_offer") {
-                      return sum;
-                    }
-                    return sum + (product.discount_amount || 0);
-                  }, 0) + 
-                  productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0)
-                )}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span style={{ fontWeight: '600' }}>Total Discounts & Coupons</span>
+            </div>
+            <div style={{ fontWeight: '600', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(
+                (orderData.item_promotion_discount || 0) + 
+                (orderData.ship_promotion_discount || 0) + 
+                (orderData.order_coupon_amount || 0)
+              )}
+            </div>
+          </div>
 
           {/* Final Total */}
           <Divider style={{ margin: "12px 0" }} />
-          <Row gutter={16}>
-            <Col span={24}>
-              <DetailItem
-                icon={<DollarOutlined />}
-                label="Final Total"
-                value={formatCurrency(
-                  (totalBeforeTax + 
-                  (orderData.item_vat || orderData.item_tax || 0) + 
-                  (orderData.cash_on_delivery_fees || 0) + 
-                  (orderData.shipping_price || 0) + 
-                  (orderData.shipping_tax || 0) + 
-                  (orderData.gift_wrap_price || 0) + 
-                  (orderData.gift_wrap_tax || 0)) - 
-                  ((orderData.item_promotion_discount || 0) + 
-                  (orderData.ship_promotion_discount || 0) + 
-                  productsTableData.reduce((sum, product) => {
-                    // Exclude discount_amount when discount_type is "bundle_offer"
-                    if (product.discount_type === "bundle_offer") {
-                      return sum;
-                    }
-                    return sum + (product.discount_amount || 0);
-                  }, 0) + 
-                  productsTableData.reduce((sum, product) => sum + (product.couponsDiscounts || 0), 0))
-                )}
-              />
-            </Col>
-          </Row>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <span style={{ fontWeight: '700', fontSize: '16px' }}>Final Total</span>
+            </div>
+            <div style={{ fontWeight: '700', fontSize: '16px', minWidth: '120px', textAlign: 'right' }}>
+              {formatCurrency(finalTotal)}
+            </div>
+          </div>
         </Card>
 
         <Card
@@ -691,7 +900,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           </Row>
         </Card>
 
-        <Card
+        {/* <Card
           className="info-card"
           title={
             <Space>
@@ -752,7 +961,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               />
             </Col>
           </Row>
-        </Card>
+        </Card> */}
 
         <Card
           className="info-card"
