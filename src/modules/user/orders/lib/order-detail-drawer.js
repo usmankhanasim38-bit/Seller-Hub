@@ -215,7 +215,19 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     const unitCouponDiscount = product.quantity > 1 ? totalCouponDiscountForProduct / product.quantity : totalCouponDiscountForProduct;
     
     // Calculate net unit price after discounts
-    const netUnitPrice = Math.max(0, originalPrice - unitCouponDiscount - productDiscountAmount);
+    // If rule discount exceeds unit sales price, keep the unit_sales_price for tax calculation
+    let netUnitPrice;
+    let effectiveDiscountAmount;
+    
+    if (productDiscountAmount > originalPrice) {
+      // Rule discount exceeds unit price, keep unit_sales_price for tax calculation
+      netUnitPrice = originalPrice;
+      effectiveDiscountAmount = originalPrice; // Cap the discount at unit price
+    } else {
+      // Normal case: discount is less than or equal to unit price
+      netUnitPrice = Math.max(0, originalPrice - unitCouponDiscount - productDiscountAmount);
+      effectiveDiscountAmount = productDiscountAmount;
+    }
     
     return {
       key: product.id,
@@ -232,8 +244,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       taxPercentage: product.tax_percentage,
       // Calculate tax based on net unit sales price × tax percentage × quantity
       calculatedTax: product.tax_percentage ? netUnitPrice * product.tax_percentage * product.quantity : 0,
-      discount: unitCouponDiscount + productDiscountAmount, // Combined discount + coupon discount
-      discount_amount: productDiscountAmount,
+      discount: unitCouponDiscount + productDiscountAmount, // Combined discount + coupon discount (use original values)
+      discount_amount: productDiscountAmount, // Keep original discount_amount for display
       coupon_discount: unitCouponDiscount,
       total: product.final_price || (netUnitPrice * product.quantity + (product.tax_percentage ? netUnitPrice * product.tax_percentage * product.quantity : 0)),
       product_thumbnail: product.product_thumbnail,
@@ -245,16 +257,25 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
   const totalUnitSalesPrice = productsTableData.reduce((sum, product) => sum + product.unitSalesPrice, 0);
   const totalUnitSalesPriceTotal = productsTableData.reduce((sum, product) => sum + product.unitSalesPriceTotal, 0);
   const totalTax = productsTableData.reduce((sum, product) => sum + product.calculatedTax, 0);
-  const totalDiscount = productsTableData.reduce((sum, product) => sum + product.discount, 0);
+  const totalDiscount = productsTableData.reduce((sum, product) => sum + (product.coupon_discount || 0) + (product.discount_amount || 0), 0);
   const totalCouponDiscount = productsTableData.reduce((sum, product) => sum + (product.coupon_discount || 0), 0);
+  const totalRuleDiscount = productsTableData.reduce((sum, product) => sum + (product.discount_amount || 0), 0);
   
-  // Debug logging for coupon discount calculation
-  console.log('Coupon discount calculation:', {
+  // Debug logging for discount calculations
+  console.log('Discount calculations:', {
     productsTableData: productsTableData.map(p => ({
       id: p.key,
-      coupon_discount: p.coupon_discount
+      sku: p.sku,
+      originalPrice: p.unit_sales_price,
+      coupon_discount: p.coupon_discount,
+      rule_discount: p.discount_amount,
+      netUnitPrice: p.unitSalesPrice,
+      calculatedTax: p.calculatedTax,
+      isBundleOffer: p.discount_amount > p.unit_sales_price
     })),
-    totalCouponDiscount: totalCouponDiscount
+    totalCouponDiscount: totalCouponDiscount,
+    totalRuleDiscount: totalRuleDiscount,
+    totalDiscount: totalDiscount
   });
   const totalAmount = productsTableData.reduce((sum, product) => sum + product.total, 0);
   const totalItemCostWithoutTax = productsTableData.reduce((sum, product) => sum + (product.quantity * (product.unitSalesPrice || product.unitCost)), 0);
@@ -369,7 +390,10 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                 )}
                 {ruleDiscount > 0 && (
                   <Tag size="small" color="blue">
-                    Rule: -{formatCurrency(ruleDiscount * record.quantity)}
+                    Rule: -{formatCurrency(record.discount_amount)}
+                    {ruleDiscount > originalPrice && (
+                      <span style={{ fontSize: '9px', color: '#999' }}> (capped at {formatCurrency(originalPrice)})</span>
+                    )}
                   </Tag>
                 )}
               </div>
