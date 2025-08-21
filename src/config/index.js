@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 export const ProjectName = "Loops";
 export const DefaultAdminPage = `/manage-user`;
 export const DefaultUserPage = `/dashboard`;
-export const ORIGIN = "https://sellerhub.staging.loops.sa";
+export const ORIGIN = "http://localhost:3000";
 // export const ORIGIN = "https://api.invoicemaster.de";
 // export const ORIGIN = "https://api.sellerhub.loops.sa";
 export const ENDPOINT = `${ORIGIN}/api/v1/`;
@@ -132,7 +132,7 @@ export function formatNumber(No, showCurrency = false) {
   const fixedNumber = absoluteNumber.toFixed(2);
   const [integerPart, decimalPart] = fixedNumber.split(".");
   const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const formattedNumber = `${formattedInteger}`;
+  const formattedNumber = `${formattedInteger}.${decimalPart}`;
 
   return (
     <span style={{ display: "inline-flex", alignItems: "center" }}>
