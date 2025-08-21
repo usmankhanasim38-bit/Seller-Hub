@@ -221,6 +221,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       unit_sales_price: originalPrice,
       price_with_out_tax: product.price_with_out_tax,
       tax: product.tax_amount,
+      tax_amount: product.tax_amount, // Add this field for tax calculation logic
       taxPercentage: product.tax_percentage,
       // Calculate tax based on net unit sales price × tax percentage × quantity
       calculatedTax: product.tax_percentage ? netUnitPrice * product.tax_percentage * product.quantity : 0,
@@ -251,36 +252,16 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
   const totalAmount = productsTableData.reduce((sum, product) => sum + product.total, 0);
   const totalItemCostWithoutTax = productsTableData.reduce((sum, product) => sum + (product.quantity * (product.unitSalesPrice || product.unitCost)), 0);
   
-  // Calculate final total
-  const shippingTax = ((orderData?.shipping_price || 0) - (orderData?.ship_promotion_discount || 0)) * 0.15;
-  const cashOnDeliveryTax = shippingTax > 0 ? ((orderData?.cash_on_delivery_fees || 0) * 0.15) : 0;
+  // Calculate final total - use the pre-calculated totalTax instead of recalculating
+  // Check if item_vat equals sum of products tax_amount to determine if shipping/cash on delivery should be taxed
+  const totalProductTaxAmount = productsTableData.reduce((sum, product) => sum + (product.tax_amount || 0), 0);
+  const shouldApplyShippingTax = (orderData?.item_vat || 0) !== totalProductTaxAmount;
+  
+  const shippingTax = shouldApplyShippingTax ? ((orderData?.shipping_price || 0) - (orderData?.ship_promotion_discount || 0)) * 0.15 : 0;
+  const cashOnDeliveryTax = shouldApplyShippingTax ? ((orderData?.cash_on_delivery_fees || 0) * 0.15) : 0;
   
   const finalTotal = (totalUnitSalesPriceTotal + 
-    (() => {
-      // Calculate Item Tax using the same formula as in Item Tax section
-      const orderCouponAmount = orderData?.order_coupon_amount || 0;
-      
-      // Products with tax_percentage = 0 are excluded from tax calculation
-      // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
-      let totalWeightedTax = 0;
-      let totalTaxableNetValue = 0;
-      
-      productsTableData.forEach(product => {
-        // Use the already calculated netUnitPrice from productsTableData
-        const netProductValue = product.unitSalesPriceTotal;
-        const productTaxPercentage = product.taxPercentage || 0;
-        
-        if (productTaxPercentage > 0) {
-          // Include only taxable products in tax calculation
-          totalWeightedTax += netProductValue * productTaxPercentage;
-          totalTaxableNetValue += netProductValue;
-        }
-      });
-      
-      const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
-      const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
-      return taxableTaxBase * weightedTaxPercentage;
-    })() + 
+    totalTax + // Use pre-calculated totalTax instead of complex calculation
     (orderData?.cash_on_delivery_fees || 0) + 
     cashOnDeliveryTax + 
     (orderData?.shipping_price || 0) + 
@@ -301,31 +282,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       sku: '',
       quantity: <Text strong>{totalQuantity}</Text>,
       unitSalesPrice: <Text strong>{formatCurrency(totalUnitSalesPriceTotal)}</Text>,
-      calculatedTax: <Text strong>{formatCurrency((() => {
-        // Calculate Item Tax using the same formula as in Item Tax section
-        const orderCouponAmount = orderData?.order_coupon_amount || 0;
-        
-        // Products with tax_percentage = 0 are excluded from tax calculation
-        // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
-        let totalWeightedTax = 0;
-        let totalTaxableNetValue = 0;
-        
-        productsTableData.forEach(product => {
-          // Use the already calculated netUnitPrice from productsTableData
-          const netProductValue = product.unitSalesPriceTotal;
-          const productTaxPercentage = product.taxPercentage || 0;
-          
-          if (productTaxPercentage > 0) {
-            // Include only taxable products in tax calculation
-            totalWeightedTax += netProductValue * productTaxPercentage;
-            totalTaxableNetValue += netProductValue;
-          }
-        });
-        
-        const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
-        const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
-        return taxableTaxBase * weightedTaxPercentage;
-      })())}</Text>,
+      calculatedTax: <Text strong>{formatCurrency(totalTax)}</Text>,
       discount: <Text strong>{formatCurrency(totalDiscount)}</Text>,
       total: <Text strong>{formatCurrency(totalAmount)}</Text>,
       product_thumbnail: '',
@@ -589,64 +546,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <span>Item Tax</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
-              {formatCurrency((() => {
-                // Calculate tax based on (TAXABLE products NET total - order_coupon_amount) × weighted average tax percentage
-                const orderCouponAmount = orderData.order_coupon_amount || 0;
-                
-                // Calculate weighted average tax percentage and total taxable NET value
-                // Products with tax_percentage = 0 are excluded from tax calculation
-                // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
-                let totalWeightedTax = 0;
-                let totalTaxableNetValue = 0; // Only taxable products, NET amount
-                let taxableProducts = [];
-                let taxExemptProducts = [];
-                
-                productsTableData.forEach(product => {
-                  // Use the already calculated netUnitPrice from productsTableData
-                  const netProductValue = product.unitSalesPriceTotal;
-                  const productTaxPercentage = product.taxPercentage || 0;
-                  
-                  if (productTaxPercentage > 0) {
-                    // Include only taxable products in tax calculation
-                    totalWeightedTax += netProductValue * productTaxPercentage;
-                    totalTaxableNetValue += netProductValue;
-                    taxableProducts.push({
-                      name: product.productName,
-                      netValue: netProductValue,
-                      taxPercentage: productTaxPercentage,
-                      weightedTax: netProductValue * productTaxPercentage
-                    });
-                  } else {
-                    // Track tax-exempt products for debugging
-                    taxExemptProducts.push({
-                      name: product.productName,
-                      netValue: netProductValue,
-                      taxPercentage: productTaxPercentage
-                    });
-                  }
-                });
-                
-                // Calculate weighted average tax percentage
-                const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
-                
-                // Calculate final tax: (TAXABLE NET total - order_coupon_amount) × weighted_average_tax_percentage
-                const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
-                const calculatedTax = taxableTaxBase * weightedTaxPercentage;
-                
-                console.log('Item Tax calculation:', {
-                  totalUnitSalesPriceTotal,
-                  totalTaxableNetValue,
-                  order_coupon_amount: orderCouponAmount,
-                  taxableTaxBase,
-                  weightedTaxPercentage,
-                  calculatedTax,
-                  totalWeightedTax,
-                  taxableProducts,
-                  taxExemptProducts
-                });
-                
-                return calculatedTax;
-              })())}
+              {formatCurrency(totalTax)}
             </div>
           </div>
 
@@ -721,31 +621,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <div style={{ fontWeight: '600', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(
                 totalUnitSalesPriceTotal + 
-                (() => {
-                  // Calculate Item Tax using the same formula as in Item Tax section
-                  const orderCouponAmount = orderData.order_coupon_amount || 0;
-                  
-                  // Products with tax_percentage = 0 are excluded from tax calculation
-                  // Tax is calculated on NET amount (after deducting product-level discounts and coupons)
-                  let totalWeightedTax = 0;
-                  let totalTaxableNetValue = 0;
-                  
-                  productsTableData.forEach(product => {
-                    // Use the already calculated netUnitPrice from productsTableData
-                    const netProductValue = product.unitSalesPriceTotal;
-                    const productTaxPercentage = product.taxPercentage || 0;
-                    
-                    if (productTaxPercentage > 0) {
-                      // Include only taxable products in tax calculation
-                      totalWeightedTax += netProductValue * productTaxPercentage;
-                      totalTaxableNetValue += netProductValue;
-                    }
-                  });
-                  
-                  const weightedTaxPercentage = totalTaxableNetValue > 0 ? totalWeightedTax / totalTaxableNetValue : 0;
-                  const taxableTaxBase = Math.max(0, totalTaxableNetValue - orderCouponAmount);
-                  return taxableTaxBase * weightedTaxPercentage;
-                })() + 
+                totalTax + // Use pre-calculated totalTax instead of complex calculation
                 (orderData.cash_on_delivery_fees || 0) + 
                 cashOnDeliveryTax + 
                 (orderData.shipping_price || 0) + 
