@@ -207,8 +207,15 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     const productCouponDiscount = product.coupon_discount || 0;
     const productDiscountAmount = product.discount_amount || 0;
     
-    // If net price would be negative, use original price instead of capping at 0
-    const netUnitPrice = (originalPrice - productCouponDiscount - productDiscountAmount) < 0 ? originalPrice : (originalPrice - productCouponDiscount - productDiscountAmount);
+    // Calculate total product price (unit price × quantity)
+    const totalProductPrice = originalPrice * product.quantity;
+    
+    // Apply coupon discount to total product price, then distribute proportionally per unit
+    const totalCouponDiscountForProduct = productCouponDiscount;
+    const unitCouponDiscount = product.quantity > 1 ? totalCouponDiscountForProduct / product.quantity : totalCouponDiscountForProduct;
+    
+    // Calculate net unit price after discounts
+    const netUnitPrice = Math.max(0, originalPrice - unitCouponDiscount - productDiscountAmount);
     
     return {
       key: product.id,
@@ -225,9 +232,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       taxPercentage: product.tax_percentage,
       // Calculate tax based on net unit sales price × tax percentage × quantity
       calculatedTax: product.tax_percentage ? netUnitPrice * product.tax_percentage * product.quantity : 0,
-      discount: productCouponDiscount + productDiscountAmount, // Combined discount + coupon discount
+      discount: unitCouponDiscount + productDiscountAmount, // Combined discount + coupon discount
       discount_amount: productDiscountAmount,
-      coupon_discount: productCouponDiscount,
+      coupon_discount: unitCouponDiscount,
       total: product.final_price || (netUnitPrice * product.quantity + (product.tax_percentage ? netUnitPrice * product.tax_percentage * product.quantity : 0)),
       product_thumbnail: product.product_thumbnail,
     };
@@ -344,15 +351,27 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
         const ruleDiscount = record.discount_amount || 0;
         const netPrice = Math.max(0, originalPrice - couponDiscount - ruleDiscount);
         
+        // Calculate total original price and total coupon discount for this product
+        const totalOriginalPrice = originalPrice * record.quantity;
+        const totalCouponDiscount = couponDiscount * record.quantity;
+        
         return (
           <div>
-            <div style={{ fontWeight: 500 }}>{record.quantity} × {formatCurrency(record.unitSalesPrice)}</div>
-            <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(record.unitSalesPriceTotal)}</div>
+            <div style={{ fontWeight: 500 }}>{record.quantity} × {formatCurrency(originalPrice)}</div>
+            <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(totalOriginalPrice)}</div>
+            <div style={{ fontSize: '11px', color: '#666' }}>Net: {formatCurrency(record.unitSalesPriceTotal)}</div>
             {(couponDiscount > 0 || ruleDiscount > 0) && (
               <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
-                <Tag size="small" color="orange">Net: {formatCurrency(netPrice)}</Tag>
-                {couponDiscount > 0 && <Tag size="small" color="green" style={{ marginLeft: '4px' }}>-{formatCurrency(couponDiscount)}</Tag>}
-                {ruleDiscount > 0 && <Tag size="small" color="blue" style={{ marginLeft: '4px' }}>-{formatCurrency(ruleDiscount)}</Tag>}
+                {couponDiscount > 0 && (
+                  <Tag size="small" color="green" style={{ marginRight: '4px' }}>
+                    Coupon: -{formatCurrency(totalCouponDiscount)}
+                  </Tag>
+                )}
+                {ruleDiscount > 0 && (
+                  <Tag size="small" color="blue">
+                    Rule: -{formatCurrency(ruleDiscount * record.quantity)}
+                  </Tag>
+                )}
               </div>
             )}
           </div>
@@ -389,27 +408,31 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
         const discountAmount = record.discount_amount || 0;
         const couponDiscount = record.coupon_discount || 0;
         
-        if (discountAmount > 0 && couponDiscount > 0) {
+        // Calculate total discounts for the quantity
+        const totalDiscountAmount = discountAmount * record.quantity;
+        const totalCouponDiscount = couponDiscount * record.quantity;
+        
+        if (totalDiscountAmount > 0 && totalCouponDiscount > 0) {
           return (
             <div>
-              <div style={{ fontWeight: 500 }}>{formatCurrency(discountAmount + couponDiscount)}</div>
+              <div style={{ fontWeight: 500 }}>{formatCurrency(totalDiscountAmount + totalCouponDiscount)}</div>
               <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
-                <Tag size="small" color="blue" style={{ marginRight: '4px' }}>Rule: {formatCurrency(discountAmount)}</Tag>
-                <Tag size="small" color="green">Coupon: {formatCurrency(couponDiscount)}</Tag>
+                <Tag size="small" color="blue" style={{ marginRight: '4px' }}>Rule: {formatCurrency(totalDiscountAmount)}</Tag>
+                <Tag size="small" color="green">Coupon: {formatCurrency(totalCouponDiscount)}</Tag>
               </div>
             </div>
           );
-        } else if (discountAmount > 0) {
+        } else if (totalDiscountAmount > 0) {
           return (
             <div>
-              <div style={{ fontWeight: 500 }}>{formatCurrency(discountAmount)}</div>
+              <div style={{ fontWeight: 500 }}>{formatCurrency(totalDiscountAmount)}</div>
               <Tag size="small" color="blue" style={{ fontSize: '10px', marginTop: '2px' }}>Rule Discount</Tag>
             </div>
           );
-        } else if (couponDiscount > 0) {
+        } else if (totalCouponDiscount > 0) {
           return (
             <div>
-              <div style={{ fontWeight: 500 }}>{formatCurrency(couponDiscount)}</div>
+              <div style={{ fontWeight: 500 }}>{formatCurrency(totalCouponDiscount)}</div>
               <Tag size="small" color="green" style={{ fontSize: '10px', marginTop: '2px' }}>Coupon</Tag>
             </div>
           );
