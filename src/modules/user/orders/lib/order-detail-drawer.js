@@ -281,9 +281,19 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
   const totalItemCostWithoutTax = productsTableData.reduce((sum, product) => sum + (product.quantity * (product.unitSalesPrice || product.unitCost)), 0);
   
   // Calculate final total - use the pre-calculated totalTax instead of recalculating
-  // Check if item_vat equals sum of products tax_amount to determine if shipping/cash on delivery should be taxed
-  const totalProductTaxAmount = productsTableData.reduce((sum, product) => sum + (product.tax_amount || 0), 0);
+  // Check if item_vat equals sum of products calculated tax to determine if shipping/cash on delivery should be taxed
+  const totalProductTaxAmount = productsTableData.reduce((sum, product) => {
+    if (product.taxPercentage > 0) {
+      console.log('Including product:', product.sku, 'tax_percentage:', product.taxPercentage, 'calculatedTax:', product.calculatedTax);
+      return sum + product.calculatedTax;
+    }
+    console.log('Excluding product:', product.sku, 'tax_percentage:', product.taxPercentage, 'calculatedTax:', product.calculatedTax);
+    return sum;
+  }, 0);
   const shouldApplyShippingTax = (orderData?.item_vat || 0) !== totalProductTaxAmount;
+  // console.log('Order VAT', orderData?.item_vat);
+  // console.log('Total product VAT', totalProductTaxAmount);
+  // console.log('Should apply Shipping Taz', shouldApplyShippingTax);
   
   const shippingTax = shouldApplyShippingTax ? ((orderData?.shipping_price || 0) - (orderData?.ship_promotion_discount || 0)) * 0.15 : 0;
   const cashOnDeliveryTax = shouldApplyShippingTax ? ((orderData?.cash_on_delivery_fees || 0) * 0.15) : 0;
