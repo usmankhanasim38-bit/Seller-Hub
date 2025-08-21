@@ -3,9 +3,9 @@ import dayjs from "dayjs";
 export const ProjectName = "Loops";
 export const DefaultAdminPage = `/manage-user`;
 export const DefaultUserPage = `/dashboard`;
-export const ORIGIN = "http://localhost:3000";
+// export const ORIGIN = "http://localhost:3000";
 // export const ORIGIN = "https://api.invoicemaster.de";
-// export const ORIGIN = "https://api.sellerhub.loops.sa";
+export const ORIGIN = "https://api.sellerhub.staging.loops.sa";
 export const ENDPOINT = `${ORIGIN}/api/v1/`;
 export const Types = {
   1: "admin",
