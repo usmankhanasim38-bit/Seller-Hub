@@ -158,7 +158,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
 
   if (!orderData) return null;
 
-  const formattedAddress = [
+  // Use the shipping_address field from the API response, fallback to individual fields if needed
+  const formattedAddress = orderData.shipping_address || [
     orderData.ship_address_1,
     orderData.ship_address_2,
     orderData.ship_city,
@@ -791,7 +792,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             value={
               orderData.last_updated_date
                 ? new Date(orderData.last_updated_date).toLocaleDateString()
-                : "-"
+                : orderData.purchase_date
+                  ? new Date(orderData.purchase_date).toLocaleDateString()
+                  : "-"
             }
           />
         </Card>
@@ -810,12 +813,12 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<ShopOutlined />}
                 label="Sales Channel"
-                value={orderData.sales_channel}
+                value={orderData.sales_channel || "N/A"}
               />
               <DetailItem
                 icon={<BoxPlotOutlined />}
                 label="Fulfillment"
-                value={orderData.fulfillment_channel}
+                value={orderData.fulfillment_channel || "N/A"}
               />
             </Col>
             <Col span={12}>
@@ -919,7 +922,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<BoxPlotOutlined />}
                 label="Service Level"
-                value={orderData.ship_service_level}
+                value={orderData.ship_service_level || "N/A"}
               />
               <DetailItem
                 icon={<UserOutlined />}
@@ -931,12 +934,12 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
               <DetailItem
                 icon={<ShopOutlined />}
                 label="Shipping Company"
-                value={orderData.shipping_company || "سلة - جي اند تي اكسبريس"}
+                value={orderData.shipping_company || orderData.shipper_name || "سلة - جي اند تي اكسبريس"}
               />
               <DetailItem
                 icon={<BarcodeOutlined />}
                 label="Shipping ID"
-                value={orderData.shipping_id}
+                value={orderData.shipping_id || "N/A"}
               />
             </Col>
           </Row>
