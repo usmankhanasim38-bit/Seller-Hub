@@ -67,8 +67,9 @@ function MyProfile(props) {
   }, [userData, form]);
 
   const onSubmit = async (values) => {
+    setLoading(true);
     message.destroy();
-    message.loading("Updating Profile Record...", 0);
+    message.loading("Updating Profile...", 0);
 
     const formData = new FormData();
     formData.append("first_name", values.first_name);
@@ -82,56 +83,34 @@ function MyProfile(props) {
       if (file.originFileObj) {
         formData.append("photo", file.originFileObj);
       }
-    } else {
-      // formData.append("photo", null);
     }
-
-    // values.images.forEach((image) => {
-    //   formData.append("TemplateTypeImage[template_image][]", image);
-    // });
-
-    // if (selectedImage) {
-    //   formData.append("photo", selectedImage);
-    // }
 
     const response = await MakeApiCall(
       `user/${userData?.user?.user_data?.id}`,
-      "post",
+      "put",
       formData,
       true,
       {},
       userData?.token
     );
-    if (response?.status) {
-      console.log(response, "response");
 
-      const obj = {
-        ...userData,
-        user: {
-          auth_token: userData?.user?.auth_token,
-          user_data: response.data,
-        },
-      };
-
-      console.log(userData, "userData", obj, "obj");
-      setData(obj);
-
+    if (response?.status === true) {
       setLoading(false);
       message.destroy();
       message.success(response?.message || "Successfully Updated");
+      // Update user data in context/state if needed
+      // setData({ ...userData, user: { ...userData.user, user_data: { ...userData.user.user_data, ...values } } });
     } else {
       setLoading(false);
       message.destroy();
-      message.warning(response?.message || "Failed to create");
+      message.warning(response?.message || "Failed to update");
     }
   };
 
-  // Handle form submission
   const handleSubmit = () => {
     form
       .validateFields()
       .then((values) => {
-        setLoading(true);
         onSubmit(values);
       })
       .catch((info) => {
@@ -175,24 +154,29 @@ function MyProfile(props) {
   };
 
   const handlePasswordSubmit = async (values) => {
+    setResetPasswordLoading(true);
+    message.destroy();
+    message.loading("Updating password...", 0);
+
     const response = await MakeApiCall(
-      `change-password/${userData?.user?.user_data?.id}`,
+      `user/change-password/${userData?.user?.user_data?.id}`,
       "put",
       { ...values },
       true,
       {},
       userData?.token
     );
+
     if (response?.status) {
       setResetPasswordLoading(false);
       resetPasswordForm.resetFields();
       handleCancelPassword();
       message.destroy();
-      message.success(response?.message || "Successfully Updated");
+      message.success(response?.message || "Password updated successfully");
     } else {
       setResetPasswordLoading(false);
       message.destroy();
-      message.warning(response?.message || "Failed to create");
+      message.error(response?.message || "Failed to update password");
     }
   };
 
@@ -200,7 +184,6 @@ function MyProfile(props) {
     resetPasswordForm
       .validateFields()
       .then((values) => {
-        setResetPasswordLoading(true);
         handlePasswordSubmit(values);
       })
       .catch((info) => {
@@ -218,400 +201,180 @@ function MyProfile(props) {
   return (
     <ProfileWrapper>
       <Row gutter={[24, 24]}>
-        {/* Profile Details */}
-        <Col xl={12} sm={24} xs={24}>
-          <Card
-            style={{ minHeight: "500px" }}
-            title="Profile Details"
-            actions={[
-              <>
-                <Button
-                  size="large"
-                  color="default"
-                  variant="filled"
-                  onClick={handleReset}
-                >
-                  Discard
-                </Button>
-
-                <Button
-                  size="large"
-                  color="default"
-                  variant="solid"
-                  className="ms-2"
-                  onClick={() => handleSubmit()}
-                  loading={loading}
-                >
-                  Save Changes
-                </Button>
-              </>,
-            ]}
-          >
-            <Form form={form} onFinish={handleSubmit} layout="vertical">
-              <Row className=" mb-6 mx-0" style={{ alignItems: "center" }}>
-                <Col span={8} className="">
-                  <label className="col-form-label required fw-bold fs-6">
-                    Avatar
-                  </label>
+        <Col span={24}>
+          <Card title="Profile Information">
+            <Form
+              form={form}
+              layout="vertical"
+              onFinish={handleSubmit}
+              initialValues={{
+                first_name: userData?.user?.user_data?.first_name || "",
+                last_name: userData?.user?.user_data?.last_name || "",
+                email: userData?.user?.user_data?.email || "",
+                contact_no: userData?.user?.user_data?.contact_no || "",
+              }}
+            >
+              <Row gutter={[16, 16]}>
+                <Col span={24}>
+                  <Form.Item label="Profile Photo">
+                    <Upload
+                      listType="picture-card"
+                      fileList={fileList}
+                      onChange={handleUpload}
+                      onRemove={handleRemove}
+                      beforeUpload={() => false}
+                      maxCount={1}
+                    >
+                      {fileList.length >= 1 ? null : uploadButton}
+                    </Upload>
+                  </Form.Item>
                 </Col>
-                <Col span={16} className="">
-                  <Row gutter={16} align="center">
-                    <Col span={24} className="">
-                      <Upload
-                        listType="picture-card"
-                        fileList={fileList}
-                        name="photo"
-                        beforeUpload={() => false} // Prevent automatic upload
-                        accept=".png, .jpg, .jpeg"
-                        // onPreview={handlePreview}
-                        onChange={handleUpload}
-                        onRemove={handleRemove}
-                      >
-                        {fileList.length >= 1 ? null : uploadButton}
-                      </Upload>
-
-                      {/* <Upload
-                        name="avatar"
-                        listType="picture-card"
-                        className="avatar-uploader"
-                        showUploadList={false}
-                        // action="/upload" // Replace with your upload URL
-                        beforeUpload={beforeUpload}
-                        onChange={handleChange}
-                      >
-                        {imageUrl ? (
-                          <Avatar
-                            size={128}
-                            src={imageUrl}
-                            icon={<UserOutlined />}
-                            style={{ width: "100%" }}
-                          />
-                        ) : (
-                          uploadButton
-                        )}
-                      </Upload> */}
-                    </Col>
-                  </Row>
+                <Col span={12}>
+                  <Form.Item
+                    label="First Name"
+                    name="first_name"
+                    rules={[
+                      { required: true, message: "Please enter first name" },
+                    ]}
+                  >
+                    <Input placeholder="Enter first name" />
+                  </Form.Item>
                 </Col>
-              </Row>
-
-              <Row className=" mb-6 mx-0" style={{ alignItems: "center" }}>
-                <Col span={8} className="">
-                  <label className="col-form-label required fw-bold fs-6">
-                    Full Name
-                  </label>
+                <Col span={12}>
+                  <Form.Item
+                    label="Last Name"
+                    name="last_name"
+                    rules={[
+                      { required: true, message: "Please enter last name" },
+                    ]}
+                  >
+                    <Input placeholder="Enter last name" />
+                  </Form.Item>
                 </Col>
-                <Col span={16} className="">
-                  <Row gutter={16} align="center">
-                    <Col span={12} className="">
-                      <Form.Item
-                        name="first_name"
-                        rules={[
-                          { required: true, message: "First name is required" },
-                        ]}
-                      >
-                        <Input size="large" placeholder="First name" />
-                      </Form.Item>
-                    </Col>
-
-                    <Col span={12} className="">
-                      <Form.Item
-                        name="last_name"
-                        rules={[
-                          { required: true, message: "Last name is required" },
-                        ]}
-                      >
-                        <Input size="large" placeholder="Last name" />
-                      </Form.Item>
-                    </Col>
-                  </Row>
+                <Col span={12}>
+                  <Form.Item
+                    label="Email"
+                    name="email"
+                    rules={[
+                      { required: true, message: "Please enter email" },
+                      { type: "email", message: "Please enter valid email" },
+                    ]}
+                  >
+                    <Input placeholder="Enter email" />
+                  </Form.Item>
                 </Col>
-              </Row>
-
-              <Row className=" mb-6 mx-0" style={{ alignItems: "center" }}>
-                <Col span={8} className="">
-                  <label className="col-form-label required fw-bold fs-6">
-                    Email Address
-                  </label>
+                <Col span={12}>
+                  <Form.Item
+                    label="Contact Number"
+                    name="contact_no"
+                    rules={[
+                      { required: true, message: "Please enter contact number" },
+                    ]}
+                  >
+                    <Input placeholder="Enter contact number" />
+                  </Form.Item>
                 </Col>
-                <Col span={16} className="">
-                  <Row gutter={16} align="center">
-                    <Col span={24} className="">
-                      <Form.Item
-                        name="email"
-                        rules={[
-                          {
-                            required: true,
-                            message: "Please enter your email!",
-                          },
-                          {
-                            type: "email",
-                            message: "Please enter a valid email!",
-                          },
-                        ]}
-                      >
-                        <Input size="large" placeholder="Email" />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-              </Row>
-
-              <Row className=" mb-6 mx-0" style={{ alignItems: "center" }}>
-                <Col span={8} className="">
-                  <label className="col-form-label required fw-bold fs-6">
-                    Contact No.
-                  </label>
-                </Col>
-                <Col span={16} className="">
-                  <Row gutter={16} align="center">
-                    <Col span={24} className="">
-                      <Form.Item
-                        name="contact_no"
-                        rules={[
-                          {
-                            required: true,
-                            message: "Please enter your Contact number!",
-                          },
-                          {
-                            pattern: /^\+?[0-9\s]*$/,
-                            message: "Invalid Contact number",
-                          },
-                        ]}
-                      >
-                        <Input size="large" placeholder="Contact number" />
-                      </Form.Item>
-                    </Col>
-                  </Row>
+                <Col span={24}>
+                  <Space>
+                    <Button
+                      color="default"
+                      size="large"
+                      className="px-4"
+                      type="primary"
+                      loading={loading}
+                      onClick={() => handleSubmit()}
+                    >
+                      Update Profile
+                    </Button>
+                    <Button
+                      color="default"
+                      size="large"
+                      className="px-4"
+                      variant="filled"
+                      onClick={handleReset}
+                    >
+                      Discard
+                    </Button>
+                  </Space>
                 </Col>
               </Row>
             </Form>
           </Card>
         </Col>
 
-        {/* Sign-in Method */}
-        <Col xl={12} sm={24} xs={24}>
-          <Card style={{ minHeight: "510px" }} title="Sign-in Method">
-            {/* Email Section */}
-            {/* {!isEditingEmail ? (
-              <div className="d-flex flex-wrap align-items-center  mb-5">
-                <div id="" className="">
-                  <div className="fs-7 text-gray-800 fw-bold mb-1">
-                    Email Address
-                  </div>
-                  <div
-                    className="fw-semibold text-gray-800"
-                    style={{ fontSize: "14px" }}
-                  >
-                    {userData?.user?.user_data?.email}
-                  </div>
-                </div>
-
-                <div id="kt_signin_email_button" className="ms-auto">
-                  <Button
-                    color="default"
-                    style={{ display: "none" }}
-                    size="large"
-                    className="px-4"
-                    variant="filled"
-                    onClick={() => setIsEditingEmail(true)}
-                  >
-                    Change Email
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <Form layout="vertical">
-                <Row gutter={16}>
-                  <Col span={12}>
-                    <Form.Item
-                      className="fw-bold"
-                      label="Enter New Email Address"
-                      name="newEmail"
-                    >
-                      <Input size="large" placeholder="Enter new email" />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      className="fw-bold"
-                      label="Confirm Password"
-                      name="confirmPassword"
-                    >
-                      <Input.Password
-                        size="large"
-                        placeholder="Confirm password"
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={24} className="mt-5">
-                    <Space>
-                      <Button size="large" className="px-4" type="primary">
-                        Update Email
-                      </Button>
-                      <Button
-                        color="default"
-                        size="large"
-                        className="px-4"
-                        variant="filled"
-                        onClick={handleCancelEmail}
-                      >
-                        Cancel
-                      </Button>
-                    </Space>
-                  </Col>
-                </Row>
-              </Form>
-            )} */}
-
-            {/* <Divider /> */}
-
+        <Col span={24}>
+          <Card title="Change Password">
             {!isEditingPassword ? (
-              <div className="d-flex flex-wrap align-items-center  mb-5">
-                <div id="" className="">
-                  <div className="fs-7 text-gray-800 fw-bold mb-1">
-                    Password
-                  </div>
-                  <div
-                    className="fw-semibold text-gray-800"
-                    style={{ fontSize: "14px" }}
-                  >
-                    ************
-                  </div>
-                </div>
-
-                <div id="kt_signin_email_button" className="ms-auto">
+              <Row gutter={[16, 16]}>
+                <Col span={24}>
                   <Button
-                    color="default"
-                    size="large"
-                    className="px-4"
-                    variant="filled"
+                    type="primary"
                     onClick={() => setIsEditingPassword(true)}
                   >
-                    Reset Password
+                    Change Password
                   </Button>
-                </div>
-              </div>
+                </Col>
+              </Row>
             ) : (
               <Form
                 form={resetPasswordForm}
-                onFinish={handlePasswordReset}
                 layout="vertical"
+                onFinish={handlePasswordReset}
               >
-                <Row gutter={16}>
-                  <Col span={8}>
+                <Row gutter={[16, 16]}>
+                  <Col span={24}>
                     <Form.Item
+                      label="Current Password"
                       name="current_password"
                       rules={[
-                        {
-                          required: true,
-                          message: "Please enter your current password!",
-                        },
-                        {
-                          min: 8,
-                          message: "Password must be at least 8 characters!",
-                        },
+                        { required: true, message: 'Please enter current password' }
                       ]}
                     >
-                      <Input
-                        type="password"
-                        className="form-control form-control-lg fs-7"
-                        name="current_password"
-                        id="current_password"
-                        placeholder="Current Password"
-                        autoComplete="password"
-                      />
+                      <Input.Password placeholder="Enter current password" />
                     </Form.Item>
                   </Col>
-                  <Col span={8}>
+                  <Col span={24}>
                     <Form.Item
+                      label="New Password"
                       name="new_password"
                       rules={[
-                        {
-                          required: true,
-                          message: "Please enter your current password!",
-                        },
-                        {
-                          min: 8,
-                          message: "Password must be at least 8 characters!",
-                        },
+                        { required: true, message: 'Please enter new password' },
+                        { min: 6, message: 'Password must be at least 6 characters' }
                       ]}
                     >
-                      <Input
-                        type="password"
-                        className="form-control form-control-lg fs-7"
-                        name="new_password"
-                        id="new_password"
-                        placeholder="New Password"
-                        autoComplete="new-password"
-                      />
+                      <Input.Password placeholder="Enter new password" />
                     </Form.Item>
                   </Col>
-                  <Col span={8}>
+                  <Col span={24}>
                     <Form.Item
+                      label="Confirm New Password"
                       name="confirm_password"
-                      dependencies={["new_password"]}
+                      dependencies={['new_password']}
                       rules={[
-                        {
-                          required: true,
-                          message: "Please confirm your new password!",
-                        },
-                        {
-                          min: 8,
-                          message: "Password must be at least 8 characters!",
-                        },
+                        { required: true, message: 'Please confirm new password' },
                         ({ getFieldValue }) => ({
                           validator(_, value) {
-                            if (
-                              !value ||
-                              getFieldValue("new_password") === value
-                            ) {
+                            if (!value || getFieldValue('new_password') === value) {
                               return Promise.resolve();
                             }
-                            return Promise.reject(
-                              new Error(
-                                "The two passwords that you entered do not match!"
-                              )
-                            );
+                            return Promise.reject(new Error('Passwords do not match'));
                           },
                         }),
                       ]}
                     >
-                      <Input
-                        type="password"
-                        className="form-control form-control-lg fs-7"
-                        name="confirm_password"
-                        id="confirm_password"
-                        placeholder="Confirm New Password"
-                        autoComplete="current-password"
-                      />
+                      <Input.Password placeholder="Confirm new password" />
                     </Form.Item>
-                  </Col>
-                  <Col span={24} className="mt-4">
-                    <p className="fs-7">
-                      Password must be at least 8 characters and contain
-                      symbols.
-                    </p>
                   </Col>
                   <Col span={24}>
                     <Space>
                       <Button
-                        color="default"
-                        size="large"
-                        className="px-4"
                         type="primary"
                         loading={resetPasswordLoading}
-                        onClick={() => handlePasswordReset()}
+                        onClick={handlePasswordReset}
                       >
                         Update Password
                       </Button>
-                      <Button
-                        color="default"
-                        size="large"
-                        className="px-4"
-                        variant="filled"
-                        onClick={handleCancelPassword}
-                      >
+                      <Button onClick={handleCancelPassword}>
                         Cancel
                       </Button>
                     </Space>

@@ -265,6 +265,7 @@ export default function UserList(props) {
     formData.append("last_name", data.last_name);
     formData.append("email", data.email);
     formData.append("contact_no", data.contact_no);
+    formData.append("password", data.password);
 
     // Check if fileList is not empty
     if (fileList.length > 0) {
