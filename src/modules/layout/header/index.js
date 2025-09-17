@@ -91,7 +91,7 @@ export default function HeaderView({
                 height: 50,
               }}
               size={isSmallScreen ? 28 : 54}
-              src={ORIGIN + user?.user?.user_data?.photo}
+              src={user?.user?.user_data?.photo ? ORIGIN + user?.user?.user_data?.photo : undefined}
             />
           ) : (
             <Avatar
@@ -478,7 +478,7 @@ export default function HeaderView({
                 {user?.user?.user_data?.photo ? (
                   <Avatar
                     size={isSmallScreen ? 35 : 45}
-                    src={ORIGIN + user?.user?.user_data?.photo}
+                    src={user?.user?.user_data?.photo ? ORIGIN + user?.user?.user_data?.photo : undefined}
                   />
                 ) : (
                   <Avatar

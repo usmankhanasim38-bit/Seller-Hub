@@ -137,7 +137,7 @@ export default function Sidebar({
           {user?.user?.user_data?.photo ? (
             <Avatar
               size={isSmallScreen ? 38 : 44}
-              src={ORIGIN + user?.user?.user_data?.photo}
+              src={user?.user?.user_data?.photo ? ORIGIN + user?.user?.user_data?.photo : undefined}
             />
           ) : (
             <Avatar

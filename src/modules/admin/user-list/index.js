@@ -1,5 +1,5 @@
 import { Icon } from "@iconify/react/dist/iconify.js";
-import { Button, Input, message, Popconfirm, Badge } from "antd";
+import { Button, Input, message, Popconfirm, Badge, Avatar } from "antd";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MakeApiCall } from "../../../apis";
@@ -29,7 +29,7 @@ export default function UserList(props) {
   const navigate = useNavigate();
 
   const [totalPage, setTotalPage] = useState(0);
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(20);
   const [page, setPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
@@ -42,7 +42,7 @@ export default function UserList(props) {
   const getUserList = async (data) => {
     setLoading(true);
     const response = await MakeApiCall(
-      `user?page=${data?.page || page || 1}&per-page=${
+      `user?page=${data?.page || page || 1}&pageSize=${
         data?.perPage || perPage
       }`,
       "get",
@@ -125,7 +125,10 @@ export default function UserList(props) {
     //   error: [],
     // };
     if (response?.status) {
-      setTotalPage(response?.data?.pagination?.totalCount || 0);
+      console.log('API Response:', response?.data);
+      console.log('Records count:', response?.data?.records?.length);
+      console.log('Pagination:', response?.data?.pagination);
+      setTotalPage(response?.data?.pagination?.total || 0);
       setList(response?.data?.records || []);
       setLoading(false);
     } else {
@@ -161,7 +164,7 @@ export default function UserList(props) {
   useEffect(() => {
     getUserList({
       page: page,
-      "per-page": perPage,
+      perPage: perPage,
     });
 
     return () => {};
@@ -377,20 +380,18 @@ export default function UserList(props) {
       sorter: (a, b) => a.name.localeCompare(b.name),
       render: (pic, record) => (
         <>
-          {/* <Image
-            style={{ borderRadius: "100%" }}
-            width={50}
-            src={pic || fakeImage}
-          />
-          <b className="ms-3">{record.name}</b> */}
-          <div class="d-flex align-items-center">
-            <div class="symbol symbol-circle symbol-50px shadow-sm overflow-hidden me-3">
-              <img src={ORIGIN + pic || fakeImage} alt="" />
-            </div>
-            <div class="d-flex flex-column">
+          <div className="d-flex align-items-center">
+            <Avatar
+              size={50}
+              src={pic ? ORIGIN + pic : undefined}
+              style={{ marginRight: 12 }}
+            >
+              {record.name ? record.name.charAt(0).toUpperCase() : 'U'}
+            </Avatar>
+            <div className="d-flex flex-column">
               <a
                 href=""
-                class="text-dark mb-1 fw-bolder "
+                className="text-dark mb-1 fw-bolder"
                 style={{ fontSize: "13px" }}
               >
                 {record.name}
@@ -545,7 +546,7 @@ export default function UserList(props) {
               setPage(e);
               getUserList({
                 page: e,
-                "per-page": f,
+                perPage: f,
               });
             },
           })}
