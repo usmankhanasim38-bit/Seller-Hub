@@ -288,18 +288,29 @@ const SallaLogin = ({ userData }) => {
             <Card
               title="Add New Salla Seller Account"
               extra={
-                <Button
-                  type="primary"
-                  //   icon={<AmazonOutlined />}
-                  onClick={() => {
-                    const dynamicUrl = `https://accounts.salla.sa/oauth2/auth?client_id=34bf56d2-98b0-4fa1-9f94-12a8f2f4ee4b&response_type=code&redirect_uri=https://sellerhub.loops.sa/callback-salla&scope=offline_access&state=54645455`;
+                userCredData?.length >= 1 ? (
+                  <Button
+                    type="default"
+                    danger
+                    onClick={() => {
+                      window.open("https://s.salla.sa/apps/installed/e-619146994?status=active", "_blank");
+                    }}
+                  >
+                    Uninstall Salla App
+                  </Button>
+                ) : (
+                  <Button
+                    type="primary"
+                    //   icon={<AmazonOutlined />}
+                    onClick={() => {
+                      const dynamicUrl = `https://accounts.salla.sa/oauth2/auth?client_id=34bf56d2-98b0-4fa1-9f94-12a8f2f4ee4b&response_type=code&redirect_uri=https://sellerhub.loops.sa/callback-salla&scope=offline_access&state=54645455`;
 
-                    window.open(dynamicUrl, "_blank");
-                  }}
-                  disabled={userCredData?.length >= 1}
-                >
-                  Login with Salla
-                </Button>
+                      window.open(dynamicUrl, "_blank");
+                    }}
+                  >
+                    Login with Salla
+                  </Button>
+                )
               }
             >
               <Table1
