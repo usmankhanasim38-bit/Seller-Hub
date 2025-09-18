@@ -196,7 +196,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title: "Source",
       dataIndex: "source",
       key: "source",
-      render: (text) => (
+      render: (text, record) => (
         <span>
           {text === "amazon" ? (
             <img
@@ -222,11 +222,15 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
           ) : (
             "-"
           )}
-          {/* {text} */}
+          {record.seller_id && (
+            <span style={{ marginLeft: "8px", fontSize: "12px", color: "#666" }}>
+              ({record.seller_id})
+            </span>
+          )}
         </span>
       ),
       // sorter: true,
-      width: 100,
+      width: 150,
     },
     {
       title: "Item Name",

@@ -350,7 +350,7 @@ function Dashboard({ userData }) {
       title: "Source",
       dataIndex: "source",
       key: "source",
-      render: (text) => (
+      render: (text, record) => (
         <span>
           {text === "amazon" ? (
             <img
@@ -362,24 +362,29 @@ function Dashboard({ userData }) {
           ) : text === "salla" ? (
             <img
               src="/assets/salla-logo.png"
-              alt="Amazon"
+              alt="Salla"
               title="salla"
               style={{ height: "20px", marginLeft: "15px" }}
             />
           ) : text === "zid" ? (
             <img
               src="/assets/zid-logo.png"
-              alt="Amazon"
+              alt="Zid"
+              title="Zid"
               style={{ height: "20px", marginLeft: "15px" }}
             />
           ) : (
             "-"
           )}
-          {/* {text} */}
+          {record.seller_id && (
+            <span style={{ marginLeft: "8px", fontSize: "12px", color: "#666" }}>
+              ({record.seller_id})
+            </span>
+          )}
         </span>
       ),
       sorter: true,
-      width: 100,
+      width: 150,
     },
     {
       title: "Item Name",
