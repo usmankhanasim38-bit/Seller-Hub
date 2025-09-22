@@ -314,7 +314,7 @@ const SallaLogin = ({ userData }) => {
                   type="primary"
                   //   icon={<AmazonOutlined />}
                   onClick={() => {
-                    const dynamicUrl = `https://accounts.salla.sa/oauth2/auth?client_id=34bf56d2-98b0-4fa1-9f94-12a8f2f4ee4b&response_type=code&redirect_uri=https://sellerhub.loops.sa/callback-salla&scope=offline_access&state=54645455`;
+                    const dynamicUrl = `https://accounts.salla.sa/oauth2/auth?client_id=34bf56d2-98b0-4fa1-9f94-12a8f2f4ee4b&response_type=code&redirect_uri=https://sellerhub.staging.loops.sa/callback-salla&scope=offline_access&state=54645455`;
 
                     window.open(dynamicUrl, "_blank");
                   }}
