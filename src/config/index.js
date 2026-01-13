@@ -5,7 +5,7 @@ export const DefaultAdminPage = `/manage-user`;
 export const DefaultUserPage = `/dashboard`;
 // export const ORIGIN = "http://localhost:3000";
 // export const ORIGIN = "https://api.invoicemaster.de";
-export const ORIGIN = "https://api.sellerhub.staging.loops.sa";
+export const ORIGIN = process.env.REACT_APP_API_ORIGIN;
 export const ENDPOINT = `${ORIGIN}/api/v1/`;
 export const Types = {
   1: "admin",
