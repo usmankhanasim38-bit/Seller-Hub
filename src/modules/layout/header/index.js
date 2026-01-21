@@ -279,9 +279,6 @@ export default function HeaderView({
       size="large"
     />
   );
-
-  console.log("user", user);
-
   return (
     <Header
       className="slideInDown"
@@ -469,11 +466,11 @@ export default function HeaderView({
         </div> */}
 
         {/* Language Switcher */}
-        <div className={isSmallScreen ? "ms-2" : "ms-3"}>
+        <div className={isSmallScreen ? "ms-0" : "ms-3"}>
           <LanguageSwitcher />
         </div>
 
-        <div className={isSmallScreen ? "ms-3" : "ms-5"}>
+        <div className={isSmallScreen ? "ms-0" : "ms-3"}>
           <div className="d-flex align-items-center justify-content-center">
             <Dropdown
               trigger={["hover"]}

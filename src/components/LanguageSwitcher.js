@@ -75,7 +75,7 @@ const LanguageSwitcher = () => {
           cursor: "pointer",
           fontSize: "17px",
           color: "#333",
-          padding: "8px 12px",
+          padding: "8px 6px",
           borderRadius: "6px",
           transition: "background-color 0.2s ease",
           maxHeight: "36px",
