@@ -363,12 +363,12 @@ const SallaLogin = ({ userData }) => {
           {callbackData && (
             <div>
               <p>Are you sure you want to link this Salla store to your account?</p>
-              <div style={{ background: '#f5f5f5', padding: '16px', borderRadius: '6px', marginTop: '16px' }}>
+              <div style={{ background: '#f5f5f5', padding: '16px', borderRadius: '6px', marginBlockStart: '16px' }}>
                 <p><strong>Store Name:</strong> {callbackData.storeName}</p>
                 <p><strong>Store ID:</strong> {callbackData.storeId}</p>
                 <p><strong>Token:</strong> <code style={{ fontSize: '12px', wordBreak: 'break-all' }}>{callbackData.linkStoreToken}</code></p>
               </div>
-              <p style={{ marginTop: '16px', color: '#666', fontSize: '14px' }}>
+              <p style={{ marginBlockStart: '16px', color: '#666', fontSize: '14px' }}>
                 This will connect your SellerHub account with this Salla store and enable data synchronization.
               </p>
             </div>

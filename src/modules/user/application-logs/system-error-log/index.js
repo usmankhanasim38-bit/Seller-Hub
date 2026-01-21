@@ -149,7 +149,7 @@ const SystemErrorLogs = ({ userData }) => {
       <Card
         title="System Error Logs"
         bordered={false}
-        style={{ marginBottom: 24 }}
+        style={{ marginBlockEnd: 24 }}
         extra={
           <DatePicker.RangePicker
             style={{ width: "230px" }}

@@ -296,7 +296,7 @@ export default function SignIn() {
                         color: "#6c757d",
                         fontWeight: "500",
                         fontSize: "16px",
-                        marginRight: "4px",
+                        marginInlineEnd: "4px",
                       }}
                     >
                       Back to sign in?

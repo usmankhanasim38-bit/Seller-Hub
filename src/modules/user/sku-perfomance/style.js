@@ -3,7 +3,7 @@ import styled from "styled-components";
 export const FilterContainer = styled.div`
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 24px;
+  margin-block-end: 24px;
   .ant-space {
     flex-wrap: wrap;
   }

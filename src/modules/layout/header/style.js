@@ -61,7 +61,7 @@ export const MenuView = styled.div`
   }
 
   .profile-info {
-    margin-left: 16px;
+    margin-inline-start: 16px;
   }
 
   .profile-info h4 {
@@ -75,11 +75,11 @@ export const MenuView = styled.div`
   }
 
   .toggle-icon {
-    float: right;
+    float: inline-end;
   }
 
   .language-icon {
-    float: right;
+    float: inline-end;
   }
 
   .ant-menu-item {

@@ -481,7 +481,7 @@ export default function SignUp() {
                       color: "#6c757d",
                       fontWeight: "500",
                       fontSize: "16px",
-                      marginRight: "4px",
+                      marginInlineEnd: "4px",
                     }}
                   >
                     Already a Member?

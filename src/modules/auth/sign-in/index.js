@@ -239,7 +239,7 @@ export default function SignIn() {
                       style={{
                         color: "#212529",
                         textDecoration: "none",
-                        marginLeft: "auto",
+                        marginInlineStart: "auto",
                       }}
                       className="head-subtitle"
                     >
@@ -274,7 +274,7 @@ export default function SignIn() {
                         color: "#6c757d",
                         fontWeight: "500",
                         fontSize: "16px",
-                        marginRight: "4px",
+                        marginInlineEnd: "4px",
                       }}
                     >
                       Not a Member yet?

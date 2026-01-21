@@ -8,10 +8,10 @@ export const ProfileWrapper = styled.div`
     font-size: 1.05rem !important;
   }
   .ant-form-item {
-    margin-bottom: 0;
+    margin-block-end: 0;
   }
   .mb-6 {
-    margin-bottom: 20px !important;
+    margin-block-end: 20px !important;
   }
   .ant-card-head-title {
     font-size: 16px;
@@ -41,6 +41,6 @@ export const ProfileWrapper = styled.div`
     width: 100%;
     display: flex;
     justify-content: end;
-    margin-right: 30px;
+    margin-inline-end: 30px;
   }
 `;

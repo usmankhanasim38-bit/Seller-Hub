@@ -291,7 +291,7 @@ export default function ForgotPassword() {
                     color: "#6c757d",
                     fontWeight: "500",
                     fontSize: "16px",
-                    marginRight: "4px",
+                    marginInlineEnd: "4px",
                   }}
                 >
                   Remember your password?

@@ -170,7 +170,7 @@ export default function HeaderView({
               <img
                 src={MarketPlaceImage[item.sales_channel]}
                 alt="Amazon"
-                style={{ width: 20, height: 20, marginRight: 8 }}
+                style={{ width: 20, height: 20, marginInlineEnd: 8 }}
               />
               {item.sales_channel}
             </div>
@@ -216,7 +216,7 @@ export default function HeaderView({
               <img
                 src={"https://api.sellerhub.loops.sa/" + item?.logo}
                 alt="Amazon"
-                style={{ width: 20, height: 20, marginRight: 8 }}
+                style={{ width: 20, height: 20, marginInlineEnd: 8 }}
               />
               {item.source}
             </div>
@@ -290,7 +290,7 @@ export default function HeaderView({
         alignItems: "center",
         marginTop: "0px",
         borderRadius: "0px",
-        marginRight: "0px",
+        marginInlineEnd: "0px",
         position: "sticky",
         top: 0,
         zIndex: 9,
@@ -339,7 +339,7 @@ export default function HeaderView({
           <div className="">
             <img
               style={{
-                marginLeft: isSmallScreen ? "10px" : "20px",
+                marginInlineStart: isSmallScreen ? "10px" : "20px",
                 height: isSmallScreen ? "30px" : "35px",
               }}
               alt="Logo"

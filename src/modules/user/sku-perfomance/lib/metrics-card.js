@@ -27,7 +27,7 @@ const ComparisonGrid = styled.div`
 `;
 
 const ComparisonItem = styled.div`
-  border-right: 1px solid #f0f2f5;
+  border-inline-end: 1px solid #f0f2f5;
 
   .label {
     color: rgba(0, 0, 0, 0.45);
