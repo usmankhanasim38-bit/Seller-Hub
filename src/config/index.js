@@ -143,7 +143,7 @@ export function formatNumber(No, showCurrency = false) {
           alt="Currency"
           style={{
             height: "1em",
-            marginRight: "6px",
+            marginInlineEnd: "6px",
             verticalAlign: "middle",
           }}
         />

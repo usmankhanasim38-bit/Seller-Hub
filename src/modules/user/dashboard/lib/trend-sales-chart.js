@@ -31,7 +31,7 @@ const TrendingSales = ({ userData, data }) => {
     tooltip: {
       y: {
         formatter: (value) =>
-          `<img src="${saudiCurrencyBase64}" style="height:1em;vertical-align:middle;margin-right:6px;" /> ${value.toFixed(
+          `<img src="${saudiCurrencyBase64}" style="height:1em;vertical-align:middle;margin-inline-end:6px;" /> ${value.toFixed(
             2
           )}`,
       },

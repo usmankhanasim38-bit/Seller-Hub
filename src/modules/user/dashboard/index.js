@@ -357,27 +357,27 @@ function Dashboard({ userData }) {
               src="/assets/amz.png"
               alt="Amazon"
               title="Amazon"
-              style={{ height: "20px", marginLeft: "15px" }}
+              style={{ height: "20px", marginInlineStart: "15px" }}
             />
           ) : text === "salla" ? (
             <img
               src="/assets/salla-logo.png"
               alt="Salla"
               title="salla"
-              style={{ height: "20px", marginLeft: "15px" }}
+              style={{ height: "20px", marginInlineStart: "15px" }}
             />
           ) : text === "zid" ? (
             <img
               src="/assets/zid-logo.png"
               alt="Zid"
               title="Zid"
-              style={{ height: "20px", marginLeft: "15px" }}
+              style={{ height: "20px", marginInlineStart: "15px" }}
             />
           ) : (
             "-"
           )}
           {record.seller_id && (
-            <span style={{ marginLeft: "8px", fontSize: "12px", color: "#666" }}>
+            <span style={{ marginInlineStart: "8px", fontSize: "12px", color: "#666" }}>
               ({record.seller_id})
             </span>
           )}
@@ -557,7 +557,7 @@ function Dashboard({ userData }) {
                         size="small"
                         style={{
                           height: "20px",
-                          marginBottom: "8px",
+                          marginBlockEnd: "8px",
                         }}
                       />
                       <Skeleton.Input
@@ -579,7 +579,7 @@ function Dashboard({ userData }) {
                     <div className="p-1">
                       <span className="sub-title">{data.title}</span>
                       <Flex align="center">
-                        <h3 className="mb-0 me-2">{data.value}</h3>
+                        <h3 className="mb-0" style={{ marginInlineEnd: '0.5rem' }}>{data.value}</h3>
                         {console.log(data, "cardData")}
                         {data.value > 0 && (
                           <span
@@ -708,7 +708,7 @@ function Dashboard({ userData }) {
         <Col xs={24} sm={24} md={24} lg={24}>
           <Card
             title={"Trending Sales"}
-            style={{ marginTop: 5, minHeight: "400px" }}
+            style={{ marginBlockStart: 5, minHeight: "400px" }}
             extra={
               <div
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
@@ -790,7 +790,7 @@ function Dashboard({ userData }) {
         <Col xs={24} sm={24} md={24} lg={24}>
           <Card
             title={"Sales Breakdown"}
-            style={{ marginTop: 5, minHeight: "400px" }}
+            style={{ marginBlockStart: 5, minHeight: "400px" }}
             extra={
               <div
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
