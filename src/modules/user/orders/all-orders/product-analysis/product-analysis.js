@@ -7,13 +7,13 @@ const { Text, Title } = Typography;
 
 const StyledSider = styled.div`
   background: #fff;
-  border-right: 1px solid #e8e8e8;
-  padding-right: 20px;
+  border-inline-end: 1px solid #e8e8e8;
+  padding-inline-end: 20px;
   width: 250px;
 `;
 
 const StyledList = styled(List)`
-  border-right: none;
+  border-inline-end: none;
 `;
 
 const StyledListItem = styled(List.Item)`
@@ -54,15 +54,15 @@ const ProductTitleWrapper = styled.div`
   background-color: #f5f5f5;
   padding: 20px;
   border-radius: 4px;
-  margin-bottom: 20px;
+  margin-block-end: 20px;
 `;
 
 const AnalysisWrapper = styled(Card)`
-  margin-bottom: 20px;
+  margin-block-end: 20px;
 `;
 
 const StatusIcon = styled.span`
-  margin-left: 5px;
+  margin-inline-start: 5px;
   color: ${(props) => (props.success ? "#52c41a" : "#ff4d4f")};
 `;
 
@@ -80,7 +80,7 @@ const IllustrationWrapper = styled.div`
 `;
 
 const GenerateButton = styled(Button)`
-  margin-left: 10px;
+  margin-inline-start: 10px;
 `;
 
 const StyledImage = styled(Image)`
