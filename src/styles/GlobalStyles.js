@@ -1,6 +1,5 @@
 import { createGlobalStyle } from "styled-components";
 import { primaryColor } from "../config";
-
 const GlobalStyles = createGlobalStyle`
 *::-webkit-scrollbar-track, .ant-table-content::-webkit-scrollbar-track {
     border-radius: 8px;
@@ -60,7 +59,7 @@ html {
     font-size: 1.275rem;
     color: #071437;
         margin: .5rem;
-    margin-left: 0;
+    margin-inline-start: 0;
         
         }
                 .card-toolbar {
@@ -701,19 +700,19 @@ cursor: pointer;
 }
 
 .me-0 {
-    margin-right: 0!important
+    margin-inline-end: 0!important
 }
 
 .me-1 {
-    margin-right: .25rem!important
+    margin-inline-end: .25rem!important
 }
 
 .me-2 {
-    margin-right: .5rem!important
+    margin-inline-end: .5rem!important
 }
 
 .me-3 {
-    margin-right: .75rem!important
+    margin-inline-end: .75rem!important
 }
 
 .me-4 {
@@ -877,15 +876,15 @@ cursor: pointer;
 }
 
 .ms-0 {
-    margin-left: 0!important
+    margin-inline-start: 0!important
 }
 
 .ms-1 {
-    margin-left: .25rem!important
+    margin-inline-start: .25rem!important
 }
 
 .ms-2 {
-    margin-left: .5rem!important
+    margin-inline-start: .5rem!important
 }
 
 .ms-3 {
@@ -1943,15 +1942,15 @@ cursor: pointer;
 }
 
 .pe-0 {
-    padding-right: 0!important
+    padding-inline-end: 0!important
 }
 
 .pe-1 {
-    padding-right: .25rem!important
+    padding-inline-end: .25rem!important
 }
 
 .pe-2 {
-    padding-right: .5rem!important
+    padding-inline-end: .5rem!important
 }
 
 .pe-3 {
@@ -2111,15 +2110,15 @@ cursor: pointer;
 }
 
 .ps-0 {
-    padding-left: 0!important
+    padding-inline-start: 0!important
 }
 
 .ps-1 {
-    padding-left: .25rem!important
+    padding-inline-start: .25rem!important
 }
 
 .ps-2 {
-    padding-left: .5rem!important
+    padding-inline-start: .5rem!important
 }
 
 .ps-3 {
@@ -2889,7 +2888,18 @@ cursor: pointer;
 .ant-btn-color-primary {
     box-shadow: none;
 }
+
+// ******  RTL-Aware Text Alignment  ******
+.text-start {
+    text-align: ${props => props.direction === 'rtl' ? 'right' : 'left'};
+}
+
+.text-end {
+    text-align: ${props => props.direction === 'rtl' ? 'left' : 'right'};
+}
+
 .text-right{text-align:right}
+.text-left{text-align:left}
 
 .ant-table-wrapper .ant-table-thead >tr>th, .ant-table-wrapper .ant-table-thead >tr>td {
     position: relative;

@@ -103,13 +103,14 @@ const LanguageSwitcher = () => {
           style={{
             position: "absolute",
             top: "110%",
-            right: 0,
+            insetInlineEnd: 0,
             background: "#fff",
             border: "1px solid #e0e0e0",
             borderRadius: "8px",
             boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
             zIndex: 9999,
             overflow: "hidden",
+            minWidth: "90px",
           }}
         >
           {languages.map((lang) => (
@@ -132,12 +133,12 @@ const LanguageSwitcher = () => {
               onClick={() => changeLanguage(lang.code)}
               onMouseEnter={(e) => {
                 if (languageCode !== lang.code) {
-                  e.target.style.backgroundColor = "#f5f5f5";
+                  e.currentTarget.style.backgroundColor = "#f5f5f5";
                 }
               }}
               onMouseLeave={(e) => {
                 if (languageCode !== lang.code) {
-                  e.target.style.backgroundColor = "transparent";
+                  e.currentTarget.style.backgroundColor = "transparent";
                 }
               }}
             >
@@ -147,7 +148,7 @@ const LanguageSwitcher = () => {
                 <Icon 
                   icon="solar:check-circle-bold" 
                   width={16} 
-                  style={{ marginLeft: "auto", color: "#1890ff" }}
+                  style={{ marginInlineStart: "auto", color: "#1890ff" }}
                 />
               )}
             </button>
