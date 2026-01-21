@@ -18,6 +18,9 @@
     "next": "Next",
     "previous": "Previous"
   },
+  "confirmDelete": "Are you sure you want to delete?",
+  "yes": "Yes",
+  "no": "No",
   "navigation": {
     "dashboard": "Dashboard",
     "orders": "Orders",

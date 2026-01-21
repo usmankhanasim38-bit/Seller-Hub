@@ -2,6 +2,8 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import { Button, Input, message, Popconfirm, Badge, Avatar } from "antd";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { MakeApiCall } from "../../../apis";
 import { AddBTN } from "../../../components/button";
 import Table2 from "../../../components/tables/table2";
@@ -25,6 +27,8 @@ const { Search } = Input;
 
 export default function UserList(props) {
   const { setData, userData } = props;
+  const { t } = useTranslation();
+  const language = useSelector((state) => state.language);
 
   const navigate = useNavigate();
 
@@ -384,7 +388,7 @@ export default function UserList(props) {
             <Avatar
               size={50}
               src={pic ? ORIGIN + pic : undefined}
-              style={{ marginRight: 12 }}
+              style={{ marginInlineEnd: 12 }}
             >
               {record.name ? record.name.charAt(0).toUpperCase() : 'U'}
             </Avatar>
@@ -478,21 +482,21 @@ export default function UserList(props) {
             onClick={() => {
               handleEdit(row);
             }}
-            className="btn btn-icon shadow-sm bg-white"
+            className="btn btn-icon shadow-sm bg-white me-2"
             type="link"
           >
             <Icon icon="solar:pen-broken" width={22} />
           </Button>
           <Popconfirm
-            placement="left"
-            title="Are you sure you want to delete?"
-            okText="Yes"
-            cancelText="No"
+            placement={language.direction === 'rtl' ? 'rightTop' : 'leftTop'}
+            title={t('confirmDelete', 'Are you sure you want to delete?')}
+            okText={t('yes', 'Yes')}
+            cancelText={t('no', 'No')}
             onConfirm={() => {
               DeleteUser(row?.id);
             }}
           >
-            <Button type="link" className="ms-2 btn btn-icon bg-light">
+            <Button type="link" className="btn btn-icon bg-light">
               <Icon
                 icon="solar:trash-bin-2-broken"
                 style={{ color: "#ff5454" }}
@@ -520,7 +524,7 @@ export default function UserList(props) {
           <Button
             color="default"
             size="large"
-            className="ms-3 px-5"
+            className="me-3 px-5"
             variant="solid"
             onClick={() => setVisible(true)}
           >
