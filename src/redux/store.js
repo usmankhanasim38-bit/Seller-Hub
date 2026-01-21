@@ -64,7 +64,21 @@ const sessionReducer = (state = { data: {} }, action) => {
   }
 };
 
-const languageReducer = (state = { language: 'en', direction: 'ltr' }, action) => {
+// Get initial language from localStorage or default to 'en'
+const getInitialLanguage = () => {
+  if (typeof window !== 'undefined') {
+    const storedLang = localStorage.getItem('i18nextLang');
+    if (storedLang) {
+      return {
+        language: storedLang,
+        direction: storedLang === 'ar' ? 'rtl' : 'ltr'
+      };
+    }
+  }
+  return { language: 'en', direction: 'ltr' };
+};
+
+const languageReducer = (state = getInitialLanguage(), action) => {
   switch (action.type) {
     case "SET_LANGUAGE":
       return {

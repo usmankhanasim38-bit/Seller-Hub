@@ -8,6 +8,7 @@ const LanguageSwitcher = () => {
   const { i18n, t } = useTranslation();
   const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef(null);
   const currentLanguage = useSelector((state) => state.language.language);
 
@@ -27,13 +28,13 @@ const LanguageSwitcher = () => {
 
   // Initialize language on component mount
   useEffect(() => {
-    const storedLang = localStorage.getItem('i18nextLang') || 'en';
-    if (storedLang !== currentLanguage) {
-      changeLanguage(storedLang);
+    const storedLang = localStorage.getItem('i18nextLng') || localStorage.getItem('i18nextLang') || 'en';
+    if (!currentLanguage && i18n.language) {
+      const direction = i18n.language === 'ar' ? 'rtl' : 'ltr';
+      dispatch(setLanguage(i18n.language, direction));
     }
-  }, []);
+  }, [currentLanguage, i18n.language, dispatch]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
@@ -55,7 +56,10 @@ const LanguageSwitcher = () => {
     { code: 'ar', label: 'العربية', shortLabel: 'AR' }
   ];
 
-  const currentLang = languages.find(lang => lang.code === (currentLanguage || 'en'));
+  const displayLanguage = currentLanguage || i18n.language || 'en';
+  // Handle locale codes like 'en-US' -> 'en', 'ar-SA' -> 'ar'
+  const languageCode = displayLanguage.split('-')[0];
+  const currentLang = languages.find(lang => lang.code === languageCode);
 
   return (
     <div ref={containerRef} style={{ position: "relative" }}>
@@ -65,25 +69,24 @@ const LanguageSwitcher = () => {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "8px",
-          background: "none",
+          gap: "4px",
+          background: isHovered ? "#f5f5f5" : "transparent",
           border: "none",
           cursor: "pointer",
-          fontSize: "14px",
+          fontSize: "17px",
           color: "#333",
           padding: "8px 12px",
           borderRadius: "6px",
           transition: "background-color 0.2s ease",
+          maxHeight: "36px",
         }}
-        onMouseEnter={(e) => {
-          e.target.style.backgroundColor = "#f5f5f5";
-        }}
-        onMouseLeave={(e) => {
-          e.target.style.backgroundColor = "transparent";
-        }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
-        <Icon icon="solar:global-linear" width={18} />
-        <span style={{ fontWeight: "500" }}>{currentLang?.shortLabel}</span>
+        <Icon icon="solar:global-linear" width={17} />
+        
+          <span style={{ fontWeight: "500", maxHeight: '36px', display: 'flex', alignItems: 'center' }}>{currentLang?.shortLabel || (languageCode === 'ar' ? 'AR' : 'EN')}</span>
+        
         <Icon 
           icon="solar:alt-arrow-down-linear" 
           width={14}
@@ -115,7 +118,7 @@ const LanguageSwitcher = () => {
               key={lang.code}
               style={{
                 padding: "10px 16px",
-                background: currentLanguage === lang.code ? "#f0f7ff" : "none",
+                background: languageCode === lang.code ? "#f0f7ff" : "none",
                 border: "none",
                 width: "100%",
                 textAlign: "left",
@@ -124,24 +127,24 @@ const LanguageSwitcher = () => {
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
-                color: currentLanguage === lang.code ? "#1890ff" : "#333",
+                color: languageCode === lang.code ? "#1890ff" : "#333",
                 transition: "background-color 0.2s ease",
               }}
               onClick={() => changeLanguage(lang.code)}
               onMouseEnter={(e) => {
-                if (currentLanguage !== lang.code) {
+                if (languageCode !== lang.code) {
                   e.target.style.backgroundColor = "#f5f5f5";
                 }
               }}
               onMouseLeave={(e) => {
-                if (currentLanguage !== lang.code) {
+                if (languageCode !== lang.code) {
                   e.target.style.backgroundColor = "transparent";
                 }
               }}
             >
               <span style={{ fontWeight: "500" }}>{lang.shortLabel}</span>
               <span>{lang.label}</span>
-              {currentLanguage === lang.code && (
+              {languageCode === lang.code && (
                 <Icon 
                   icon="solar:check-circle-bold" 
                   width={16} 
