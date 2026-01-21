@@ -30,6 +30,7 @@ import { fakeImage } from "../../../config/fakeData";
 import { AddBTN } from "../../../components/button";
 import { ProfileView } from "../header/style";
 import { MakeApiCall } from "../../../apis";
+import LanguageSwitcher from "../../../components/LanguageSwitcher";
 const { Header } = Layout;
 const findRoutes = {
   admin: DefaultAdminPage,
@@ -466,6 +467,11 @@ export default function HeaderView({
             />
           </div>
         </div> */}
+
+        {/* Language Switcher */}
+        <div className={isSmallScreen ? "ms-2" : "ms-3"}>
+          <LanguageSwitcher />
+        </div>
 
         <div className={isSmallScreen ? "ms-3" : "ms-5"}>
           <div className="d-flex align-items-center justify-content-center">

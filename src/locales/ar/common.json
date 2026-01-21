@@ -1,0 +1,48 @@
+{
+  "buttons": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تحرير",
+    "close": "إغلاق",
+    "submit": "إرسال",
+    "reset": "إعادة تعيين",
+    "search": "بحث",
+    "filter": "تصفية",
+    "export": "تصدير",
+    "import": "استيراد",
+    "download": "تحميل",
+    "upload": "رفع",
+    "refresh": "تحديث",
+    "back": "السابق",
+    "next": "التالي",
+    "previous": "السابق"
+  },
+  "navigation": {
+    "dashboard": "لوحة التحكم",
+    "orders": "الطلبات",
+    "reports": "التقارير",
+    "settings": "الإعدادات",
+    "profile": "الملف الشخصي",
+    "logout": "تسجيل الخروج"
+  },
+  "common": {
+    "loading": "جاري التحميل...",
+    "error": "خطأ",
+    "success": "نجح",
+    "warning": "تحذير",
+    "info": "معلومات",
+    "confirm": "تأكيد",
+    "yes": "نعم",
+    "no": "لا",
+    "ok": "موافق",
+    "language": "اللغة"
+  },
+  "messages": {
+    "dataLoadError": "فشل في تحميل البيانات",
+    "saveSuccess": "تم حفظ البيانات بنجاح",
+    "deleteSuccess": "تم حذف العنصر بنجاح",
+    "updateSuccess": "تم التحديث بنجاح",
+    "networkError": "خطأ في الاتصال بالشبكة"
+  }
+}

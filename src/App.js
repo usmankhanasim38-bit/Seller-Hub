@@ -1,7 +1,7 @@
 import { ConfigProvider, message } from "antd";
 import "antd/dist/reset.css";
 import React, { Suspense, useEffect } from "react";
-import { Provider } from "react-redux";
+import { Provider, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { primaryColor, ProjectName, secondaryColor } from "./config";
 import { persistor, store } from "./redux/store";
@@ -13,11 +13,15 @@ import { MakeApiCall } from "./apis";
 import { useLocation } from "react-router-dom";
 import "react-international-phone/style.css";
 import LogoAnimation from "./components/logo-animation";
+import "./i18n";
+import { LanguageProvider } from "./contexts/LanguageContext";
 
 dayjs.extend(isoWeek);
 
-function App() {
-  document.title = ProjectName;
+// AppContent component to access Redux state
+const AppContent = () => {
+  const languageState = useSelector((state) => state.language);
+  
   const handleLoad = () => {
     console.log("Page fully loaded including stylesheets, images, etc.");
   };
@@ -49,67 +53,58 @@ function App() {
     }
   };
 
-  // useEffect(() => {
-  //   if (window.location.pathname.includes("/salla-webhook")) {
-  //     localStorage.clear();
-  //     sallWebhookApi();
-  //   }
-  // }, [window.location]);
+  return (
+    <ConfigProvider
+      direction={languageState?.direction || 'ltr'}
+      theme={{
+        token: {
+          fontFamily: `"Assistant", sans-serif`,
+          colorPrimary: primaryColor,
+          colorPrimaryHover: secondaryColor,
+        },
+        components: {
+          Input: {
+            borderRadius: "8px",
+          },
+          Button: {
+            borderRadius: "8px",
+          },
+          InputNumber: {
+            borderRadius: "8px",
+          },
+          Dropdown: {
+            borderRadius: "8px",
+          },
+          DatePicker: {
+            borderRadius: "8px",
+          },
+          Upload: {
+            borderRadius: "8px",
+          },
+          Select: {
+            borderRadius: "8px",
+            colorTextPlaceholder: "#0000008c",
+          },
+        },
+      }}
+    >
+      <GlobalStyles />
+      <LanguageProvider>
+        <Suspense fallback={<LogoAnimation />}>
+          <Routers />
+        </Suspense>
+      </LanguageProvider>
+    </ConfigProvider>
+  );
+};
 
-  // useEffect(() => {
-  //   if (window.location.pathname.includes("/zid-webhook")) {
-  //     localStorage.clear();
-  //     zidlWebhookApi();
-  //   }
-  // }, [window.location]);
-
-  console.log("test commit");
+function App() {
+  document.title = ProjectName;
 
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <ConfigProvider
-          theme={{
-            token: {
-              fontFamily: `"Assistant", sans-serif`,
-              colorPrimary: primaryColor,
-              colorPrimaryHover: secondaryColor,
-              // colorPrimary: "rgb(58 111 253)",
-              // colorPrimaryHover: "#43aeff",
-            },
-            components: {
-              Input: {
-                borderRadius: "8px",
-              },
-              Button: {
-                borderRadius: "8px",
-              },
-              InputNumber: {
-                borderRadius: "8px",
-              },
-              Dropdown: {
-                borderRadius: "8px",
-              },
-              DatePicker: {
-                borderRadius: "8px",
-              },
-              Upload: {
-                borderRadius: "8px",
-              },
-              Select: {
-                // colorBorder: "#3a6ffc",
-                // colorBgContainer: "#e1e9ff",
-                borderRadius: "8px",
-                colorTextPlaceholder: "#0000008c",
-              },
-            },
-          }}
-        >
-          <GlobalStyles />
-          <Suspense fallback={<LogoAnimation />}>
-            <Routers />
-          </Suspense>
-        </ConfigProvider>
+        <AppContent />
       </PersistGate>
     </Provider>
   );

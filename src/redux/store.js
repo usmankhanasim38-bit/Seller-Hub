@@ -33,6 +33,12 @@ const sessionPersistConfig = {
   transforms: [encryptor],
 };
 
+const languagePersistConfig = {
+  key: "language",
+  storage,
+  transforms: [encryptor],
+};
+
 
 const userReducer = (state = { data: {} }, action) => {
   switch (action.type) {
@@ -58,14 +64,29 @@ const sessionReducer = (state = { data: {} }, action) => {
   }
 };
 
+const languageReducer = (state = { language: 'en', direction: 'ltr' }, action) => {
+  switch (action.type) {
+    case "SET_LANGUAGE":
+      return {
+        ...state,
+        language: action.payload.language,
+        direction: action.payload.direction,
+      };
+    default:
+      return state;
+  }
+};
+
 
 
 const localPersistedReducer = persistReducer(localPersistConfig, userReducer);
 const sessionPersistedReducer = persistReducer(sessionPersistConfig, sessionReducer);
+const languagePersistedReducer = persistReducer(languagePersistConfig, languageReducer);
 
 const rootReducer = combineReducers({
   user: localPersistedReducer,
   session: sessionPersistedReducer,
+  language: languagePersistedReducer,
 });
 
 // Store and persistor
