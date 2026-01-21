@@ -109,7 +109,6 @@ const LanguageSwitcher = () => {
             borderRadius: "8px",
             boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
             zIndex: 9999,
-            minWidth: "140px",
             overflow: "hidden",
           }}
         >
@@ -142,8 +141,8 @@ const LanguageSwitcher = () => {
                 }
               }}
             >
-              <span style={{ fontWeight: "500" }}>{lang.shortLabel}</span>
-              <span>{lang.label}</span>
+              <span style={{ fontWeight: "500", maxHeight: '36px', display: 'flex', alignItems: 'center' }}>{lang.shortLabel}</span>
+        
               {languageCode === lang.code && (
                 <Icon 
                   icon="solar:check-circle-bold" 
