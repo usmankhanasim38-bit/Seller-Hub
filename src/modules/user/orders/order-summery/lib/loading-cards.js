@@ -9,7 +9,7 @@ const StyledSkeletonWrapper = styled.div`
   .skeleton-card {
     border: 1px solid #f0f0f0;
     border-radius: 8px;
-    margin-bottom: 16px;
+    margin-block-end: 16px;
     overflow: hidden;
   }
 
@@ -26,7 +26,7 @@ const StyledSkeletonWrapper = styled.div`
   }
 
   .skeleton-item {
-    margin-bottom: 16px;
+    margin-block-end: 16px;
     padding: 16px;
     border: 1px solid #e8e8e8;
     border-radius: 8px;
@@ -70,7 +70,7 @@ const LoadingSkeleton = () => {
               <Skeleton.Node active style={{ width: "30%", height: 20 }} />
               <Skeleton.Node
                 active
-                style={{ width: 80, height: 24, marginLeft: "auto" }}
+                style={{ width: 80, height: 24, marginInlineStart: "auto" }}
               />
             </div>
             <div className="skeleton-card-content">

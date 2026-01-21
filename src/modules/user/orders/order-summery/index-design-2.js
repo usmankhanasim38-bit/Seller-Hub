@@ -60,7 +60,7 @@ const OrderItem = styled(List.Item)`
   padding: 16px;
   transition: all 0.3s;
   border-radius: 8px;
-  margin-bottom: 12px;
+  margin-block-end: 12px;
   border: 1px solid #f0f2f5;
 
   &:hover {
@@ -109,7 +109,7 @@ const ItemRow = styled.div`
   padding: 16px;
   border: 1px solid #f0f2f5;
   border-radius: 8px;
-  margin-bottom: 16px;
+  margin-block-end: 16px;
   transition: all 0.3s;
 
   &:hover {
@@ -123,7 +123,7 @@ const ProductImage = styled.img`
   height: 80px;
   object-fit: cover;
   border-radius: 8px;
-  margin-right: 16px;
+  margin-inline-end: 16px;
 `;
 
 const ProductInfo = styled.div`
@@ -132,7 +132,7 @@ const ProductInfo = styled.div`
 
 const ProductName = styled.div`
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-block-end: 8px;
 `;
 
 const ProductSKU = styled.div`
@@ -147,7 +147,7 @@ const DetailsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin-top: 12px;
+  margin-block-start: 12px;
   background: #f9fafb;
   padding: 12px;
   border-radius: 6px;
@@ -157,7 +157,7 @@ const DetailItem = styled.div`
   div:first-child {
     color: #666;
     font-size: 12px;
-    margin-bottom: 4px;
+    margin-block-end: 4px;
   }
   strong {
     font-size: 13px;
@@ -172,14 +172,14 @@ const ShippingInfo = styled.div`
 `;
 
 const AddressBlock = styled.div`
-  margin-bottom: 16px;
+  margin-block-end: 16px;
   padding: 12px;
   background: white;
   border-radius: 6px;
   border: 1px solid #f0f2f5;
 
   &:last-child {
-    margin-bottom: 0;
+    margin-block-end: 0;
   }
 `;
 
@@ -194,7 +194,7 @@ const StepBlock = styled.div`
 const StepHeader = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 16px;
+  margin-block-end: 16px;
 `;
 
 const StepIcon = styled.div`
@@ -202,7 +202,7 @@ const StepIcon = styled.div`
   height: 28px;
   background: #f0f2f5;
   border-radius: 50%;
-  margin-right: 12px;
+  margin-inline-end: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -216,12 +216,12 @@ const BoxInfo = styled.div`
   border-radius: 8px;
   display: flex;
   align-items: flex-start;
-  margin-top: 16px;
+  margin-block-start: 16px;
   background: #f9fafb;
 `;
 
 const BoxIcon = styled.div`
-  margin-right: 16px;
+  margin-inline-end: 16px;
   color: #666;
   font-size: 24px;
 `;
@@ -437,7 +437,7 @@ const Shipping = () => {
       render: (status) => (
         <div>
           {getStatusTag(status)}
-          <span style={{ fontSize: "10px", paddingLeft: "5px" }}>{status}</span>
+          <span style={{ fontSize: "10px", paddingInlineStart: "5px" }}>{status}</span>
         </div>
       ),
     },
