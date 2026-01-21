@@ -24,7 +24,7 @@ export const StyledWrapper = styled.div`
     border: 1px solid #f0f0f0;
     padding: 10px;
     border-radius: 10px;
-    margin-bottom: 12px;
+    margin-block-end: 12px;
     cursor: pointer;
     transition: all 0.2s;
     background: white;
@@ -37,7 +37,7 @@ export const StyledWrapper = styled.div`
     }
 
     &:last-child {
-      margin-bottom: 0;
+      margin-block-end: 0;
     }
   }
 
@@ -89,7 +89,7 @@ export const StyledWrapper = styled.div`
     height: 475px;
     overflow-y: auto;
     padding: 16px;
-    margin-bottom: 16px;
+    margin-block-end: 16px;
   }
 
   .spinner-container {
@@ -105,7 +105,7 @@ export const StyledWrapper = styled.div`
     font-size: 14px;
     position: absolute;
     bottom: 0;
-    left: 20%;
-    right: 20%;
+    inset-inline-start: 20%;
+    inset-inline-end: 20%;
   }
 `;

@@ -71,7 +71,7 @@ const SalesBreakdown = ({ userData, data }) => {
     yaxis: [
       {
         seriesName: "Total Orders",
-        opposite: true,
+        opposite: document.documentElement.dir === 'ltr',
         axisTicks: {
           show: true,
         },
@@ -96,7 +96,7 @@ const SalesBreakdown = ({ userData, data }) => {
       },
       {
         seriesName: "Quantity",
-        opposite: true,
+        opposite: document.documentElement.dir === 'ltr',
         axisTicks: {
           show: true,
         },
@@ -118,7 +118,7 @@ const SalesBreakdown = ({ userData, data }) => {
       },
       {
         seriesName: "Price",
-        opposite: true,
+        opposite: document.documentElement.dir === 'ltr',
         axisTicks: {
           show: true,
         },
@@ -200,7 +200,7 @@ const SalesBreakdown = ({ userData, data }) => {
     tooltip: {
       fixed: {
         enabled: true,
-        position: "topLeft", // topRight, topLeft, bottomRight, bottomLeft
+        position: document.documentElement.dir === 'rtl' ? "topRight" : "topLeft",
         offsetY: 30,
         offsetX: 60,
       },
@@ -208,7 +208,7 @@ const SalesBreakdown = ({ userData, data }) => {
         formatter: (value, { seriesIndex, series, dataPointIndex, w }) => {
           const seriesName = w.globals.seriesNames[seriesIndex];
           if (seriesName === "Item Price") {
-            return `<img src="${saudiCurrencyBase64}" style="height:1em;vertical-align:middle;margin-right:6px;" /> ${value.toFixed(
+            return `<img src="${saudiCurrencyBase64}" style="height:1em;vertical-align:middle;margin-inline-end:6px;" /> ${value.toFixed(
               2
             )}`;
           } else {
@@ -218,7 +218,7 @@ const SalesBreakdown = ({ userData, data }) => {
       },
     },
     legend: {
-      horizontalAlign: "right",
+      horizontalAlign: document.documentElement.dir === 'rtl' ? "left" : "right",
       offsetX: 40,
       markers: {
         fillColors: ["#FF4560", "#00E396", "#775DD0", "#FEB019", "#008FFB"], // Colors for legend markers

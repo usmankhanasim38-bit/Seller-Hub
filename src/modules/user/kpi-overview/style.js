@@ -26,7 +26,7 @@ export const StyledMetricsCard = styled(Card)`
     switch (status) {
       case "Falling":
         return css`
-          border-left: 4px solid #dc3545;
+          border-inline-start: 4px solid #dc3545;
           .status-icon {
             color: #dc3545;
           }
@@ -36,7 +36,7 @@ export const StyledMetricsCard = styled(Card)`
         `;
       case "Rising":
         return css`
-          border-left: 4px solid #28a745;
+          border-inline-start: 4px solid #28a745;
           .status-icon {
             color: #28a745;
           }
@@ -46,7 +46,7 @@ export const StyledMetricsCard = styled(Card)`
         `;
       default:
         return css`
-          border-left: 4px solid #6c757d;
+          border-inline-start: 4px solid #6c757d;
           .status-icon {
             color: #6c757d;
           }
@@ -62,7 +62,7 @@ export const StyledMetricsCard = styled(Card)`
     font-size: 16px;
     font-weight: 600;
     color: #333;
-    margin-bottom: 12px;
+    margin-block-end: 12px;
     display: block;
     white-space: nowrap;
     overflow: hidden;
@@ -93,7 +93,7 @@ export const StyledMetricsCard = styled(Card)`
     align-items: flex-end;
     justify-content: center;
     width: 90px;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .change-value {
@@ -111,14 +111,14 @@ export const StyledMetricsCard = styled(Card)`
     &.percentage::after {
       content: "%";
       font-size: 0.8em;
-      margin-left: 2px;
+      margin-inline-start: 2px;
     }
   }
 
   /* Status icon */
   .status-icon {
     font-size: 18px;
-    margin-left: 8px;
+    margin-inline-start: 8px;
     display: flex;
     align-items: center;
   }
@@ -127,6 +127,6 @@ export const StyledMetricsCard = styled(Card)`
   .mini-chart {
     width: 80px;
     height: 35px;
-    margin-top: 8px;
+    margin-block-start: 8px;
   }
 `;

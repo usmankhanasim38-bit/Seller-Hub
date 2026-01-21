@@ -39,7 +39,7 @@ export const Wrapper = styled.div`
 `;
 
 export const FilterContainer = styled.div`
-  margin-bottom: 24px;
+  margin-block-end: 24px;
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
@@ -53,6 +53,6 @@ export const ActionButton = styled(Button)`
   padding: 4px 8px;
 
   &:not(:last-child) {
-    margin-right: 8px;
+    margin-inline-end: 8px;
   }
 `;

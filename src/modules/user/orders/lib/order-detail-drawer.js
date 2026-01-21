@@ -179,7 +179,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           alt="SAR"
           style={{
             height: "1em",
-            marginRight: "6px",
+            marginInlineEnd: "6px",
             verticalAlign: "middle",
           }}
         />
@@ -193,7 +193,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           alt="SAR"
           style={{
             height: "1em",
-            marginRight: "6px",
+            marginInlineEnd: "6px",
             verticalAlign: "middle",
           }}
         />
@@ -433,7 +433,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(totalOriginalPrice)}</div>
             <div style={{ fontSize: '11px', color: '#666' }}>Net: {formatCurrency(record.unitSalesPriceTotal)}</div>
             {(ruleDiscount > 0) && (
-              <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
+              <div style={{ fontSize: '10px', color: '#666', marginBlockStart: '2px' }}>
                 {ruleDiscount > 0 && (
                   <Tag size="small" color="blue">
                     Rule: -{formatCurrency(record.discount_amount)}
@@ -496,8 +496,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           return (
             <div>
               <div style={{ fontWeight: 500 }}>{formatCurrency(totalDiscountAmount + totalCouponDiscount)}</div>
-              <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
-                <Tag size="small" color="blue" style={{ marginRight: '4px' }}>Rule: {formatCurrency(totalDiscountAmount)}</Tag>
+              <div style={{ fontSize: '10px', color: '#666', marginBlockStart: '2px' }}>
+                <Tag size="small" color="blue" style={{ marginInlineEnd: '4px' }}>Rule: {formatCurrency(totalDiscountAmount)}</Tag>
                 <Tag size="small" color="green">Coupon: {formatCurrency(totalCouponDiscount)}</Tag>
               </div>
             </div>
@@ -506,7 +506,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           return (
             <div>
               <div style={{ fontWeight: 500 }}>{formatCurrency(totalDiscountAmount)}</div>
-              <Tag size="small" color="blue" style={{ fontSize: '10px', marginTop: '2px' }}>Rule Discount</Tag>
+              <Tag size="small" color="blue" style={{ fontSize: '10px', marginBlockStart: '2px' }}>Rule Discount</Tag>
             </div>
           );
         } else {
@@ -542,7 +542,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Text strong>{orderData.amazon_order_id || "-"}</Text>
             {orderData.merchant_order_id && (
               <>
-                <Text type="secondary" style={{ marginLeft: 8 }}>
+                <Text type="secondary" style={{ marginInlineStart: 8 }}>
                   (Ref: {orderData.merchant_order_id})
                 </Text>
               </>
@@ -623,24 +623,24 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           }
         >
           {/* Item Costs and Taxes */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Item Cost (without tax)</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(totalUnitSalesPriceTotal)}
             </div>
           </div>
-          <div style={{ fontSize: '11px', color: '#666', marginLeft: '24px', marginBottom: '16px' }}>
+          <div style={{ fontSize: '11px', color: '#666', marginInlineStart: '24px', marginBlockEnd: '16px' }}>
             Sum of Unit Sales Price × Quantity
           </div>
 
           
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Item Tax</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -649,9 +649,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           </div>
 
           {/* Additional Charges */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Cash on Delivery Fees</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -659,9 +659,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Cash on Delivery Tax</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -669,9 +669,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Shipping Price</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -679,9 +679,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Shipping Tax</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -689,9 +689,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Gift Wrap Price</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -699,9 +699,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Gift Wrap Tax</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -711,9 +711,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
 
           {/* Subtotal */}
           <Divider style={{ margin: "12px 0" }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span style={{ fontWeight: '600' }}>Subtotal</span>
             </div>
             <div style={{ fontWeight: '600', minWidth: '120px', textAlign: 'right' }}>
@@ -732,9 +732,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
 
           {/* Discounts and Coupons */}
           <Divider style={{ margin: "12px 0" }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Item Promotion Discount</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -742,9 +742,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Shipping Promotion Discount</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -752,9 +752,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
 
-          {/* <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          {/* <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Product Discounts</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -765,14 +765,14 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           </div>
           {productsTableData.some(product => product.discount_type === "bundle_offer") && (
-            <div style={{ fontSize: '11px', color: '#666', marginLeft: '24px', marginBottom: '8px' }}>
+            <div style={{ fontSize: '11px', color: '#666', marginInlineStart: '24px', marginBlockEnd: '8px' }}>
               (includes bundle offer)
             </div>
           )} */}
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span>Order Coupons</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
@@ -781,9 +781,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           </div>
 
           {/* Total Discounts */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <TagOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span style={{ fontWeight: '600' }}>Total Discounts & Coupons</span>
             </div>
             <div style={{ fontWeight: '600', minWidth: '120px', textAlign: 'right' }}>
@@ -797,9 +797,9 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
 
           {/* Final Total */}
           <Divider style={{ margin: "12px 0" }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <DollarOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+              <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
               <span style={{ fontWeight: '700', fontSize: '16px' }}>Final Total</span>
             </div>
             <div style={{ fontWeight: '700', fontSize: '16px', minWidth: '120px', textAlign: 'right' }}>

@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { secondaryColor, thirdColor } from "../../../config";
 
 export const Wrapper = styled(Sider)`
-  margin-right: 0px;
+  margin-inline-end: 0px;
   // margin: 15px 0px 15px 15px;
   // border-radius: 18px;
   background: #fbfbfb !important;
@@ -42,16 +42,16 @@ export const Wrapper = styled(Sider)`
     padding: 0 0px;
   }
   .ant-menu-item {
-    padding-left: 10px !important;
+    padding-inline-start: 10px !important;
   }
   .ant-menu-light .ant-menu-item-selected,
   .ant-menu-light > .ant-menu .ant-menu-item-selected {
     background-color: #ebeff2;
     min-height: 45px;
-    border-left: 2px solid #073b4c;
+    border-inline-start: 2px solid #073b4c;
   }
   .ant-menu-item .ant-menu-title-content {
-    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
   }
   .ant-menu-item .ant-menu-title-content a {
     color: #073b4c !important;
@@ -83,7 +83,7 @@ export const Wrapper = styled(Sider)`
     color: #073b4c !important;
   }
   .ant-menu-item {
-    padding-left: 10px !important;
+    padding-inline-start: 10px !important;
     min-height: 45px;
   }
   .ant-menu-inline .ant-menu-item,
@@ -101,7 +101,7 @@ export const Wrapper = styled(Sider)`
   }
   .ant-menu .ant-menu-item {
     border-radius: 0px;
-    padding-left: 14px !important;
+    padding-inline-start: 14px !important;
     font-size: 16px;
     font-weight: 600;
   }
@@ -109,19 +109,19 @@ export const Wrapper = styled(Sider)`
   .ant-menu .ant-menu-submenu,
   .ant-menu .ant-menu-submenu-title {
     border-radius: 0px;
-    padding-left: 7px !important;
+    padding-inline-start: 7px !important;
     font-size: 16px;
     font-weight: 600;
   }
 
   .ant-menu-inline .ant-menu-sub.ant-menu-inline {
-    padding-left: 50px !important;
+    padding-inline-start: 50px !important;
 
     .ant-menu-item .ant-menu-title-content a {
       color: #1c1c1c !important;
       font-size: 14px;
       font-weight: 500;
-      padding-left: 5px !important;
+      padding-inline-start: 5px !important;
     }
   }
 

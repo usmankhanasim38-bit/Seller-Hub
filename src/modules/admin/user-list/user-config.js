@@ -69,7 +69,7 @@ const UserModal = ({
   const uploadButton = (
     <div>
       {<PlusOutlined />}
-      <div style={{ marginTop: 8 }}>Upload</div>
+      <div style={{ marginBlockStart: 8 }}>Upload</div>
     </div>
   );
 
@@ -87,6 +87,7 @@ const UserModal = ({
           type="primary"
           loading={loading}
           onClick={handleOk}
+          style={{ marginInlineStart: 8 }}
         >
           {data ? "Update" : "Submit"}
         </Button>,
@@ -161,9 +162,9 @@ const UserModal = ({
                 defaultCountry="sa"
                 disableDialCodePrefill={true}
                 placeholder="Enter your contact number"
-                alue={form.getFieldValue("contact_no") || ""}
+                value={form.getFieldValue("contact_no") || ""}
                 onChange={(phone) => form.setFieldsValue({ contact_no: phone })}
-                inputStyle={{ width: "100%" }}
+                inputStyle={{ width: "100%", textAlign: "inherit" }}
                 className="custom-phone-input"
               />
             </Form.Item>

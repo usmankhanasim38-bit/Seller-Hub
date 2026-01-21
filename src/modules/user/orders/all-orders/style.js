@@ -16,6 +16,6 @@ export const ActionButton = styled(Button)`
   padding: 4px 8px;
 
   &:not(:last-child) {
-    margin-right: 8px;
+    margin-inline-end: 8px;
   }
 `;

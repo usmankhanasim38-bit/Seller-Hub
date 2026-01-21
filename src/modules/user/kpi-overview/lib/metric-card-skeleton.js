@@ -36,7 +36,7 @@ const MiniChartSkeleton = styled.div`
   background-size: 200% 100%;
   animation: pulse 1.5s infinite;
   border-radius: 4px;
-  margin-top: 8px;
+  margin-block-start: 8px;
 
   @keyframes pulse {
     0% {

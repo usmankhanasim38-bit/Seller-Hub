@@ -96,7 +96,7 @@ export default function Sidebar({
               overflow: "auto",
               height: "100vh",
               position: "fixed",
-              left: 0,
+              insetInlineStart: 0,
               top: 0,
               bottom: 0,
               display: isSmallScreen ? (visible ? "block" : "none") : "block",
@@ -118,8 +118,8 @@ export default function Sidebar({
           theme="light"
           style={{
             position: "relative",
-            right: "0px",
-            left: "0px",
+            insetInlineEnd: "0px",
+            insetInlineStart: "0px",
             overflow: "hidden",
           }}
           mode="inline"

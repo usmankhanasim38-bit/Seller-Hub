@@ -370,7 +370,7 @@ const CentralLogs = ({ userData }) => {
       <Card
         title="Central Logs"
         bordered={false}
-        style={{ marginBottom: 24 }}
+        style={{ marginBlockEnd: 24 }}
         extra={
           <Flex alignItems="center" gap={10} wrap="wrap">
             <DatePicker.RangePicker

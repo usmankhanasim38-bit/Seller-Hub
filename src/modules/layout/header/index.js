@@ -30,6 +30,7 @@ import { fakeImage } from "../../../config/fakeData";
 import { AddBTN } from "../../../components/button";
 import { ProfileView } from "../header/style";
 import { MakeApiCall } from "../../../apis";
+import LanguageSwitcher from "../../../components/LanguageSwitcher";
 const { Header } = Layout;
 const findRoutes = {
   admin: DefaultAdminPage,
@@ -169,7 +170,7 @@ export default function HeaderView({
               <img
                 src={MarketPlaceImage[item.sales_channel]}
                 alt="Amazon"
-                style={{ width: 20, height: 20, marginRight: 8 }}
+                style={{ width: 20, height: 20, marginInlineEnd: 8 }}
               />
               {item.sales_channel}
             </div>
@@ -215,7 +216,7 @@ export default function HeaderView({
               <img
                 src={"https://api.sellerhub.loops.sa/" + item?.logo}
                 alt="Amazon"
-                style={{ width: 20, height: 20, marginRight: 8 }}
+                style={{ width: 20, height: 20, marginInlineEnd: 8 }}
               />
               {item.source}
             </div>
@@ -278,9 +279,6 @@ export default function HeaderView({
       size="large"
     />
   );
-
-  console.log("user", user);
-
   return (
     <Header
       className="slideInDown"
@@ -292,7 +290,7 @@ export default function HeaderView({
         alignItems: "center",
         marginTop: "0px",
         borderRadius: "0px",
-        marginRight: "0px",
+        marginInlineEnd: "0px",
         position: "sticky",
         top: 0,
         zIndex: 9,
@@ -341,7 +339,7 @@ export default function HeaderView({
           <div className="">
             <img
               style={{
-                marginLeft: isSmallScreen ? "10px" : "20px",
+                marginInlineStart: isSmallScreen ? "10px" : "20px",
                 height: isSmallScreen ? "30px" : "35px",
               }}
               alt="Logo"
@@ -467,7 +465,12 @@ export default function HeaderView({
           </div>
         </div> */}
 
-        <div className={isSmallScreen ? "ms-3" : "ms-5"}>
+        {/* Language Switcher */}
+        <div className={isSmallScreen ? "ms-0" : "ms-3"}>
+          <LanguageSwitcher />
+        </div>
+
+        <div className={isSmallScreen ? "ms-0" : "ms-3"}>
           <div className="d-flex align-items-center justify-content-center">
             <Dropdown
               trigger={["hover"]}
