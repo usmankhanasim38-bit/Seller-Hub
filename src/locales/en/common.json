@@ -21,6 +21,13 @@
   "confirmDelete": "Are you sure you want to delete?",
   "yes": "Yes",
   "no": "No",
+  "dataScheduler": {
+    "title": "Data Scheduler",
+    "eventName": "Event Name",
+    "eventProcessType": "Event Process Type",
+    "eventType": "Event Type",
+    "updateScheduler": "Update Scheduler"
+  },
   "navigation": {
     "dashboard": "Dashboard",
     "orders": "Orders",

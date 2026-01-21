@@ -21,6 +21,13 @@
   "confirmDelete": "هل أنت متأكد من أنك تريد الحذف؟",
   "yes": "نعم",
   "no": "لا",
+  "dataScheduler": {
+    "title": "جدولة البيانات",
+    "eventName": "اسم الحدث",
+    "eventProcessType": "نوع عملية الحدث",
+    "eventType": "نوع الحدث",
+    "updateScheduler": "تحديث الجدولة"
+  },
   "navigation": {
     "dashboard": "لوحة التحكم",
     "orders": "الطلبات",

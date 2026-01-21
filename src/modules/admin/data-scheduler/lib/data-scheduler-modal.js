@@ -76,6 +76,7 @@ const EventModal = ({
           type="primary"
           onClick={handleOk}
           loading={loading}
+          style={{ marginInlineStart: 8 }}
         >
           Submit
         </Button>,
@@ -112,7 +113,7 @@ const EventModal = ({
                   gutter={16}
                   key={key}
                   align="middle"
-                  style={{ marginBottom: 8 }}
+                  style={{ marginBlockEnd: 8 }}
                 >
                   <Col span={20}>
                     <Form.Item
@@ -133,14 +134,14 @@ const EventModal = ({
                         type="dashed"
                         icon={<PlusOutlined />}
                         onClick={() => add()}
-                        className="mb-6"
+                        style={{ marginBlockEnd: '1.5rem' }}
                       />
                     ) : (
                       <Button
                         type="dashed"
                         icon={<MinusOutlined />}
                         onClick={() => remove(name)}
-                        className="mb-6"
+                        style={{ marginBlockEnd: '1.5rem' }}
                       />
                     )}
                   </Col>

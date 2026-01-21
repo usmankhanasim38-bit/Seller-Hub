@@ -12,6 +12,8 @@ import {
   Typography,
 } from "antd";
 import styled from "styled-components";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 import dayjs from "dayjs";
 
@@ -23,6 +25,9 @@ import { render } from "@testing-library/react";
 const users = ["John Doe", "Jane Smith", "Alice Brown", "Robert Johnson"];
 
 const DataScheduler = ({ userData }) => {
+  const { t } = useTranslation();
+  const language = useSelector((state) => state.language);
+  
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -286,16 +291,16 @@ const DataScheduler = ({ userData }) => {
   return (
     <>
       <Card
-        title="New Orders"
+        title={t('dataScheduler.title', 'Data Scheduler')}
         bordered={false}
-        style={{ marginBottom: 24 }}
+        style={{ marginBlockEnd: 24 }}
         extra={
           <Flex alignItems="center" gap={10}>
             <Select
               showSearch
               allowClear
               style={{ width: 200 }}
-              placeholder="Event Name"
+              placeholder={t('dataScheduler.eventName', 'Event Name')}
               options={filterList?.eventNameOptions}
               value={filterData?.event_name}
               onChange={(e) => {
@@ -311,7 +316,7 @@ const DataScheduler = ({ userData }) => {
               showSearch
               allowClear
               style={{ width: 200 }}
-              placeholder="Event Process Type"
+              placeholder={t('dataScheduler.eventProcessType', 'Event Process Type')}
               options={filterList?.processTypeOptions}
               value={filterData?.event_process_type}
               onChange={(e) => {
@@ -327,7 +332,7 @@ const DataScheduler = ({ userData }) => {
               showSearch
               allowClear
               style={{ width: 200 }}
-              placeholder="Event Type"
+              placeholder={t('dataScheduler.eventType', 'Event Type')}
               options={filterList?.eventTypeOptions}
               value={filterData?.event_type}
               onChange={(e) => {
@@ -345,7 +350,7 @@ const DataScheduler = ({ userData }) => {
               onClick={handleOpenModal}
               size="large"
             >
-              Update Scheduler
+              {t('dataScheduler.updateScheduler', 'Update Scheduler')}
             </Button>
           </Flex>
         }
