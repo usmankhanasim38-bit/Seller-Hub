@@ -3,6 +3,7 @@ import "antd/dist/reset.css";
 import React, { Suspense, useEffect } from "react";
 import { Provider, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
+import { ThemeProvider } from "styled-components";
 import { primaryColor, ProjectName, secondaryColor } from "./config";
 import { persistor, store } from "./redux/store";
 import Routers from "./routers";
@@ -88,12 +89,14 @@ const AppContent = () => {
         },
       }}
     >
-      <GlobalStyles />
-      <LanguageProvider>
-        <Suspense fallback={<LogoAnimation />}>
-          <Routers />
-        </Suspense>
-      </LanguageProvider>
+      <ThemeProvider theme={{ direction: languageState?.direction || 'ltr' }}>
+        <GlobalStyles direction={languageState?.direction || 'ltr'} />
+        <LanguageProvider>
+          <Suspense fallback={<LogoAnimation />}>
+            <Routers />
+          </Suspense>
+        </LanguageProvider>
+      </ThemeProvider>
     </ConfigProvider>
   );
 };
