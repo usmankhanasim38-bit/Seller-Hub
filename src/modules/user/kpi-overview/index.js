@@ -25,6 +25,7 @@ import {
   MetricsSkeletonGrid,
 } from "./lib/metric-card-skeleton";
 import MetricsChart from "./lib/metric-chart";
+import { useTranslation } from "react-i18next";
 
 const { Title } = Typography;
 
@@ -226,6 +227,7 @@ const rangePresetsCustom = [
 ];
 
 const KPIOverView = ({ userData }) => {
+  const { t } = useTranslation();
   const [filterData, setFilterData] = useState({
     start_date: dayjs().format("YYYY-MM-DD"),
     end_date: dayjs().endOf("week").format("YYYY-MM-DD"),
@@ -245,6 +247,42 @@ const KPIOverView = ({ userData }) => {
   const [graphTitle, setGraphTitle] = useState(null);
   const [summaryDataLoading, setSummaryDataLoading] = useState(false);
   const [summaryData, setSummaryData] = useState({});
+
+  const rangePresetsCustom = [
+    {
+      label: t('kpiOverview.dateRanges.thisWeek', 'This Week'),
+      value: [dayjs().startOf("week"), dayjs().endOf("week")],
+    },
+    {
+      label: t('kpiOverview.dateRanges.lastWeek', 'Last Week'),
+      value: [
+        dayjs().subtract(1, "week").startOf("week"),
+        dayjs().subtract(1, "week").endOf("week"),
+      ],
+    },
+    {
+      label: t('kpiOverview.dateRanges.thisMonth', 'This Month'),
+      value: [dayjs().startOf("month"), dayjs().endOf("month")],
+    },
+    {
+      label: t('kpiOverview.dateRanges.lastMonth', 'Last Month'),
+      value: [
+        dayjs().subtract(1, "month").startOf("month"),
+        dayjs().subtract(1, "month").endOf("month"),
+      ],
+    },
+    {
+      label: t('kpiOverview.dateRanges.thisYear', 'This Year'),
+      value: [dayjs().startOf("year"), dayjs().endOf("year")],
+    },
+    {
+      label: t('kpiOverview.dateRanges.lastYear', 'Last Year'),
+      value: [
+        dayjs().subtract(1, "year").startOf("year"),
+        dayjs().subtract(1, "year").endOf("year"),
+      ],
+    },
+  ];
 
   useEffect(() => {
     getCardData({
@@ -361,7 +399,28 @@ const KPIOverView = ({ userData }) => {
   }
 
   const formatMetricName = (key) => {
-    return key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()); // Capitalize words
+    const metricMap = {
+      'sales': t('kpiOverview.metrics.sales', 'Sales'),
+      'gross_profit': t('kpiOverview.metrics.grossProfit', 'Gross Profit'),
+      'gp_margin': t('kpiOverview.metrics.gpMargin', 'GP Margin'),
+      'expense_ratio': t('kpiOverview.metrics.expenseRatio', 'Expense Ratio'),
+      'net_profit': t('kpiOverview.metrics.netProfit', 'Net Profit'),
+      'net_margin': t('kpiOverview.metrics.netMargin', 'Net Margin'),
+      'refund_ratio': t('kpiOverview.metrics.refundRatio', 'Refund Ratio'),
+      'returns': t('kpiOverview.metrics.returns', 'Returns'),
+      'product_sales': t('kpiOverview.metrics.productSales', 'Product Sales'),
+      'shipping': t('kpiOverview.metrics.shipping', 'Shipping'),
+      'reimbursements': t('kpiOverview.metrics.reimbursements', 'Reimbursements'),
+      'promotions': t('kpiOverview.metrics.promotions', 'Promotions'),
+      'selling_price': t('kpiOverview.metrics.sellingPrice', 'Selling Price'),
+      'advertising_cost': t('kpiOverview.metrics.advertisingCost', 'Advertising Cost'),
+      'advertising_revenue': t('kpiOverview.metrics.advertisingRevenue', 'Advertising Revenue'),
+      'total_expenses': t('kpiOverview.metrics.totalExpenses', 'Total Expenses'),
+      'total_revenue': t('kpiOverview.metrics.totalRevenue', 'Total Revenue'),
+      'expenses': t('kpiOverview.metrics.expenses', 'Expenses'),
+      'refunds': t('kpiOverview.metrics.refunds', 'Refunds')
+    };
+    return metricMap[key] || key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()); // Capitalize words
   };
 
   const formatColumnName = (key) => {
@@ -398,16 +457,16 @@ const KPIOverView = ({ userData }) => {
 
         const map = {
           this_month: thisMonth,
-          this_month_ratio: `${thisMonth} Ratio`,
-          projected_month: `Projected ${projectedMonth}`,
-          projected_month_ratio: `Projected ${projectedMonth} Ratio`,
+          this_month_ratio: `${thisMonth} ${t('kpiOverview.ratio', 'Ratio')}`,
+          projected_month: `${t('kpiOverview.projected', 'Projected')} ${projectedMonth}`,
+          projected_month_ratio: `${t('kpiOverview.projected', 'Projected')} ${projectedMonth} ${t('kpiOverview.ratio', 'Ratio')}`,
           last_month: lastMonth,
-          last_month_ratio: `${lastMonth} Ratio`,
-          variance: "Variance",
-          variance_pect: "Variance Pect",
+          last_month_ratio: `${lastMonth} ${t('kpiOverview.ratio', 'Ratio')}`,
+          variance: t('kpiOverview.variance', 'Variance'),
+          variance_pect: t('kpiOverview.variancePect', 'Variance Pect'),
           this_month_last_year: thisMonthLastYear,
-          tmly_variance: "Tmly Variance",
-          tmly_variance_pect: "Tmly Variance Pect",
+          tmly_variance: `Tmly ${t('kpiOverview.variance', 'Variance')}`,
+          tmly_variance_pect: `Tmly ${t('kpiOverview.variancePect', 'Variance Pect')}`,
         };
 
         return map[key] || fallbackFormat(key);
@@ -420,14 +479,14 @@ const KPIOverView = ({ userData }) => {
 
         const map = {
           last_month: lastMonth,
-          last_month_ratio: `${lastMonth} Ratio`,
+          last_month_ratio: `${lastMonth} ${t('kpiOverview.ratio', 'Ratio')}`,
           previous_month: prevMonth,
-          previous_month_ratio: `${prevMonth} Ratio`,
-          variance: "Variance",
-          variance_pect: "Variance Pect",
+          previous_month_ratio: `${prevMonth} ${t('kpiOverview.ratio', 'Ratio')}`,
+          variance: t('kpiOverview.variance', 'Variance'),
+          variance_pect: t('kpiOverview.variancePect', 'Variance Pect'),
           last_month_last_year: lastMonthLastYear,
-          lmly_variance: "Lmly Variance",
-          lmly_variance_pect: "Lmly Variance Pect",
+          lmly_variance: `Lmly ${t('kpiOverview.variance', 'Variance')}`,
+          lmly_variance_pect: `Lmly ${t('kpiOverview.variancePect', 'Variance Pect')}`,
         };
 
         return map[key] || fallbackFormat(key);
@@ -441,16 +500,16 @@ const KPIOverView = ({ userData }) => {
 
         const map = {
           this_week: thisWeek,
-          this_week_ratio: `${thisWeek} Ratio`,
-          projected_week: `Projected ${projectedWeek}`,
-          projected_week_ratio: `Projected ${projectedWeek} Ratio`,
+          this_week_ratio: `${thisWeek} ${t('kpiOverview.ratio', 'Ratio')}`,
+          projected_week: `${t('kpiOverview.projected', 'Projected')} ${projectedWeek}`,
+          projected_week_ratio: `${t('kpiOverview.projected', 'Projected')} ${projectedWeek} ${t('kpiOverview.ratio', 'Ratio')}`,
           last_week: lastWeek,
-          last_week_ratio: `${lastWeek} Ratio`,
-          variance: "Variance",
-          variance_pect: "Variance Pect",
+          last_week_ratio: `${lastWeek} ${t('kpiOverview.ratio', 'Ratio')}`,
+          variance: t('kpiOverview.variance', 'Variance'),
+          variance_pect: t('kpiOverview.variancePect', 'Variance Pect'),
           last_year_this_week: lastYearThisWeek,
-          lytw_variance: "LYTW Variance",
-          lytw_variance_pect: "LYTW Variance Pect",
+          lytw_variance: `LYTW ${t('kpiOverview.variance', 'Variance')}`,
+          lytw_variance_pect: `LYTW ${t('kpiOverview.variancePect', 'Variance Pect')}`,
         };
 
         return map[key] || fallbackFormat(key);
@@ -463,14 +522,14 @@ const KPIOverView = ({ userData }) => {
 
         const map = {
           last_week: lastWeek,
-          last_week_ratio: `${lastWeek} Ratio`,
+          last_week_ratio: `${lastWeek} ${t('kpiOverview.ratio', 'Ratio')}`,
           last_week_before: weekBefore,
-          last_week_before_ratio: `${weekBefore} Ratio`,
-          variance: "Variance",
-          variance_pect: "Variance Pect",
+          last_week_before_ratio: `${weekBefore} ${t('kpiOverview.ratio', 'Ratio')}`,
+          variance: t('kpiOverview.variance', 'Variance'),
+          variance_pect: t('kpiOverview.variancePect', 'Variance Pect'),
           last_year_last_week: lastYearLastWeek,
-          lylw_variance: "LYLW Variance",
-          lylw_variance_pect: "LYLW Variance Pect",
+          lylw_variance: `LYLW ${t('kpiOverview.variance', 'Variance')}`,
+          lylw_variance_pect: `LYLW ${t('kpiOverview.variancePect', 'Variance Pect')}`,
         };
 
         return map[key] || fallbackFormat(key);
@@ -479,11 +538,11 @@ const KPIOverView = ({ userData }) => {
       case "this_year": {
         const year = start.year();
         const map = {
-          this_year_total: `Total ${year}`,
-          last_year_total: `Total ${year - 1}`,
-          projected_year: `Projected ${year}`,
-          variance: "Variance",
-          variance_pect: "Variance Pect",
+          this_year_total: `${t('kpiOverview.total', 'Total')} ${year}`,
+          last_year_total: `${t('kpiOverview.total', 'Total')} ${year - 1}`,
+          projected_year: `${t('kpiOverview.projected', 'Projected')} ${year}`,
+          variance: t('kpiOverview.variance', 'Variance'),
+          variance_pect: t('kpiOverview.variancePect', 'Variance Pect'),
         };
 
         const quarterMatch = key.match(/^this_year_q(\d)(_ratio)?$/);
@@ -491,7 +550,7 @@ const KPIOverView = ({ userData }) => {
           const quarter = quarterMatch[1];
           const isRatio = quarterMatch[2];
           const label = `Q${quarter} ${year}`;
-          return isRatio ? `${label} Ratio` : label;
+          return isRatio ? `${label} ${t('kpiOverview.ratio', 'Ratio')}` : label;
         }
 
         return map[key] || fallbackFormat(key);
@@ -500,7 +559,7 @@ const KPIOverView = ({ userData }) => {
       case "last_year": {
         const year = start.year();
         const map = {
-          last_year_total: `Total ${year}`,
+          last_year_total: `${t('kpiOverview.total', 'Total')} ${year}`,
         };
 
         const quarterMatch = key.match(/^last_year_q(\d)(_ratio)?$/);
@@ -508,7 +567,7 @@ const KPIOverView = ({ userData }) => {
           const quarter = quarterMatch[1];
           const isRatio = quarterMatch[2];
           const label = `Q${quarter} ${year}`;
-          return isRatio ? `${label} Ratio` : label;
+          return isRatio ? `${label} ${t('kpiOverview.ratio', 'Ratio')}` : label;
         }
 
         return map[key] || fallbackFormat(key);
@@ -530,7 +589,7 @@ const KPIOverView = ({ userData }) => {
 
     const columns = [
       {
-        title: "Category",
+        title: t('kpiOverview.category', 'Category'),
         dataIndex: "category",
         key: "category",
         width: 200,
@@ -679,7 +738,7 @@ const KPIOverView = ({ userData }) => {
       <Row style={{ marginTop: "24px" }}>
         <Col span={24}>
           <Card
-            title="Financial Summary"
+            title={t('kpiOverview.financialSummary', 'Financial Summary')}
             extra={
               <>
                 <Flex align="center" justify="start">

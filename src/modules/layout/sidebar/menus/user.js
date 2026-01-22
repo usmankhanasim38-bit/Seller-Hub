@@ -1,32 +1,33 @@
 // import { Dashboard } from "./icons";
+import i18n from '../../../../i18n';
 
 export const UserMenus = [
   {
-    label: "Dashboard",
+    label: () => i18n.t('sidebar.dashboard', 'Dashboard'),
     key: "dashboard",
     icon: "solar:widget-linear",
   },
   {
-    label: "Orders",
+    label: () => i18n.t('sidebar.orders', 'Orders'),
     key: "orders",
     icon: "solar:file-text-linear",
     children: [
-      { key: "order-summary", label: "Order Summary" },
+      { key: "order-summary", label: () => i18n.t('sidebar.orderSummary', 'Order Summary') },
       {
         key: "new-orders",
-        label: "New Orders",
+        label: () => i18n.t('sidebar.newOrders', 'New Orders'),
       },
       {
         key: "shipping",
-        label: "Shipping",
+        label: () => i18n.t('sidebar.shipping', 'Shipping'),
       },
       {
         key: "delivered",
-        label: "Delivered",
+        label: () => i18n.t('sidebar.delivered', 'Delivered'),
       },
       {
         key: "all-orders",
-        label: "All Orders",
+        label: () => i18n.t('sidebar.allOrders', 'All Orders'),
       },
     ],
   },
@@ -69,42 +70,42 @@ export const UserMenus = [
   //   ],
   // },
   {
-    label: "Order Analysis",
+    label: () => i18n.t('sidebar.orderAnalysis', 'Order Analysis'),
     key: "order-analysis",
     icon: "solar:document-linear",
   },
   {
-    label: "SKU Performance",
+    label: () => i18n.t('sidebar.skuPerformance', 'SKU Performance'),
     key: "sku-perfomance",
     icon: "solar:card-broken",
   },
   {
-    label: "KPI Overview",
+    label: () => i18n.t('sidebar.kpiOverview', 'KPI Overview'),
     key: "kpi-overview",
     icon: "solar:chart-linear",
   },
   {
-    label: "My Profile",
+    label: () => i18n.t('sidebar.myProfile', 'My Profile'),
     key: "my-profile",
     icon: "iconamoon:profile",
   },
   {
-    label: "Add Credentials",
+    label: () => i18n.t('sidebar.addCredentials', 'Add Credentials'),
     key: "callback-sp",
     icon: "lsicon:marketplace-outline",
   },
   {
-    label: "Application Logs",
+    label: () => i18n.t('sidebar.applicationLogs', 'Application Logs'),
     key: "applicatiion-logs",
     icon: "lsicon:list-outline",
     children: [
       {
         key: "applicatiion-logs/central-log",
-        label: "Central Log",
+        label: () => i18n.t('sidebar.centralLog', 'Central Log'),
       },
       {
         key: "applicatiion-logs/system-error-log",
-        label: "System Error Log",
+        label: () => i18n.t('sidebar.systemErrorLog', 'System Error Log'),
       },
     ],
   },

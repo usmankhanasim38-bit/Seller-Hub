@@ -1,7 +1,9 @@
 import { Button, Checkbox, Dropdown, Menu } from "antd";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function ConfigColumns({ columns, onUpdate }) {
+  const { t } = useTranslation();
   const [visibleColumns, setVisibleColumns] = useState(
     columns.map((col) => col.title)
   );
@@ -31,14 +33,14 @@ export default function ConfigColumns({ columns, onUpdate }) {
             console.log(visibleColumns, columns, "selected");
           }}
         >
-          Save
+          {t('columnsConfig.save', 'Save')}
         </Button>
       </Menu.Item>
     </Menu>
   );
   return (
     <Dropdown open overlay={columnMenu} trigger={["click"]}>
-      <Button>Toggle Columns</Button>
+      <Button>{t('columnsConfig.toggleColumns', 'Toggle Columns')}</Button>
     </Dropdown>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Modal, Form, Input, Select, Button } from "antd";
 
 const { Option } = Select;
@@ -11,6 +12,7 @@ const ShippingDetailsModal = ({
   carrierCodeData,
   carrierNameList,
 }) => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [submitLoading, setSubmitLoading] = React.useState(false);
 
@@ -42,13 +44,13 @@ const ShippingDetailsModal = ({
 
   return (
     <Modal
-      title="Shipping Details"
+      title={t('shipping.shippingDetails', 'Shipping Details')}
       open={visible}
       onCancel={onCancel}
       onOk={handleSave}
       footer={[
         <Button key="back" onClick={onCancel}>
-          Cancel
+          {t('shipping.cancel', 'Cancel')}
         </Button>,
         <Button
           key="submit"
@@ -56,18 +58,18 @@ const ShippingDetailsModal = ({
           loading={submitLoading}
           onClick={handleSave}
         >
-          {false ? "Update" : "Submit"}
+          {false ? t('shipping.update', 'Update') : t('shipping.submit', 'Submit')}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical">
         <Form.Item
           name="courier_code"
-          label="Carrier Code"
-          rules={[{ required: true, message: "Please select a carrier code" }]}
+          label={t('shipping.carrierCode', 'Carrier Code')}
+          rules={[{ required: true, message: t('shipping.pleaseSelectCarrierCode', 'Please select a carrier code') }]}
         >
           <Select
-            placeholder="Select Carrier Code"
+            placeholder={t('shipping.selectCarrierCode', 'Select Carrier Code')}
             options={carrierCodeData}
             onChange={(e) => {
               console.log(e, "e");
@@ -79,13 +81,13 @@ const ShippingDetailsModal = ({
             }}
           ></Select>
         </Form.Item>
-        <Form.Item name="carrier_name" label="Carrier Name">
+        <Form.Item name="carrier_name" label={t('shipping.carrierName', 'Carrier Name')}>
           <Input disabled />
         </Form.Item>
         <Form.Item
           name="tracking_number"
-          label="Tracking ID"
-          rules={[{ required: true, message: "Please enter a tracking ID" }]}
+          label={t('shipping.trackingId', 'Tracking ID')}
+          rules={[{ required: true, message: t('shipping.pleaseEnterTrackingId', 'Please enter a tracking ID') }]}
         >
           <Input />
         </Form.Item>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Row,
   Col,
@@ -251,6 +252,7 @@ const MetricCard = styled.div`
 `;
 
 const Shipping = () => {
+  const { t } = useTranslation();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [selectedShipment, setSelectedShipment] = useState(null);
 
@@ -357,25 +359,25 @@ const Shipping = () => {
         icon: <SyncOutlined spin />,
         color: "#1890ff",
         background: "#e6f7ff",
-        text: "In Progress",
+        text: t('orderSummary.inProgress', 'In Progress'),
       },
       ESTIMATED: {
         icon: <ClockCircleFilled />,
         color: "#faad14",
         background: "#fff7e6",
-        text: "Estimated",
+        text: t('orderSummary.estimated', 'Estimated'),
       },
       COMPLETED: {
         icon: <CheckCircleOutlined />,
         color: "#52c41a",
         background: "#f6ffed",
-        text: "Completed",
+        text: t('orderSummary.completed', 'Completed'),
       },
       CANCELLED: {
         icon: <ExclamationCircleOutlined />,
         color: "#ff4d4f",
         background: "#fff1f0",
-        text: "Cancelled",
+        text: t('orderSummary.cancelled', 'Cancelled'),
       },
     };
 
@@ -400,7 +402,7 @@ const Shipping = () => {
 
   const columns = [
     {
-      title: "ID",
+      title: t('orderSummary.id', 'ID'),
       dataIndex: "id",
       key: "id",
       render: (text) => (
@@ -417,7 +419,7 @@ const Shipping = () => {
       ),
     },
     {
-      title: "Reference",
+      title: t('orderSummary.reference', 'Reference'),
       dataIndex: "reference",
       key: "reference",
       render: (text, record) => (
@@ -431,7 +433,7 @@ const Shipping = () => {
       ),
     },
     {
-      title: "Status",
+      title: t('orderSummary.status', 'Status'),
       dataIndex: "status",
       key: "status",
       render: (status) => (
@@ -442,7 +444,7 @@ const Shipping = () => {
       ),
     },
     {
-      title: "Shipping Method",
+      title: t('orderSummary.shippingMethod', 'Shipping Method'),
       dataIndex: "shippingMethod",
       key: "shippingMethod",
       render: (text) => (
@@ -453,7 +455,7 @@ const Shipping = () => {
       ),
     },
     {
-      title: "Client",
+      title: t('orderSummary.client', 'Client'),
       dataIndex: "client",
       key: "client",
       render: (text) => (
@@ -472,7 +474,7 @@ const Shipping = () => {
 
   const renderDrawerContent = () => {
     if (!selectedShipment || !shipmentDetails[selectedShipment]) {
-      return <Text type="secondary">No data available</Text>;
+      return <Text type="secondary">{t('orderSummary.noDataAvailable', 'No data available')}</Text>;
     }
 
     const details = shipmentDetails[selectedShipment];
@@ -484,7 +486,7 @@ const Shipping = () => {
             tab={
               <Space>
                 <InboxOutlined />
-                Item List
+                {t('orderSummary.itemList', 'Item List')}
               </Space>
             }
             key="1"
@@ -493,14 +495,14 @@ const Shipping = () => {
               <AddressBlock>
                 <Space>
                   <EnvironmentOutlined />
-                  <Text type="secondary">Ship From:</Text>
+                  <Text type="secondary">{t('orderSummary.shipFrom', 'Ship From:')}</Text>
                 </Space>
                 <div>{details.shipFrom}</div>
               </AddressBlock>
               <AddressBlock>
                 <Space>
                   <EnvironmentOutlined />
-                  <Text type="secondary">Ship To:</Text>
+                  <Text type="secondary">{t('orderSummary.shipTo', 'Ship To:')}</Text>
                 </Space>
                 <div>{details.shipTo}</div>
               </AddressBlock>
@@ -521,15 +523,15 @@ const Shipping = () => {
                     </ProductSKU>
                     <DetailsGrid>
                       <DetailItem>
-                        <div>Multiple LP</div>
+                        <div>{t('orderSummary.multipleLP', 'Multiple LP')}</div>
                         <strong>{item.multipleLp || "N/A"}</strong>
                       </DetailItem>
                       <DetailItem>
-                        <div>UPC</div>
+                        <div>{t('orderSummary.upc', 'UPC')}</div>
                         <strong>{item.upc}</strong>
                       </DetailItem>
                       <DetailItem>
-                        <div>UOM</div>
+                        <div>{t('orderSummary.uom', 'UOM')}</div>
                         <strong>{item.uom}</strong>
                       </DetailItem>
                     </DetailsGrid>
@@ -546,20 +548,20 @@ const Shipping = () => {
             <StepBlock>
               <StepHeader>
                 <StepIcon>1</StepIcon>
-                <Text strong>Step 1: Pack Group</Text>
+                <Text strong>{t('orderSummary.step1PackGroup', 'Step 1: Pack Group')}</Text>
               </StepHeader>
               <Space split={<Text type="secondary">•</Text>}>
-                <Text>{details.skus} SKUs</Text>
-                <Text>{details.units} Units</Text>
+                <Text>{details.skus} {t('orderSummary.skus', 'SKUs')}</Text>
+                <Text>{details.units} {t('orderSummary.units', 'Units')}</Text>
               </Space>
               <BoxInfo>
                 <BoxIcon>
                   <BoxPlotOutlined />
                 </BoxIcon>
                 <div>
-                  <Text strong>Box_1</Text>
+                  <Text strong>{t('orderSummary.box1', 'Box_1')}</Text>
                   <div>
-                    <Text type="secondary">Missing Dimensions</Text>
+                    <Text type="secondary">{t('orderSummary.missingDimensions', 'Missing Dimensions')}</Text>
                   </div>
                 </div>
               </BoxInfo>
@@ -568,7 +570,7 @@ const Shipping = () => {
             <StepBlock>
               <StepHeader>
                 <StepIcon>2</StepIcon>
-                <Text strong>Step 2: Confirm Shipping</Text>
+                <Text strong>{t('orderSummary.step2ConfirmShipping', 'Step 2: Confirm Shipping')}</Text>
               </StepHeader>
               <Space
                 direction="vertical"
@@ -576,10 +578,10 @@ const Shipping = () => {
                 style={{ width: "100%" }}
               >
                 <Text type="secondary">
-                  Please review shipping details and confirm
+                  {t('orderSummary.reviewShippingDetails', 'Please review shipping details and confirm')}
                 </Text>
                 <Button type="primary" icon={<TruckOutlined />}>
-                  Confirm Shipping
+                  {t('orderSummary.confirmShipping', 'Confirm Shipping')}
                 </Button>
               </Space>
             </StepBlock>
@@ -588,13 +590,13 @@ const Shipping = () => {
             tab={
               <Space>
                 <FileOutlined />
-                Attachments
+                {t('orderSummary.attachments', 'Attachments')}
               </Space>
             }
             key="2"
           >
             <div style={{ padding: 20 }}>
-              <Text type="secondary">No attachments available</Text>
+              <Text type="secondary">{t('orderSummary.noAttachments', 'No attachments available')}</Text>
             </div>
           </TabPane>
         </Tabs>
@@ -616,7 +618,7 @@ const Shipping = () => {
                   <TruckOutlined />
                 </div>
                 <div className="content">
-                  <Text type="secondary">Active Shipments</Text>
+                  <Text type="secondary">{t('orderSummary.activeShipments', 'Active Shipments')}</Text>
                   <Title level={3} style={{ margin: 0 }}>
                     23
                   </Title>
@@ -644,7 +646,7 @@ const Shipping = () => {
                 title={
                   <Space size="middle">
                     <ClockCircleOutlined />
-                    <span>Recent Orders</span>
+                    <span>{t('orderSummary.recentOrders', 'Recent Orders')}</span>
                   </Space>
                 }
                 // style={{ maxHeight: 400, overflow: "auto" }}
@@ -663,11 +665,11 @@ const Shipping = () => {
                         </Space>
                         <Space>
                           <ClockCircleOutlined />
-                          <Text type="secondary">Created: {item.created}</Text>
+                          <Text type="secondary">{t('orderSummary.created', 'Created')}: {item.created}</Text>
                         </Space>
                         <Space>
                           <BoxPlotOutlined />
-                          <Text>Units: {item.units}</Text>
+                          <Text>{t('orderSummary.units', 'Units')}: {item.units}</Text>
                         </Space>
                       </Space>
                     </OrderItem>
@@ -683,14 +685,14 @@ const Shipping = () => {
             title={
               <Space size="middle">
                 <ShoppingOutlined />
-                <span>Shipping Details</span>
+                <span>{t('orderSummary.shippingDetails', 'Shipping Details')}</span>
               </Space>
             }
             extra={
               <Space>
-                <Button icon={<FileOutlined />}>Export</Button>
+                <Button icon={<FileOutlined />}>{t('orderSummary.export', 'Export')}</Button>
                 <Button type="primary" icon={<TruckOutlined />}>
-                  New Shipment
+                  {t('orderSummary.newShipment', 'New Shipment')}
                 </Button>
               </Space>
             }

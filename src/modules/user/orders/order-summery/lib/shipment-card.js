@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Col,
   List,
@@ -28,19 +29,20 @@ const ShipmentCard = ({
   onScroll,
   totalCount,
 }) => {
+  const { t } = useTranslation();
   const statusConfig = {
     received: {
-      title: "Received",
+      title: t('orderSummary.received', 'Received'),
       color: "#22c55e",
       icon: <ShoppingOutlined />,
     },
     active: {
-      title: "Active",
+      title: t('orderSummary.active', 'Active'),
       color: "#3b82f6",
       icon: <ShoppingOutlined />,
     },
     delivered: {
-      title: "Delivered",
+      title: t('orderSummary.delivered', 'Delivered'),
       color: "#a855f7",
       icon: <ShoppingOutlined />,
     },
@@ -74,7 +76,7 @@ const ShipmentCard = ({
             {loading ? (
               <LoadingSkeleton />
             ) : data?.shipments?.length === 0 ? (
-              <Empty description="No shipments found" />
+              <Empty description={t('orderSummary.noDataAvailable', 'No shipments found')} />
             ) : (
               <>
                 <List
@@ -121,7 +123,7 @@ const ShipmentCard = ({
                         <Flex vertical="true">
                           <Space className="info-row">
                             <ShoppingOutlined />
-                            <Text>{item.total_items} units</Text>
+                            <Text>{item.total_items} {t('orderSummary.units', 'units')}</Text>
                           </Space>
                           <Space className="info-row">
                             <UserOutlined />

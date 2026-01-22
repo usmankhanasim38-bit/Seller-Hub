@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Drawer, message, Skeleton } from "antd";
 import { MakeApiCall } from "../../../../../apis";
 import Table1 from "../../../../../components/tables/table1";
 
 const ShipmentDetailDrawer = ({ open, onClose, userData, shipmentId }) => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [shipmentData, setShipmentData] = useState([]);
 
@@ -52,75 +54,75 @@ const ShipmentDetailDrawer = ({ open, onClose, userData, shipmentId }) => {
     //   key: "id",
     // },
     {
-      title: "Shipment ID",
+      title: t('orderSummary.shipmentId', 'Shipment ID'),
       dataIndex: "shipment_id",
       key: "shipment_id",
     },
     {
-      title: "Shipment Status",
+      title: t('orderSummary.shipmentStatus', 'Shipment Status'),
       dataIndex: "shipment_status",
       key: "shipment_status",
     },
     {
-      title: "Seller SKU",
+      title: t('orderSummary.sellerSku', 'Seller SKU'),
       dataIndex: "seller_sku",
       key: "seller_sku",
     },
     {
-      title: "ASIN",
+      title: t('orderSummary.asin', 'ASIN'),
       dataIndex: "asin",
       key: "asin",
     },
     {
-      title: "FNSKU",
+      title: t('orderSummary.fnsku', 'FNSKU'),
       dataIndex: "fnsku",
       key: "fnsku",
     },
     {
-      title: "Image URL",
+      title: t('orderSummary.imageUrl', 'Image URL'),
       dataIndex: "image_url",
       key: "image_url",
       render: (text) =>
         text ? (
           <img src={text} alt="Product" style={{ width: 50, height: 50 }} />
         ) : (
-          "No Image"
+          t('orderSummary.noImage', 'No Image')
         ),
     },
     {
-      title: "Quantity in Case",
+      title: t('orderSummary.quantityInCase', 'Quantity in Case'),
       dataIndex: "quantity_in_case",
       key: "quantity_in_case",
     },
     {
-      title: "Quantity Received",
+      title: t('orderSummary.quantityReceived', 'Quantity Received'),
       dataIndex: "quantity_received",
       key: "quantity_received",
     },
     {
-      title: "Quantity Shipped",
+      title: t('orderSummary.quantityShipped', 'Quantity Shipped'),
       dataIndex: "quantity_shipped",
       key: "quantity_shipped",
     },
     {
-      title: "Difference",
+      title: t('orderSummary.difference', 'Difference'),
       dataIndex: "difference",
       key: "difference",
     },
     {
-      title: "Prep Instruction",
+      title: t('orderSummary.prepInstruction', 'Prep Instruction'),
       dataIndex: "prep_instruction",
       key: "prep_instruction",
       render: (text) => text || "N/A",
     },
     {
-      title: "Prep Owner",
+      title: t('orderSummary.prepOwner', 'Prep Owner'),
       dataIndex: "prep_owner",
       key: "prep_owner",
       render: (text) => text || "N/A",
     },
     {
-      title: "Prep Details List",
+      title: t('orderSummary.prepDetailsList', 'Prep Details List'),
       dataIndex: "prep_details_list",
       key: "prep_details_list",
       render: (text) => text || "N/A",

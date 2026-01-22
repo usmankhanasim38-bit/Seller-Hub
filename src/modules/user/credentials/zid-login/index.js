@@ -19,6 +19,7 @@ import Table1 from "../../../../components/tables/table1";
 import { ConvertParams, PaginationConfig, urlDecode } from "../../../../config";
 import dayjs from "dayjs";
 import { render } from "@testing-library/react";
+import { useTranslation } from "react-i18next";
 
 const transformMarketplaceData = (data) => {
   return data.map((region) => ({
@@ -33,6 +34,7 @@ const transformMarketplaceData = (data) => {
 };
 
 const ZidLogin = ({ userData }) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [totalPage, setTotalPage] = useState(0);
@@ -151,43 +153,43 @@ const ZidLogin = ({ userData }) => {
       },
     },
     {
-      title: "Seller Account Name",
+      title: t('credentials.common.sellerAccountName', 'Seller Account Name'),
       dataIndex: "seller_name",
       key: "seller_name",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Credential Type",
+      title: t('credentials.common.credentialType', 'Credential Type'),
       dataIndex: "credential_type",
       key: "credential_type",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Marketplace",
+      title: t('credentials.common.marketplace', 'Marketplace'),
       dataIndex: "marketplace",
       key: "marketplace",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Marketplace ID",
+      title: t('credentials.common.marketplaceId', 'Marketplace ID'),
       dataIndex: "marketplace_id",
       key: "marketplace_id",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Region",
+      title: t('credentials.common.region', 'Region'),
       dataIndex: "region",
       key: "region",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Created At",
+      title: t('credentials.common.createdAt', 'Created At'),
       dataIndex: "created_at",
       key: "created_at",
       render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
     },
     {
-      title: "Updated At",
+      title: t('credentials.common.updatedAt', 'Updated At'),
       dataIndex: "updated_at",
       key: "updated_at",
       render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
@@ -204,7 +206,7 @@ const ZidLogin = ({ userData }) => {
         <Row className="mb-4">
           <Col span={24}>
             <Card
-              title="Add New Zid Seller Account"
+              title={t('credentials.zidLogin.addNewAccount', 'Add New Zid Seller Account')}
               extra={
                 <Button
                   type="primary"
@@ -214,7 +216,7 @@ const ZidLogin = ({ userData }) => {
                     window.open(dynamicUrl, "_blank");
                   }}
                 >
-                  Login with Zid
+                  {t('credentials.zidLogin.loginButton', 'Login with Zid')}
                 </Button>
               }
             >

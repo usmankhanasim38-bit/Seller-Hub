@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Modal, Table, Button, message } from "antd";
 import dayjs from "dayjs";
 import { MakeApiCall } from "../../../../../apis";
@@ -13,9 +14,10 @@ const AdProfile = ({
   setSelectedRowKeys,
   userData,
 }) => {
+  const { t } = useTranslation();
   const columns = [
     {
-      title: "Profile ID",
+      title: t('credentials.adProfile.profileId', 'Profile ID'),
       dataIndex: "profileId",
       key: "profileId",
       render: (e) => {
@@ -23,7 +25,7 @@ const AdProfile = ({
       },
     },
     {
-      title: "Country Code",
+      title: t('credentials.adProfile.countryCode', 'Country Code'),
       dataIndex: "countryCode",
       key: "countryCode",
       render: (e) => {
@@ -31,7 +33,7 @@ const AdProfile = ({
       },
     },
     {
-      title: "Currency Code",
+      title: t('credentials.adProfile.currencyCode', 'Currency Code'),
       dataIndex: "currencyCode",
       key: "currencyCode",
       render: (e) => {
@@ -39,7 +41,7 @@ const AdProfile = ({
       },
     },
     {
-      title: "Timezone",
+      title: t('credentials.adProfile.timezone', 'Timezone'),
       dataIndex: "timezone",
       key: "timezone",
       render: (e) => {
@@ -47,7 +49,7 @@ const AdProfile = ({
       },
     },
     {
-      title: "Marketplace String ID",
+      title: t('credentials.adProfile.marketplaceStringId', 'Marketplace String ID'),
       dataIndex: ["accountInfo", "marketplaceStringId"],
       key: "marketplaceStringId",
       render: (e) => {
@@ -55,7 +57,7 @@ const AdProfile = ({
       },
     },
     {
-      title: "Account ID",
+      title: t('credentials.adProfile.accountId', 'Account ID'),
       dataIndex: ["accountInfo", "id"],
       key: "accountId",
       render: (e) => {
@@ -63,7 +65,7 @@ const AdProfile = ({
       },
     },
     {
-      title: "Account Type",
+      title: t('credentials.adProfile.accountType', 'Account Type'),
       dataIndex: ["accountInfo", "type"],
       key: "accountType",
       render: (e) => {
@@ -71,7 +73,7 @@ const AdProfile = ({
       },
     },
     {
-      title: "Account Name",
+      title: t('credentials.adProfile.accountName', 'Account Name'),
       dataIndex: ["accountInfo", "name"],
       key: "accountName",
       render: (e) => {
@@ -79,11 +81,11 @@ const AdProfile = ({
       },
     },
     {
-      title: "Valid Payment Method",
+      title: t('credentials.adProfile.validPaymentMethod', 'Valid Payment Method'),
       dataIndex: ["accountInfo", "validPaymentMethod"],
       key: "validPaymentMethod",
       render: (e) => {
-        return <span>{e ? "Yes" : "No"}</span>;
+        return <span>{e ? t('credentials.adProfile.yes', 'Yes') : t('credentials.adProfile.no', 'No')}</span>;
       },
     },
   ];
@@ -131,7 +133,7 @@ const AdProfile = ({
 
   return (
     <Modal
-      title="Marketplace Ads Credentials"
+      title={t('credentials.adProfile.modalTitle', 'Marketplace Ads Credentials')}
       width={1000}
       open={visible}
       onOk={handleOk}

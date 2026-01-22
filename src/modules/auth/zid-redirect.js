@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Spin, Typography } from 'antd';
 import styled from 'styled-components';
+import { useTranslation } from 'react-i18next';
 
 const { Text } = Typography;
 
@@ -21,6 +22,7 @@ const RedirectContent = styled.div`
 `;
 
 const ZidRedirect = () => {
+  const { t } = useTranslation();
   const zidOAuthUrl = 'https://oauth.zid.sa/oauth/authorize?client_id=4519&redirect_uri=https://sellerhub.staging.loops.sa/callback-zid&response_type=code';
 
   useEffect(() => {
@@ -37,10 +39,10 @@ const ZidRedirect = () => {
       <RedirectContent>
         <Spin size="large" style={{ marginBottom: '1rem' }} />
         <Text style={{ color: '#333', fontSize: '1.2rem', display: 'block', marginBottom: '0.5rem' }}>
-          Redirecting to Zid...
+          {t('zidRedirect.redirecting', 'Redirecting to Zid...')}
         </Text>
         <Text style={{ color: '#666', fontSize: '0.9rem' }}>
-          Please wait while we redirect you to Zid for authentication.
+          {t('zidRedirect.pleaseWait', 'Please wait while we redirect you to Zid for authentication.')}
         </Text>
       </RedirectContent>
     </RedirectContainer>

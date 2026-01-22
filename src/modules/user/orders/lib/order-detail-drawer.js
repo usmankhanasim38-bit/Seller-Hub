@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import {
   Drawer,
@@ -102,6 +103,7 @@ const DetailItem = ({ icon, label, value }) => (
 );
 
 const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [orderData, setOrderData] = useState(null);
 
@@ -356,7 +358,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
     {
       key: 'summary',
       no: '',
-      productName: <Text strong>Total</Text>,
+      productName: <Text strong>{t('orderDetailDrawer.total', 'Total')}</Text>,
       sku: '',
       quantity: <Text strong>{totalQuantity}</Text>,
       unitSalesPrice: <Text strong>{formatCurrency(totalUnitSalesPriceTotal)}</Text>,
@@ -369,14 +371,14 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
 
   const productsColumns = [
     {
-      title: 'No',
+      title: t('orderDetailDrawer.no', 'No'),
       dataIndex: 'no',
       key: 'no',
       width: 35,
       render: (text, record) => record.key === 'summary' ? '' : text,
     },
     {
-      title: 'Product Name & SKU',
+      title: t('orderDetailDrawer.productNameAndSku', 'Product Name & SKU'),
       key: 'productInfo',
       width: 200,
       render: (_, record) => {
@@ -402,7 +404,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       },
     },
     {
-      title: 'Quantity',
+      title: t('orderDetailDrawer.quantity', 'Quantity'),
       dataIndex: 'quantity',
       key: 'quantity',
       width: 80,
@@ -410,7 +412,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       render: (text, record) => record.key === 'summary' ? text : text,
     },
     {
-      title: 'Unit Sales Price × Quantity',
+      title: t('orderDetailDrawer.unitSalesPriceQuantity', 'Unit Sales Price × Quantity'),
       key: 'unitSalesPriceTotal',
       width: 140,
       align: 'right',
@@ -449,7 +451,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       },
     },
     {
-      title: 'Tax',
+      title: t('orderDetailDrawer.tax', 'Tax'),
       dataIndex: 'calculatedTax',
       key: 'calculatedTax',
       width: 200,
@@ -466,7 +468,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                 = {qty} × {formatCurrency(record.taxableUnitPrice || 0)} × {(taxPct).toFixed(0)}%
                 <div style={{ marginTop: 2 }}>
                   {record.discount_amount > 0 && (
-                    <Tag size="small" color="blue">Discount affects tax</Tag>
+                    <Tag size="small" color="blue">{t('orderDetailDrawer.discountAffectsTax', 'Discount affects tax')}</Tag>
                   )}
                 </div>
               </div>
@@ -476,7 +478,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       },
     },
     {
-      title: 'Discount',
+      title: t('orderDetailDrawer.discount', 'Discount'),
       dataIndex: 'discount',
       key: 'discount',
       width: 120,
@@ -497,8 +499,8 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <div>
               <div style={{ fontWeight: 500 }}>{formatCurrency(totalDiscountAmount + totalCouponDiscount)}</div>
               <div style={{ fontSize: '10px', color: '#666', marginBlockStart: '2px' }}>
-                <Tag size="small" color="blue" style={{ marginInlineEnd: '4px' }}>Rule: {formatCurrency(totalDiscountAmount)}</Tag>
-                <Tag size="small" color="green">Coupon: {formatCurrency(totalCouponDiscount)}</Tag>
+                <Tag size="small" color="blue" style={{ marginInlineEnd: '4px' }}>{t('orderDetailDrawer.ruleDiscount', 'Rule')}: {formatCurrency(totalDiscountAmount)}</Tag>
+                <Tag size="small" color="green">{t('orderDetailDrawer.couponDiscount', 'Coupon')}: {formatCurrency(totalCouponDiscount)}</Tag>
               </div>
             </div>
           );
@@ -506,7 +508,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           return (
             <div>
               <div style={{ fontWeight: 500 }}>{formatCurrency(totalDiscountAmount)}</div>
-              <Tag size="small" color="blue" style={{ fontSize: '10px', marginBlockStart: '2px' }}>Rule Discount</Tag>
+              <Tag size="small" color="blue" style={{ fontSize: '10px', marginBlockStart: '2px' }}>{t('orderDetailDrawer.ruleDiscount', 'Rule Discount')}</Tag>
             </div>
           );
         } else {
@@ -515,7 +517,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
       },
     },
     {
-      title: 'Total',
+      title: t('orderDetailDrawer.total', 'Total'),
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -558,7 +560,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                   : "yellow"
               }
             >
-              {orderData.order_status || "Waiting For Review"}
+              {orderData.order_status || t('orderDetailDrawer.waitingForReview', 'Waiting For Review')}
             </StatusTag>
           </div>
         </Space>
@@ -568,11 +570,11 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
         <div className="status-section">
           <Row gutter={16}>
             <Col span={8}>
-              <Statistic title="Quantity" value={orderData.quantity || 1} />
+              <Statistic title={t('orderDetailDrawer.quantity', 'Quantity')} value={orderData.quantity || 1} />
             </Col>
             <Col span={16}>
               <Statistic
-                title="Total Price"
+                title={t('orderDetailDrawer.totalPrice', 'Total Price')}
                 value={finalTotal}
                 formatter={(value) => formatCurrency(value)}
               />
@@ -585,7 +587,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           title={
             <Space>
               <ShoppingOutlined className="fs-6" />
-              <span className="fs-6">Product Information</span>
+              <span className="fs-6">{t('orderDetailDrawer.productInformation', 'Product Information')}</span>
             </Space>
           }
         >
@@ -607,7 +609,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             </div>
           ) : (
             <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>
-              No products found for this order
+              {t('orderDetailDrawer.noProductsFound', 'No products found for this order')}
             </div>
           )}
         </Card>
@@ -618,7 +620,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           title={
             <Space>
               <DollarOutlined className="fs-6" />
-              <span className="fs-6">Order Details</span>
+              <span className="fs-6">{t('orderDetailDrawer.orderDetails', 'Order Details')}</span>
             </Space>
           }
         >
@@ -626,14 +628,14 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Item Cost (without tax)</span>
+              <span>{t('orderDetailDrawer.itemCostWithoutTax', 'Item Cost (without tax)')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(totalUnitSalesPriceTotal)}
             </div>
           </div>
           <div style={{ fontSize: '11px', color: '#666', marginInlineStart: '24px', marginBlockEnd: '16px' }}>
-            Sum of Unit Sales Price × Quantity
+            {t('orderDetailDrawer.sumOfUnitSalesPrice', 'Sum of Unit Sales Price × Quantity')}
           </div>
 
           
@@ -641,7 +643,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Item Tax</span>
+              <span>{t('orderDetailDrawer.itemTax', 'Item Tax')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(totalTax)}
@@ -652,7 +654,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Cash on Delivery Fees</span>
+              <span>{t('orderDetailDrawer.cashOnDeliveryFees', 'Cash on Delivery Fees')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(orderData.cash_on_delivery_fees || 0)}
@@ -662,7 +664,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Cash on Delivery Tax</span>
+              <span>{t('orderDetailDrawer.cashOnDeliveryTax', 'Cash on Delivery Tax')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(cashOnDeliveryTax)}
@@ -672,7 +674,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Shipping Price</span>
+              <span>{t('orderDetailDrawer.shippingPrice', 'Shipping Price')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(orderData.shipping_price || 0)}
@@ -682,7 +684,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Shipping Tax</span>
+              <span>{t('orderDetailDrawer.shippingTax', 'Shipping Tax')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(shippingTax)}
@@ -692,7 +694,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Gift Wrap Price</span>
+              <span>{t('orderDetailDrawer.giftWrapPrice', 'Gift Wrap Price')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(orderData.gift_wrap_price || 0)}
@@ -702,7 +704,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Gift Wrap Tax</span>
+              <span>{t('orderDetailDrawer.giftWrapTax', 'Gift Wrap Tax')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(orderData.gift_wrap_tax || 0)}
@@ -714,7 +716,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span style={{ fontWeight: '600' }}>Subtotal</span>
+              <span style={{ fontWeight: '600' }}>{t('orderDetailDrawer.subtotal', 'Subtotal')}</span>
             </div>
             <div style={{ fontWeight: '600', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(
@@ -735,7 +737,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Item Promotion Discount</span>
+              <span>{t('orderDetailDrawer.itemPromotionDiscount', 'Item Promotion Discount')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(orderData.item_promotion_discount || 0)}
@@ -745,7 +747,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Shipping Promotion Discount</span>
+              <span>{t('orderDetailDrawer.shippingPromotionDiscount', 'Shipping Promotion Discount')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(orderData.ship_promotion_discount || 0)}
@@ -773,7 +775,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span>Order Coupons</span>
+              <span>{t('orderDetailDrawer.orderCoupons', 'Order Coupons')}</span>
             </div>
             <div style={{ fontWeight: '500', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(computedOrderCouponTotal || 0)}
@@ -784,7 +786,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <TagOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span style={{ fontWeight: '600' }}>Total Discounts & Coupons</span>
+              <span style={{ fontWeight: '600' }}>{t('orderDetailDrawer.totalDiscountsCoupons', 'Total Discounts & Coupons')}</span>
             </div>
             <div style={{ fontWeight: '600', minWidth: '120px', textAlign: 'right' }}>
               - {formatCurrency(
@@ -800,7 +802,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
               <DollarOutlined style={{ marginInlineEnd: '8px', color: '#1890ff' }} />
-              <span style={{ fontWeight: '700', fontSize: '16px' }}>Final Total</span>
+              <span style={{ fontWeight: '700', fontSize: '16px' }}>{t('orderDetailDrawer.finalTotal', 'Final Total')}</span>
             </div>
             <div style={{ fontWeight: '700', fontSize: '16px', minWidth: '120px', textAlign: 'right' }}>
               {formatCurrency(finalTotal)}
@@ -813,13 +815,13 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           title={
             <Space>
               <ClockCircleOutlined className="fs-6 me-2 mt-1" />
-              <span className="fs-6">Order TimeLine</span>
+              <span className="fs-6">{t('orderDetailDrawer.orderTimeLine', 'Order TimeLine')}</span>
             </Space>
           }
         >
           <DetailItem
             icon={<ClockCircleOutlined />}
-            label="Purchase Date"
+            label={t('orderDetailDrawer.purchaseDate', 'Purchase Date')}
             value={
               orderData.purchase_date
                 ? new Date(orderData.purchase_date).toLocaleDateString()
@@ -828,7 +830,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           />
           <DetailItem
             icon={<SyncOutlined />}
-            label="Last Updated"
+            label={t('orderDetailDrawer.lastUpdated', 'Last Updated')}
             value={
               orderData.last_updated_date
                 ? new Date(orderData.last_updated_date).toLocaleDateString()
@@ -844,7 +846,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           title={
             <Space>
               <GlobalOutlined className="fs-6 mt-1" />
-              <span className="fs-6">Channel Information</span>
+              <span className="fs-6">{t('orderDetailDrawer.channelInformation', 'Channel Information')}</span>
             </Space>
           }
         >
@@ -852,25 +854,25 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={12}>
               <DetailItem
                 icon={<ShopOutlined />}
-                label="Sales Channel"
+                label={t('orderDetailDrawer.salesChannel', 'Sales Channel')}
                 value={orderData.sales_channel || "N/A"}
               />
               <DetailItem
                 icon={<BoxPlotOutlined />}
-                label="Fulfillment"
+                label={t('orderDetailDrawer.fulfillment', 'Fulfillment')}
                 value={orderData.fulfillment_channel || "N/A"}
               />
             </Col>
             <Col span={12}>
               <DetailItem
                 icon={<GlobalOutlined />}
-                label="Marketplace"
+                label={t('orderDetailDrawer.marketplace', 'Marketplace')}
                 value={orderData.marketplace || "Saudi Arabia"}
               />
               <DetailItem
                 icon={<UserOutlined />}
-                label="Business Order"
-                value={orderData.is_business_order ? "Yes" : "No"}
+                label={t('orderDetailDrawer.businessOrder', 'Business Order')}
+                value={orderData.is_business_order ? t('orderDetailDrawer.yes', 'Yes') : t('orderDetailDrawer.no', 'No')}
               />
             </Col>
           </Row>
@@ -944,7 +946,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           title={
             <Space>
               <EnvironmentOutlined className="fs-6 mt-1" />
-              <span className="fs-6">Shipping Details</span>
+              <span className="fs-6">{t('orderDetailDrawer.shippingDetails', 'Shipping Details')}</span>
             </Space>
           }
         >
@@ -952,7 +954,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={12}>
               <DetailItem
                 icon={<UserOutlined />}
-                label="Shipper Name"
+                label={t('orderDetailDrawer.shipperName', 'Shipper Name')}
                 value={orderData.shipper_name || "الفرع الرئيسي"}
               />
             </Col>
@@ -961,24 +963,24 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={12}>
               <DetailItem
                 icon={<BoxPlotOutlined />}
-                label="Service Level"
+                label={t('orderDetailDrawer.serviceLevel', 'Service Level')}
                 value={orderData.ship_service_level || "N/A"}
               />
               <DetailItem
                 icon={<UserOutlined />}
-                label="Receiver Name"
+                label={t('orderDetailDrawer.receiverName', 'Receiver Name')}
                 value={orderData.receiver_name || "Mohammed a"}
               />
             </Col>
             <Col span={12}>
               <DetailItem
                 icon={<ShopOutlined />}
-                label="Shipping Company"
+                label={t('orderDetailDrawer.shippingCompany', 'Shipping Company')}
                 value={orderData.shipping_company || orderData.shipper_name || "سلة - جي اند تي اكسبريس"}
               />
               <DetailItem
                 icon={<BarcodeOutlined />}
-                label="Shipping ID"
+                label={t('orderDetailDrawer.shippingId', 'Shipping ID')}
                 value={orderData.shipping_id || "N/A"}
               />
             </Col>
@@ -987,20 +989,20 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
             <Col span={12}>
               <DetailItem
                 icon={<SyncOutlined />}
-                label="Shipment Status"
+                label={t('orderDetailDrawer.shipmentStatus', 'Shipment Status')}
                 value={orderData.shipment_status || "pending"}
               />
             </Col>
             <Col span={12}>
               <DetailItem
                 icon={<TagOutlined />}
-                label="Shipment Type"
+                label={t('orderDetailDrawer.shipmentType', 'Shipment Type')}
                 value={orderData.shipment_type || "shipment"}
               />
             </Col>
           </Row>
           <Divider style={{ margin: "12px 0" }} />
-          <Text type="secondary">Shipping Address</Text>
+          <Text type="secondary">{t('orderDetailDrawer.shippingAddress', 'Shipping Address')}</Text>
           <div className="shipping-address">{formattedAddress || "-"}</div>
         </Card>
       </DrawerWrapper>

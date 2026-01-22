@@ -1,6 +1,7 @@
 import { Layout, Skeleton, theme, Grid, message, Spin } from "antd";
 import React, { Suspense, useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import PullToRefresh from "react-simple-pull-to-refresh";
 import HeaderView from "./layout/header";
 import Sidebar from "./layout/sidebar";
@@ -17,6 +18,7 @@ const { useBreakpoint } = Grid;
 const { Content, Footer } = Layout;
 
 const Page = (props) => {
+  const { t } = useTranslation();
   const { user, setData } = props;
   const navigate = useNavigate();
   const [reloadPage, setReloadPage] = useState(true);
@@ -214,7 +216,7 @@ const Page = (props) => {
                           ":hover": { color: "#dc3545" },
                         }}
                       >
-                        Home
+                        {t('page.home', 'Home')}
                       </Link>
                     </li>
 
@@ -274,7 +276,7 @@ const Page = (props) => {
                   }}
                 >
                   <div class="text-dark order-2 order-md-1">
-                    <span class="fw-semibold me-.0">Copyright © </span>
+                    <span class="fw-semibold me-.0">{t('page.copyright', 'Copyright ©')} </span>
                     <Link
                       to=""
                       target="_blank"
@@ -284,7 +286,7 @@ const Page = (props) => {
                     </Link>
                     {dayjs().format("YYYY")}
                     {"."}
-                    <span class="fw-semibold ms-1">All rights reserved.</span>
+                    <span class="fw-semibold ms-1">{t('page.allRightsReserved', 'All rights reserved.')}</span>
                   </div>
                 </Footer>
               </Layout>

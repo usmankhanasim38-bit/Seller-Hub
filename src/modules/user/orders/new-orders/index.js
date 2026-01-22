@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Button,
   Card,
@@ -26,6 +27,7 @@ import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import DebouncedSearch from "../../../../components/debounced-search";
 
 const NewOrders = ({ userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -100,8 +102,8 @@ const NewOrders = ({ userData }) => {
     if (response?.status === true) {
       message.success(
         isApproved
-          ? "Order approved successfully!"
-          : "Order declined successfully!"
+          ? t('newOrders.orderApprovedSuccess', 'Order approved successfully!')
+          : t('newOrders.orderDeclinedSuccess', 'Order declined successfully!')
       );
       getNewOrderList({
         page: page,
@@ -122,12 +124,12 @@ const NewOrders = ({ userData }) => {
 
   const columns = [
     {
-      title: "SKU",
+      title: t('orders.sku', 'SKU'),
       dataIndex: "sku",
       key: "sku",
     },
     {
-      title: "Order ID",
+      title: t('orders.orderId', 'Order ID'),
       dataIndex: "amazon_order_id",
       key: "amazon_order_id",
       sorter: true,
@@ -146,7 +148,7 @@ const NewOrders = ({ userData }) => {
       ),
     },
     {
-      title: "Source",
+      title: t('shipping.source', 'Source'),
       dataIndex: "source",
       key: "source",
       render: (text, record) => (
@@ -186,19 +188,19 @@ const NewOrders = ({ userData }) => {
     },
     ,
     {
-      title: "Product Name",
+      title: t('shipping.productName', 'Product Name'),
       dataIndex: "product_name",
       key: "product_name",
       sorter: true,
     },
     {
-      title: "Quantity",
+      title: t('orders.quantity', 'Quantity'),
       dataIndex: "quantity",
       key: "quantity",
       sorter: true,
     },
     {
-      title: "Order Type",
+      title: t('shipping.orderType', 'Order Type'),
       dataIndex: "order_type",
       key: "order_type",
 
@@ -213,21 +215,21 @@ const NewOrders = ({ userData }) => {
       ),
     },
     {
-      title: "Price",
+      title: t('shipping.price', 'Price'),
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
       render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
-      title: "Tax",
+      title: t('shipping.tax', 'Tax'),
       dataIndex: "item_tax",
       key: "item_tax",
       sorter: true,
       render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
-      title: "Status",
+      title: t('orders.status', 'Status'),
       dataIndex: "order_status",
       key: "order_status",
       render: (text) => {
@@ -244,11 +246,11 @@ const NewOrders = ({ userData }) => {
       },
     },
     {
-      title: "Action",
+      title: t('shipping.action', 'Action'),
       key: "action",
       render: (_, record) => (
         <>
-          <Tooltip title="Click to Approve Order">
+          <Tooltip title={t('newOrders.clickToApprove', 'Click to Approve Order')}>
             <Button
               type="primary"
               icon={<CheckCircleOutlined />}
@@ -258,7 +260,7 @@ const NewOrders = ({ userData }) => {
               {/* Approve */}
             </Button>
           </Tooltip>
-          <Tooltip title="Click to Decline Order">
+          <Tooltip title={t('newOrders.clickToDecline', 'Click to Decline Order')}>
             <Button
               type="danger"
               icon={<CloseCircleOutlined />}
@@ -286,7 +288,7 @@ const NewOrders = ({ userData }) => {
   return (
     <>
       <Card
-        title="New Orders"
+        title={t('newOrders.title', 'New Orders')}
         bordered={false}
         style={{ marginBottom: 24 }}
         extra={
@@ -302,7 +304,7 @@ const NewOrders = ({ userData }) => {
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Enter search term"
+              placeholder={t('newOrders.enterSearchTerm', 'Enter search term')}
               style={{ width: 200 }}
             />
             <DatePicker.RangePicker

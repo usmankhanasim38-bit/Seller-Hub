@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Card,
   Table,
@@ -35,6 +36,7 @@ const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 const OrderDetail = ({ setSkuSelectedPage, userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -144,7 +146,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
 
   const columns = [
     {
-      title: "SKU",
+      title: t('allOrders.sku', 'SKU'),
       dataIndex: "sku",
       key: "sku",
       // sorter: true,
@@ -162,7 +164,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       width: 150,
     },
     {
-      title: "Marketplace SKU",
+      title: t('allOrders.marketplaceSku', 'Marketplace SKU'),
       dataIndex: "marketplaceSku",
       key: "marketplaceSku",
       // sorter: true,
@@ -174,7 +176,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       ),
     },
     {
-      title: "Order ID",
+      title: t('allOrders.orderId', 'Order ID'),
       dataIndex: "amazon_order_id",
       key: "amazon_order_id",
       sorter: true,
@@ -193,7 +195,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       ),
     },
     {
-      title: "Source",
+      title: t('shipping.source', 'Source'),
       dataIndex: "source",
       key: "source",
       render: (text, record) => (
@@ -233,20 +235,20 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       width: 150,
     },
     {
-      title: "Item Name",
+      title: t('allOrders.itemName', 'Item Name'),
       dataIndex: "product_name",
       key: "product_name",
       sorter: true,
       width: 300,
     },
     {
-      title: "Quantity",
+      title: t('allOrders.quantity', 'Quantity'),
       dataIndex: "quantity",
       key: "quantity",
       sorter: true,
     },
     {
-      title: "Order Type",
+      title: t('allOrders.orderType', 'Order Type'),
       dataIndex: "order_type",
       key: "order_type",
       render: (text, record) => (
@@ -260,7 +262,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       ),
     },
     {
-      title: "Price",
+      title: t('allOrders.price', 'Price'),
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
@@ -269,7 +271,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     ...(filterData?.order_status === "Cancelled"
       ? [
           {
-            title: "Reason",
+            title: t('orderList.reason', 'Reason'),
             dataIndex: "return_customer_comments",
             key: "return_customer_comments",
             render: (text) => <span>{text || "-"}</span>,
@@ -277,7 +279,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         ]
       : []),
     {
-      title: "Status",
+      title: t('allOrders.status', 'Status'),
       dataIndex: "order_status",
       key: "order_status",
       // sorter: true,
@@ -328,7 +330,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
 
   return (
     <Card
-      title="All Orders"
+      title={t('orderList.title', 'All Orders')}
       bordered={false}
       extra={
         <div
@@ -344,7 +346,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
               setSearch(value);
               setPage(1);
             }}
-            placeholder="Enter search term"
+            placeholder={t('orderList.enterSearchTerm', 'Enter search term')}
             style={{ width: 200 }}
           />
 
@@ -353,7 +355,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder="Order Status"
+            placeholder={t('orderList.orderStatus', 'Order Status')}
             style={{ width: 160 }}
             options={orderStatus}
             onChange={(e) => {

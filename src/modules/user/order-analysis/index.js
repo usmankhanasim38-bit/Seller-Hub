@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, Typography, Table, message, DatePicker } from "antd";
 import styled from "styled-components";
 import { render } from "@testing-library/react";
@@ -26,6 +27,7 @@ const ChangeValue = styled.span`
 `;
 
 const OrderAnalysis = ({ userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -74,7 +76,7 @@ const OrderAnalysis = ({ userData }) => {
 
   const columns = [
     {
-      title: "Category",
+      title: t('orderAnalysis.category', 'Category'),
       dataIndex: "category",
       key: "category",
       rowScope: "row",
@@ -82,19 +84,19 @@ const OrderAnalysis = ({ userData }) => {
       render: (text) => <span className="text-dark fw-bold">{text}</span>,
     },
     {
-      title: "Sales",
+      title: t('orderAnalysis.sales', 'Sales'),
       dataIndex: "sales",
       key: "sales",
       render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
-      title: "Comp.",
+      title: t('orderAnalysis.comp', 'Comp.'),
       dataIndex: "comp",
       key: "comp",
       render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
-      title: "Chg",
+      title: t('orderAnalysis.chg', 'Chg'),
       dataIndex: "chg",
       key: "chg",
       render: (value) => (
@@ -104,7 +106,7 @@ const OrderAnalysis = ({ userData }) => {
       ),
     },
     {
-      title: "Chg %",
+      title: t('orderAnalysis.chgPercent', 'Chg %'),
       dataIndex: "chg_percent",
       key: "chg_percent",
       render: (value) => (
@@ -114,7 +116,7 @@ const OrderAnalysis = ({ userData }) => {
       ),
     },
     {
-      title: "Units",
+      title: t('orderAnalysis.units', 'Units'),
       dataIndex: "units",
       key: "units",
       render: (value) => value.toLocaleString(),
@@ -133,7 +135,7 @@ const OrderAnalysis = ({ userData }) => {
 
   return (
     <Card
-      title="Order Analysis"
+      title={t('orderAnalysis.title', 'Order Analysis')}
       extra={
         <DatePicker.RangePicker
           style={{ width: "230px" }}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-
+import { useTranslation } from "react-i18next";
 import { Select, DatePicker, Space, Card, Table, message, Empty } from "antd";
 import styled from "styled-components";
 import dayjs from "dayjs";
@@ -9,6 +9,7 @@ import { MetricCard, MetricCardLoading } from "./lib/metrics-card";
 import { FilterContainer, MetricGrid } from "./style";
 
 const SkuPerfomance = ({ userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -149,7 +150,7 @@ const SkuPerfomance = ({ userData }) => {
 
   const columns = [
     {
-      title: "Month And Year",
+      title: t('skuPerformance.monthAndYear', 'Month And Year'),
       dataIndex: "period",
       key: "period",
       sorter: (a, b) => a.period.localeCompare(b.period), // Sort by period
@@ -167,77 +168,77 @@ const SkuPerfomance = ({ userData }) => {
     //   sorter: (a, b) => a.month - b.impressions, // Sort by numeric value
     // },
     {
-      title: "Adv Impressions",
+      title: t('skuPerformance.advImpressions', 'Adv Impressions'),
       dataIndex: "impressions",
       key: "impressions",
       sorter: (a, b) => a.impressions - b.impressions,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Organic Impressions",
+      title: t('skuPerformance.organicImpressions', 'Organic Impressions'),
       dataIndex: "organic_impressions",
       key: "organic_impressions",
       sorter: (a, b) => a.organic_impressions - b.organic_impressions,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Adv Clicks",
+      title: t('skuPerformance.advClicks', 'Adv Clicks'),
       dataIndex: "clicks",
       key: "clicks",
       sorter: (a, b) => a.clicks - b.clicks,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Organic Clicks",
+      title: t('skuPerformance.organicClicks', 'Organic Clicks'),
       dataIndex: "organic_clicks",
       key: "organic_clicks",
       sorter: (a, b) => a.organic_clicks - b.organic_clicks,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Units Ordered",
+      title: t('skuPerformance.unitsOrdered', 'Units Ordered'),
       dataIndex: "unit_ordered",
       key: "unit_ordered",
       sorter: (a, b) => a.unit_ordered - b.unit_ordered,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Overall Revenue",
+      title: t('skuPerformance.overallRevenue', 'Overall Revenue'),
       dataIndex: "overall_revenue",
       key: "overall_revenue",
       sorter: (a, b) => a.overall_revenue - b.overall_revenue,
       render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
-      title: "Adv Sales",
+      title: t('skuPerformance.advSales', 'Adv Sales'),
       dataIndex: "sales",
       key: "sales",
       sorter: (a, b) => a.sales - b.sales,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Adv Spend",
+      title: t('skuPerformance.advSpend', 'Adv Spend'),
       dataIndex: "spend",
       key: "spend",
       sorter: (a, b) => a.spend - b.spend,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Item Price",
+      title: t('skuPerformance.itemPrice', 'Item Price'),
       dataIndex: "item_price",
       key: "item_price",
       sorter: (a, b) => a.item_price - b.item_price,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Add To Cart",
+      title: t('skuPerformance.addToCart', 'Add To Cart'),
       dataIndex: "add_to_cart",
       key: "add_to_cart",
       sorter: (a, b) => a.add_to_cart - b.add_to_cart,
       render: (text) => <span>{formatNumber(text) || "-"}</span>,
     },
     {
-      title: "Organic Add To Cart",
+      title: t('skuPerformance.organicAddToCart', 'Organic Add To Cart'),
       dataIndex: "organic_add_to_cart",
       key: "organic_add_to_cart",
       sorter: (a, b) => a.organic_add_to_cart - b.organic_add_to_cart,
@@ -251,7 +252,7 @@ const SkuPerfomance = ({ userData }) => {
         <Space size={16}>
           <Select
             value={filterData?.category_id}
-            placeholder="Select Category Id"
+            placeholder={t('skuPerformance.selectCategory', 'Select Category Id')}
             allowClear
             style={{ minWidth: 160 }}
             options={categoryOptions}
@@ -308,7 +309,7 @@ const SkuPerfomance = ({ userData }) => {
         )}
       </MetricGrid>
       <Card
-        title="Ads Performance"
+        title={t('skuPerformance.adsPerformance', 'Ads Performance')}
         className="mt-5"
         extra={
           <DatePicker

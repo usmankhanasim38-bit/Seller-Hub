@@ -6,6 +6,7 @@ import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import { formatNumber } from "../../../../config";
 import { StyledMetricsCard } from "../style";
+import { useTranslation } from "react-i18next";
 
 const { Text } = Typography;
 
@@ -21,6 +22,7 @@ const MetricsCard = ({
   difference,
   handleGraphChange,
 }) => {
+  const { t } = useTranslation();
   const changeValue = parseFloat(change);
   const isNegative = changeValue < 0;
   const isPercentage = title.includes("Ratio") || title.includes("Margin");
@@ -72,7 +74,7 @@ const MetricsCard = ({
               ? `${Number(value).toFixed(2)}%`
               : formatNumber(value, true)}
           </Text>
-          <Tooltip title="Previous Value">
+          <Tooltip title={t('kpiOverview.tooltips.previousValue', 'Previous Value')}>
             <Text className="metrics-subvalue">
               {formatNumber(weekAvg, true)}
             </Text>
@@ -80,12 +82,12 @@ const MetricsCard = ({
         </div>
 
         <div className="change-container">
-          <Tooltip title="Difference">
+          <Tooltip title={t('kpiOverview.tooltips.difference', 'Difference')}>
             <Text className={`change-value ${isNegative ? "" : "positive"}`}>
               {formatNumber(difference)}
             </Text>
           </Tooltip>
-          <Tooltip title="Percent Change">
+          <Tooltip title={t('kpiOverview.tooltips.percentChange', 'Percent Change')}>
             <Text
               className={`change-value percentage ${
                 isNegative ? "" : "positive"

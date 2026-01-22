@@ -1,8 +1,10 @@
 import React from "react";
 import Chart from "react-apexcharts";
 import { saudiCurrencyBase64 } from "../../../../config/fakeData";
+import { useTranslation } from "react-i18next";
 
 const TrendingSales = ({ userData, data }) => {
+  const { t } = useTranslation();
   const chartOptions = {
     chart: {
       type: "line",
@@ -26,7 +28,7 @@ const TrendingSales = ({ userData, data }) => {
       categories: data.map((item) => item.purchase_date),
     },
     yaxis: {
-      title: { text: "Item Price ($)" },
+      title: { text: t('dashboard.charts.itemPriceAxis', 'Item Price ($)') },
     },
     tooltip: {
       y: {
@@ -43,7 +45,7 @@ const TrendingSales = ({ userData, data }) => {
 
   const series = [
     {
-      name: "Item Price",
+      name: t('dashboard.charts.itemPrice', 'Item Price'),
       data: data.map((item) => item.item_price),
     },
   ];

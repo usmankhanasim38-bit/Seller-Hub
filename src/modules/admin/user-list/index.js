@@ -144,7 +144,7 @@ export default function UserList(props) {
 
   const DeleteUser = async (id) => {
     message.destroy();
-    message.loading("Deleting User...", 0);
+    message.loading(t('messages.deletingUser', 'Deleting User...'), 0);
     const response = await MakeApiCall(
       `user/${id}`,
       "delete",
@@ -265,7 +265,7 @@ export default function UserList(props) {
 
   const CreateUser = async (data) => {
     message.destroy();
-    message.loading("Creating User...", 0);
+    message.loading(t('messages.creatingUser', 'Creating User...'), 0);
 
     const formData = new FormData();
     formData.append("first_name", data.first_name);
@@ -300,17 +300,17 @@ export default function UserList(props) {
       setLoading(true);
       getUserList();
       message.destroy();
-      message.success(response?.message || "Successfully created");
+      message.success(response?.message || t('messages.successfullyCreated', 'Successfully created'));
     } else {
       message.destroy();
-      message.warning(response?.message || "Failed to create");
+      message.warning(response?.message || t('messages.failedToCreate', 'Failed to create'));
     }
   };
 
   const UpdateUser = async (data) => {
     if (!editingUser?.id) return;
     message.destroy();
-    message.loading("Upading User...", 0);
+    message.loading(t('messages.updatingUser', 'Updating User...'), 0);
 
     const formData = new FormData();
     formData.append("first_name", data.first_name);
@@ -344,10 +344,10 @@ export default function UserList(props) {
       setLoading(true);
       getUserList();
       message.destroy();
-      message.success(response?.message || "Successfully updated");
+      message.success(response?.message || t('messages.successfullyUpdated', 'Successfully updated'));
     } else {
       message.destroy();
-      message.warning(response?.message || "Failed to update");
+      message.warning(response?.message || t('messages.failedToUpdate', 'Failed to update'));
     }
   };
 
@@ -378,7 +378,7 @@ export default function UserList(props) {
       render: (text, record, index) => index + 1,
     },
     {
-      title: "User Details",
+      title: t('userList.userDetails', 'User Details'),
       dataIndex: "photo",
       key: "photo",
       sorter: (a, b) => a.name.localeCompare(b.name),
@@ -408,7 +408,7 @@ export default function UserList(props) {
     },
 
     {
-      title: "Mobile",
+      title: t('userList.mobile', 'Mobile'),
       dataIndex: "mobile",
       key: "mobile",
       // sorter: (a, b) => a.mobile.localeCompare(b.mobile),
@@ -417,7 +417,7 @@ export default function UserList(props) {
       },
     },
     {
-      title: "Pending Logs",
+      title: t('userList.pendingLogs', 'Pending Logs'),
       dataIndex: "pending_reports",
       key: "pending_reports",
       sorter: (a, b) => a.pending_reports - b.pending_reports,
@@ -426,7 +426,7 @@ export default function UserList(props) {
       },
     },
     {
-      title: "Switch User",
+      title: t('userList.switchUser', 'Switch User'),
       key: "switchUser",
       align: "center",
 
@@ -446,13 +446,13 @@ export default function UserList(props) {
               className="me-2"
               width={22}
             ></Icon>
-            Switch Account
+            {t('userList.switchAccount', 'Switch Account')}
           </Link>
         </div>
       ),
     },
     {
-      title: "Status",
+      title: t('userList.status', 'Status'),
       dataIndex: "status",
       key: "status",
       render: (e) => {
@@ -464,7 +464,7 @@ export default function UserList(props) {
       },
     },
     {
-      title: "Created At",
+      title: t('userList.createdAt', 'Created At'),
       dataIndex: "created_at",
       key: "created_at",
       render: (timestamp) => {
@@ -473,7 +473,7 @@ export default function UserList(props) {
       },
     },
     {
-      title: "Action",
+      title: t('userList.action', 'Action'),
       key: "action",
       align: "center",
       render: (_, row) => (
@@ -512,10 +512,10 @@ export default function UserList(props) {
   return (
     <div className="card  pulse">
       <div className="card-header">
-        <div className="card-title">User Lists</div>
+        <div className="card-title">{t('userList.title', 'User Lists')}</div>
         <div className="card-toolbar">
           <Search
-            placeholder="Enter search term"
+            placeholder={t('userList.searchPlaceholder', 'Enter search term')}
             allowClear
             size="large"
             // onSearch={onSearch}
@@ -528,7 +528,7 @@ export default function UserList(props) {
             variant="solid"
             onClick={() => setVisible(true)}
           >
-            Add User
+            {t('userList.addUser', 'Add User')}
           </Button>
           {/* <AddBTN onClick={() => setVisible(true)} type="primary">
             + Add User

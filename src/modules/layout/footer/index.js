@@ -1,5 +1,7 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 export default function Footer() {
-  return <div>Footer</div>;
+  const { t } = useTranslation();
+  return <div>{t('footer.text', 'Footer')}</div>;
 }

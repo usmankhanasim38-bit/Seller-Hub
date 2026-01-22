@@ -30,6 +30,7 @@ import {
 import Table1 from "../../../components/tables/table1";
 import TrendingSales from "./lib/trend-sales-chart";
 import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 
 import { MakeApiCall } from "../../../apis";
 import OrderDetailDrawer from "../orders/lib/order-detail-drawer";
@@ -37,6 +38,7 @@ import SalesBreakdown from "./lib/sales-breakdown";
 import { render } from "@testing-library/react";
 
 function Dashboard({ userData }) {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -216,7 +218,7 @@ function Dashboard({ userData }) {
       const data = response.data;
       const modifiedData = [
         {
-          title: "Today's Orders",
+          title: t('dashboard.cards.todaysOrders', "Today's Orders"),
           value: data.current_metrics.today_orders,
           change: data.percentage_change.today_orders,
           icon: "solar:calendar-linear",
@@ -224,7 +226,7 @@ function Dashboard({ userData }) {
           bgColor: "#FFF4EE",
         },
         {
-          title: "Pending Orders",
+          title: t('dashboard.cards.pendingOrders', 'Pending Orders'),
           value: data.current_metrics.pending_orders,
           change: data.percentage_change.pending_orders,
           icon: "solar:clock-circle-linear",
@@ -232,7 +234,7 @@ function Dashboard({ userData }) {
           bgColor: "#E8F1F7",
         },
         {
-          title: "Completed Orders",
+          title: t('dashboard.cards.completedOrders', 'Completed Orders'),
           value: data.current_metrics.completed_orders,
           change: data.percentage_change.completed_orders,
           icon: "solar:box-outline",
@@ -240,7 +242,7 @@ function Dashboard({ userData }) {
           bgColor: "#E3F4E3",
         },
         {
-          title: "Revenue",
+          title: t('dashboard.cards.revenue', 'Revenue'),
           value: formatNumber(data.current_metrics.revenue, true),
 
           change: data.percentage_change.revenue,
@@ -309,14 +311,14 @@ function Dashboard({ userData }) {
 
   const columns = [
     {
-      title: "SKU",
+      title: t('dashboard.allOrders.columns.sku', 'SKU'),
       dataIndex: "sku",
       key: "sku",
 
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Marketplace SKU",
+      title: t('dashboard.allOrders.columns.marketplaceSku', 'Marketplace SKU'),
       dataIndex: "marketplaceSku",
       key: "marketplaceSku",
 
@@ -328,7 +330,7 @@ function Dashboard({ userData }) {
       ),
     },
     {
-      title: "Order ID",
+      title: t('dashboard.allOrders.columns.orderId', 'Order ID'),
       dataIndex: "amazon_order_id",
       key: "amazon_order_id",
       sorter: true,
@@ -347,7 +349,7 @@ function Dashboard({ userData }) {
       ),
     },
     {
-      title: "Source",
+      title: t('dashboard.allOrders.columns.source', 'Source'),
       dataIndex: "source",
       key: "source",
       render: (text, record) => (
@@ -387,20 +389,20 @@ function Dashboard({ userData }) {
       width: 150,
     },
     {
-      title: "Item Name",
+      title: t('dashboard.allOrders.columns.itemName', 'Item Name'),
       dataIndex: "product_name",
       key: "product_name",
       sorter: true,
       width: 300,
     },
     {
-      title: "Quantity",
+      title: t('dashboard.allOrders.columns.quantity', 'Quantity'),
       dataIndex: "quantity",
       key: "quantity",
       sorter: true,
     },
     {
-      title: "Order Type",
+      title: t('dashboard.allOrders.columns.orderType', 'Order Type'),
       dataIndex: "order_type",
       key: "order_type",
       sorter: true,
@@ -415,7 +417,7 @@ function Dashboard({ userData }) {
       ),
     },
     {
-      title: "Price",
+      title: t('dashboard.allOrders.columns.price', 'Price'),
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
@@ -425,7 +427,7 @@ function Dashboard({ userData }) {
     ...(filterData?.order_status === "Cancelled"
       ? [
           {
-            title: "Reason",
+            title: t('dashboard.allOrders.columns.reason', 'Reason'),
             dataIndex: "return_customer_comments",
             key: "return_customer_comments",
             render: (text) => <span>{text || "-"}</span>,
@@ -433,7 +435,7 @@ function Dashboard({ userData }) {
         ]
       : []),
     {
-      title: "Status",
+      title: t('dashboard.allOrders.columns.status', 'Status'),
       dataIndex: "order_status",
       key: "order_status",
       sorter: true,
@@ -513,25 +515,25 @@ function Dashboard({ userData }) {
                   value="weekly"
                   style={{ width: "100%", textAlign: "center" }}
                 >
-                  Weekly
+                  {t('dashboard.timeFilters.weekly', 'Weekly')}
                 </Radio>
                 <Radio
                   value="monthly"
                   style={{ width: "100%", textAlign: "center" }}
                 >
-                  Monthly
+                  {t('dashboard.timeFilters.monthly', 'Monthly')}
                 </Radio>
                 <Radio
                   value="quarterly"
                   style={{ width: "100%", textAlign: "center" }}
                 >
-                  Quarterly
+                  {t('dashboard.timeFilters.quarterly', 'Quarterly')}
                 </Radio>
                 <Radio
                   value="yearly"
                   style={{ width: "100%", textAlign: "center" }}
                 >
-                  Yearly
+                  {t('dashboard.timeFilters.yearly', 'Yearly')}
                 </Radio>
               </Space>
             </Radio.Group>
@@ -624,7 +626,7 @@ function Dashboard({ userData }) {
         {/* All Orders */}
         <Col xs={24} sm={24} md={24} lg={24}>
           <Card
-            title="All Orders"
+            title={t('dashboard.allOrders.title', 'All Orders')}
             bordered={false}
             extra={
               <div
@@ -661,7 +663,7 @@ function Dashboard({ userData }) {
                   allowClear
                   showSearch
                   optionFilterProp="label"
-                  placeholder="Order Status"
+                  placeholder={t('dashboard.allOrders.orderStatusPlaceholder', 'Order Status')}
                   style={{ width: 160 }}
                   options={orderStatus}
                   onChange={(e) => {
@@ -707,7 +709,7 @@ function Dashboard({ userData }) {
         {/* Trending Sales */}
         <Col xs={24} sm={24} md={24} lg={24}>
           <Card
-            title={"Trending Sales"}
+            title={t('dashboard.trendingSales.title', 'Trending Sales')}
             style={{ marginBlockStart: 5, minHeight: "400px" }}
             extra={
               <div
@@ -789,7 +791,7 @@ function Dashboard({ userData }) {
         {/* Sales BreakDown */}
         <Col xs={24} sm={24} md={24} lg={24}>
           <Card
-            title={"Sales Breakdown"}
+            title={t('dashboard.salesBreakdown.title', 'Sales Breakdown')}
             style={{ marginBlockStart: 5, minHeight: "400px" }}
             extra={
               <div

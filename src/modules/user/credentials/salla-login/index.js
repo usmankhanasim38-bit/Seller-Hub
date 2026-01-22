@@ -19,6 +19,7 @@ import Table1 from "../../../../components/tables/table1";
 import { ConvertParams, PaginationConfig, urlDecode } from "../../../../config";
 import dayjs from "dayjs";
 import { render } from "@testing-library/react";
+import { useTranslation } from "react-i18next";
 
 const transformMarketplaceData = (data) => {
   return data.map((region) => ({
@@ -33,6 +34,7 @@ const transformMarketplaceData = (data) => {
 };
 
 const SallaLogin = ({ userData }) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [totalPage, setTotalPage] = useState(0);
@@ -217,55 +219,55 @@ const SallaLogin = ({ userData }) => {
       },
     },
     {
-      title: "Seller Account Name",
+      title: t('credentials.common.sellerAccountName', 'Seller Account Name'),
       dataIndex: "seller_name",
       key: "seller_name",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Seller ID",
+      title: t('credentials.common.sellerId', 'Seller ID'),
       dataIndex: "seller_id",
       key: "seller_id",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Credential Type",
+      title: t('credentials.common.credentialType', 'Credential Type'),
       dataIndex: "credential_type",
       key: "credential_type",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Marketplace",
+      title: t('credentials.common.marketplace', 'Marketplace'),
       dataIndex: "marketplace",
       key: "marketplace",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Marketplace ID",
+      title: t('credentials.common.marketplaceId', 'Marketplace ID'),
       dataIndex: "marketplace_id",
       key: "marketplace_id",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Region",
+      title: t('credentials.common.region', 'Region'),
       dataIndex: "region",
       key: "region",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Created At",
+      title: t('credentials.common.createdAt', 'Created At'),
       dataIndex: "created_at",
       key: "created_at",
       render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
     },
     {
-      title: "Updated At",
+      title: t('credentials.common.updatedAt', 'Updated At'),
       dataIndex: "updated_at",
       key: "updated_at",
       render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
     },
     {
-      title: "Actions",
+      title: t('credentials.common.actions', 'Actions'),
       key: "actions",
       render: (_, record) => (
         <Button
@@ -276,7 +278,7 @@ const SallaLogin = ({ userData }) => {
             window.open("https://s.salla.sa/apps/installed", "_blank");
           }}
         >
-          Uninstall
+          {t('credentials.common.uninstall', 'Uninstall')}
         </Button>
       ),
     },
@@ -308,7 +310,7 @@ const SallaLogin = ({ userData }) => {
         <Row className="mb-4">
           <Col span={24}>
             <Card
-              title="Add New Salla Seller Account"
+              title={t('credentials.sallaLogin.addNewAccount', 'Add New Salla Seller Account')}
               extra={
                 <Button
                   type="primary"
@@ -319,7 +321,7 @@ const SallaLogin = ({ userData }) => {
                     window.open(dynamicUrl, "_blank");
                   }}
                 >
-                  Login with Salla
+                  {t('credentials.sallaLogin.loginButton', 'Login with Salla')}
                 </Button>
               }
             >
@@ -351,25 +353,25 @@ const SallaLogin = ({ userData }) => {
 
         {/* Callback Confirmation Modal */}
         <Modal
-          title="Link Salla Store"
+          title={t('credentials.sallaLogin.linkStoreTitle', 'Link Salla Store')}
           open={callbackModalVisible}
           onOk={handleConfirmLinkStore}
           onCancel={handleCallbackModalCancel}
           confirmLoading={linkingStore}
-          okText="Link Store"
-          cancelText="Cancel"
+          okText={t('credentials.sallaLogin.linkStoreButton', 'Link Store')}
+          cancelText={t('buttons.cancel', 'Cancel')}
           okButtonProps={{ type: "primary" }}
         >
           {callbackData && (
             <div>
-              <p>Are you sure you want to link this Salla store to your account?</p>
+              <p>{t('credentials.sallaLogin.linkStoreConfirm', 'Are you sure you want to link this Salla store to your account?')}</p>
               <div style={{ background: '#f5f5f5', padding: '16px', borderRadius: '6px', marginBlockStart: '16px' }}>
-                <p><strong>Store Name:</strong> {callbackData.storeName}</p>
-                <p><strong>Store ID:</strong> {callbackData.storeId}</p>
-                <p><strong>Token:</strong> <code style={{ fontSize: '12px', wordBreak: 'break-all' }}>{callbackData.linkStoreToken}</code></p>
+                <p><strong>{t('credentials.sallaLogin.storeName', 'Store Name')}:</strong> {callbackData.storeName}</p>
+                <p><strong>{t('credentials.sallaLogin.storeId', 'Store ID')}:</strong> {callbackData.storeId}</p>
+                <p><strong>{t('credentials.sallaLogin.token', 'Token')}:</strong> <code style={{ fontSize: '12px', wordBreak: 'break-all' }}>{callbackData.linkStoreToken}</code></p>
               </div>
               <p style={{ marginBlockStart: '16px', color: '#666', fontSize: '14px' }}>
-                This will connect your SellerHub account with this Salla store and enable data synchronization.
+                {t('credentials.sallaLogin.linkStoreDescription', 'This will connect your SellerHub account with this Salla store and enable data synchronization.')}
               </p>
             </div>
           )}

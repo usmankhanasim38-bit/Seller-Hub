@@ -1,10 +1,12 @@
 import React from "react";
 import Chart from "react-apexcharts";
 import { saudiCurrencyBase64 } from "../../../../config/fakeData";
+import { useTranslation } from "react-i18next";
 
 const SalesBreakdown = ({ userData, data }) => {
+  const { t } = useTranslation();
   if (!data || data.length === 0) {
-    return <div>No data available</div>;
+    return <div>{t('dashboard.charts.noDataAvailable', 'No data available')}</div>;
   }
 
   const categories = data.map((item) => item.report_date);
@@ -16,28 +18,28 @@ const SalesBreakdown = ({ userData, data }) => {
 
   const series = [
     {
-      name: "Total Orders",
+      name: t('dashboard.charts.totalOrders', 'Total Orders'),
       type: "line",
       data: totalOrders,
     },
     {
-      name: "Quantity",
+      name: t('dashboard.charts.quantity', 'Quantity'),
       // type: "line",
       type: "column",
       data: quantities,
     },
     {
-      name: "Item Price",
+      name: t('dashboard.charts.itemPrice', 'Item Price'),
       type: "line",
       data: itemPrices,
     },
     {
-      name: "Advertising Sales",
+      name: t('dashboard.charts.advertisingSales', 'Advertising Sales'),
       type: "line",
       data: advSales,
     },
     {
-      name: "Advertising Spend",
+      name: t('dashboard.charts.advertisingSpend', 'Advertising Spend'),
       type: "line",
       data: advSpend,
     },
@@ -70,7 +72,7 @@ const SalesBreakdown = ({ userData, data }) => {
     },
     yaxis: [
       {
-        seriesName: "Total Orders",
+        seriesName: t('dashboard.charts.totalOrders', 'Total Orders'),
         opposite: document.documentElement.dir === 'ltr',
         axisTicks: {
           show: true,
@@ -85,7 +87,7 @@ const SalesBreakdown = ({ userData, data }) => {
           },
         },
         title: {
-          text: "Total Orders",
+          text: t('dashboard.charts.totalOrders', 'Total Orders'),
           style: {
             color: "#FF4560", // Bright red
           },
@@ -95,7 +97,7 @@ const SalesBreakdown = ({ userData, data }) => {
         },
       },
       {
-        seriesName: "Quantity",
+        seriesName: t('dashboard.charts.quantity', 'Quantity'),
         opposite: document.documentElement.dir === 'ltr',
         axisTicks: {
           show: true,
@@ -110,14 +112,14 @@ const SalesBreakdown = ({ userData, data }) => {
           },
         },
         title: {
-          text: "Quantity",
+          text: t('dashboard.charts.quantity', 'Quantity'),
           style: {
             color: "#00E396", // Bright green
           },
         },
       },
       {
-        seriesName: "Price",
+        seriesName: t('dashboard.charts.price', 'Price'),
         opposite: document.documentElement.dir === 'ltr',
         axisTicks: {
           show: true,
@@ -135,7 +137,7 @@ const SalesBreakdown = ({ userData, data }) => {
           // },
         },
         title: {
-          text: "Price",
+          text: t('dashboard.charts.price', 'Price'),
           style: {
             color: "#775DD0", // Bright purple
           },
@@ -149,7 +151,7 @@ const SalesBreakdown = ({ userData, data }) => {
       },
 
       {
-        seriesName: "Advertising Sales",
+        seriesName: t('dashboard.charts.advertisingSales', 'Advertising Sales'),
         axisTicks: {
           show: true,
         },
@@ -163,7 +165,7 @@ const SalesBreakdown = ({ userData, data }) => {
           },
         },
         title: {
-          text: "Advertising Sales",
+          text: t('dashboard.charts.advertisingSales', 'Advertising Sales'),
           style: {
             color: "#FEB019", // Bright orange
           },
@@ -173,7 +175,7 @@ const SalesBreakdown = ({ userData, data }) => {
         },
       },
       {
-        seriesName: "Advertising Spend",
+        seriesName: t('dashboard.charts.advertisingSpend', 'Advertising Spend'),
         axisTicks: {
           show: true,
         },
@@ -187,7 +189,7 @@ const SalesBreakdown = ({ userData, data }) => {
           },
         },
         title: {
-          text: "Advertising Spend",
+          text: t('dashboard.charts.advertisingSpend', 'Advertising Spend'),
           style: {
             color: "#008FFB", // Bright blue
           },
@@ -207,7 +209,7 @@ const SalesBreakdown = ({ userData, data }) => {
       y: {
         formatter: (value, { seriesIndex, series, dataPointIndex, w }) => {
           const seriesName = w.globals.seriesNames[seriesIndex];
-          if (seriesName === "Item Price") {
+          if (seriesName === t('dashboard.charts.itemPrice', 'Item Price')) {
             return `<img src="${saudiCurrencyBase64}" style="height:1em;vertical-align:middle;margin-inline-end:6px;" /> ${value.toFixed(
               2
             )}`;
