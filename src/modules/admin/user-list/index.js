@@ -519,7 +519,7 @@ export default function UserList(props) {
             allowClear
             size="large"
             // onSearch={onSearch}
-            style={{ width: 300 }}
+            style={{ width: 300, marginInline: 12 }}
           />
           <Button
             color="default"

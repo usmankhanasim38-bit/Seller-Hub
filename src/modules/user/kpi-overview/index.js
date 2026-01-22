@@ -18,6 +18,8 @@ import { ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import MetricsCard from "./lib/metrics-card";
 import dayjs from "dayjs";
+import 'dayjs/locale/ar';
+import { useSelector } from "react-redux";
 import { MakeApiCall } from "../../../apis";
 import { ConvertParams, rangePresets } from "../../../config";
 import {
@@ -227,7 +229,14 @@ const rangePresetsCustom = [
 ];
 
 const KPIOverView = ({ userData }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = useSelector((state) => state.language);
+  
+  // Configure dayjs locale based on current language
+  useEffect(() => {
+    dayjs.locale(language?.language || i18n.language || 'en');
+  }, [language?.language, i18n.language]);
+  
   const [filterData, setFilterData] = useState({
     start_date: dayjs().format("YYYY-MM-DD"),
     end_date: dayjs().endOf("week").format("YYYY-MM-DD"),
@@ -426,8 +435,9 @@ const KPIOverView = ({ userData }) => {
   const formatColumnName = (key) => {
     const { start_date, end_date, selection_type } = summeryFilterData;
 
-    const start = dayjs(start_date);
-    const end = dayjs(end_date);
+    const currentLocale = language?.language || i18n.language || 'en';
+    const start = dayjs(start_date).locale(currentLocale);
+    const end = dayjs(end_date).locale(currentLocale);
 
     const getOrdinal = (n) => {
       const s = ["th", "st", "nd", "rd"];
@@ -465,8 +475,8 @@ const KPIOverView = ({ userData }) => {
           variance: t('kpiOverview.variance', 'Variance'),
           variance_pect: t('kpiOverview.variancePect', 'Variance Pect'),
           this_month_last_year: thisMonthLastYear,
-          tmly_variance: `Tmly ${t('kpiOverview.variance', 'Variance')}`,
-          tmly_variance_pect: `Tmly ${t('kpiOverview.variancePect', 'Variance Pect')}`,
+          tmly_variance: `${t('kpiOverview.tmly', 'Tmly')} ${t('kpiOverview.variance', 'Variance')}`,
+          tmly_variance_pect: `${t('kpiOverview.tmly', 'Tmly')} ${t('kpiOverview.variancePect', 'Variance Pect')}`,
         };
 
         return map[key] || fallbackFormat(key);
@@ -485,8 +495,8 @@ const KPIOverView = ({ userData }) => {
           variance: t('kpiOverview.variance', 'Variance'),
           variance_pect: t('kpiOverview.variancePect', 'Variance Pect'),
           last_month_last_year: lastMonthLastYear,
-          lmly_variance: `Lmly ${t('kpiOverview.variance', 'Variance')}`,
-          lmly_variance_pect: `Lmly ${t('kpiOverview.variancePect', 'Variance Pect')}`,
+          lmly_variance: `${t('kpiOverview.lmly', 'Lmly')} ${t('kpiOverview.variance', 'Variance')}`,
+          lmly_variance_pect: `${t('kpiOverview.lmly', 'Lmly')} ${t('kpiOverview.variancePect', 'Variance Pect')}`,
         };
 
         return map[key] || fallbackFormat(key);
@@ -624,7 +634,7 @@ const KPIOverView = ({ userData }) => {
       return transformSummaryData(summaryData);
     }
     return [];
-  }, [summaryData]);
+  }, [summaryData, language?.language, i18n.language, summeryFilterData]);
 
   // console.log(columns, "columns", dataSource, "dataSource");
 

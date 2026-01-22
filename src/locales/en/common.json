@@ -144,8 +144,11 @@
     "myProfile": "My Profile",
     "addCredentials": "Add Credentials",
     "applicationLogs": "Application Logs",
+    "applicatiionLogs": "Application Logs",
     "centralLog": "Central Log",
-    "systemErrorLog": "System Error Log"
+    "systemErrorLog": "System Error Log",
+    "callbackSp": "Callback Sp",
+    "skuPerfomance": "SKU Performance"
   },
   "header": {
     "myProfile": "My Profile",
@@ -164,6 +167,8 @@
   "page": {
     "home": "Home",
     "copyright": "Copyright ©",
+    "companyName": "Loops",
+    "year": "2026",
     "allRightsReserved": "All rights reserved."
   },
   "skuPerformance": {
@@ -550,6 +555,8 @@
     "variancePect": "Variance Pect",
     "ratio": "Ratio",
     "projected": "Projected",
+    "tmly": "Tmly",
+    "lmly": "Lmly",
     "total": "Total",
     "metrics": {
       "sales": "Sales",

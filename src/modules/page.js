@@ -193,7 +193,7 @@ const Page = (props) => {
                       margin: 0,
                     }}
                   >
-                    {FormatUserName(location.pathname.split("/")[1])}
+                    {t(`sidebar.${location.pathname.split("/")[1].replace(/-([a-z])/g, (g) => g[1].toUpperCase())}`, FormatUserName(location.pathname.split("/")[1]))}
                   </h1>
 
                   <ul
@@ -238,7 +238,7 @@ const Page = (props) => {
                     </li>
 
                     <li style={{ color: "#A1A5B7" }}>
-                      {FormatUserName(location.pathname.split("/")[1])}
+                      {t(`sidebar.${location.pathname.split("/")[1].replace(/-([a-z])/g, (g) => g[1].toUpperCase())}`, FormatUserName(location.pathname.split("/")[1]))}
                     </li>
                   </ul>
                 </div>
@@ -282,9 +282,9 @@ const Page = (props) => {
                       target="_blank"
                       class="text-danger fw-bolder text-gray-900"
                     >
-                      Loops{" "}
+                      {t('page.companyName', 'Loops')}{" "}
                     </Link>
-                    {dayjs().format("YYYY")}
+                    {t('page.year', dayjs().format("YYYY"))}
                     {"."}
                     <span class="fw-semibold ms-1">{t('page.allRightsReserved', 'All rights reserved.')}</span>
                   </div>

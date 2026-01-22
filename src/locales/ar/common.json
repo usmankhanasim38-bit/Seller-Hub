@@ -144,8 +144,11 @@
     "myProfile": "ملفي الشخصي",
     "addCredentials": "إضافة بيانات الاعتماد",
     "applicationLogs": "سجلات التطبيق",
+    "applicatiionLogs": "سجلات التطبيق",
     "centralLog": "السجل المركزي",
-    "systemErrorLog": "سجل أخطاء النظام"
+    "systemErrorLog": "سجل أخطاء النظام",
+    "callbackSp": "استدعاء Sp",
+    "skuPerfomance": "أداء المنتجات"
   },
   "header": {
     "myProfile": "ملفي الشخصي",
@@ -163,7 +166,9 @@
   },
   "page": {
     "home": "الرئيسية",
-    "copyright": "حقوق النشر ©",
+    "copyright": "© حقوق النشر",
+    "companyName": "اسم_الشركة",
+    "year": "2026",
     "allRightsReserved": "جميع الحقوق محفوظة."
   },
   "skuPerformance": {
@@ -550,6 +555,8 @@
     "variancePect": "نسبة التباين",
     "ratio": "النسبة",
     "projected": "المتوقع",
+    "tmly": "نفس الشهر من العام الماضي",
+    "lmly": "الشهر الماضي من العام الماضي",
     "total": "الإجمالي",
     "metrics": {
       "sales": "المبيعات",
