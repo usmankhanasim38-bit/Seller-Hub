@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Card,
   DatePicker,
@@ -38,6 +39,7 @@ import {
 const { Text } = Typography;
 
 const CentralLogs = ({ userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -178,9 +180,9 @@ const CentralLogs = ({ userData }) => {
   };
 
   const priorityValues = {
-    1: "High",
-    2: "Medium",
-    3: "Low",
+    1: t('centralLogs.high', 'High'),
+    2: t('centralLogs.medium', 'Medium'),
+    3: t('centralLogs.low', 'Low'),
   };
 
   const formatDate = (timestamp) =>
@@ -197,14 +199,14 @@ const CentralLogs = ({ userData }) => {
       width: 80,
     },
     {
-      title: "Event Date",
+      title: t('centralLogs.eventDate', 'Event Date'),
       dataIndex: "event_date",
       key: "event_date",
       sorter: true,
       render: (e) => e || "-",
     },
     {
-      title: "Event Name",
+      title: t('centralLogs.eventName', 'Event Name'),
       dataIndex: "event_name",
       key: "event_name",
       sorter: true,
@@ -215,7 +217,7 @@ const CentralLogs = ({ userData }) => {
       ),
     },
     {
-      title: "Event Type",
+      title: t('centralLogs.eventType', 'Event Type'),
       dataIndex: "event_type",
       key: "event_type",
       sorter: true,
@@ -245,7 +247,7 @@ const CentralLogs = ({ userData }) => {
       ),
     },
     {
-      title: "Event Status",
+      title: t('centralLogs.eventStatus', 'Event Status'),
       dataIndex: "event_status",
       key: "event_status",
       sorter: true,
@@ -272,7 +274,7 @@ const CentralLogs = ({ userData }) => {
       },
     },
     {
-      title: "Priority",
+      title: t('centralLogs.priority', 'Priority'),
       dataIndex: "priority",
       key: "priority",
       sorter: true,
@@ -286,14 +288,14 @@ const CentralLogs = ({ userData }) => {
       ),
     },
     {
-      title: "Retry Count",
+      title: t('centralLogs.retryCount', 'Retry Count'),
       dataIndex: "retry_count",
       key: "retry_count",
       sorter: true,
       render: (e) => e || "-",
     },
     {
-      title: "Execution Time",
+      title: t('centralLogs.executionTime', 'Execution Time'),
       dataIndex: "execution_time",
       key: "execution_time",
       sorter: true,
@@ -301,35 +303,35 @@ const CentralLogs = ({ userData }) => {
       render: (e) => `${Number(e).toFixed(2)} ` || "-",
     },
     {
-      title: "Request Time",
+      title: t('centralLogs.requestTime', 'Request Time'),
       dataIndex: "request_time",
       key: "request_time",
       sorter: true,
       render: formatDate,
     },
     {
-      title: "Download Time",
+      title: t('centralLogs.downloadTime', 'Download Time'),
       dataIndex: "download_time",
       key: "download_time",
       sorter: true,
       render: formatDate,
     },
     {
-      title: "Marketplace",
+      title: t('centralLogs.marketplace', 'Marketplace'),
       dataIndex: "marketplace",
       key: "marketplace",
       sorter: true,
       render: (e) => e || "-",
     },
     {
-      title: "Marketplace ID",
+      title: t('centralLogs.marketplaceId', 'Marketplace ID'),
       dataIndex: "marketplace_id",
       key: "marketplace_id",
       sorter: true,
       render: (e) => e || "-",
     },
     {
-      title: "Seller Type",
+      title: t('centralLogs.sellerType', 'Seller Type'),
       dataIndex: "seller_type",
       key: "seller_type",
       sorter: true,
@@ -343,21 +345,21 @@ const CentralLogs = ({ userData }) => {
         ),
     },
     {
-      title: "Region",
+      title: t('centralLogs.region', 'Region'),
       dataIndex: "region",
       key: "region",
       sorter: true,
       render: (e) => e || "-",
     },
     {
-      title: "Created At",
+      title: t('centralLogs.createdAt', 'Created At'),
       dataIndex: "created_at",
       key: "created_at",
       sorter: true,
       render: formatDate,
     },
     {
-      title: "Updated At",
+      title: t('centralLogs.updatedAt', 'Updated At'),
       dataIndex: "updated_at",
       key: "updated_at",
       sorter: true,
@@ -368,7 +370,7 @@ const CentralLogs = ({ userData }) => {
   return (
     <>
       <Card
-        title="Central Logs"
+        title={t('centralLogs.title', 'Central Logs')}
         bordered={false}
         style={{ marginBlockEnd: 24 }}
         extra={
@@ -396,7 +398,7 @@ const CentralLogs = ({ userData }) => {
               showSearch
               allowClear
               style={{ width: 200 }}
-              placeholder="Event Name"
+              placeholder={t('centralLogs.eventNamePlaceholder', 'Event Name')}
               options={filterList?.eventNameOptions}
               value={filterData?.event_name}
               onChange={(e) => {
@@ -412,7 +414,7 @@ const CentralLogs = ({ userData }) => {
               showSearch
               allowClear
               style={{ width: 200 }}
-              placeholder="Event Status"
+              placeholder={t('centralLogs.eventStatusPlaceholder', 'Event Status')}
               options={filterList?.eventStatusOptions}
               value={filterData?.event_status}
               onChange={(e) => {
@@ -428,7 +430,7 @@ const CentralLogs = ({ userData }) => {
               showSearch
               allowClear
               style={{ width: 200 }}
-              placeholder="Event Type"
+              placeholder={t('centralLogs.eventTypePlaceholder', 'Event Type')}
               options={filterList?.eventTypeOptions}
               value={filterData?.event_type}
               onChange={(e) => {
@@ -444,7 +446,7 @@ const CentralLogs = ({ userData }) => {
               showSearch
               allowClear
               style={{ width: 200 }}
-              placeholder="Priority List"
+              placeholder={t('centralLogs.priorityListPlaceholder', 'Priority List')}
               options={filterList?.priorityListOptions}
               value={filterData?.priority}
               onChange={(e) => {

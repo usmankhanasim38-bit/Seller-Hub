@@ -2,6 +2,7 @@ import { Button, Form, Input, message, Flex } from "antd";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { MakeApiCall } from "../../../apis";
 import {
@@ -21,6 +22,7 @@ const findRoutes = {
 };
 
 export default function SignIn() {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.data);
   const navigate = useNavigate();
@@ -30,9 +32,9 @@ export default function SignIn() {
   const handleLogin = (data) => {
     const enteredOtp = otp.join(""); // Combine the OTP array into a string
     if (enteredOtp === correctOTP) {
-      message.success("OTP verified successfully!");
+      message.success(t('otp.verificationSuccess', 'OTP verified successfully!'));
     } else {
-      message.success("OTP verified successfully!");
+      message.success(t('otp.verificationSuccess', 'OTP verified successfully!'));
     }
 
     const type = Types?.[data?.data?.user_data?.user_type];
@@ -207,7 +209,7 @@ export default function SignIn() {
                         fontWeight: 500,
                       }}
                     >
-                      OTP Verification
+                      {t('otp.title', 'OTP Verification')}
                     </h1>
                     <div
                       style={{
@@ -216,7 +218,7 @@ export default function SignIn() {
                         fontSize: "16px",
                       }}
                     >
-                      A OTP Password has been sent to <b>pd@gmail.com</b>
+                      {t('otp.subtitle', 'A OTP Password has been sent to')} <b>pd@gmail.com</b>
                     </div>
                   </div>
                   <Form.Item label="" required>
@@ -261,7 +263,7 @@ export default function SignIn() {
                         htmlType="submit"
                         block
                       >
-                        Verify OTP
+                        {t('otp.verifyButton', 'Verify OTP')}
                       </Button>
                     </Form.Item>
                   </div>
@@ -276,7 +278,7 @@ export default function SignIn() {
                       textDecoration: "none",
                     }}
                   >
-                    Resend OTP?
+                    {t('otp.resendOtp', 'Resend OTP?')}
                   </Link>
                 </Flex>
 
@@ -299,7 +301,7 @@ export default function SignIn() {
                         marginInlineEnd: "4px",
                       }}
                     >
-                      Back to sign in?
+                      {t('otp.backToSignIn', 'Back to sign in?')}
                     </span>
                     <Link
                       to="/sign-in"
@@ -309,7 +311,7 @@ export default function SignIn() {
                         fontSize: "16px",
                       }}
                     >
-                      Sign In
+                      {t('otp.signIn', 'Sign In')}
                     </Link>
                   </Flex>
                 </Flex>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Button,
   Card,
@@ -26,6 +27,7 @@ import ShippingDetailsModal from "./shipping-detail-modal";
 import DebouncedSearch from "../../../../components/debounced-search";
 
 const Shipping = ({ userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -187,12 +189,12 @@ const Shipping = ({ userData }) => {
 
   const columns = [
     {
-      title: "SKU",
+      title: t('orders.sku', 'SKU'),
       dataIndex: "sku",
       key: "sku",
     },
     {
-      title: "Order ID",
+      title: t('orders.orderId', 'Order ID'),
       dataIndex: "amazon_order_id",
       key: "amazon_order_id",
       sorter: true,
@@ -211,7 +213,7 @@ const Shipping = ({ userData }) => {
       ),
     },
     {
-      title: "Source",
+      title: t('shipping.source', 'Source'),
       dataIndex: "source",
       key: "source",
       render: (text, record) => (
@@ -250,19 +252,19 @@ const Shipping = ({ userData }) => {
       width: 150,
     },
     {
-      title: "Product Name",
+      title: t('shipping.productName', 'Product Name'),
       dataIndex: "product_name",
       key: "product_name",
       sorter: true,
     },
     {
-      title: "Quantity",
+      title: t('orders.quantity', 'Quantity'),
       dataIndex: "quantity",
       key: "quantity",
       sorter: true,
     },
     {
-      title: "Order Type",
+      title: t('shipping.orderType', 'Order Type'),
       dataIndex: "order_type",
       key: "order_type",
       render: (text, record) => (
@@ -276,20 +278,20 @@ const Shipping = ({ userData }) => {
       ),
     },
     {
-      title: "Price",
+      title: t('shipping.price', 'Price'),
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
       render: (text) => <span>{formatNumber(text, true) || "-"}</span>,
     },
     {
-      title: "Tax",
+      title: t('shipping.tax', 'Tax'),
       dataIndex: "item_tax",
       key: "item_tax",
       sorter: true,
     },
     {
-      title: "Status",
+      title: t('orders.status', 'Status'),
       dataIndex: "order_status",
       key: "order_status",
       render: (text) => {
@@ -306,13 +308,13 @@ const Shipping = ({ userData }) => {
       },
     },
     {
-      title: "Action",
+      title: t('shipping.action', 'Action'),
       key: "action",
       render: (text, record) => (
         <Button type="primary" onClick={() => handleAddShippingDetails(record)}>
           {record.shipment_details?.is_update_amazon == 1
-            ? "Edit Shipping Details"
-            : "Add Shipping Details"}
+            ? t('shipping.editShippingDetails', 'Edit Shipping Details')
+            : t('shipping.addShippingDetails', 'Add Shipping Details')}
         </Button>
       ),
     },
@@ -331,7 +333,7 @@ const Shipping = ({ userData }) => {
   return (
     <>
       <Card
-        title="Shipping"
+        title={t('shipping.title', 'Shipping')}
         bordered={false}
         style={{ marginBottom: 24 }}
         extra={
@@ -347,7 +349,7 @@ const Shipping = ({ userData }) => {
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Enter search term"
+              placeholder={t('shipping.enterSearchTerm', 'Enter search term')}
               style={{ width: 200 }}
             />
             <DatePicker.RangePicker

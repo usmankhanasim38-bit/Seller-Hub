@@ -11,6 +11,7 @@ import {
 } from "antd";
 import { PlusOutlined, MinusOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 
 const { Option } = Select;
 
@@ -21,6 +22,7 @@ const EventModal = ({
   users,
   selectedRowKeys,
 }) => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
@@ -65,11 +67,11 @@ const EventModal = ({
   return (
     <Modal
       visible={visible}
-      title="Scheduler Settings"
+      title={t('schedulerModal.title', 'Scheduler Settings')}
       onCancel={onCancel}
       footer={[
         <Button key="back" onClick={onCancel}>
-          Cancel
+          {t('buttons.cancel', 'Cancel')}
         </Button>,
         <Button
           key="submit"
@@ -78,7 +80,7 @@ const EventModal = ({
           loading={loading}
           style={{ marginInlineStart: 8 }}
         >
-          Submit
+          {t('buttons.submit', 'Submit')}
         </Button>,
       ]}
     >
@@ -88,16 +90,16 @@ const EventModal = ({
             <Form.Item
               name="is_all_user"
               valuePropName="checked"
-              label="All Users"
+              label={t('schedulerModal.allUsers', 'All Users')}
             >
               <Checkbox onChange={handleAllUsersChange}></Checkbox>
             </Form.Item>
           </Col>
           <Col span={16}>
-            <Form.Item name="user_ids" label="Assign to">
+            <Form.Item name="user_ids" label={t('schedulerModal.assignTo', 'Assign to')}>
               <Select
                 mode="multiple"
-                placeholder="Select users"
+                placeholder={t('schedulerModal.selectUsers', 'Select users')}
                 size="large"
                 options={users}
               />
@@ -119,7 +121,7 @@ const EventModal = ({
                     <Form.Item
                       {...restField}
                       name={[name, "time"]}
-                      rules={[{ required: true, message: "Select time" }]}
+                      rules={[{ required: true, message: t('schedulerModal.selectTime', 'Select time') }]}
                     >
                       <TimePicker
                         format="HH:mm"

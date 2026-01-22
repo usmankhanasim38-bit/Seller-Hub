@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, DatePicker, Flex, message, Table, Tag, Typography } from "antd";
 import { MakeApiCall } from "../../../../apis";
 import dayjs from "dayjs";
@@ -13,6 +14,7 @@ import OrderDetailDrawer from "../lib/order-detail-drawer";
 import DebouncedSearch from "../../../../components/debounced-search";
 
 const Delivered = ({ userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -71,12 +73,12 @@ const Delivered = ({ userData }) => {
 
   const columns = [
     {
-      title: "SKU",
+      title: t('orders.sku', 'SKU'),
       dataIndex: "sku",
       key: "sku",
     },
     {
-      title: "Order ID",
+      title: t('orders.orderId', 'Order ID'),
       dataIndex: "amazon_order_id",
       key: "amazon_order_id",
       sorter: true,
@@ -95,7 +97,7 @@ const Delivered = ({ userData }) => {
       ),
     },
     {
-      title: "Source",
+      title: t('shipping.source', 'Source'),
       dataIndex: "source",
       key: "source",
       render: (text, record) => (
@@ -134,19 +136,19 @@ const Delivered = ({ userData }) => {
       width: 150,
     },
     {
-      title: "Product Name",
+      title: t('shipping.productName', 'Product Name'),
       dataIndex: "product_name",
       key: "product_name",
       sorter: true,
     },
     {
-      title: "Quantity",
+      title: t('orders.quantity', 'Quantity'),
       dataIndex: "quantity",
       key: "quantity",
       sorter: true,
     },
     {
-      title: "Order Type",
+      title: t('shipping.orderType', 'Order Type'),
       dataIndex: "order_type",
       key: "order_type",
 
@@ -161,7 +163,7 @@ const Delivered = ({ userData }) => {
       ),
     },
     {
-      title: "Price",
+      title: t('shipping.price', 'Price'),
       dataIndex: "item_price",
       key: "item_price",
       sorter: true,
@@ -174,7 +176,7 @@ const Delivered = ({ userData }) => {
     // },
 
     {
-      title: "Status",
+      title: t('orders.status', 'Status'),
       dataIndex: "order_status",
       key: "order_status",
 
@@ -206,7 +208,7 @@ const Delivered = ({ userData }) => {
   return (
     <>
       <Card
-        title="Delivered Orders"
+        title={t('deliveredOrders.title', 'Delivered Orders')}
         bordered={false}
         style={{ marginBottom: 24 }}
         extra={
@@ -221,7 +223,7 @@ const Delivered = ({ userData }) => {
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Enter search term"
+              placeholder={t('deliveredOrders.enterSearchTerm', 'Enter search term')}
               style={{ width: 200 }}
             />
             <DatePicker.RangePicker

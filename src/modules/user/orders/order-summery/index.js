@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import {
   Card,
@@ -508,6 +509,7 @@ const formatAPIData = (apiData) => {
 };
 
 const OrderSummery = ({ userData }) => {
+  const { t } = useTranslation();
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedShipmentId, setSelectedShipmentId] = useState(null);
@@ -767,7 +769,7 @@ const OrderSummery = ({ userData }) => {
     <>
       <Card
         style={{ width: "100%" }}
-        title="Shipment List"
+        title={t('orderSummary.shipmentList', 'Shipment List')}
         extra={
           <>
             <div
@@ -779,7 +781,7 @@ const OrderSummery = ({ userData }) => {
               }}
             >
               <Input
-                placeholder="Search..."
+                placeholder={t('orderSummary.searchPlaceholder', 'Search...')}
                 suffix={<SearchOutlined />}
                 style={{ width: 250 }}
                 onChange={(e) => {

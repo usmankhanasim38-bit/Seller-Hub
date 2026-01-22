@@ -1,6 +1,7 @@
 import { InboxOutlined } from "@ant-design/icons";
 import { Button, message, theme, Tooltip, Upload } from "antd";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Wrapper } from "./style";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { primaryColor } from "../../config";
@@ -25,6 +26,7 @@ export default function ImportFIle({
   tokenKey,
   ...rest
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [fileList, setFileList] = useState([]);
   const { token } = useToken();
@@ -51,7 +53,7 @@ export default function ImportFIle({
     beforeUpload: (file) => {
       const isCSV = file.type === documentType;
       if (!isCSV && fileType && documentType) {
-        message.warning(`You can only upload ${fileType} files!`);
+        message.warning(t('importFile.fileTypeError', 'You can only upload {fileType} files!').replace('{fileType}', fileType));
         return Upload.LIST_IGNORE;
       }
       return false;
@@ -91,7 +93,7 @@ export default function ImportFIle({
   const handleUpload = () => {
     if (fileList.length === 0) {
       message.destroy();
-      message.error("Please select a file before uploading.");
+      message.error(t('importFile.selectFileError', 'Please select a file before uploading.'));
       return;
     }
     UploadFile(multiple ? fileList : { ...fileList?.[0] }?.originFileObj);
@@ -126,7 +128,7 @@ export default function ImportFIle({
                     style={{ color: primaryColor }}
                     className="me-2"
                   />
-                  Download Sample File
+                  {t('importFile.downloadSampleFile', 'Download Sample File')}
                 </a>
               </Tooltip>
             </div>
@@ -137,10 +139,10 @@ export default function ImportFIle({
                 <InboxOutlined />
               </p>
               <p className="ant-upload-text">
-                Click or drag file to this area to upload
+                {t('importFile.uploadText', 'Click or drag file to this area to upload')}
               </p>
               <p className="ant-upload-hint">
-                Support for a {multiple ? "multiple" : "single"} upload.
+                {multiple ? t('importFile.uploadHintMultiple', 'Support for a multiple upload.') : t('importFile.uploadHintSingle', 'Support for a single upload.')}
               </p>
             </Dragger>{" "}
           </div>
@@ -150,10 +152,10 @@ export default function ImportFIle({
               className="me-3"
               type="dashed"
             >
-              Close
+              {t('importFile.close', 'Close')}
             </Button>
             <Button onClick={handleUpload} type="primary">
-              Save
+              {t('importFile.save', 'Save')}
             </Button>
           </div>
         </div>

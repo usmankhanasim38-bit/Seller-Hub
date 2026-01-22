@@ -5,75 +5,10 @@ import { Wrapper } from "./style";
 import { BorderFilter, ConvertParams, PaginationConfig } from "../../../config";
 import { MakeApiCall } from "../../../apis";
 import dayjs from "dayjs";
-
-const columns = [
-  {
-    title: "Report Name",
-    dataIndex: "event_label",
-    key: "event_label",
-    render: (e) => {
-      return <b>{e}</b>;
-    },
-  },
-  {
-    title: "Report Type",
-    dataIndex: "event_process_type",
-    key: "event_process_type",
-    render: (e) => {
-      return (
-        <Tag color="blue" bordered={false}>
-          {e}
-        </Tag>
-      );
-    },
-  },
-  {
-    title: "Last Synced",
-    dataIndex: "updated_at",
-    key: "updated_at",
-    render: (e) => {
-      return (
-        <div>{dayjs(new Date(e * 1000)).format("MMM DD, YYYY hh:mm A")}</div>
-      );
-    },
-  },
-  {
-    title: "Daily Frequency",
-    dataIndex: "daily_frequency",
-    key: "daily_frequency",
-    render: (e) => {
-      return (
-        <Input
-          prefix={
-            <Select
-              variant="filled"
-              defaultValue={"Daily"}
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-              // size="small"
-              options={["Daily", "Weekly", "Monthly"]?.map((d) => ({
-                label: d,
-                value: d,
-              }))}
-              className="w-100px me-3"
-            />
-          }
-          className="w-175px"
-          defaultValue={e}
-        />
-      );
-    },
-  },
-  {
-    title: "Previous Days",
-    dataIndex: "previous_days",
-    key: "previous_days",
-    align: "center",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export default function SchedulerSetting({ userData }) {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
@@ -88,6 +23,73 @@ export default function SchedulerSetting({ userData }) {
   });
   const [userList, setUserList] = useState([]);
   const [userLoading, setUserLoading] = useState(true);
+
+  const columns = [
+    {
+      title: t('schedulerSetting.reportName', 'Report Name'),
+      dataIndex: "event_label",
+      key: "event_label",
+      render: (e) => {
+        return <b>{e}</b>;
+      },
+    },
+    {
+      title: t('schedulerSetting.reportType', 'Report Type'),
+      dataIndex: "event_process_type",
+      key: "event_process_type",
+      render: (e) => {
+        return (
+          <Tag color="blue" bordered={false}>
+            {e}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: t('schedulerSetting.lastSynced', 'Last Synced'),
+      dataIndex: "updated_at",
+      key: "updated_at",
+      render: (e) => {
+        return (
+          <div>{dayjs(new Date(e * 1000)).format("MMM DD, YYYY hh:mm A")}</div>
+        );
+      },
+    },
+    {
+      title: t('schedulerSetting.dailyFrequency', 'Daily Frequency'),
+      dataIndex: "daily_frequency",
+      key: "daily_frequency",
+      render: (e) => {
+        return (
+          <Input
+            prefix={
+              <Select
+                variant="filled"
+                defaultValue={t('schedulerSetting.daily', 'Daily')}
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+                options={[
+                  { label: t('schedulerSetting.daily', 'Daily'), value: 'Daily' },
+                  { label: t('schedulerSetting.weekly', 'Weekly'), value: 'Weekly' },
+                  { label: t('schedulerSetting.monthly', 'Monthly'), value: 'Monthly' },
+                ]}
+                className="w-100px me-3"
+              />
+            }
+            className="w-175px"
+            defaultValue={e}
+          />
+        );
+      },
+    },
+    {
+      title: t('schedulerSetting.previousDays', 'Previous Days'),
+      dataIndex: "previous_days",
+      key: "previous_days",
+      align: "center",
+    },
+  ];
 
   const getAdminSchedulerList = async (data) => {
     setTableLoading(true);
@@ -192,7 +194,7 @@ export default function SchedulerSetting({ userData }) {
         <div className="card-header d-flex justify-content-between align-items-center">
           <div className="card-title d-flex">
             <Select
-              placeholder="Report Name"
+              placeholder={t('schedulerSetting.reportName', 'Report Name')}
               className="me-3"
               loading={reportNameLoading}
               options={reportNameList?.map((d) => ({ label: d, value: d }))}
@@ -235,7 +237,7 @@ export default function SchedulerSetting({ userData }) {
                 setFilters(obj);
               }}
               value={filters?.user_id}
-              placeholder="Select Sellers"
+              placeholder={t('schedulerSetting.selectSellers', 'Select Sellers')}
               className="w-200px"
             />
           </div>

@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import i18n from "../i18n";
 
 export const ProjectName = "Loops";
 export const DefaultAdminPage = `/manage-user`;
@@ -172,7 +173,7 @@ export const PaginationConfig = ({
     showTotal: (total, range) =>
       `${AddCommas(range[0] || 0)}-${AddCommas(range[1] || 0)} of ${AddCommas(
         total || 0
-      )} items`,
+      )} ${i18n.t('config.items', 'items')}`,
   };
 };
 
@@ -190,31 +191,31 @@ export const urlDecode = (url) => {
 
 export const rangePresets = [
   {
-    label: "Today",
+    label: i18n.t('config.today', 'Today'),
     value: [dayjs().add(0, "d"), dayjs()],
   },
   {
-    label: "Yesterday",
+    label: i18n.t('config.yesterday', 'Yesterday'),
     value: [dayjs().add(-1, "d"), dayjs()],
   },
   {
-    label: "Last 7 Days",
+    label: i18n.t('config.last7Days', 'Last 7 Days'),
     value: [dayjs().add(-7, "d"), dayjs()],
   },
   {
-    label: "Last 30 Days",
+    label: i18n.t('config.last30Days', 'Last 30 Days'),
     value: [dayjs().add(-30, "d"), dayjs()],
   },
   {
-    label: "Last 60 Days",
+    label: i18n.t('config.last60Days', 'Last 60 Days'),
     value: [dayjs().add(-60, "d"), dayjs()],
   },
   {
-    label: "This Month",
+    label: i18n.t('config.thisMonth', 'This Month'),
     value: [dayjs().startOf("month"), dayjs().endOf("month")],
   },
   {
-    label: "Last Month",
+    label: i18n.t('config.lastMonth', 'Last Month'),
     value: [
       dayjs().subtract(1, "month").startOf("month"),
       dayjs().subtract(1, "month").endOf("month"),

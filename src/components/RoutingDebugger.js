@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, Typography, Tag, Space, Button } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const { Text, Title } = Typography;
 
 const RoutingDebugger = ({ enabled = false }) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [routeHistory, setRouteHistory] = useState([]);
@@ -35,7 +37,7 @@ const RoutingDebugger = ({ enabled = false }) => {
 
   return (
     <Card 
-      title="🔍 Routing Debugger" 
+      title={`🔍 ${t('components.routingDebugger.title', 'Routing Debugger')}`}
       style={{ 
         position: 'fixed', 
         top: 20, 
@@ -49,18 +51,18 @@ const RoutingDebugger = ({ enabled = false }) => {
     >
       <Space direction="vertical" style={{ width: '100%' }}>
         <div>
-          <Text strong>Current Path: </Text>
+          <Text strong>{t('components.routingDebugger.currentPath', 'Current Path:')} </Text>
           <Tag color="blue">{location.pathname}</Tag>
         </div>
         
         <div>
-          <Text strong>Search: </Text>
-          <Tag color="green">{location.search || 'none'}</Tag>
+          <Text strong>{t('components.routingDebugger.search', 'Search:')} </Text>
+          <Tag color="green">{location.search || t('components.routingDebugger.none', 'none')}</Tag>
         </div>
         
         <div>
-          <Text strong>Hash: </Text>
-          <Tag color="orange">{location.hash || 'none'}</Tag>
+          <Text strong>{t('components.routingDebugger.hash', 'Hash:')} </Text>
+          <Tag color="orange">{location.hash || t('components.routingDebugger.none', 'none')}</Tag>
         </div>
 
         <Button 
@@ -69,7 +71,7 @@ const RoutingDebugger = ({ enabled = false }) => {
           onClick={testRedirectZid}
           style={{ marginTop: 8 }}
         >
-          Test /redirect-zid
+          {t('components.routingDebugger.testRedirectZid', 'Test /redirect-zid')}
         </Button>
 
         <Button 
@@ -77,11 +79,11 @@ const RoutingDebugger = ({ enabled = false }) => {
           onClick={clearHistory}
           style={{ marginTop: 4 }}
         >
-          Clear History
+          {t('components.routingDebugger.clearHistory', 'Clear History')}
         </Button>
 
         <div style={{ marginTop: 8 }}>
-          <Text strong>Route History:</Text>
+          <Text strong>{t('components.routingDebugger.routeHistory', 'Route History:')}</Text>
           <div style={{ maxHeight: 200, overflowY: 'auto', marginTop: 4 }}>
             {routeHistory.slice(-5).map((route, index) => (
               <div key={index} style={{ fontSize: '12px', marginBottom: 2 }}>

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 
 const Wrapper = styled.div`
@@ -93,17 +94,18 @@ const Wrapper = styled.div`
   }
 `;
 export default function RootLoading() {
+  const { t } = useTranslation();
   return (
     <Wrapper>
       <div className="card_">
         <div className="loader">
-          <p>loading</p>
+          <p>{t('rootLoading.loading', 'loading')}</p>
           <div className="words">
-            <span className="word">buttons</span>
-            <span className="word">forms</span>
-            <span className="word">switches</span>
-            <span className="word">cards</span>
-            <span className="word">buttons</span>
+            <span className="word">{t('rootLoading.buttons', 'buttons')}</span>
+            <span className="word">{t('rootLoading.forms', 'forms')}</span>
+            <span className="word">{t('rootLoading.switches', 'switches')}</span>
+            <span className="word">{t('rootLoading.cards', 'cards')}</span>
+            <span className="word">{t('rootLoading.buttons', 'buttons')}</span>
           </div>
         </div>
       </div>

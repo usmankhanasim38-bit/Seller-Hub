@@ -1,5 +1,7 @@
 import { ConfigProvider, message } from "antd";
 import "antd/dist/reset.css";
+import arEG from 'antd/locale/ar_EG';
+import enUS from 'antd/locale/en_US';
 import React, { Suspense, useEffect } from "react";
 import { Provider, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
@@ -57,6 +59,7 @@ const AppContent = () => {
   return (
     <ConfigProvider
       direction={languageState?.direction || 'ltr'}
+      locale={languageState?.language === 'ar' ? arEG : enUS}
       theme={{
         token: {
           fontFamily: `"Assistant", sans-serif`,

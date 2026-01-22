@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   Collapse,
@@ -27,6 +28,7 @@ const { Panel } = Collapse;
 
 function MyProfile(props) {
   const { userData, setData } = props;
+  const { t } = useTranslation();
 
   const [form] = Form.useForm();
   const [resetPasswordForm] = Form.useForm();
@@ -69,7 +71,7 @@ function MyProfile(props) {
   const onSubmit = async (values) => {
     setLoading(true);
     message.destroy();
-    message.loading("Updating Profile...", 0);
+    message.loading(t('myProfile.updatingProfile', 'Updating Profile...'), 0);
 
     const formData = new FormData();
     formData.append("first_name", values.first_name);
@@ -97,13 +99,13 @@ function MyProfile(props) {
     if (response?.status === true) {
       setLoading(false);
       message.destroy();
-      message.success(response?.message || "Successfully Updated");
+      message.success(response?.message || t('myProfile.successfullyUpdated', 'Successfully Updated'));
       // Update user data in context/state if needed
       // setData({ ...userData, user: { ...userData.user, user_data: { ...userData.user.user_data, ...values } } });
     } else {
       setLoading(false);
       message.destroy();
-      message.warning(response?.message || "Failed to update");
+      message.warning(response?.message || t('myProfile.failedToUpdate', 'Failed to update'));
     }
   };
 
@@ -156,7 +158,7 @@ function MyProfile(props) {
   const handlePasswordSubmit = async (values) => {
     setResetPasswordLoading(true);
     message.destroy();
-    message.loading("Updating password...", 0);
+    message.loading(t('myProfile.updatingPassword', 'Updating password...'), 0);
 
     const response = await MakeApiCall(
       `user/change-password/${userData?.user?.user_data?.id}`,
@@ -172,11 +174,11 @@ function MyProfile(props) {
       resetPasswordForm.resetFields();
       handleCancelPassword();
       message.destroy();
-      message.success(response?.message || "Password updated successfully");
+      message.success(response?.message || t('myProfile.passwordUpdatedSuccess', 'Password updated successfully'));
     } else {
       setResetPasswordLoading(false);
       message.destroy();
-      message.error(response?.message || "Failed to update password");
+      message.error(response?.message || t('myProfile.failedToUpdatePassword', 'Failed to update password'));
     }
   };
 
@@ -194,7 +196,7 @@ function MyProfile(props) {
   const uploadButton = (
     <div>
       {<PlusOutlined />}
-      <div style={{ marginTop: 8 }}>Upload</div>
+      <div style={{ marginTop: 8 }}>{t('myProfile.upload', 'Upload')}</div>
     </div>
   );
 
@@ -202,7 +204,7 @@ function MyProfile(props) {
     <ProfileWrapper>
       <Row gutter={[24, 24]}>
         <Col span={24}>
-          <Card title="Profile Information">
+          <Card title={t('myProfile.profileInformation', 'Profile Information')}>
             <Form
               form={form}
               layout="vertical"
@@ -216,7 +218,7 @@ function MyProfile(props) {
             >
               <Row gutter={[16, 16]}>
                 <Col span={24}>
-                  <Form.Item label="Profile Photo">
+                  <Form.Item label={t('myProfile.profilePhoto', 'Profile Photo')}>
                     <Upload
                       listType="picture-card"
                       fileList={fileList}
@@ -231,47 +233,47 @@ function MyProfile(props) {
                 </Col>
                 <Col span={12}>
                   <Form.Item
-                    label="First Name"
+                    label={t('myProfile.firstName', 'First Name')}
                     name="first_name"
                     rules={[
-                      { required: true, message: "Please enter first name" },
+                      { required: true, message: t('myProfile.pleaseEnterFirstName', 'Please enter first name') },
                     ]}
                   >
-                    <Input placeholder="Enter first name" />
+                    <Input placeholder={t('myProfile.enterFirstName', 'Enter first name')} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item
-                    label="Last Name"
+                    label={t('myProfile.lastName', 'Last Name')}
                     name="last_name"
                     rules={[
-                      { required: true, message: "Please enter last name" },
+                      { required: true, message: t('myProfile.pleaseEnterLastName', 'Please enter last name') },
                     ]}
                   >
-                    <Input placeholder="Enter last name" />
+                    <Input placeholder={t('myProfile.enterLastName', 'Enter last name')} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item
-                    label="Email"
+                    label={t('myProfile.email', 'Email')}
                     name="email"
                     rules={[
-                      { required: true, message: "Please enter email" },
-                      { type: "email", message: "Please enter valid email" },
+                      { required: true, message: t('myProfile.pleaseEnterEmail', 'Please enter email') },
+                      { type: "email", message: t('myProfile.pleaseEnterValidEmail', 'Please enter valid email') },
                     ]}
                   >
-                    <Input placeholder="Enter email" />
+                    <Input placeholder={t('myProfile.enterEmail', 'Enter email')} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item
-                    label="Contact Number"
+                    label={t('myProfile.contactNumber', 'Contact Number')}
                     name="contact_no"
                     rules={[
-                      { required: true, message: "Please enter contact number" },
+                      { required: true, message: t('myProfile.pleaseEnterContactNumber', 'Please enter contact number') },
                     ]}
                   >
-                    <Input placeholder="Enter contact number" />
+                    <Input placeholder={t('myProfile.enterContactNumber', 'Enter contact number')} />
                   </Form.Item>
                 </Col>
                 <Col span={24}>
@@ -284,7 +286,7 @@ function MyProfile(props) {
                       loading={loading}
                       onClick={() => handleSubmit()}
                     >
-                      Update Profile
+                      {t('myProfile.updateProfile', 'Update Profile')}
                     </Button>
                     <Button
                       color="default"
@@ -293,7 +295,7 @@ function MyProfile(props) {
                       variant="filled"
                       onClick={handleReset}
                     >
-                      Discard
+                      {t('myProfile.discard', 'Discard')}
                     </Button>
                   </Space>
                 </Col>
@@ -303,7 +305,7 @@ function MyProfile(props) {
         </Col>
 
         <Col span={24}>
-          <Card title="Change Password">
+          <Card title={t('myProfile.changePassword', 'Change Password')}>
             {!isEditingPassword ? (
               <Row gutter={[16, 16]}>
                 <Col span={24}>
@@ -311,7 +313,7 @@ function MyProfile(props) {
                     type="primary"
                     onClick={() => setIsEditingPassword(true)}
                   >
-                    Change Password
+                    {t('myProfile.changePasswordBtn', 'Change Password')}
                   </Button>
                 </Col>
               </Row>
@@ -324,45 +326,45 @@ function MyProfile(props) {
                 <Row gutter={[16, 16]}>
                   <Col span={24}>
                     <Form.Item
-                      label="Current Password"
+                      label={t('myProfile.currentPassword', 'Current Password')}
                       name="current_password"
                       rules={[
-                        { required: true, message: 'Please enter current password' }
+                        { required: true, message: t('myProfile.pleaseEnterCurrentPassword', 'Please enter current password') }
                       ]}
                     >
-                      <Input.Password placeholder="Enter current password" />
+                      <Input.Password placeholder={t('myProfile.enterCurrentPassword', 'Enter current password')} />
                     </Form.Item>
                   </Col>
                   <Col span={24}>
                     <Form.Item
-                      label="New Password"
+                      label={t('myProfile.newPassword', 'New Password')}
                       name="new_password"
                       rules={[
-                        { required: true, message: 'Please enter new password' },
-                        { min: 6, message: 'Password must be at least 6 characters' }
+                        { required: true, message: t('myProfile.pleaseEnterNewPassword', 'Please enter new password') },
+                        { min: 6, message: t('myProfile.passwordMinLength', 'Password must be at least 6 characters') }
                       ]}
                     >
-                      <Input.Password placeholder="Enter new password" />
+                      <Input.Password placeholder={t('myProfile.enterNewPassword', 'Enter new password')} />
                     </Form.Item>
                   </Col>
                   <Col span={24}>
                     <Form.Item
-                      label="Confirm New Password"
+                      label={t('myProfile.confirmNewPassword', 'Confirm New Password')}
                       name="confirm_password"
                       dependencies={['new_password']}
                       rules={[
-                        { required: true, message: 'Please confirm new password' },
+                        { required: true, message: t('myProfile.pleaseConfirmPassword', 'Please confirm new password') },
                         ({ getFieldValue }) => ({
                           validator(_, value) {
                             if (!value || getFieldValue('new_password') === value) {
                               return Promise.resolve();
                             }
-                            return Promise.reject(new Error('Passwords do not match'));
+                            return Promise.reject(new Error(t('myProfile.passwordsDoNotMatch', 'Passwords do not match')));
                           },
                         }),
                       ]}
                     >
-                      <Input.Password placeholder="Confirm new password" />
+                      <Input.Password placeholder={t('myProfile.confirmPassword', 'Confirm new password')} />
                     </Form.Item>
                   </Col>
                   <Col span={24}>
@@ -372,10 +374,10 @@ function MyProfile(props) {
                         loading={resetPasswordLoading}
                         onClick={handlePasswordReset}
                       >
-                        Update Password
+                        {t('myProfile.updatePassword', 'Update Password')}
                       </Button>
                       <Button onClick={handleCancelPassword}>
-                        Cancel
+                        {t('myProfile.cancel', 'Cancel')}
                       </Button>
                     </Space>
                   </Col>

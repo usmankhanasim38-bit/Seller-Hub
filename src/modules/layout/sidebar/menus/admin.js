@@ -1,3 +1,5 @@
+import i18n from '../../../../i18n';
+
 export const AdminMenus = [
   // {
   //   label: "Dashboard",
@@ -6,12 +8,12 @@ export const AdminMenus = [
   // },
 
   {
-    label: "Manage User",
+    label: () => i18n.t('sidebar.manageUser', 'Manage User'),
     key: "manage-user",
     icon: "solar:users-group-rounded-line-duotone",
   },
   {
-    label: "Data Scheduler",
+    label: () => i18n.t('sidebar.dataScheduler', 'Data Scheduler'),
     key: "data-scheduler",
     icon: "mingcute:time-line",
   },

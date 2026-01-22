@@ -1,8 +1,10 @@
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { message } from "antd";
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 export default function Copy({ e }) {
+  const { t } = useTranslation();
   const fallbackCopyTextToClipboard = (text) => {
     if (!text) return;
     const textArea = document.createElement("textarea");
@@ -11,9 +13,9 @@ export default function Copy({ e }) {
     textArea.select();
     try {
       document.execCommand("copy");
-      message.success("Text copied to clipboard!");
+      message.success(t('copy.fallbackSuccess', 'Text copied to clipboard!'));
     } catch (err) {
-      message.error("Failed to copy text.");
+      message.error(t('copy.fallbackError', 'Failed to copy text.'));
     }
     document.body.removeChild(textArea);
   };
@@ -26,7 +28,7 @@ export default function Copy({ e }) {
         //   navigator.clipboard.writeText(e);
         // }
         message.destroy();
-        message.success("Copied to clipboard!");
+        message.success(t('copy.successMessage', 'Copied to clipboard!'));
       }}
       style={{
         marginLeft: "5px",

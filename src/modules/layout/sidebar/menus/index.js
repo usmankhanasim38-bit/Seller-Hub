@@ -27,12 +27,12 @@ export const FindMenus = (type) => {
           </div>
         ),
 
-        label: d.label,
+        label: typeof d.label === 'function' ? d.label() : d.label,
         children: d?.children?.map((d) => {
           return {
             ...d,
             icon: <></>,
-            label: <Link to={d.key}>{d.label}</Link>,
+            label: <Link to={d.key}>{typeof d.label === 'function' ? d.label() : d.label}</Link>,
           };
         }),
       };
@@ -44,7 +44,7 @@ export const FindMenus = (type) => {
           <Icon icon={d.icon} width={24} color={"#000"} />
         </div>
       ),
-      label: <Link to={d.key}>{d.label}</Link>,
+      label: <Link to={d.key}>{typeof d.label === 'function' ? d.label() : d.label}</Link>,
     };
   });
 };

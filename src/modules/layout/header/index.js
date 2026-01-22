@@ -14,6 +14,7 @@ import {
 } from "antd";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   DefaultAdminPage,
   DefaultUserPage,
@@ -60,6 +61,7 @@ export default function HeaderView({
   handleCollapsed,
   isSmallScreen,
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { email, name } = user?.user?.user_data;
 
@@ -116,13 +118,13 @@ export default function HeaderView({
           <>
             <Menu.Item className="py-3 ps-5 fw-semibold">
               <Link to="/settings" key="profile">
-                My Profile
+                {t('header.myProfile', 'My Profile')}
               </Link>
             </Menu.Item>
 
             <Menu.Item className="py-3 ps-5 fw-semibold">
               <Link to="/settings" key="settings">
-                Account Settings
+                {t('header.accountSettings', 'Account Settings')}
               </Link>
             </Menu.Item>
 
@@ -137,7 +139,7 @@ export default function HeaderView({
             style={{ background: "#000", color: "#fff", height: "40px" }}
             block
           >
-            Sign Out
+            {t('header.signOut', 'Sign Out')}
           </Button>
         </Menu.Item>
       </Menu>
@@ -247,15 +249,15 @@ export default function HeaderView({
   const sellerTypeContent = (
     <Select
       value={user?.seller_type}
-      placeholder="Select Seller"
+      placeholder={t('header.selectSeller', 'Select Seller')}
       onChange={(value) => {
         const obj = { ...user, seller_type: value };
         setData(obj);
         setSellerPopoverVisible(false);
       }}
       options={[
-        { label: "Seller", value: "seller" },
-        { label: "Vendor", value: "vendor" },
+        { label: t('header.seller', 'Seller'), value: "seller" },
+        { label: t('header.vendor', 'Vendor'), value: "vendor" },
       ]}
       style={{ width: 150 }}
       size="large"
@@ -266,7 +268,7 @@ export default function HeaderView({
   const sourceContent = (
     <Select
       mode="multiple"
-      placeholder="Select Source"
+      placeholder={t('header.selectSource', 'Select Source')}
       value={user?.source}
       onChange={(value) => {
         const obj = { ...user, source: value };
@@ -362,7 +364,7 @@ export default function HeaderView({
               <>
                 <Popover
                   content={sellerTypeContent}
-                  title="Select Seller Type"
+                  title={t('header.selectSellerType', 'Select Seller Type')}
                   trigger="click"
                   visible={sellerPopoverVisible}
                   onVisibleChange={setSellerPopoverVisible}
@@ -374,7 +376,7 @@ export default function HeaderView({
 
                 <Popover
                   content={sourceContent}
-                  title="Select Source"
+                  title={t('header.selectSource', 'Select Source')}
                   trigger="click"
                   visible={sourcePopoverVisible}
                   onVisibleChange={setSourcePopoverVisible}
@@ -398,14 +400,14 @@ export default function HeaderView({
               <>
                 <Select
                   value={user?.seller_type}
-                  placeholder="Select Seller"
+                  placeholder={t('header.selectSeller', 'Select Seller')}
                   onChange={(value) => {
                     const obj = { ...user, seller_type: value };
                     setData(obj);
                   }}
                   options={[
-                    { label: "Seller", value: "seller" },
-                    { label: "Vendor", value: "vendor" },
+                    { label: t('header.seller', 'Seller'), value: "seller" },
+                    { label: t('header.vendor', 'Vendor'), value: "vendor" },
                   ]}
                   style={{ width: 150 }}
                   size="large"
@@ -413,7 +415,7 @@ export default function HeaderView({
 
                 <Select
                   mode="multiple"
-                  placeholder="Select Source"
+                  placeholder={t('header.selectSource', 'Select Source')}
                   value={user?.source}
                   onChange={(value) => {
                     const obj = { ...user, source: value };
@@ -437,7 +439,7 @@ export default function HeaderView({
                       className="ms-3"
                     >
                       <Icon icon="solar:logout-2-outline" width={22}></Icon>
-                      Back to Admin
+                      {t('header.backToAdmin', 'Back to Admin')}
                     </BackToAdminWrapper>
                   </>
                 )}

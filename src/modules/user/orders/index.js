@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Wrapper } from "./style";
 import {
   Col,
@@ -23,6 +24,7 @@ const { Search } = Input;
 const handleFilterChange = (value, filterType) => {};
 
 function Orders() {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState([]);
 
@@ -58,32 +60,32 @@ function Orders() {
 
   const columns = [
     {
-      title: "SKU",
+      title: t('orders.sku', 'SKU'),
       dataIndex: "sku",
       key: "sku",
     },
     {
-      title: "ASIN",
+      title: t('orders.asin', 'ASIN'),
       dataIndex: "asin",
       key: "asin",
     },
     {
-      title: "Order ID",
+      title: t('orders.orderId', 'Order ID'),
       dataIndex: "orderId",
       key: "orderId",
     },
     {
-      title: "Item Name",
+      title: t('orders.itemName', 'Item Name'),
       dataIndex: "itemName",
       key: "itemName",
     },
     {
-      title: "Quantity",
+      title: t('orders.quantity', 'Quantity'),
       dataIndex: "quantity",
       key: "quantity",
     },
     {
-      title: "Status",
+      title: t('orders.status', 'Status'),
       dataIndex: "status",
       key: "status",
       render: (status) => {
@@ -92,7 +94,7 @@ function Orders() {
       },
     },
     {
-      title: "Date & Time",
+      title: t('orders.dateTime', 'Date & Time'),
       dataIndex: "dateTime",
       key: "dateTime",
     },
@@ -109,7 +111,7 @@ function Orders() {
 
   return (
     <Wrapper>
-      <h2 style={{ fontSize: "23px", fontWeight: "700" }}>All Orders</h2>
+      <h2 style={{ fontSize: "23px", fontWeight: "700" }}>{t('orders.allOrders', 'All Orders')}</h2>
 
       <Row
         className="analytics-card"
@@ -171,7 +173,7 @@ function Orders() {
                     fontSize: "14px",
                   }}
                 >
-                  Today's Orders
+                  {t('orders.todaysOrders', "Today's Orders")}
                 </p>
                 <span
                   style={{
@@ -269,7 +271,7 @@ function Orders() {
                 }}
               >
                 <p style={{ color: "#666", margin: 0, fontSize: "14px" }}>
-                  Total Sales
+                  {t('orders.totalSales', 'Total Sales')}
                 </p>
                 <span
                   style={{
@@ -328,11 +330,11 @@ function Orders() {
       <Row className="mt-7">
         <Col span={24}>
           <Card
-            title="Order List"
+            title={t('orders.orderList', 'Order List')}
             extra={
               <Flex wrap gap="middle">
                 <Search
-                  placeholder="Search here..."
+                  placeholder={t('orders.searchPlaceholder', 'Search here...')}
                   allowClear
                   className="me-3"
                   size="large"
@@ -348,13 +350,13 @@ function Orders() {
                   size="large"
                   onChange={(value) => handleFilterChange(value, "eventStatus")}
                 >
-                  <Option value="">Select Status</Option>
-                  <Option value="Active">Active</Option>
-                  <Option value="Pending">Pending</Option>
+                  <Option value="">{t('orders.selectStatus', 'Select Status')}</Option>
+                  <Option value="Active">{t('orders.active', 'Active')}</Option>
+                  <Option value="Pending">{t('orders.pending', 'Pending')}</Option>
                 </Select>
                 <Select
                   style={{ width: 200 }}
-                  placeholder="Select Marketplace"
+                  placeholder={t('orders.selectMarketplace', 'Select Marketplace')}
                   size="large"
                   onChange={(value) => handleFilterChange(value, "US")}
                 >

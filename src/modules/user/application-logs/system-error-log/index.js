@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, DatePicker, message, Table, Tooltip, Typography } from "antd";
 import dayjs from "dayjs";
 import { MakeApiCall } from "../../../../apis";
@@ -11,6 +12,7 @@ import {
 
 const { Paragraph } = Typography;
 const SystemErrorLogs = ({ userData }) => {
+  const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -104,28 +106,28 @@ const SystemErrorLogs = ({ userData }) => {
       },
     },
     {
-      title: "Log Created At",
+      title: t('systemErrorLogs.logCreatedAt', 'Log Created At'),
       dataIndex: "created_at",
       key: "created_at",
       sorter: true,
       render: formatDate,
     },
     {
-      title: "Event Name",
+      title: t('systemErrorLogs.eventName', 'Event Name'),
       dataIndex: "event_name",
       key: "event_name",
       sorter: true,
       render: (e) => e || "-",
     },
     {
-      title: "Event Type",
+      title: t('systemErrorLogs.eventType', 'Event Type'),
       dataIndex: "event_type",
       key: "event_type",
       sorter: true,
       render: (e) => e || "-",
     },
     {
-      title: "Error Message",
+      title: t('systemErrorLogs.errorMessage', 'Error Message'),
       dataIndex: "error_message",
       key: "error_message",
       sorter: true,
@@ -134,7 +136,7 @@ const SystemErrorLogs = ({ userData }) => {
         renderExpandableText(text, record, "error_message"),
     },
     {
-      title: "Error Data",
+      title: t('systemErrorLogs.errorData', 'Error Data'),
       dataIndex: "error_data",
       key: "error_data",
       sorter: true,
@@ -147,7 +149,7 @@ const SystemErrorLogs = ({ userData }) => {
   return (
     <>
       <Card
-        title="System Error Logs"
+        title={t('systemErrorLogs.title', 'System Error Logs')}
         bordered={false}
         style={{ marginBlockEnd: 24 }}
         extra={

@@ -1,5 +1,6 @@
 import React from "react";
 import { Modal, Form, Input, Button, Select } from "antd";
+import { useTranslation } from "react-i18next";
 
 const AmazonLoginModal = ({
   visible,
@@ -9,6 +10,7 @@ const AmazonLoginModal = ({
   userEmail,
   type,
 }) => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
 
   //const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
@@ -119,34 +121,34 @@ const AmazonLoginModal = ({
 
   return (
     <Modal
-      title="Login with Amazon"
+      title={t('credentials.amazonLogin.title', 'Login with Amazon')}
       open={visible}
       onCancel={onClose}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('credentials.amazonLogin.cancel', 'Cancel')}</Button>
           <Button type="primary" onClick={handleSubmit}>
-            Submit
+            {t('credentials.amazonLogin.submit', 'Submit')}
           </Button>
         </>
       }
     >
       <Form form={form} layout="vertical">
         <Form.Item
-          label="Seller Name"
+          label={t('credentials.amazonLogin.sellerName', 'Seller Name')}
           name="seller_name"
-          rules={[{ required: true, message: "Please enter the seller name!" }]}
+          rules={[{ required: true, message: t('credentials.amazonLogin.sellerNameRequired', 'Please enter the seller name!') }]}
         >
-          <Input placeholder="Enter Seller Name" />
+          <Input placeholder={t('credentials.amazonLogin.sellerNamePlaceholder', 'Enter Seller Name')} />
         </Form.Item>
 
         <Form.Item
-          label="Marketplace"
+          label={t('credentials.amazonLogin.marketplace', 'Marketplace')}
           name="marketplace_id"
-          rules={[{ required: true, message: "Please enter the marketplace!" }]}
+          rules={[{ required: true, message: t('credentials.amazonLogin.marketplaceRequired', 'Please enter the marketplace!') }]}
         >
           <Select
-            placeholder="Select Marketplace"
+            placeholder={t('credentials.amazonLogin.marketplacePlaceholder', 'Select Marketplace')}
             loading={marketplaceRegionListLoading}
             options={marketplaceRegionList}
           />

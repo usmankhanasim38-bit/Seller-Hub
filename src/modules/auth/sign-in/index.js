@@ -2,6 +2,7 @@ import { Button, Form, Input, message, Flex } from "antd";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Wrapper } from "./style";
 import { MakeApiCall } from "../../../apis";
 import {
@@ -20,6 +21,7 @@ const findRoutes = {
 };
 
 export default function SignIn() {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.data);
   const navigate = useNavigate();
@@ -173,7 +175,7 @@ export default function SignIn() {
                         fontWeight: 500,
                       }}
                     >
-                      Sign In to your account
+                      {t('signIn.title', 'Sign In to your account')}
                     </h1>
                     <div
                       style={{
@@ -182,7 +184,7 @@ export default function SignIn() {
                         fontSize: "16px",
                       }}
                     >
-                      Enter your credentials to view all insights
+                      {t('signIn.subtitle', 'Enter your credentials to view all insights')}
                     </div>
                   </div>
                   <Form.Item
@@ -190,7 +192,7 @@ export default function SignIn() {
                     rules={[
                       {
                         required: true,
-                        message: "Please enter your email or phone number!",
+                        message: t('signIn.emailPhoneRequired', 'Please enter your email or phone number!'),
                       },
                     ]}
                   >
@@ -201,7 +203,7 @@ export default function SignIn() {
                         height: "60px",
                       }}
                       size="large"
-                      placeholder="Email / Phone number"
+                      placeholder={t('signIn.emailPhone', 'Email / Phone number')}
                     />
                   </Form.Item>
                   <Form.Item
@@ -209,7 +211,7 @@ export default function SignIn() {
                     rules={[
                       {
                         required: true,
-                        message: "Please input your password!",
+                        message: t('signIn.passwordRequired', 'Please input your password!'),
                       },
                     ]}
                   >
@@ -220,7 +222,7 @@ export default function SignIn() {
                         height: "60px",
                       }}
                       size="large"
-                      placeholder="Password"
+                      placeholder={t('signIn.password', 'Password')}
                     />
                   </Form.Item>
                   <div
@@ -243,7 +245,7 @@ export default function SignIn() {
                       }}
                       className="head-subtitle"
                     >
-                      Forgot Password?
+                      {t('signIn.forgotPassword', 'Forgot Password?')}
                     </Link>
                   </div>
                   <div>
@@ -262,7 +264,7 @@ export default function SignIn() {
                         htmlType="submit"
                         block
                       >
-                        Sign In
+                        {t('signIn.signInButton', 'Sign In')}
                       </Button>
                     </Form.Item>
                   </div>
@@ -277,7 +279,7 @@ export default function SignIn() {
                         marginInlineEnd: "4px",
                       }}
                     >
-                      Not a Member yet?
+                      {t('signIn.notMember', 'Not a Member yet?')}
                     </span>
                     <Link
                       to="/sign-up"
@@ -288,7 +290,7 @@ export default function SignIn() {
                         textDecoration: "none",
                       }}
                     >
-                      Sign Up
+                      {t('signIn.signUp', 'Sign Up')}
                     </Link>
                   </Flex>
                 </Flex>

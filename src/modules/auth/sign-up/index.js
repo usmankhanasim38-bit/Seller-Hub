@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { MakeApiCall } from "../../../apis";
 import {
   DefaultAdminPage,
@@ -127,6 +128,7 @@ const findRoutes = {
 };
 
 export default function SignUp() {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.data);
@@ -170,7 +172,7 @@ export default function SignUp() {
 
     if (response?.status === true) {
       navigate("/sign-in");
-      message.success("Registration successful!");
+      message.success(t('signUp.registrationSuccess', 'Registration successful!'));
       // handleLogin(response);
       setSubmitLoading(false);
     } else {
@@ -192,7 +194,7 @@ export default function SignUp() {
     if (response?.status === true) {
       setSubmitLoading(false);
       console.log(response, "otp-sent-response");
-      message.success("OTP sent successfully!");
+      message.success(t('signUp.otpSentSuccess', 'OTP sent successfully!'));
       setCurrentStep("otp");
     } else {
       setSubmitLoading(false);
@@ -231,24 +233,24 @@ export default function SignUp() {
         <Col span={12}>
           <Form.Item
             name="first_name"
-            rules={[{ required: true, message: "Please input your name!" }]}
+            rules={[{ required: true, message: t('signUp.nameRequired', 'Please input your name!') }]}
           >
             <Input
               style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
               size="large"
-              placeholder="First Name"
+              placeholder={t('signUp.firstName', 'First Name')}
             />
           </Form.Item>
         </Col>
         <Col span={12}>
           <Form.Item
             name="last_name"
-            rules={[{ required: true, message: "Please input your name!" }]}
+            rules={[{ required: true, message: t('signUp.nameRequired', 'Please input your name!') }]}
           >
             <Input
               style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
               size="large"
-              placeholder="Last Name"
+              placeholder={t('signUp.lastName', 'Last Name')}
             />
           </Form.Item>
         </Col>
@@ -279,25 +281,25 @@ export default function SignUp() {
       <Form.Item
         name="email"
         rules={[
-          { type: "email", message: "Invalid email format!" },
-          { required: true, message: "Please input your email!" },
+          { type: "email", message: t('signUp.emailInvalid', 'Invalid email format!') },
+          { required: true, message: t('signUp.emailRequired', 'Please input your email!') },
         ]}
       >
         <Input
           style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
           size="large"
-          placeholder="Email"
+          placeholder={t('signUp.email', 'Email')}
         />
       </Form.Item>
 
       <Form.Item
         name="password"
-        rules={[{ required: true, message: "Please input your password!" }]}
+        rules={[{ required: true, message: t('signUp.passwordRequired', 'Please input your password!') }]}
       >
         <Input.Password
           style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
           size="large"
-          placeholder="Password"
+          placeholder={t('signUp.password', 'Password')}
         />
       </Form.Item>
 
@@ -305,13 +307,13 @@ export default function SignUp() {
         name="confirm_password"
         dependencies={["password"]}
         rules={[
-          { required: true, message: "Please confirm your password!" },
+          { required: true, message: t('signUp.confirmPasswordRequired', 'Please confirm your password!') },
           ({ getFieldValue }) => ({
             validator(_, value) {
               if (!value || getFieldValue("password") === value) {
                 return Promise.resolve();
               }
-              return Promise.reject(new Error("Passwords don't match!"));
+              return Promise.reject(new Error(t('signUp.passwordMismatch', "Passwords don't match!")));
             },
           }),
         ]}
@@ -319,7 +321,7 @@ export default function SignUp() {
         <Input.Password
           style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
           size="large"
-          placeholder="Confirm Password"
+          placeholder={t('signUp.confirmPassword', 'Confirm Password')}
         />
       </Form.Item>
 
@@ -332,7 +334,7 @@ export default function SignUp() {
           htmlType="submit"
           block
         >
-          Submit
+          {t('signUp.submit', 'Submit')}
         </Button>
       </Form.Item>
     </Form>
@@ -354,21 +356,21 @@ export default function SignUp() {
             fontWeight: 500,
           }}
         >
-          Enter Your OTP
+          {t('signUp.enterOtp', 'Enter Your OTP')}
         </h1>
         <div style={{ color: "#6c757d", fontSize: "14px" }}>
-          We've sent a OTP to {registrationData?.email}
+          {t('signUp.otpSentTo', "We've sent a OTP to")} {registrationData?.email}
         </div>
       </div>
 
       <Form.Item
         name="otp"
-        rules={[{ required: true, message: "Please input the OTP!" }]}
+        rules={[{ required: true, message: t('signUp.otpRequired', 'Please input the OTP!') }]}
       >
         <Input
           style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
           size="large"
-          placeholder="Enter OTP"
+          placeholder={t('signUp.enterOtpPlaceholder', 'Enter OTP')}
         />
       </Form.Item>
 
@@ -381,7 +383,7 @@ export default function SignUp() {
           htmlType="submit"
           block
         >
-          Verify OTP
+          {t('signUp.verifyOtp', 'Verify OTP')}
         </Button>
       </Form.Item>
 
@@ -457,7 +459,7 @@ export default function SignUp() {
                           fontWeight: 500,
                         }}
                       >
-                        Sign Up for an Account
+                        {t('signUp.title', 'Sign Up for an Account')}
                       </h1>
                       <div
                         style={{
@@ -466,7 +468,7 @@ export default function SignUp() {
                           fontSize: "16px",
                         }}
                       >
-                        Create a new account
+                        {t('signUp.subtitle', 'Create a new account')}
                       </div>
                     </div>
                     {renderRegistrationForm()}
@@ -484,7 +486,7 @@ export default function SignUp() {
                       marginInlineEnd: "4px",
                     }}
                   >
-                    Already a Member?
+                    {t('signUp.alreadyMember', 'Already a Member?')}
                   </span>
                   <Link
                     to="/sign-in"
@@ -494,7 +496,7 @@ export default function SignUp() {
                       fontSize: "16px",
                     }}
                   >
-                    Sign In
+                    {t('signUp.signIn', 'Sign In')}
                   </Link>
                 </Flex>
               </Flex>

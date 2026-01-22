@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { UserOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 import { ORIGIN } from "../../../config";
 import { PhoneInput } from "react-international-phone";
+import { useTranslation } from "react-i18next";
 
 const UserModal = ({
   visible,
@@ -12,6 +13,7 @@ const UserModal = ({
   fileList,
   setFileList,
 }) => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
@@ -69,18 +71,18 @@ const UserModal = ({
   const uploadButton = (
     <div>
       {<PlusOutlined />}
-      <div style={{ marginBlockStart: 8 }}>Upload</div>
+      <div style={{ marginBlockStart: 8 }}>{t('userModal.upload', 'Upload')}</div>
     </div>
   );
 
   return (
     <Modal
       open={visible}
-      title={data ? "Edit User" : "Create a New User"}
+      title={data ? t('userModal.editUser', 'Edit User') : t('userModal.createNewUser', 'Create a New User')}
       onCancel={onCancel}
       footer={[
         <Button key="back" onClick={onCancel}>
-          Cancel
+          {t('buttons.cancel', 'Cancel')}
         </Button>,
         <Button
           key="submit"
@@ -89,7 +91,7 @@ const UserModal = ({
           onClick={handleOk}
           style={{ marginInlineStart: 8 }}
         >
-          {data ? "Update" : "Submit"}
+          {data ? t('userModal.update', 'Update') : t('buttons.submit', 'Submit')}
         </Button>,
       ]}
     >
@@ -112,19 +114,19 @@ const UserModal = ({
           <Col span={12}>
             <Form.Item
               name="first_name"
-              label="First Name"
-              rules={[{ required: true, message: "Please input your name!" }]}
+              label={t('userModal.firstName', 'First Name')}
+              rules={[{ required: true, message: t('userModal.firstNameRequired', 'Please input your name!') }]}
             >
-              <Input placeholder="Enter your first name" size="large" />
+              <Input placeholder={t('userModal.firstNamePlaceholder', 'Enter your first name')} size="large" />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               name="last_name"
-              label="Last Name"
-              rules={[{ required: true, message: "Please input your name!" }]}
+              label={t('userModal.lastName', 'Last Name')}
+              rules={[{ required: true, message: t('userModal.lastNameRequired', 'Please input your name!') }]}
             >
-              <Input placeholder="Enter your last name" size="large" />
+              <Input placeholder={t('userModal.lastNamePlaceholder', 'Enter your last name')} size="large" />
             </Form.Item>
           </Col>
         </Row>
@@ -133,24 +135,24 @@ const UserModal = ({
           <Col span={12}>
             <Form.Item
               name="email"
-              label="Email"
+              label={t('userModal.email', 'Email')}
               rules={[
-                { required: true, message: "Please input your email!" },
-                { type: "email", message: "Please enter a valid email!" },
+                { required: true, message: t('userModal.emailRequired', 'Please input your email!') },
+                { type: "email", message: t('userModal.emailInvalid', 'Please enter a valid email!') },
               ]}
             >
-              <Input placeholder="Enter your email" size="large" />
+              <Input placeholder={t('userModal.emailPlaceholder', 'Enter your email')} size="large" />
             </Form.Item>
           </Col>
 
           <Col span={12}>
             <Form.Item
               name="contact_no"
-              label="Contact Number"
+              label={t('userModal.contactNumber', 'Contact Number')}
               rules={[
                 {
                   required: true,
-                  message: "Please enter your contact number!",
+                  message: t('userModal.contactRequired', 'Please enter your contact number!'),
                 },
                 // {
                 //   min: 10,
@@ -161,7 +163,7 @@ const UserModal = ({
               <PhoneInput
                 defaultCountry="sa"
                 disableDialCodePrefill={true}
-                placeholder="Enter your contact number"
+                placeholder={t('userModal.contactPlaceholder', 'Enter your contact number')}
                 value={form.getFieldValue("contact_no") || ""}
                 onChange={(phone) => form.setFieldsValue({ contact_no: phone })}
                 inputStyle={{ width: "100%", textAlign: "inherit" }}
@@ -177,23 +179,23 @@ const UserModal = ({
               <Col span={12}>
                 <Form.Item
                   name="password"
-                  label="Password"
+                  label={t('userModal.password', 'Password')}
                   rules={[
-                    { required: true, message: "Please input your password!" },
+                    { required: true, message: t('userModal.passwordRequired', 'Please input your password!') },
                   ]}
                 >
-                  <Input.Password placeholder="Enter your password" />
+                  <Input.Password placeholder={t('userModal.passwordPlaceholder', 'Enter your password')} />
                 </Form.Item>
               </Col>
               <Col span={12}>
                 <Form.Item
                   name="confirm_password"
-                  label="Confirm Password"
+                  label={t('userModal.confirmPassword', 'Confirm Password')}
                   dependencies={["password"]}
                   rules={[
                     {
                       required: true,
-                      message: "Please confirm your password!",
+                      message: t('userModal.confirmPasswordRequired', 'Please confirm your password!'),
                     },
                     ({ getFieldValue }) => ({
                       validator(_, value) {
@@ -201,13 +203,13 @@ const UserModal = ({
                           return Promise.resolve();
                         }
                         return Promise.reject(
-                          new Error("Passwords do not match!")
+                          new Error(t('userModal.passwordMismatch', 'Passwords do not match!'))
                         );
                       },
                     }),
                   ]}
                 >
-                  <Input.Password placeholder="Confirm your password" />
+                  <Input.Password placeholder={t('userModal.confirmPasswordPlaceholder', 'Confirm your password')} />
                 </Form.Item>
               </Col>
             </Row>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { Flex, List, Typography, Button, Image, Card, Progress } from "antd";
 import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
@@ -214,7 +215,133 @@ const menuItems = [
 ];
 
 const ProductAnalysis = ({ setSkuSelectedPage }) => {
-  const [selectedItem, setSelectedItem] = useState(menuItems[0]);
+  const { t } = useTranslation();
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  const menuItems = [
+    {
+      id: "product_title",
+      title: t('productAnalysis.productTitle', 'Product Title'),
+      score: "2 / 5",
+      analysis: [
+        { title: t('productAnalysis.productTitleLength', 'Product Title Has Length >50'), status: true, message: null },
+        { title: t('productAnalysis.productTitleSeparators', 'Product Title Has Separators'), status: true, message: null },
+        {
+          title: t('productAnalysis.productTitleCapital', 'Product Title Has First Letter Capital'),
+          status: true,
+          message: null,
+        },
+        {
+          title: t('productAnalysis.productTitleKeyword', 'Product Title Has Relevant Keyword'),
+          status: false,
+          message: t('productAnalysis.noRelevantKeyword', 'Does Not Have Product Title (Relevant_keyword)'),
+        },
+        {
+          title: t('productAnalysis.productTitleBrand', 'Product Title Has Brand Name'),
+          status: false,
+          message: t('productAnalysis.noBrandName', 'Does Not Have Product Title (Brand_name)'),
+        },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "bullet_point",
+      title: t('productAnalysis.bulletPoint', 'Bullet Point'),
+      score: "10 / 15",
+      analysis: [
+        { title: "Analysis 2A", status: true, message: null },
+        { title: "Analysis 2B", status: false, message: null },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "product_description",
+      title: t('productAnalysis.productDescription', 'Product Description'),
+      score: "2 / 2",
+      analysis: [
+        { title: "Analysis 3A", status: true, message: null },
+        { title: "Analysis 3B", status: false, message: "Something went wrong" },
+        { title: "Analysis 3C", status: true, message: null },
+        { title: "Analysis 3D", status: true, message: null },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "image",
+      title: t('productAnalysis.image', 'Image'),
+      score: "1 / 1",
+      analysis: [
+        { title: "Analysis 4A", status: false, message: "Error in 4A" },
+        { title: "Analysis 4B", status: false, message: "Error in 4B" },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "a_content",
+      title: t('productAnalysis.aPlusContent', 'A+ Content'),
+      score: "1 / 1",
+      analysis: [
+        { title: "Analysis 5A", status: true, message: null },
+        { title: "Analysis 5B", status: true, message: null },
+        { title: "Analysis 5C", status: false, message: null },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "brand_content",
+      title: t('productAnalysis.brandContent', 'Brand Content'),
+      score: "1 / 1",
+      analysis: [
+        { title: "Analysis 6A", status: true, message: null },
+        { title: "Analysis 6B", status: true, message: null },
+        { title: "Analysis 6C", status: false, message: "Error on C" },
+        { title: "Analysis 6D", status: false, message: "And error on D" },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "store_link",
+      title: t('productAnalysis.storeLink', 'Store Link'),
+      score: "1 / 1",
+      analysis: [
+        { title: "Analysis 7A", status: false, message: "Message" },
+        { title: "Analysis 7B", status: false, message: null },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "video",
+      title: t('productAnalysis.video', 'Video'),
+      score: "1 / 1",
+      analysis: [
+        { title: "Analysis 8A", status: true, message: null },
+        { title: "Analysis 8B", status: false, message: "Error message" },
+        { title: "Analysis 8C", status: true, message: null },
+      ],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "review_number",
+      title: t('productAnalysis.reviewNumber', 'Review Number'),
+      score: "1 / 1",
+      analysis: [],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "review_score",
+      title: t('productAnalysis.reviewScore', 'Review Score'),
+      score: "1 / 1",
+      analysis: [],
+      image: "/assets/product_illustration.svg",
+    },
+    {
+      id: "buybox",
+      title: t('productAnalysis.buybox', 'Buybox'),
+      score: "1 / 1",
+      analysis: [],
+      image: "/assets/product_illustration.svg",
+    },
+  ];
 
   const handleItemClick = (item) => {
     setSelectedItem(item);
@@ -222,7 +349,7 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
 
   return (
     <Card
-      title="Product Analysis"
+      title={t('productAnalysis.title', 'Product Analysis')}
       bordered={false}
       extra={
         <div
@@ -238,7 +365,7 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
               setSkuSelectedPage(false);
             }}
           >
-            Back
+            {t('productAnalysis.back', 'Back')}
           </Button>
         </div>
       }
@@ -280,7 +407,7 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
                     {selectedItem.title}
                   </Text>
                 </ProductTitleWrapper>
-                <AnalysisWrapper title="Analysis">
+                <AnalysisWrapper title={t('productAnalysis.analysis', 'Analysis')}>
                   <div
                     style={{
                       display: "flex",
@@ -290,8 +417,8 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <Button>Select Keywords - 0</Button>
-                      <GenerateButton type="primary">Generate</GenerateButton>
+                      <Button>{t('productAnalysis.selectKeywords', 'Select Keywords')} - 0</Button>
+                      <GenerateButton type="primary">{t('productAnalysis.generate', 'Generate')}</GenerateButton>
                     </div>
                   </div>
                   {selectedItem.analysis.length > 0 && (
@@ -329,7 +456,7 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
             </Flex>
           ) : (
             <Card>
-              <Title level={3}>Select an item on the left sidebar</Title>
+              <Title level={3}>{t('productAnalysis.selectItemSidebar', 'Select an item on the left sidebar')}</Title>
             </Card>
           )}
         </StyledContent>

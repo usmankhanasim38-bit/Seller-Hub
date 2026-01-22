@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Card,
   Table,
@@ -70,6 +71,7 @@ const data = [
 ];
 
 const AllOrders = ({ userData }) => {
+  const { t } = useTranslation();
   const [selectedSkuPage, setSkuSelectedPage] = useState(false);
 
   const [totalPage, setTotalPage] = useState(0);
@@ -133,19 +135,19 @@ const AllOrders = ({ userData }) => {
   // Columns configuration
   const columns = [
     {
-      title: "SKU",
+      title: t('allOrders.sku', 'SKU'),
       dataIndex: "sku",
       key: "sku",
     },
     {
-      title: "Marketplace SKU",
+      title: t('allOrders.marketplaceSku', 'Marketplace SKU'),
       dataIndex: "marketplaceSku",
       key: "marketplaceSku",
       render: (_, record) => `${record.marketplace} - ${record.sku}`,
       width: 200,
     },
     {
-      title: "Order ID",
+      title: t('allOrders.orderId', 'Order ID'),
       dataIndex: "orderId",
       key: "orderId",
       render: (text) => (
@@ -158,37 +160,37 @@ const AllOrders = ({ userData }) => {
       ),
     },
     {
-      title: "Item Name",
+      title: t('allOrders.itemName', 'Item Name'),
       dataIndex: "itemName",
       key: "itemName",
     },
     {
-      title: "Quantity",
+      title: t('allOrders.quantity', 'Quantity'),
       dataIndex: "quantity",
       key: "quantity",
     },
     {
-      title: "Price",
+      title: t('allOrders.price', 'Price'),
       dataIndex: "price",
       key: "price",
     },
     {
-      title: "Tax",
+      title: t('allOrders.tax', 'Tax'),
       dataIndex: "tax",
       key: "tax",
     },
     {
-      title: "Total",
+      title: t('allOrders.total', 'Total'),
       dataIndex: "total",
       key: "total",
     },
     {
-      title: "Customer",
+      title: t('allOrders.customer', 'Customer'),
       dataIndex: "customer",
       key: "customer",
     },
     {
-      title: "Order Type",
+      title: t('allOrders.orderType', 'Order Type'),
       dataIndex: "orderType",
       key: "orderType",
       render: (text) => (
@@ -196,7 +198,7 @@ const AllOrders = ({ userData }) => {
       ),
     },
     {
-      title: "Status",
+      title: t('allOrders.status', 'Status'),
       dataIndex: "status",
       key: "status",
       render: (text) => {
@@ -213,7 +215,7 @@ const AllOrders = ({ userData }) => {
       },
     },
     {
-      title: "Actions",
+      title: t('allOrders.actions', 'Actions'),
       key: "actions",
       render: (_, record) => (
         <Space size="small">

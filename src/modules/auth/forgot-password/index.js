@@ -3,6 +3,7 @@ import { Button, Col, Flex, Form, Input, message, Row } from "antd";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { MakeApiCall } from "../../../apis";
 import {
@@ -20,6 +21,7 @@ const findRoutes = {
 };
 
 export default function ForgotPassword() {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user.data);
@@ -117,13 +119,13 @@ export default function ForgotPassword() {
       <Form.Item
         name="email"
         rules={[
-          { required: true, message: "Please input your email!" },
-          { type: "email", message: "Please enter a valid email!" },
+          { required: true, message: t('forgotPassword.emailRequired', 'Please input your email!') },
+          { type: "email", message: t('forgotPassword.emailInvalid', 'Please enter a valid email!') },
         ]}
       >
         <Input
           style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
-          placeholder="Email"
+          placeholder={t('forgotPassword.email', 'Email')}
           size="large"
         />
       </Form.Item>
@@ -141,7 +143,7 @@ export default function ForgotPassword() {
           size="large"
           block
         >
-          Send Reset Link
+          {t('forgotPassword.sendResetLink', 'Send Reset Link')}
         </Button>
       </Form.Item>
     </Form>
@@ -157,13 +159,13 @@ export default function ForgotPassword() {
       <Form.Item
         name="password"
         rules={[
-          { required: true, message: "Please input your new password!" },
-          { min: 8, message: "Password must be at least 8 characters!" },
+          { required: true, message: t('forgotPassword.passwordRequired', 'Please input your new password!') },
+          { min: 8, message: t('forgotPassword.passwordMinLength', 'Password must be at least 8 characters!') },
         ]}
       >
         <Input.Password
           style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
-          placeholder="New Password"
+          placeholder={t('forgotPassword.newPassword', 'New Password')}
           size="large"
         />
       </Form.Item>
@@ -172,20 +174,20 @@ export default function ForgotPassword() {
         name="confirm_password"
         dependencies={["password"]}
         rules={[
-          { required: true, message: "Please confirm your password!" },
+          { required: true, message: t('forgotPassword.confirmPasswordRequired', 'Please confirm your password!') },
           ({ getFieldValue }) => ({
             validator(_, value) {
               if (!value || getFieldValue("password") === value) {
                 return Promise.resolve();
               }
-              return Promise.reject("Passwords do not match!");
+              return Promise.reject(t('forgotPassword.passwordMismatch', 'Passwords do not match!'));
             },
           }),
         ]}
       >
         <Input.Password
           style={{ borderRadius: 10, fontSize: "14px", height: "60px" }}
-          placeholder="Confirm Password"
+          placeholder={t('forgotPassword.confirmPassword', 'Confirm Password')}
           size="large"
         />
       </Form.Item>
@@ -198,7 +200,7 @@ export default function ForgotPassword() {
           size="large"
           block
         >
-          Reset Password
+          {t('forgotPassword.resetPasswordButton', 'Reset Password')}
         </Button>
       </Form.Item>
     </Form>
@@ -265,7 +267,7 @@ export default function ForgotPassword() {
                       fontWeight: 500,
                     }}
                   >
-                    Forgot Password
+                    {t('forgotPassword.title', 'Forgot Password')}
                   </h1>
                   <div
                     style={{
@@ -275,8 +277,8 @@ export default function ForgotPassword() {
                     }}
                   >
                     {currentStep === "email"
-                      ? "Enter your email to reset password"
-                      : "Enter your new password"}
+                      ? t('forgotPassword.emailSubtitle', 'Enter your email to reset password')
+                      : t('forgotPassword.passwordSubtitle', 'Enter your new password')}
                   </div>
                 </div>
 
@@ -294,7 +296,7 @@ export default function ForgotPassword() {
                     marginInlineEnd: "4px",
                   }}
                 >
-                  Remember your password?
+                  {t('forgotPassword.rememberPassword', 'Remember your password?')}
                 </span>
                 <Link
                   to="/sign-in"
@@ -304,7 +306,7 @@ export default function ForgotPassword() {
                     fontSize: "16px",
                   }}
                 >
-                  Sign In
+                  {t('forgotPassword.signIn', 'Sign In')}
                 </Link>
               </div>
             </div>

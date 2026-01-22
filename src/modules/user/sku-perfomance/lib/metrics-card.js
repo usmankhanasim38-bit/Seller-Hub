@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-
+import { useTranslation } from "react-i18next";
 import { Typography, Card, Skeleton } from "antd";
 import styled from "styled-components";
 import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons";
@@ -53,6 +53,7 @@ export const MetricCard = ({
   loading = false,
   currency,
 }) => {
+  const { t } = useTranslation();
   const formatValue = (val) => {
     if (format === "percent") return `${formatNumber(val)}%`;
     return val.toLocaleString();
@@ -83,11 +84,11 @@ export const MetricCard = ({
         </MetricValue>
         <ComparisonGrid>
           <ComparisonItem value={prevYear}>
-            <div className="label">Previous year</div>
+            <div className="label">{t('skuPerformance.previousYear', 'Previous year')}</div>
             <div className="value">{renderChange(prevYear)}</div>
           </ComparisonItem>
           <ComparisonItem value={prevPeriod}>
-            <div className="label">Previous Period</div>
+            <div className="label">{t('skuPerformance.previousPeriod', 'Previous Period')}</div>
             <div className="value">{renderChange(prevPeriod)}</div>
           </ComparisonItem>
         </ComparisonGrid>

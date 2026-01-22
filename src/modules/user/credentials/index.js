@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Collapse, Tabs } from "antd";
 
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import AmazonLoginSp from "./amazon-login-sp";
 import AmazonLoginAds from "./amazon-login-adv";
@@ -12,6 +13,7 @@ import ZidLogin from "./zid-login";
 const { Panel } = Collapse;
 
 const AddCredentials = ({ userData, setData }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("callback-sp");
@@ -49,22 +51,22 @@ const AddCredentials = ({ userData, setData }) => {
     // },
     {
       key: "callback-sp",
-      label: "Amazon SP API Credentials",
+      label: t('credentials.tabs.amazonSpApi', 'Amazon SP API Credentials'),
       children: <AmazonLoginSp userData={userData} />,
     },
     {
       key: "callback-ads",
-      label: "Amazon Advertise Credentials",
+      label: t('credentials.tabs.amazonAdvertise', 'Amazon Advertise Credentials'),
       children: <AmazonLoginAds userData={userData} />,
     },
     {
       key: "callback-salla",
-      label: "Salla Credentials",
+      label: t('credentials.tabs.salla', 'Salla Credentials'),
       children: <SallaLogin userData={userData} />,
     },
     {
       key: "callback-zid",
-      label: "Zid Credentials",
+      label: t('credentials.tabs.zid', 'Zid Credentials'),
       children: <ZidLogin userData={userData} />,
     },
   ];

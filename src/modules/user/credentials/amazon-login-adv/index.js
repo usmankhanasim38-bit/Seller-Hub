@@ -11,6 +11,7 @@ import {
   Input,
   message,
 } from "antd";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 import { AmazonOutlined, UploadOutlined } from "@ant-design/icons";
 import { MakeApiCall } from "../../../../apis";
@@ -34,6 +35,7 @@ const transformMarketplaceData = (data) => {
 };
 
 const AmazonLoginAds = ({ userData }) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [totalPage, setTotalPage] = useState(0);
@@ -193,43 +195,43 @@ const AmazonLoginAds = ({ userData }) => {
       },
     },
     {
-      title: "Seller Account Name",
+      title: t('credentials.common.sellerAccountName', 'Seller Account Name'),
       dataIndex: "seller_name",
       key: "seller_name",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Credential Type",
+      title: t('credentials.common.credentialType', 'Credential Type'),
       dataIndex: "credential_type",
       key: "credential_type",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Marketplace",
+      title: t('credentials.common.marketplace', 'Marketplace'),
       dataIndex: "marketplace",
       key: "marketplace",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Marketplace ID",
+      title: t('credentials.common.marketplaceId', 'Marketplace ID'),
       dataIndex: "marketplace_id",
       key: "marketplace_id",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Region",
+      title: t('credentials.common.region', 'Region'),
       dataIndex: "region",
       key: "region",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: "Created At",
+      title: t('credentials.common.createdAt', 'Created At'),
       dataIndex: "created_at",
       key: "created_at",
       render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
     },
     {
-      title: "Updated At",
+      title: t('credentials.common.updatedAt', 'Updated At'),
       dataIndex: "updated_at",
       key: "updated_at",
       render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
@@ -260,7 +262,7 @@ const AmazonLoginAds = ({ userData }) => {
       <Row className="mb-4">
         <Col span={24}>
           <Card
-            title="Add New Amazon Seller Account"
+            title={t('credentials.amazonAdvLogin.cardTitle', 'Add New Amazon Seller Account')}
             extra={
               <Button
                 type="primary"
@@ -268,7 +270,7 @@ const AmazonLoginAds = ({ userData }) => {
                 onClick={() => setIsModalVisible(true)}
                 disabled={userCredData?.length >= 1}
               >
-                Login with Amazon
+                {t('credentials.amazonAdvLogin.loginButton', 'Login with Amazon')}
               </Button>
             }
           >
