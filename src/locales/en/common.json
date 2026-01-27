@@ -221,7 +221,14 @@
     "quantity": "Quantity",
     "status": "Status",
     "dateTime": "Date & Time",
-    "shipped": "Shipped"
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "processing": "Processing",
+    "confirmed": "Confirmed",
+    "unshipped": "Unshipped",
+    "returned": "Returned",
+    "refunded": "Refunded"
   },
   "shipping": {
     "title": "Shipping",

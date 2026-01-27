@@ -90,7 +90,8 @@ function Orders() {
       key: "status",
       render: (status) => {
         let color = status === "Shipped" ? "green" : "volcano";
-        return <Tag color={color}>{status.toUpperCase()}</Tag>;
+        const statusKey = status.toLowerCase();
+        return <Tag color={color}>{t(`orders.${statusKey}`, status).toUpperCase()}</Tag>;
       },
     },
     {

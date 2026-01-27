@@ -221,7 +221,14 @@
     "quantity": "الكمية",
     "status": "الحالة",
     "dateTime": "التاريخ والوقت",
-    "shipped": "تم الشحن"
+    "shipped": "تم الشحن",
+    "delivered": "تم التوصيل",
+    "cancelled": "ملغى",
+    "processing": "قيد المعالجة",
+    "confirmed": "مؤكد",
+    "unshipped": "لم يتم الشحن",
+    "returned": "مرتجع",
+    "refunded": "تم الاسترداد"
   },
   "shipping": {
     "title": "الشحن",
