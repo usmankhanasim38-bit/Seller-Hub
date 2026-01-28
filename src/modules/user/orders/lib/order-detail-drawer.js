@@ -433,7 +433,7 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
           <div>
             <div style={{ fontWeight: 500 }}>{record.quantity} × {formatCurrency(originalPrice)}</div>
             <div style={{ fontSize: '11px', color: '#666' }}>= {formatCurrency(totalOriginalPrice)}</div>
-            <div style={{ fontSize: '11px', color: '#666' }}>Net: {formatCurrency(record.unitSalesPriceTotal)}</div>
+            <div style={{ fontSize: '11px', color: '#666' }}>{t('orderDetailDrawer.net', 'Net')}: {formatCurrency(record.unitSalesPriceTotal)}</div>
             {(ruleDiscount > 0) && (
               <div style={{ fontSize: '10px', color: '#666', marginBlockStart: '2px' }}>
                 {ruleDiscount > 0 && (
