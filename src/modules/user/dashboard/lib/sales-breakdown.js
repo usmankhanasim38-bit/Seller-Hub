@@ -204,7 +204,7 @@ const SalesBreakdown = ({ userData, data }) => {
         enabled: true,
         position: document.documentElement.dir === 'rtl' ? "topRight" : "topLeft",
         offsetY: 30,
-        offsetX: 60,
+        offsetX: 5,
       },
       y: {
         formatter: (value, { seriesIndex, series, dataPointIndex, w }) => {
