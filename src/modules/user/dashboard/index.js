@@ -20,6 +20,7 @@ import {
 } from "antd";
 import { AppstoreOutlined, BarsOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import TagIcon from "../../../components/icons/TagIcon";
 import {
   ConvertParams,
   formatNumber,
@@ -250,7 +251,7 @@ function Dashboard({ userData }) {
           value: formatNumber(data.current_metrics.revenue, true),
 
           change: data.percentage_change.revenue,
-          icon: "solar:money-bag-outline",
+          icon: "tag",
           iconColor: "#e9ab1d",
           bgColor: "#FBF5E5",
         },
@@ -617,11 +618,15 @@ function Dashboard({ userData }) {
                       className="icon"
                       style={{ backgroundColor: data.bgColor }}
                     >
-                      <Icon
-                        icon={data.icon}
-                        width={30}
-                        style={{ color: data.iconColor }}
-                      ></Icon>
+                      {data.icon === 'tag' ? (
+                        <TagIcon width={30} height={30} color={data.iconColor} />
+                      ) : (
+                        <Icon
+                          icon={data.icon}
+                          width={30}
+                          style={{ color: data.iconColor }}
+                        />
+                      )}
                     </div>
                   </Flex>
                 </Card>
