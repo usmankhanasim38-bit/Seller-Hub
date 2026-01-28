@@ -46,13 +46,12 @@ function Products({ userData }) {
 
   // Fetch products when filters or pagination changes
   useEffect(() => {
-    if (userData?.source) {
+    if (userData?.token) {
       fetchProducts({
+        platform: filterData.platform || userData?.source,
         page: currentPage,
         "per-page": pageSize,
-        source: userData?.source,
         search: filterData.search,
-        platform: filterData.platform,
         status: filterData.status,
         category_id: filterData.category_id,
         sort: filterData.sort,
@@ -83,7 +82,7 @@ function Products({ userData }) {
 
     if (response?.status === true) {
       setData(response.data.records || []);
-      setTotalCount(response.data.totalCount || 0);
+      setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
 
       // Extract unique categories for filter
       if (response.data.records && response.data.records.length > 0) {
@@ -104,28 +103,34 @@ function Products({ userData }) {
   };
 
   const handlePlatformChange = (value) => {
+    setTotalCount(0);
+    setData([]);
     setFilterData({ ...filterData, platform: value });
     setCurrentPage(1);
   };
 
   const handleStatusChange = (value) => {
+    setTotalCount(0);
+    setData([]);
     setFilterData({ ...filterData, status: value });
     setCurrentPage(1);
   };
 
   const handleCategoryChange = (value) => {
+    setTotalCount(0);
+    setData([]);
     setFilterData({ ...filterData, category_id: value });
     setCurrentPage(1);
   };
   
   const handleEdit = (record) => {
     console.log("Editing product:", record);
-    message.info("Edit functionality to be implemented");
+    //message.info("Edit functionality to be implemented");
   };
 
   const handleDelete = (record) => {
     console.log("Deleting product:", record);
-    message.warning("Delete functionality to be implemented");
+    //message.warning("Delete functionality to be implemented");
   };
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -170,7 +175,7 @@ function Products({ userData }) {
     {
       title: "",
       key: "checkbox",
-      width: 20,
+      width: 50,
       align: "center",
       render: () => <Checkbox className="custom-checkbox" />,
     },
@@ -178,7 +183,7 @@ function Products({ userData }) {
       title: t("products.productImage", "Product Image"),
       dataIndex: "image",
       key: "image",
-      width: 50,
+      width: 100,
       align: "center",
       render: (image, record) => (
         <Avatar
@@ -194,7 +199,7 @@ function Products({ userData }) {
       title: (
         <div>
           <div>{t("products.name", "Name")}</div>
-          <div style={{ fontSize: "12px", fontWeight: "normal", color: "#999" }}>
+          <div style={{ fontSize: "14px", fontWeight: "normal", color: "#999" }}>
             {t("products.skuCode", "SKU Code")}
           </div>
         </div>
@@ -207,7 +212,7 @@ function Products({ userData }) {
           <div style={{ fontWeight: 500, marginBottom: "4px" }}>{name || "-"}</div>
           <Typography.Link
             onClick={() => handleSKUClick(record.product_id)}
-            style={{ fontSize: "12px" }}
+            style={{ fontSize: "12px" ,fontWeight:"700", cursor:"pointer"}}
           >
             {record.sku || "N/A"}
           </Typography.Link>
@@ -220,7 +225,7 @@ function Products({ userData }) {
       key: "quantity",
       sorter: true,
       width: 120,
-      render: (quantity) => quantity || 0,
+      render: (quantity) => <span style={{ fontSize: "14px" }}>{quantity || 0}</span>,
     },
     {
       title: t("products.price", "Price"),
@@ -230,7 +235,7 @@ function Products({ userData }) {
       render: (price) => {
         if (price) {
           return (
-            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontSize  : "14px" }}>
               <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
               {price.amount?.toFixed(2)}
             </span>
@@ -246,7 +251,7 @@ function Products({ userData }) {
       sorter: true,
       width: 120,
       render: (status) => (
-        <Tag>{status?.toUpperCase() || "N/A"}</Tag>
+        <Tag style={{ fontSize: "14px" }}>{status?.toUpperCase() || "N/A"}</Tag>
       ),
     },
     {
@@ -259,7 +264,7 @@ function Products({ userData }) {
           <Button
             onClick={() => handleDelete(record)}
             size="small"
-            style={{ borderColor: "#073b4c", color: "#073b4c" ,padding:"10px"}}
+            style={{ borderColor: "#073b4c", color: "#073b4c" ,padding:"12px"}}
           >
             {t("buttons.delete", "Delete")}
           </Button>
@@ -390,11 +395,11 @@ function Products({ userData }) {
         </Col>
       </Row>
 
-      {/* <ProductDrawer
+      <ProductDrawer
         visible={drawerVisible}
         onClose={handleDrawerClose}
         product={selectedProduct}
-      /> */}
+      />
     </Wrapper>
   );
 }
