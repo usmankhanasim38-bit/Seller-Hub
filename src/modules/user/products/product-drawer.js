@@ -52,28 +52,28 @@ function ProductDrawer({ visible, onClose, product }) {
       {/* Basic Information */}
       <Descriptions title={t("products.basicInformation")} column={1} bordered>
         <Descriptions.Item label={t("products.productName")}>
-          {product.name}
+          {product.name || "-"}
         </Descriptions.Item>
-        <Descriptions.Item label={t("products.sku")}>{product.sku}</Descriptions.Item>
-        {product.upc_ean && (
-          <Descriptions.Item label={t("products.upcEan")}>
-            {product.upc_ean}
-          </Descriptions.Item>
-        )}
+        <Descriptions.Item label={t("products.sku")}>
+          {product.sku || "-"}
+        </Descriptions.Item>
+    
         <Descriptions.Item label={t("products.status")}>
           <Tag color="default">
-            {product.status?.toUpperCase()}
+            {product.status?.toUpperCase() || "-"}
           </Tag>
         </Descriptions.Item>
-        {product.description && (
-          <Descriptions.Item label={t("products.description")}>
+        <Descriptions.Item label={t("products.description")}>
+          {product.description ? (
             <Paragraph
               ellipsis={{ rows: 3, expandable: true, symbol: t("products.more") }}
             >
               {product.description}
             </Paragraph>
-          </Descriptions.Item>
-        )}
+          ) : (
+            "-"
+          )}
+        </Descriptions.Item>
       </Descriptions>
 
       <Divider />
@@ -222,38 +222,44 @@ function ProductDrawer({ visible, onClose, product }) {
         </>
       )}
 
-      {/* Variant Prices */}
-      {product.prices && product.prices.length > 0 && (
+      {/* Variants */}
+      {product.variants && product.variants.length > 0 && (
         <>
           <Title level={5}>{t("products.variantPrices")}</Title>
           <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
-            {product.prices.map((priceData, index) => (
-              <Descriptions key={index} bordered size="small" column={2}>
+            {product.variants.map((variant) => (
+              <Descriptions key={variant.id} bordered size="small" column={2}>
                 <Descriptions.Item label={t("products.variant")} span={2}>
-                  <Text strong>{priceData.variant_name}</Text>
+                  <Text >{variant.name || "-"}</Text>
                   <Text type="secondary" style={{ marginLeft: 8 }}>
-                    ({priceData.variant_sku})
+                    ({variant.sku || "-"})
                   </Text>
                 </Descriptions.Item>
                 <Descriptions.Item label={t("products.platform")} span={2}>
-                  <Tag>{priceData.platform_display_name}</Tag>
+                  <Tag>{variant.prices?.[0]?.platform_display_name || "-"}</Tag>
                 </Descriptions.Item>
                 <Descriptions.Item label={t("products.price")}>
                   <Text strong>
-                    {priceData.currency} {priceData.price?.toFixed(2)}
+                    <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                      {variant.price?.toFixed(2) || "0.00"}
+                    </span>
                   </Text>
                 </Descriptions.Item>
-                {priceData.compare_at_price && (
+                {variant.compare_at_price && (
                   <Descriptions.Item label={t("products.comparePrice")}>
                     <Text delete type="secondary">
-                      {priceData.currency}{" "}
-                      {priceData.compare_at_price?.toFixed(2)}
+                      <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                        {variant.compare_at_price?.toFixed(2)}
+                      </span>
                     </Text>
                   </Descriptions.Item>
                 )}
               </Descriptions>
             ))}
           </Space>
+          <Divider />
         </>
       )}
 
