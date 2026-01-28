@@ -1,25 +1,25 @@
 import styled from "styled-components";
 
 export const Wrapper = styled.div`
-  .analytics-card {
-    margin-top: 30px;
+  .custom-checkbox .ant-checkbox-inner {
+    border-color: #073b4c;
+    width: 18px;
+    height: 18px;
   }
 
-  .mt-7 {
-    margin-top: 30px;
+  .custom-checkbox .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #073b4c;
+    border-color: #073b4c;
   }
 
-  .ant-card-head-title {
-    font-size: 18px;
-    font-weight: 600;
+  .custom-checkbox .ant-checkbox:hover .ant-checkbox-inner {
+    border-color: #073b4c;
   }
 
-  .ant-table-thead > tr > th {
-    background-color: #fafafa;
-    font-weight: 600;
-  }
-
-  .ant-pagination {
-    margin-top: 16px;
+  .custom-checkbox .ant-checkbox-checked .ant-checkbox-inner::after {
+    left: 25%;
+    top: 50%;
+    width: 5.5px;
+    height: 9.5px;
   }
 `;

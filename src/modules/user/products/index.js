@@ -170,19 +170,21 @@ function Products({ userData }) {
     {
       title: "",
       key: "checkbox",
-      width: 50,
-      render: () => <Checkbox />,
+      width: 20,
+      align: "center",
+      render: () => <Checkbox className="custom-checkbox" />,
     },
     {
       title: t("products.productImage", "Product Image"),
       dataIndex: "image",
       key: "image",
-      width: 100,
+      width: 50,
+      align: "center",
       render: (image, record) => (
         <Avatar
           src={image || record.images?.[0]?.url || "/assets/placeholder.png"}
           shape="square"
-          size={50}
+          size={60}
           icon={<Icon icon="solar:gallery-broken" />}
           style={{ objectFit: "cover" }}
         />
@@ -224,14 +226,13 @@ function Products({ userData }) {
       title: t("products.price", "Price"),
       dataIndex: "price",
       key: "price",
-      sorter: true,
       width: 120,
       render: (price) => {
         if (price) {
           return (
-            <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-              <Icon icon="solar:dollar-outline" width={16} />
-              {price.currency} {price.amount?.toFixed(2)}
+            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+              {price.amount?.toFixed(2)}
             </span>
           );
         }
@@ -252,21 +253,23 @@ function Products({ userData }) {
       title: t("products.action", "Action"),
       key: "actions",
       width: 150,
+       align: "center",
       render: (_, record) => (
         <Space size="small">
           <Button
-            type="default"
             onClick={() => handleDelete(record)}
             size="small"
+            style={{ borderColor: "#073b4c", color: "#073b4c" ,padding:"10px"}}
           >
-            Delete
+            {t("buttons.delete", "Delete")}
           </Button>
           <Button
             type="primary"
             onClick={() => handleEdit(record)}
             size="small"
+            style={{padding:"12px"}}
           >
-            Edit
+            {t("buttons.edit", "Edit")}
           </Button>
         </Space>
       ),
@@ -280,8 +283,8 @@ function Products({ userData }) {
         <Col span={24}>
           <Card bordered={false} style={{ marginBottom: "16px" }}>
             <Row gutter={[16, 16]}>
-              <Col xs={24} sm={12} md={4}>
-                <div style={{ marginBottom: "8px", fontWeight: 500 }}>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
                   {t("products.product", "Product")}
                 </div>
                 <DebouncedSearch
@@ -293,8 +296,8 @@ function Products({ userData }) {
                   style={{ width: "100%" }}
                 />
               </Col>
-              <Col xs={24} sm={12} md={4}>
-                <div style={{ marginBottom: "8px", fontWeight: 500 }}>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
                   {t("products.platform", "Platform")}
                 </div>
                 <Select
@@ -308,8 +311,8 @@ function Products({ userData }) {
                   <Option value="zid">Zid</Option>
                 </Select>
               </Col>
-              <Col xs={24} sm={12} md={4}>
-                <div style={{ marginBottom: "8px", fontWeight: 500 }}>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
                   {t("products.store", "Store")}
                 </div>
                 <Select
@@ -325,8 +328,8 @@ function Products({ userData }) {
                   <Option value="archived">{t("products.archived", "Archived")}</Option>
                 </Select>
               </Col>
-              <Col xs={24} sm={12} md={4}>
-                <div style={{ marginBottom: "8px", fontWeight: 500 }}>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
                   {t("products.category", "Category")}
                 </div>
                 <Select
@@ -355,7 +358,11 @@ function Products({ userData }) {
             title={t("products.categoryName", "Category Name")}
             bordered={false}
             extra={
-              <Button type="primary" icon={<Icon icon="solar:add-circle-outline" width={18}    /> }>
+              <Button 
+              className="p-5"
+                type="primary" 
+                icon={<Icon icon="solar:add-circle-outline" width={18} />}
+              >
                 {t("products.addProduct", "Add Product")}
               </Button>
             }

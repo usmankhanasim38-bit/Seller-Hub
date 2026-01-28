@@ -234,7 +234,7 @@
   "products": {
     "allProducts": "All Products",
     "productList": "Product List",
-    "searchPlaceholder": "Search by name or SKU...",
+    "searchPlaceholder": "Search...",
     "allPlatforms": "All Platforms",
     "allStatuses": "All Statuses",
     "allCategories": "All Categories",
