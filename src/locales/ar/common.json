@@ -214,7 +214,7 @@
     "active": "نشط",
     "pending": "قيد الانتظار",
     "selectMarketplace": "اختر السوق",
-    "sku": "SKU",
+    "sku": "رمز المنتج",
     "asin": "ASIN",
     "orderId": "رقم الطلب",
     "itemName": "اسم المنتج",
@@ -324,6 +324,7 @@
     "ruleDiscount": "خصم القاعدة",
     "couponDiscount": "قسيمة",
     "discountAffectsTax": "الخصم يؤثر على الضريبة",
+    "ref": "مرجع",
     "orderDetails": "تفاصيل الطلب",
     "itemCostWithoutTax": "تكلفة العنصر (بدون ضريبة)",
     "sumOfUnitSalesPrice": "مجموع سعر البيع للوحدة × الكمية",
@@ -359,7 +360,10 @@
     "shipmentStatus": "حالة الشحنة",
     "shipmentType": "نوع الشحنة",
     "shippingAddress": "عنوان الشحن",
-    "waitingForReview": "في انتظار المراجعة"
+    "waitingForReview": "في انتظار المراجعة",
+    "notAvailable": "غير متوفر",
+    "pending": "قيد الانتظار",
+    "shipment": "شحنة"
   },
   "deliveredOrders": {
     "title": "الطلبات المسلمة",

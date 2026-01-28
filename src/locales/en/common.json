@@ -324,6 +324,7 @@
     "ruleDiscount": "Rule Discount",
     "couponDiscount": "Coupon",
     "discountAffectsTax": "Discount affects tax",
+    "ref": "Ref",
     "orderDetails": "Order Details",
     "itemCostWithoutTax": "Item Cost (without tax)",
     "sumOfUnitSalesPrice": "Sum of Unit Sales Price × Quantity",
@@ -359,7 +360,10 @@
     "shipmentStatus": "Shipment Status",
     "shipmentType": "Shipment Type",
     "shippingAddress": "Shipping Address",
-    "waitingForReview": "Waiting For Review"
+    "waitingForReview": "Waiting For Review",
+    "notAvailable": "N/A",
+    "pending": "Pending",
+    "shipment": "Shipment"
   },
   "deliveredOrders": {
     "title": "Delivered Orders",
