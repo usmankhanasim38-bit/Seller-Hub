@@ -148,6 +148,9 @@
     "centralLog": "Central Log",
     "systemErrorLog": "System Error Log",
     "callbackSp": "Callback Sp",
+    "callbackAds": "Callback Ads",
+    "callbackSalla": "Callback Salla",
+    "callbackZid": "Callback Zid",
     "skuPerfomance": "SKU Performance"
   },
   "header": {
@@ -364,7 +367,9 @@
     "notAvailable": "N/A",
     "pending": "Pending",
     "shipment": "Shipment",
-    "net": "Net"
+    "net": "Net",
+    "rule": "Rule",
+    "cappedAt": "capped at"
   },
   "deliveredOrders": {
     "title": "Delivered Orders",
