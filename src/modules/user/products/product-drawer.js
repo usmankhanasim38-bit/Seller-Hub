@@ -1,31 +1,25 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography } from "antd";
 import { Icon } from "@iconify/react/dist/iconify.js";
 
 const { Title, Text, Paragraph } = Typography;
 
 function ProductDrawer({ visible, onClose, product }) {
+  const { t } = useTranslation();
+  
   if (!product) return null;
 
-  const getStatusColor = (status) => {
-    const statusColors = {
-      active: "green",
-      inactive: "red",
-      draft: "orange",
-      archived: "gray",
-    };
-    return statusColors[status?.toLowerCase()] || "default";
-  };
 
   return (
     <Drawer
       title={
         <Space direction="vertical" size={0}>
           <Title level={4} style={{ margin: 0 }}>
-            Product Details
+            {t("products.productDetails")}
           </Title>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            Product ID: {product.product_id}
+            {t("products.productID")}: {product.product_id}
           </Text>
         </Space>
       }
@@ -37,7 +31,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {/* Product Image Gallery */}
       {product.images && product.images.length > 0 && (
         <>
-          <Title level={5}>Product Images</Title>
+          <Title level={5}>{t("products.productImages")}</Title>
           <Space size="middle" wrap style={{ marginBottom: 24 }}>
             {product.images.map((img) => (
               <Image
@@ -56,25 +50,25 @@ function ProductDrawer({ visible, onClose, product }) {
       )}
 
       {/* Basic Information */}
-      <Descriptions title="Basic Information" column={1} bordered>
-        <Descriptions.Item label="Product Name">
+      <Descriptions title={t("products.basicInformation")} column={1} bordered>
+        <Descriptions.Item label={t("products.productName")}>
           {product.name}
         </Descriptions.Item>
-        <Descriptions.Item label="SKU">{product.sku}</Descriptions.Item>
+        <Descriptions.Item label={t("products.sku")}>{product.sku}</Descriptions.Item>
         {product.upc_ean && (
-          <Descriptions.Item label="UPC/EAN">
+          <Descriptions.Item label={t("products.upcEan")}>
             {product.upc_ean}
           </Descriptions.Item>
         )}
-        <Descriptions.Item label="Status">
-          <Tag color={getStatusColor(product.status)}>
+        <Descriptions.Item label={t("products.status")}>
+          <Tag color="default">
             {product.status?.toUpperCase()}
           </Tag>
         </Descriptions.Item>
         {product.description && (
-          <Descriptions.Item label="Description">
+          <Descriptions.Item label={t("products.description")}>
             <Paragraph
-              ellipsis={{ rows: 3, expandable: true, symbol: "more" }}
+              ellipsis={{ rows: 3, expandable: true, symbol: t("products.more") }}
             >
               {product.description}
             </Paragraph>
@@ -87,14 +81,14 @@ function ProductDrawer({ visible, onClose, product }) {
       {/* Price Information */}
       {product.price && (
         <>
-          <Descriptions title="Pricing" column={2} bordered>
-            <Descriptions.Item label="Price">
+          <Descriptions title={t("products.pricing")} column={2} bordered>
+            <Descriptions.Item label={t("products.price")}>
               <Text strong style={{ fontSize: 16 }}>
                 {product.price.currency} {product.price.amount?.toFixed(2)}
               </Text>
             </Descriptions.Item>
             {product.price.compare_at_price && (
-              <Descriptions.Item label="Compare Price">
+              <Descriptions.Item label={t("products.comparePrice")}>
                 <Text delete type="secondary">
                   {product.price.currency}{" "}
                   {product.price.compare_at_price?.toFixed(2)}
@@ -109,40 +103,40 @@ function ProductDrawer({ visible, onClose, product }) {
       {/* Platform Information */}
       {product.platforms && product.platforms.length > 0 && (
         <>
-          <Title level={5}>Platforms</Title>
+          <Title level={5}>{t("products.platforms")}</Title>
           <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
             {product.platforms.map((platform) => (
               <Descriptions key={platform.id} bordered size="small" column={1}>
-                <Descriptions.Item label="Platform">
-                  <Tag color="blue">
+                <Descriptions.Item label={t("products.platform")}>
+                  <Tag>
                     {platform.display_name || platform.name}
                   </Tag>
                 </Descriptions.Item>
                 {platform.platform_product_id && (
-                  <Descriptions.Item label="Platform Product ID">
+                  <Descriptions.Item label={t("products.platformProductID")}>
                     {platform.platform_product_id}
                   </Descriptions.Item>
                 )}
                 {platform.platform_sku && (
-                  <Descriptions.Item label="Platform SKU">
+                  <Descriptions.Item label={t("products.platformSKU")}>
                     {platform.platform_sku}
                   </Descriptions.Item>
                 )}
                 {platform.platform_status && (
-                  <Descriptions.Item label="Status">
-                    <Tag color={getStatusColor(platform.platform_status)}>
+                  <Descriptions.Item label={t("products.status")}>
+                    <Tag>
                       {platform.platform_status?.toUpperCase()}
                     </Tag>
                   </Descriptions.Item>
                 )}
                 {platform.platform_url && (
-                  <Descriptions.Item label="Product URL">
+                  <Descriptions.Item label={t("products.productURL")}>
                     <a
                       href={platform.platform_url}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      View on {platform.display_name || platform.name}
+                      {t("products.viewOn")} {platform.display_name || platform.name}
                       <Icon
                         icon="solar:arrow-right-up-linear"
                         style={{ marginLeft: 4 }}
@@ -160,7 +154,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {/* Categories */}
       {product.categories && product.categories.length > 0 && (
         <>
-          <Title level={5}>Categories</Title>
+          <Title level={5}>{t("products.categories")}</Title>
           <Space size={[0, 8]} wrap style={{ marginBottom: 24 }}>
             {product.categories.map((category) => (
               <Tag
@@ -183,11 +177,11 @@ function ProductDrawer({ visible, onClose, product }) {
       {/* Brands */}
       {product.brands && product.brands.length > 0 && (
         <>
-          <Title level={5}>Brands</Title>
+          <Title level={5}>{t("products.brands")}</Title>
           <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
             {product.brands.map((brand) => (
               <Descriptions key={brand.id} bordered size="small" column={1}>
-                <Descriptions.Item label="Brand Name">
+                <Descriptions.Item label={t("products.brandName")}>
                   <Space>
                     {brand.logo_url && (
                       <Image
@@ -201,12 +195,12 @@ function ProductDrawer({ visible, onClose, product }) {
                   </Space>
                 </Descriptions.Item>
                 {brand.description && (
-                  <Descriptions.Item label="Description">
+                  <Descriptions.Item label={t("products.description")}>
                     {brand.description}
                   </Descriptions.Item>
                 )}
                 {brand.website_url && (
-                  <Descriptions.Item label="Website">
+                  <Descriptions.Item label={t("products.website")}>
                     <a
                       href={brand.website_url}
                       target="_blank"
@@ -217,7 +211,7 @@ function ProductDrawer({ visible, onClose, product }) {
                   </Descriptions.Item>
                 )}
                 {brand.platform && (
-                  <Descriptions.Item label="Platform">
+                  <Descriptions.Item label={t("products.platform")}>
                     <Tag>{brand.platform}</Tag>
                   </Descriptions.Item>
                 )}
@@ -231,26 +225,26 @@ function ProductDrawer({ visible, onClose, product }) {
       {/* Variant Prices */}
       {product.prices && product.prices.length > 0 && (
         <>
-          <Title level={5}>Variant Prices</Title>
+          <Title level={5}>{t("products.variantPrices")}</Title>
           <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
             {product.prices.map((priceData, index) => (
               <Descriptions key={index} bordered size="small" column={2}>
-                <Descriptions.Item label="Variant" span={2}>
+                <Descriptions.Item label={t("products.variant")} span={2}>
                   <Text strong>{priceData.variant_name}</Text>
                   <Text type="secondary" style={{ marginLeft: 8 }}>
                     ({priceData.variant_sku})
                   </Text>
                 </Descriptions.Item>
-                <Descriptions.Item label="Platform" span={2}>
-                  <Tag color="blue">{priceData.platform_display_name}</Tag>
+                <Descriptions.Item label={t("products.platform")} span={2}>
+                  <Tag>{priceData.platform_display_name}</Tag>
                 </Descriptions.Item>
-                <Descriptions.Item label="Price">
+                <Descriptions.Item label={t("products.price")}>
                   <Text strong>
                     {priceData.currency} {priceData.price?.toFixed(2)}
                   </Text>
                 </Descriptions.Item>
                 {priceData.compare_at_price && (
-                  <Descriptions.Item label="Compare Price">
+                  <Descriptions.Item label={t("products.comparePrice")}>
                     <Text delete type="secondary">
                       {priceData.currency}{" "}
                       {priceData.compare_at_price?.toFixed(2)}
@@ -272,48 +266,48 @@ function ProductDrawer({ visible, onClose, product }) {
         product.review_count) && (
         <>
           <Divider />
-          <Descriptions title="Additional Details" column={2} bordered>
+          <Descriptions title={t("products.additionalDetails")} column={2} bordered>
             {product.product_type && (
-              <Descriptions.Item label="Product Type">
+              <Descriptions.Item label={t("products.productType")}>
                 {product.product_type}
               </Descriptions.Item>
             )}
             {product.weight && (
-              <Descriptions.Item label="Weight">
+              <Descriptions.Item label={t("products.weight")}>
                 {product.weight} {product.weight_unit || "kg"}
               </Descriptions.Item>
             )}
             {product.requires_shipping !== undefined && (
-              <Descriptions.Item label="Requires Shipping">
-                <Tag color={product.requires_shipping ? "green" : "red"}>
-                  {product.requires_shipping ? "Yes" : "No"}
+              <Descriptions.Item label={t("products.requiresShipping")}>
+                <Tag>
+                  {product.requires_shipping ? t("yes") : t("no")}
                 </Tag>
               </Descriptions.Item>
             )}
             {product.is_taxable !== undefined && (
-              <Descriptions.Item label="Taxable">
-                <Tag color={product.is_taxable ? "green" : "red"}>
-                  {product.is_taxable ? "Yes" : "No"}
+              <Descriptions.Item label={t("products.taxable")}>
+                <Tag>
+                  {product.is_taxable ? t("yes") : t("no")}
                 </Tag>
               </Descriptions.Item>
             )}
             {product.min_order_quantity && (
-              <Descriptions.Item label="Min Order Qty">
+              <Descriptions.Item label={t("products.minOrderQty")}>
                 {product.min_order_quantity}
               </Descriptions.Item>
             )}
             {product.max_order_quantity && (
-              <Descriptions.Item label="Max Order Qty">
+              <Descriptions.Item label={t("products.maxOrderQty")}>
                 {product.max_order_quantity}
               </Descriptions.Item>
             )}
             {product.rating && (
-              <Descriptions.Item label="Rating">
+              <Descriptions.Item label={t("products.rating")}>
                 <Space>
                   <Icon icon="solar:star-bold" style={{ color: "#faad14" }} />
                   <Text>{product.rating}</Text>
                   {product.review_count && (
-                    <Text type="secondary">({product.review_count} reviews)</Text>
+                    <Text type="secondary">({product.review_count} {t("products.reviews")})</Text>
                   )}
                 </Space>
               </Descriptions.Item>
@@ -326,14 +320,14 @@ function ProductDrawer({ visible, onClose, product }) {
       {(product.meta_title || product.meta_description) && (
         <>
           <Divider />
-          <Descriptions title="SEO" column={1} bordered>
+          <Descriptions title={t("products.seo")} column={1} bordered>
             {product.meta_title && (
-              <Descriptions.Item label="Meta Title">
+              <Descriptions.Item label={t("products.metaTitle")}>
                 {product.meta_title}
               </Descriptions.Item>
             )}
             {product.meta_description && (
-              <Descriptions.Item label="Meta Description">
+              <Descriptions.Item label={t("products.metaDescription")}>
                 {product.meta_description}
               </Descriptions.Item>
             )}

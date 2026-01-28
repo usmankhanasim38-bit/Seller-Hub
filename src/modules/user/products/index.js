@@ -46,13 +46,12 @@ function Products({ userData }) {
 
   // Fetch products when filters or pagination changes
   useEffect(() => {
-    if (userData?.source) {
+    if (userData?.token) {
       fetchProducts({
+        platform: filterData.platform || userData?.source,
         page: currentPage,
         "per-page": pageSize,
-        source: userData?.source,
         search: filterData.search,
-        platform: filterData.platform,
         status: filterData.status,
         category_id: filterData.category_id,
         sort: filterData.sort,
@@ -83,7 +82,7 @@ function Products({ userData }) {
 
     if (response?.status === true) {
       setData(response.data.records || []);
-      setTotalCount(response.data.totalCount || 0);
+      setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
 
       // Extract unique categories for filter
       if (response.data.records && response.data.records.length > 0) {
@@ -104,16 +103,22 @@ function Products({ userData }) {
   };
 
   const handlePlatformChange = (value) => {
+    setTotalCount(0);
+    setData([]);
     setFilterData({ ...filterData, platform: value });
     setCurrentPage(1);
   };
 
   const handleStatusChange = (value) => {
+    setTotalCount(0);
+    setData([]);
     setFilterData({ ...filterData, status: value });
     setCurrentPage(1);
   };
 
   const handleCategoryChange = (value) => {
+    setTotalCount(0);
+    setData([]);
     setFilterData({ ...filterData, category_id: value });
     setCurrentPage(1);
   };
@@ -170,7 +175,7 @@ function Products({ userData }) {
     {
       title: "",
       key: "checkbox",
-      width: 20,
+      width: 50,
       align: "center",
       render: () => <Checkbox className="custom-checkbox" />,
     },
@@ -178,7 +183,7 @@ function Products({ userData }) {
       title: t("products.productImage", "Product Image"),
       dataIndex: "image",
       key: "image",
-      width: 50,
+      width: 100,
       align: "center",
       render: (image, record) => (
         <Avatar
@@ -390,11 +395,11 @@ function Products({ userData }) {
         </Col>
       </Row>
 
-      {/* <ProductDrawer
+      <ProductDrawer
         visible={drawerVisible}
         onClose={handleDrawerClose}
         product={selectedProduct}
-      /> */}
+      />
     </Wrapper>
   );
 }
