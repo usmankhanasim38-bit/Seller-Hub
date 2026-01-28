@@ -636,7 +636,7 @@
     },
     "charts": {
       "itemPrice": "Item Price",
-      "itemPriceAxis": "Item Price ($)",
+      "itemPriceAxis": "Item Price ",
       "totalOrders": "Total Orders",
       "quantity": "Quantity",
       "price": "Price",

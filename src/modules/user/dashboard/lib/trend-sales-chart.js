@@ -28,7 +28,7 @@ const TrendingSales = ({ userData, data }) => {
       categories: data.map((item) => item.purchase_date),
     },
     yaxis: {
-      title: { text: t('dashboard.charts.itemPriceAxis', 'Item Price ($)') },
+      title: { text: t('dashboard.charts.itemPriceAxis', 'Item Price ') },
     },
     tooltip: {
       y: {

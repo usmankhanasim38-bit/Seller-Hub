@@ -218,7 +218,8 @@ function Dashboard({ userData }) {
       const data = response.data;
       const modifiedData = [
         {
-          title: t('dashboard.cards.todaysOrders', "Today's Orders"),
+          titleKey: 'dashboard.cards.todaysOrders',
+          titleFallback: "Today's Orders",
           value: data.current_metrics.today_orders,
           change: data.percentage_change.today_orders,
           icon: "solar:calendar-linear",
@@ -226,7 +227,8 @@ function Dashboard({ userData }) {
           bgColor: "#FFF4EE",
         },
         {
-          title: t('dashboard.cards.pendingOrders', 'Pending Orders'),
+          titleKey: 'dashboard.cards.pendingOrders',
+          titleFallback: 'Pending Orders',
           value: data.current_metrics.pending_orders,
           change: data.percentage_change.pending_orders,
           icon: "solar:clock-circle-linear",
@@ -234,7 +236,8 @@ function Dashboard({ userData }) {
           bgColor: "#E8F1F7",
         },
         {
-          title: t('dashboard.cards.completedOrders', 'Completed Orders'),
+          titleKey: 'dashboard.cards.completedOrders',
+          titleFallback: 'Completed Orders',
           value: data.current_metrics.completed_orders,
           change: data.percentage_change.completed_orders,
           icon: "solar:box-outline",
@@ -242,7 +245,8 @@ function Dashboard({ userData }) {
           bgColor: "#E3F4E3",
         },
         {
-          title: t('dashboard.cards.revenue', 'Revenue'),
+          titleKey: 'dashboard.cards.revenue',
+          titleFallback: 'Revenue',
           value: formatNumber(data.current_metrics.revenue, true),
 
           change: data.percentage_change.revenue,
@@ -579,10 +583,11 @@ function Dashboard({ userData }) {
                 <Card className="analytics-card">
                   <Flex align="center" justify="space-between">
                     <div className="p-1">
-                      <span className="sub-title">{data.title}</span>
+                      <span className="sub-title">{t(data.titleKey, data.titleFallback)}</span>
                       <Flex align="center">
-                        <h3 className="mb-0" style={{ marginInlineEnd: '0.5rem' }}>{data.value}</h3>
-                        {console.log(data, "cardData")}
+                        <h3 className="mb-0" style={{ marginInlineEnd: '0.5rem' }}>
+                          {data.isCurrency ? formatNumber(data.value, true) : data.value}
+                        </h3>
                         {data.value > 0 && (
                           <span
                             style={{
