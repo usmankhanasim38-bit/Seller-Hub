@@ -1,0 +1,402 @@
+import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Wrapper } from "./style";
+import {
+  Col,
+  Row,
+  Card,
+  Table,
+  Select,
+  Tag,
+  Avatar,
+  Space,
+  message,
+  Button,
+  Typography,
+  Checkbox,
+} from "antd";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import { MakeApiCall } from "../../../apis";
+import { ConvertParams, PaginationConfig } from "../../../config";
+import ProductDrawer from "./product-drawer";
+import DebouncedSearch from "../../../components/debounced-search";
+
+const { Option } = Select;
+
+function Products({ userData }) {
+  const { t } = useTranslation();
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  
+  const [filterData, setFilterData] = useState({
+    search: "",
+    platform: null,
+    status: null,
+    category_id: null,
+    sort: null,
+  });
+  
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [categories, setCategories] = useState([]);
+
+  // Fetch products when filters or pagination changes
+  useEffect(() => {
+    if (userData?.source) {
+      fetchProducts({
+        page: currentPage,
+        "per-page": pageSize,
+        source: userData?.source,
+        search: filterData.search,
+        platform: filterData.platform,
+        status: filterData.status,
+        category_id: filterData.category_id,
+        sort: filterData.sort,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, pageSize, filterData, userData?.source]);
+
+  const fetchProducts = async (params) => {
+    setLoading(true);
+    
+    // Build clean params object
+    const cleanParams = {};
+    Object.keys(params).forEach(key => {
+      if (params[key] !== null && params[key] !== undefined && params[key] !== "") {
+        cleanParams[key] = params[key];
+      }
+    });
+
+    const response = await MakeApiCall(
+      `products${ConvertParams(cleanParams)}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      setData(response.data.records || []);
+      setTotalCount(response.data.totalCount || 0);
+
+      // Extract unique categories for filter
+      if (response.data.records && response.data.records.length > 0) {
+        const allCategories = response.data.records.flatMap(
+          (product) => product.categories || []
+        );
+        const uniqueCategories = Array.from(
+          new Map(allCategories.map((cat) => [cat.id, cat])).values()
+        );
+        setCategories(uniqueCategories);
+      }
+    } else {
+      setData([]);
+      setTotalCount(0);
+      message.warning(response?.message);
+    }
+    setLoading(false);
+  };
+
+  const handlePlatformChange = (value) => {
+    setFilterData({ ...filterData, platform: value });
+    setCurrentPage(1);
+  };
+
+  const handleStatusChange = (value) => {
+    setFilterData({ ...filterData, status: value });
+    setCurrentPage(1);
+  };
+
+  const handleCategoryChange = (value) => {
+    setFilterData({ ...filterData, category_id: value });
+    setCurrentPage(1);
+  };
+  
+  const handleEdit = (record) => {
+    console.log("Editing product:", record);
+    message.info("Edit functionality to be implemented");
+  };
+
+  const handleDelete = (record) => {
+    console.log("Deleting product:", record);
+    message.warning("Delete functionality to be implemented");
+  };
+
+  const handleTableChange = (pagination, filters, sorter) => {
+    if (sorter.order) {
+      const orderKey =
+        sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
+      setFilterData({ ...filterData, sort: orderKey });
+    } else {
+      setFilterData({ ...filterData, sort: null });
+    }
+  };
+
+  const handleSKUClick = async (productId) => {
+    setLoading(true);
+
+    const response = await MakeApiCall(
+      `products/${productId}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true && response.data) {
+      setSelectedProduct(response.data);
+      setDrawerVisible(true);
+    } else {
+      message.error(response?.message || t("products.errorFetchingDetails", "Error fetching product details"));
+    }
+    
+    setLoading(false);
+  };
+
+  const handleDrawerClose = () => {
+    setDrawerVisible(false);
+    setSelectedProduct(null);
+  };
+
+
+  const columns = [
+    {
+      title: "",
+      key: "checkbox",
+      width: 20,
+      align: "center",
+      render: () => <Checkbox className="custom-checkbox" />,
+    },
+    {
+      title: t("products.productImage", "Product Image"),
+      dataIndex: "image",
+      key: "image",
+      width: 50,
+      align: "center",
+      render: (image, record) => (
+        <Avatar
+          src={image || record.images?.[0]?.url || "/assets/placeholder.png"}
+          shape="square"
+          size={60}
+          icon={<Icon icon="solar:gallery-broken" />}
+          style={{ objectFit: "cover" }}
+        />
+      ),
+    },
+    {
+      title: (
+        <div>
+          <div>{t("products.name", "Name")}</div>
+          <div style={{ fontSize: "12px", fontWeight: "normal", color: "#999" }}>
+            {t("products.skuCode", "SKU Code")}
+          </div>
+        </div>
+      ),
+      dataIndex: "name",
+      key: "name",
+      width: 250,
+      render: (name, record) => (
+        <div>
+          <div style={{ fontWeight: 500, marginBottom: "4px" }}>{name || "-"}</div>
+          <Typography.Link
+            onClick={() => handleSKUClick(record.product_id)}
+            style={{ fontSize: "12px" }}
+          >
+            {record.sku || "N/A"}
+          </Typography.Link>
+        </div>
+      ),
+    },
+    {
+      title: t("products.quantity", "Quantity"),
+      dataIndex: "quantity",
+      key: "quantity",
+      sorter: true,
+      width: 120,
+      render: (quantity) => quantity || 0,
+    },
+    {
+      title: t("products.price", "Price"),
+      dataIndex: "price",
+      key: "price",
+      width: 120,
+      render: (price) => {
+        if (price) {
+          return (
+            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+              {price.amount?.toFixed(2)}
+            </span>
+          );
+        }
+        return "-";
+      },
+    },
+    {
+      title: t("products.status", "Status"),
+      dataIndex: "status",
+      key: "status",
+      sorter: true,
+      width: 120,
+      render: (status) => (
+        <Tag>{status?.toUpperCase() || "N/A"}</Tag>
+      ),
+    },
+    {
+      title: t("products.action", "Action"),
+      key: "actions",
+      width: 150,
+       align: "center",
+      render: (_, record) => (
+        <Space size="small">
+          <Button
+            onClick={() => handleDelete(record)}
+            size="small"
+            style={{ borderColor: "#073b4c", color: "#073b4c" ,padding:"10px"}}
+          >
+            {t("buttons.delete", "Delete")}
+          </Button>
+          <Button
+            type="primary"
+            onClick={() => handleEdit(record)}
+            size="small"
+            style={{padding:"12px"}}
+          >
+            {t("buttons.edit", "Edit")}
+          </Button>
+        </Space>
+      ),
+    },
+  ];
+
+  return (
+    <Wrapper>
+      {/* Filters Section */}
+      <Row className="mt-7">
+        <Col span={24}>
+          <Card bordered={false} style={{ marginBottom: "16px" }}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
+                  {t("products.product", "Product")}
+                </div>
+                <DebouncedSearch
+                  onDebouncedChange={(value) => {
+                    setFilterData({ ...filterData, search: value });
+                    setCurrentPage(1);
+                  }}
+                  placeholder={t("products.searchPlaceholder", "Search...")}
+                  style={{ width: "100%" }}
+                />
+              </Col>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
+                  {t("products.platform", "Platform")}
+                </div>
+                <Select
+                  allowClear
+                  placeholder={t("products.allPlatforms", "All Platform")}
+                  style={{ width: "100%" }}
+                  onChange={handlePlatformChange}
+                  value={filterData.platform || undefined}
+                >
+                  <Option value="salla">Salla</Option>
+                  <Option value="zid">Zid</Option>
+                </Select>
+              </Col>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
+                  {t("products.store", "Store")}
+                </div>
+                <Select
+                  allowClear
+                  placeholder={t("products.allStores", "All Stores")}
+                  style={{ width: "100%" }}
+                  onChange={handleStatusChange}
+                  value={filterData.status || undefined}
+                >
+                  <Option value="active">{t("products.active", "Active")}</Option>
+                  <Option value="inactive">{t("products.inactive", "Inactive")}</Option>
+                  <Option value="draft">{t("products.draft", "Draft")}</Option>
+                  <Option value="archived">{t("products.archived", "Archived")}</Option>
+                </Select>
+              </Col>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
+                  {t("products.category", "Category")}
+                </div>
+                <Select
+                  allowClear
+                  placeholder={t("products.allCategories", "All Categories")}
+                  style={{ width: "100%" }}
+                  onChange={handleCategoryChange}
+                  value={filterData.category_id || undefined}
+                >
+                  {categories.map((category) => (
+                    <Option key={category.id} value={category.id}>
+                      {category.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Col>
+            </Row>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Table Section */}
+      <Row>
+        <Col span={24}>
+          <Card
+            title={t("products.categoryName", "Category Name")}
+            bordered={false}
+            extra={
+              <Button 
+              className="p-5"
+                type="primary" 
+                icon={<Icon icon="solar:add-circle-outline" width={18} />}
+              >
+                {t("products.addProduct", "Add Product")}
+              </Button>
+            }
+          >
+            <Table
+              dataSource={data}
+              columns={columns}
+              loading={loading}
+              onChange={handleTableChange}
+              pagination={PaginationConfig({
+                perPage: pageSize,
+                page: currentPage,
+                totalPage: totalCount,
+                onChange: (page, pageSize) => {
+                  setCurrentPage(page);
+                  setPageSize(pageSize);
+                },
+              })}
+              bordered
+              sticky={true}
+              scroll={{ x: "max-content" }}
+              rowKey="product_id"
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* <ProductDrawer
+        visible={drawerVisible}
+        onClose={handleDrawerClose}
+        product={selectedProduct}
+      /> */}
+    </Wrapper>
+  );
+}
+
+export default Products;
