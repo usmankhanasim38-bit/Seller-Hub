@@ -390,11 +390,11 @@ function Products({ userData }) {
         </Col>
       </Row>
 
-      <ProductDrawer
+      {/* <ProductDrawer
         visible={drawerVisible}
         onClose={handleDrawerClose}
         product={selectedProduct}
-      />
+      /> */}
     </Wrapper>
   );
 }
