@@ -395,7 +395,7 @@
     "productInformation": "معلومات المنتج",
     "noProductsFound": "لم يتم العثور على منتجات لهذا الطلب",
     "no": "رقم",
-    "productNameAndSku": "اسم المنتج و SKU",
+    "productNameAndSku": "اسم المنتج  رمز المنتج",
     "unitSalesPriceQuantity": "سعر البيع للوحدة × الكمية",
     "tax": "الضريبة",
     "discount": "الخصم",
