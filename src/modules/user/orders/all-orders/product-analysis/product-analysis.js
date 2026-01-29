@@ -89,134 +89,9 @@ const StyledImage = styled(Image)`
   max-height: 500px;
 `;
 
-const menuItems = [
-  {
-    id: "product_title",
-    title: "Product Title",
-    score: "2 / 5",
-    analysis: [
-      { title: "Product Title Has Length >50", status: true, message: null },
-      { title: "Product Title Has Separators", status: true, message: null },
-      {
-        title: "Product Title Has First Letter Capital",
-        status: true,
-        message: null,
-      },
-      {
-        title: "Product Title Has Relevant Keyword",
-        status: false,
-        message: "Does Not Have Product Title (Relevant_keyword)",
-      },
-      {
-        title: "Product Title Has Brand Name",
-        status: false,
-        message: "Does Not Have Product Title (Brand_name)",
-      },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "bullet_point",
-    title: "Bullet Point",
-    score: "10 / 15",
-    analysis: [
-      { title: "Analysis 2A", status: true, message: null },
-      { title: "Analysis 2B", status: false, message: null },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "product_description",
-    title: "Product Description",
-    score: "2 / 2",
-    analysis: [
-      { title: "Analysis 3A", status: true, message: null },
-      { title: "Analysis 3B", status: false, message: "Something went wrong" },
-      { title: "Analysis 3C", status: true, message: null },
-      { title: "Analysis 3D", status: true, message: null },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "image",
-    title: "Image",
-    score: "1 / 1",
-    analysis: [
-      { title: "Analysis 4A", status: false, message: "Error in 4A" },
-      { title: "Analysis 4B", status: false, message: "Error in 4B" },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "a_content",
-    title: "A+ Content",
-    score: "1 / 1",
-    analysis: [
-      { title: "Analysis 5A", status: true, message: null },
-      { title: "Analysis 5B", status: true, message: null },
-      { title: "Analysis 5C", status: false, message: null },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "brand_content",
-    title: "Brand Content",
-    score: "1 / 1",
-    analysis: [
-      { title: "Analysis 6A", status: true, message: null },
-      { title: "Analysis 6B", status: true, message: null },
-      { title: "Analysis 6C", status: false, message: "Error on C" },
-      { title: "Analysis 6D", status: false, message: "And error on D" },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "store_link",
-    title: "Store Link",
-    score: "1 / 1",
-    analysis: [
-      { title: "Analysis 7A", status: false, message: "Message" },
-      { title: "Analysis 7B", status: false, message: null },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "video",
-    title: "Video",
-    score: "1 / 1",
-    analysis: [
-      { title: "Analysis 8A", status: true, message: null },
-      { title: "Analysis 8B", status: false, message: "Error message" },
-      { title: "Analysis 8C", status: true, message: null },
-    ],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "review_number",
-    title: "Review Number",
-    score: "1 / 1",
-    analysis: [],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "review_score",
-    title: "Review Score",
-    score: "1 / 1",
-    analysis: [],
-    image: "/assets/product_illustration.svg",
-  },
-  {
-    id: "buybox",
-    title: "Buybox",
-    score: "1 / 1",
-    analysis: [],
-    image: "/assets/product_illustration.svg",
-  },
-];
-
 const ProductAnalysis = ({ setSkuSelectedPage }) => {
   const { t } = useTranslation();
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [selectedItemId, setSelectedItemId] = useState(null);
 
   const menuItems = [
     {
@@ -343,8 +218,10 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
     },
   ];
 
+  const selectedItem = menuItems.find(item => item.id === selectedItemId);
+
   const handleItemClick = (item) => {
-    setSelectedItem(item);
+    setSelectedItemId(item.id);
   };
 
   return (
