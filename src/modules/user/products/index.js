@@ -81,8 +81,20 @@ function Products({ userData }) {
     );
 
     if (response?.status === true) {
-      setData(response.data.records || []);
-      setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
+      let filteredData = response.data.records || [];
+      
+      // Filter by platform on frontend only if user explicitly selected a platform
+      if (filterData.platform) {
+        filteredData = filteredData.filter(product => {
+          if (!product.platforms || product.platforms.length === 0) return false;
+          return product.platforms.some(p => 
+            p.name && p.name.toLowerCase() === filterData.platform.toLowerCase()
+          );
+        });
+      }
+      
+      setData(filteredData);
+      setTotalCount(filterData.platform ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
 
       // Extract unique categories for filter
       if (response.data.records && response.data.records.length > 0) {

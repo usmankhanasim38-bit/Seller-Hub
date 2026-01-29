@@ -117,11 +117,11 @@ function ProductDrawer({ visible, onClose, product }) {
                     {platform.platform_product_id}
                   </Descriptions.Item>
                 )}
-                {platform.platform_sku && (
+                
                   <Descriptions.Item label={t("products.platformSKU")}>
-                    {platform.platform_sku}
+                    {platform.platform_sku || "-"}
                   </Descriptions.Item>
-                )}
+                
                 {platform.platform_status && (
                   <Descriptions.Item label={t("products.status")}>
                     <Tag>
