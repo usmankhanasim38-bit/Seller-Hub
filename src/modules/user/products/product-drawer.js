@@ -32,7 +32,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.images && product.images.length > 0 && (
         <>
           <Title level={5}>{t("products.productImages")}</Title>
-          <Space size="middle" wrap style={{ marginBottom: 24 }}>
+          <Space size="middle" wrap style={{}}>
             {product.images.map((img) => (
               <Image
                 key={img.id}
@@ -104,7 +104,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.platforms && product.platforms.length > 0 && (
         <>
           <Title level={5}>{t("products.platforms")}</Title>
-          <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
+          <Space direction="vertical" style={{ width: "100%"}}>
             {product.platforms.map((platform) => (
               <Descriptions key={platform.id} bordered size="small" column={1}>
                 <Descriptions.Item label={t("products.platform")}>
@@ -155,7 +155,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.categories && product.categories.length > 0 && (
         <>
           <Title level={5}>{t("products.categories")}</Title>
-          <Space size={[0, 8]} wrap style={{ marginBottom: 24 }}>
+          <Space size={[0, 8]} wrap style={{}}>
             {product.categories.map((category) => (
               <Tag
                 key={category.id}
@@ -226,7 +226,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.variants && product.variants.length > 0 && (
         <>
           <Title level={5}>{t("products.variantPrices")}</Title>
-          <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
+          <Space direction="vertical" style={{ width: "100%" }}>
             {product.variants.map((variant) => (
               <Descriptions key={variant.id} bordered size="small" column={2}>
                 <Descriptions.Item label={t("products.variant")} span={2}>
@@ -271,7 +271,6 @@ function ProductDrawer({ visible, onClose, product }) {
         product.rating ||
         product.review_count) && (
         <>
-          <Divider />
           <Descriptions title={t("products.additionalDetails")} column={2} bordered>
             {product.product_type && (
               <Descriptions.Item label={t("products.productType")}>
