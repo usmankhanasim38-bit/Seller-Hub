@@ -97,8 +97,9 @@ function Products({ userData }) {
       setData(filteredData);
       setTotalCount(filterData.platform ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
 
-      // Extract unique categories for filter
-      if (response.data.records && response.data.records.length > 0) {
+      // Extract unique categories for filter - only update when no category filter is active
+      // This prevents the category list from being reduced when a category is selected
+      if (response.data.records && response.data.records.length > 0 && !filterData.category_id) {
         const allCategories = response.data.records.flatMap(
           (product) => product.categories || []
         );
