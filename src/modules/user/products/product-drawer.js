@@ -60,7 +60,7 @@ function ProductDrawer({ visible, onClose, product }) {
     
         <Descriptions.Item label={t("products.status")}>
           <Tag color="default">
-            {product.status?.toUpperCase() || "-"}
+            {product.status ? t(`products.${product.status.toLowerCase()}`, product.status.toUpperCase()) : "-"}
           </Tag>
         </Descriptions.Item>
         <Descriptions.Item label={t("products.description")}>
@@ -125,7 +125,7 @@ function ProductDrawer({ visible, onClose, product }) {
                 {platform.platform_status && (
                   <Descriptions.Item label={t("products.status")}>
                     <Tag>
-                      {platform.platform_status?.toUpperCase()}
+                      {t(`products.${platform.platform_status.toLowerCase()}`, platform.platform_status.toUpperCase())}
                     </Tag>
                   </Descriptions.Item>
                 )}

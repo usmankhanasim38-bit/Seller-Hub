@@ -300,9 +300,15 @@ function Products({ userData }) {
       key: "status",
       sorter: true,
       width: 120,
-      render: (status) => (
-        <Tag style={{ fontSize: "14px" }}>{status?.toUpperCase() || "N/A"}</Tag>
-      ),
+      render: (status) => {
+        if (!status) return <Tag style={{ fontSize: "14px" }}>N/A</Tag>;
+        const statusKey = status.toLowerCase();
+        return (
+          <Tag style={{ fontSize: "14px" }}>
+            {t(`products.${statusKey}`, status.toUpperCase())}
+          </Tag>
+        );
+      },
     },
     {
       title: t("products.action", "Action"),
