@@ -256,7 +256,7 @@ function Products({ userData }) {
           <div style={{ fontWeight: 500, marginBottom: "4px" }}>{name || "-"}</div>
           <Typography.Link
             onClick={() => handleSKUClick(record.product_id)}
-            style={{ fontSize: "12px" ,fontWeight:"700", cursor:"pointer"}}
+            style={{ fontSize: "12px", fontWeight: "700", cursor: "pointer", textDecoration: "underline" }}
           >
             {record.sku || "N/A"}
           </Typography.Link>
