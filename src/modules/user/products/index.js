@@ -43,6 +43,7 @@ function Products({ userData }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
   // Fetch products when filters or pagination changes
   useEffect(() => {
@@ -182,14 +183,45 @@ function Products({ userData }) {
     setSelectedProduct(null);
   };
 
+  // Handle row selection
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      const allKeys = data.map((item) => item.product_id);
+      setSelectedRowKeys(allKeys);
+    } else {
+      setSelectedRowKeys([]);
+    }
+  };
+
+  const handleSelectRow = (productId) => {
+    const newSelectedKeys = selectedRowKeys.includes(productId)
+      ? selectedRowKeys.filter((key) => key !== productId)
+      : [...selectedRowKeys, productId];
+    setSelectedRowKeys(newSelectedKeys);
+  };
+
+  const isAllSelected = data.length > 0 && selectedRowKeys.length === data.length;
+  const isIndeterminate = selectedRowKeys.length > 0 && selectedRowKeys.length < data.length;
+
 
   const columns = [
     {
-      title: "",
+      title: (
+        <Checkbox
+          checked={isAllSelected}
+          indeterminate={isIndeterminate}
+          onChange={handleSelectAll}
+        />
+      ),
       key: "checkbox",
       width: 50,
       align: "center",
-      render: () => <Checkbox className="custom-checkbox" />,
+      render: (_, record) => (
+        <Checkbox
+          checked={selectedRowKeys.includes(record.product_id)}
+          onChange={() => handleSelectRow(record.product_id)}
+        />
+      ),
     },
     {
       title: t("products.productImage", "Product Image"),
