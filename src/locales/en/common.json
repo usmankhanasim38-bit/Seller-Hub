@@ -234,7 +234,7 @@
   "products": {
     "allProducts": "All Products",
     "productList": "Product List",
-    "searchPlaceholder": "Search...",
+    "searchPlaceholder": "Search by name or SKU...",
     "all": "All",
     "allPlatforms": "All Platforms",
     "allStatuses": "All Statuses",
@@ -242,6 +242,7 @@
     "image": "Image",
     "name": "Name",
     "sku": "SKU",
+    "skuCode": "SKU Code",
     "price": "Price",
     "platforms": "Platforms",
     "category": "Category",

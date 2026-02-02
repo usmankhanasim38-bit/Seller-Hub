@@ -234,7 +234,7 @@
   "products": {
     "allProducts": "جميع المنتجات",
     "productList": "قائمة المنتجات",
-    "searchPlaceholder": "ابحث بالاسم أو SKU...",
+    "searchPlaceholder": "ابحث بالاسم أو كود المنتج...",
     "all": "الكل",
     "allPlatforms": "جميع المنصات",
     "allStatuses": "جميع الحالات",
@@ -243,7 +243,7 @@
     "image": "الصورة",
     "name": "الاسم",
     "sku": "رمز المنتج",
-    "skuCode": "رمز SKU",
+    "skuCode": "كود المنتج",
     "price": "السعر",
     "platforms": "المنصات",
     "platform": "المنصة",
