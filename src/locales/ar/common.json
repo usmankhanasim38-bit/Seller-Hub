@@ -237,7 +237,8 @@
   "products": {
     "allProducts": "جميع المنتجات",
     "productList": "قائمة المنتجات",
-    "searchPlaceholder": "ابحث بالاسم أو SKU...",
+    "searchPlaceholder": "ابحث بالاسم أو كود المنتج...",
+    "all": "الكل",
     "allPlatforms": "جميع المنصات",
     "allStatuses": "جميع الحالات",
     "allCategories": "جميع الفئات",
@@ -245,7 +246,7 @@
     "image": "الصورة",
     "name": "الاسم",
     "sku": "رمز المنتج",
-    "skuCode": "رمز SKU",
+    "skuCode": "كود المنتج",
     "price": "السعر",
     "platforms": "المنصات",
     "platform": "المنصة",
@@ -281,6 +282,7 @@
     "platformSKU": "SKU المنصة",
     "productURL": "رابط المنتج",
     "viewOn": "عرض على",
+    "viewOnStore": "عرض في المتجر",
     "categories": "الفئات",
     "brands": "العلامات التجارية",
     "brandName": "اسم العلامة التجارية",
@@ -301,6 +303,10 @@
     "seo": "تحسين محركات البحث",
     "metaTitle": "عنوان الميتا",
     "metaDescription": "وصف الميتا"
+  },
+  "platforms": {
+    "salla": "سلة",
+    "zid": "زد"
   },
   "shipping": {
     "title": "الشحن",

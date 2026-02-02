@@ -43,6 +43,7 @@ function Products({ userData }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
   // Fetch products when filters or pagination changes
   useEffect(() => {
@@ -81,11 +82,24 @@ function Products({ userData }) {
     );
 
     if (response?.status === true) {
-      setData(response.data.records || []);
-      setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
+      let filteredData = response.data.records || [];
+      
+      // Filter by platform on frontend only if user explicitly selected a platform
+      if (filterData.platform) {
+        filteredData = filteredData.filter(product => {
+          if (!product.platforms || product.platforms.length === 0) return false;
+          return product.platforms.some(p => 
+            p.name && p.name.toLowerCase() === filterData.platform.toLowerCase()
+          );
+        });
+      }
+      
+      setData(filteredData);
+      setTotalCount(filterData.platform ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
 
-      // Extract unique categories for filter
-      if (response.data.records && response.data.records.length > 0) {
+      // Extract unique categories for filter - only update when no category filter is active
+      // This prevents the category list from being reduced when a category is selected
+      if (response.data.records && response.data.records.length > 0 && !filterData.category_id) {
         const allCategories = response.data.records.flatMap(
           (product) => product.categories || []
         );
@@ -170,14 +184,45 @@ function Products({ userData }) {
     setSelectedProduct(null);
   };
 
+  // Handle row selection
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      const allKeys = data.map((item) => item.product_id);
+      setSelectedRowKeys(allKeys);
+    } else {
+      setSelectedRowKeys([]);
+    }
+  };
+
+  const handleSelectRow = (productId) => {
+    const newSelectedKeys = selectedRowKeys.includes(productId)
+      ? selectedRowKeys.filter((key) => key !== productId)
+      : [...selectedRowKeys, productId];
+    setSelectedRowKeys(newSelectedKeys);
+  };
+
+  const isAllSelected = data.length > 0 && selectedRowKeys.length === data.length;
+  const isIndeterminate = selectedRowKeys.length > 0 && selectedRowKeys.length < data.length;
+
 
   const columns = [
     {
-      title: "",
+      title: (
+        <Checkbox
+          checked={isAllSelected}
+          indeterminate={isIndeterminate}
+          onChange={handleSelectAll}
+        />
+      ),
       key: "checkbox",
       width: 50,
       align: "center",
-      render: () => <Checkbox className="custom-checkbox" />,
+      render: (_, record) => (
+        <Checkbox
+          checked={selectedRowKeys.includes(record.product_id)}
+          onChange={() => handleSelectRow(record.product_id)}
+        />
+      ),
     },
     {
       title: t("products.productImage", "Product Image"),
@@ -212,7 +257,7 @@ function Products({ userData }) {
           <div style={{ fontWeight: 500, marginBottom: "4px" }}>{name || "-"}</div>
           <Typography.Link
             onClick={() => handleSKUClick(record.product_id)}
-            style={{ fontSize: "12px" ,fontWeight:"700", cursor:"pointer"}}
+            style={{ fontSize: "12px", fontWeight: "700", cursor: "pointer", textDecoration: "underline" }}
           >
             {record.sku || "N/A"}
           </Typography.Link>
@@ -231,6 +276,11 @@ function Products({ userData }) {
       title: t("products.price", "Price"),
       dataIndex: "price",
       key: "price",
+      sorter: (a, b) => {
+        const priceA = a.price?.amount || 0;
+        const priceB = b.price?.amount || 0;
+        return priceA - priceB;
+      },
       width: 120,
       render: (price) => {
         if (price) {
@@ -250,9 +300,15 @@ function Products({ userData }) {
       key: "status",
       sorter: true,
       width: 120,
-      render: (status) => (
-        <Tag style={{ fontSize: "14px" }}>{status?.toUpperCase() || "N/A"}</Tag>
-      ),
+      render: (status) => {
+        if (!status) return <Tag style={{ fontSize: "14px" }}>N/A</Tag>;
+        const statusKey = status.toLowerCase();
+        return (
+          <Tag style={{ fontSize: "14px" }}>
+            {t(`products.${statusKey}`, status.toUpperCase())}
+          </Tag>
+        );
+      },
     },
     {
       title: t("products.action", "Action"),
@@ -312,17 +368,17 @@ function Products({ userData }) {
                   onChange={handlePlatformChange}
                   value={filterData.platform || undefined}
                 >
-                  <Option value="salla">Salla</Option>
-                  <Option value="zid">Zid</Option>
+                  <Option value="salla">{t("platforms.salla", "Salla")}</Option>
+                  <Option value="zid">{t("platforms.zid", "Zid")}</Option>
                 </Select>
               </Col>
               <Col xs={24} sm={12} md={5}>
                 <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
-                  {t("products.store", "Store")}
+                  {t("products.status", "Status")}
                 </div>
                 <Select
                   allowClear
-                  placeholder={t("products.allStores", "All Stores")}
+                  placeholder={t("products.all", "All")}
                   style={{ width: "100%" }}
                   onChange={handleStatusChange}
                   value={filterData.status || undefined}

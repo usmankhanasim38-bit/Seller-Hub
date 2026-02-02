@@ -32,7 +32,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.images && product.images.length > 0 && (
         <>
           <Title level={5}>{t("products.productImages")}</Title>
-          <Space size="middle" wrap style={{ marginBottom: 24 }}>
+          <Space size="middle" wrap style={{}}>
             {product.images.map((img) => (
               <Image
                 key={img.id}
@@ -60,7 +60,7 @@ function ProductDrawer({ visible, onClose, product }) {
     
         <Descriptions.Item label={t("products.status")}>
           <Tag color="default">
-            {product.status?.toUpperCase() || "-"}
+            {product.status ? t(`products.${product.status.toLowerCase()}`, product.status.toUpperCase()) : "-"}
           </Tag>
         </Descriptions.Item>
         <Descriptions.Item label={t("products.description")}>
@@ -104,7 +104,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.platforms && product.platforms.length > 0 && (
         <>
           <Title level={5}>{t("products.platforms")}</Title>
-          <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
+          <Space direction="vertical" style={{ width: "100%"}}>
             {product.platforms.map((platform) => (
               <Descriptions key={platform.id} bordered size="small" column={1}>
                 <Descriptions.Item label={t("products.platform")}>
@@ -117,15 +117,15 @@ function ProductDrawer({ visible, onClose, product }) {
                     {platform.platform_product_id}
                   </Descriptions.Item>
                 )}
-                {platform.platform_sku && (
+                
                   <Descriptions.Item label={t("products.platformSKU")}>
-                    {platform.platform_sku}
+                    {platform.platform_sku || "-"}
                   </Descriptions.Item>
-                )}
+                
                 {platform.platform_status && (
                   <Descriptions.Item label={t("products.status")}>
                     <Tag>
-                      {platform.platform_status?.toUpperCase()}
+                      {t(`products.${platform.platform_status.toLowerCase()}`, platform.platform_status.toUpperCase())}
                     </Tag>
                   </Descriptions.Item>
                 )}
@@ -136,7 +136,7 @@ function ProductDrawer({ visible, onClose, product }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {t("products.viewOn")} {platform.display_name || platform.name}
+                      {t("products.viewOnStore")} {platform.display_name || platform.name}
                       <Icon
                         icon="solar:arrow-right-up-linear"
                         style={{ marginLeft: 4 }}
@@ -155,7 +155,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.categories && product.categories.length > 0 && (
         <>
           <Title level={5}>{t("products.categories")}</Title>
-          <Space size={[0, 8]} wrap style={{ marginBottom: 24 }}>
+          <Space size={[0, 8]} wrap style={{}}>
             {product.categories.map((category) => (
               <Tag
                 key={category.id}
@@ -226,7 +226,7 @@ function ProductDrawer({ visible, onClose, product }) {
       {product.variants && product.variants.length > 0 && (
         <>
           <Title level={5}>{t("products.variantPrices")}</Title>
-          <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
+          <Space direction="vertical" style={{ width: "100%" }}>
             {product.variants.map((variant) => (
               <Descriptions key={variant.id} bordered size="small" column={2}>
                 <Descriptions.Item label={t("products.variant")} span={2}>
@@ -271,7 +271,6 @@ function ProductDrawer({ visible, onClose, product }) {
         product.rating ||
         product.review_count) && (
         <>
-          <Divider />
           <Descriptions title={t("products.additionalDetails")} column={2} bordered>
             {product.product_type && (
               <Descriptions.Item label={t("products.productType")}>

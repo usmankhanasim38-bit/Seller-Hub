@@ -237,13 +237,15 @@
   "products": {
     "allProducts": "All Products",
     "productList": "Product List",
-    "searchPlaceholder": "Search...",
+    "searchPlaceholder": "Search by name or SKU...",
+    "all": "All",
     "allPlatforms": "All Platforms",
     "allStatuses": "All Statuses",
     "allCategories": "All Categories",
     "image": "Image",
     "name": "Name",
     "sku": "SKU",
+    "skuCode": "SKU Code",
     "price": "Price",
     "platforms": "Platforms",
     "category": "Category",
@@ -271,6 +273,7 @@
     "platformSKU": "Platform SKU",
     "productURL": "Product URL",
     "viewOn": "View on",
+    "viewOnStore": "View on store",
     "categories": "Categories",
     "brands": "Brands",
     "brandName": "Brand Name",
@@ -289,6 +292,10 @@
     "seo": "SEO",
     "metaTitle": "Meta Title",
     "metaDescription": "Meta Description"
+  },
+  "platforms": {
+    "salla": "Salla",
+    "zid": "Zid"
   },
   "shipping": {
     "title": "Shipping",
