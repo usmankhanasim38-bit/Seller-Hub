@@ -368,11 +368,11 @@ function Products({ userData }) {
               </Col>
               <Col xs={24} sm={12} md={5}>
                 <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
-                  {t("products.store", "Store")}
+                  {t("products.status", "Status")}
                 </div>
                 <Select
                   allowClear
-                  placeholder={t("products.allStores", "All Stores")}
+                  placeholder={t("products.all", "All")}
                   style={{ width: "100%" }}
                   onChange={handleStatusChange}
                   value={filterData.status || undefined}
