@@ -136,7 +136,7 @@ function ProductDrawer({ visible, onClose, product }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {t("products.viewOn")} {platform.display_name || platform.name}
+                      {t("products.viewOnStore")} {platform.display_name || platform.name}
                       <Icon
                         icon="solar:arrow-right-up-linear"
                         style={{ marginLeft: 4 }}
