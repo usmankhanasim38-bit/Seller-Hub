@@ -275,6 +275,11 @@ function Products({ userData }) {
       title: t("products.price", "Price"),
       dataIndex: "price",
       key: "price",
+      sorter: (a, b) => {
+        const priceA = a.price?.amount || 0;
+        const priceB = b.price?.amount || 0;
+        return priceA - priceB;
+      },
       width: 120,
       render: (price) => {
         if (price) {
