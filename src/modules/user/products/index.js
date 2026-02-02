@@ -368,8 +368,8 @@ function Products({ userData }) {
                   onChange={handlePlatformChange}
                   value={filterData.platform || undefined}
                 >
-                  <Option value="salla">Salla</Option>
-                  <Option value="zid">Zid</Option>
+                  <Option value="salla">{t("platforms.salla", "Salla")}</Option>
+                  <Option value="zid">{t("platforms.zid", "Zid")}</Option>
                 </Select>
               </Col>
               <Col xs={24} sm={12} md={5}>

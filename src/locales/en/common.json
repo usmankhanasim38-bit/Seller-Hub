@@ -290,6 +290,10 @@
     "metaTitle": "Meta Title",
     "metaDescription": "Meta Description"
   },
+  "platforms": {
+    "salla": "Salla",
+    "zid": "Zid"
+  },
   "shipping": {
     "title": "Shipping",
     "enterSearchTerm": "Enter search term",

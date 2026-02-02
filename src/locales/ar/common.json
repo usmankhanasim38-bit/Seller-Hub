@@ -301,6 +301,10 @@
     "metaTitle": "عنوان الميتا",
     "metaDescription": "وصف الميتا"
   },
+  "platforms": {
+    "salla": "سلة",
+    "zid": "زد"
+  },
   "shipping": {
     "title": "الشحن",
     "enterSearchTerm": "أدخل مصطلح البحث",
