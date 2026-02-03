@@ -85,6 +85,11 @@ export const UserMenus = [
     icon: "solar:folder-open-linear",
   },
   {
+    label: () => i18n.t('sidebar.brands', 'Brands'),
+    key: "brands",
+    icon: "solar:tag-linear",
+  },
+  {
     label: () => i18n.t('sidebar.skuPerformance', 'SKU Performance'),
     key: "sku-perfomance",
     icon: "solar:card-broken",

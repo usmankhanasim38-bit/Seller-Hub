@@ -1,0 +1,395 @@
+import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { Wrapper } from "./style";
+import {
+  Col,
+  Row,
+  Card,
+  Table,
+  Select,
+  Tag,
+  Space,
+  message,
+  Button,
+  Typography,
+} from "antd";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import { MakeApiCall } from "../../../apis";
+import { PaginationConfig } from "../../../config";
+import DebouncedSearch from "../../../components/debounced-search";
+
+const { Option } = Select;
+
+function Brands({ userData }) {
+  const { t } = useTranslation();
+  const [loading, setLoading] = useState(false);
+  const [brands, setBrands] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [dropdownData, setDropdownData] = useState({
+    platforms: [],
+    marketplaces: [],
+    sellers: [],
+  });
+  
+  const [filterData, setFilterData] = useState({
+    search: "",
+    platform: [],
+    marketplace: null,
+    seller: null,
+    sort: null,
+  });
+
+  // Fetch brands from API
+  useEffect(() => {
+    const fetchBrands = async () => {
+      if (!userData?.token) return;
+      
+      setLoading(true);
+      
+      // Build query parameters
+      const params = new URLSearchParams({
+        page: currentPage,
+        'per-page': pageSize,
+      });
+      
+      if (filterData.search) {
+        params.append('search', filterData.search);
+      }
+      if (filterData.platform && filterData.platform.length > 0) {
+        params.append('platform', filterData.platform.join(','));
+      }
+      if (filterData.marketplace) {
+        params.append('marketplace_id', filterData.marketplace);
+      }
+      if (filterData.seller) {
+        params.append('seller_id', filterData.seller);
+      }
+      if (filterData.sort) {
+        params.append('sort', filterData.sort);
+      }
+      
+      const response = await MakeApiCall(
+        `brands?${params.toString()}`,
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+      console.log("brands response", response);
+
+      if (response?.status === true && response?.data?.records) {
+        setBrands(response.data.records);
+        setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
+      } else {
+        setBrands([]);
+        setTotalCount(0);
+      }
+      setLoading(false);
+    };
+
+    fetchBrands();
+  }, [currentPage, pageSize, filterData, userData?.token]);
+
+  // Fetch dropdown data on mount
+  useEffect(() => {
+    const fetchDropdowns = async () => {
+      if (!userData?.token) return;
+      
+      const response = await MakeApiCall(
+        "dropdowns/all",
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+      console.log("dropdown response", response);
+
+      if (response) {
+        const data = {
+          platforms: response.platforms || [],
+          marketplaces: response.marketplaces || [],
+          sellers: response.sellers || [],
+        };
+        console.log("Setting dropdown data:", data);
+        setDropdownData(data);
+      }
+    };
+
+    fetchDropdowns();
+  }, [userData?.token]);
+
+  const handlePlatformChange = (value) => {
+    setFilterData({ ...filterData, platform: value || [] });
+    setCurrentPage(1);
+  };
+
+  const handleMarketplaceChange = (value) => {
+    setFilterData({ ...filterData, marketplace: value });
+    setCurrentPage(1);
+  };
+
+  const handleSellerChange = (value) => {
+    setFilterData({ ...filterData, seller: value });
+    setCurrentPage(1);
+  };
+  
+  const handleEdit = (record) => {
+    console.log("Editing brand:", record);
+    message.info(t("brands.editPlaceholder", "Edit functionality will be implemented later"));
+  };
+
+  const handleDelete = (record) => {
+    console.log("Deleting brand:", record);
+    message.warning(t("brands.deletePlaceholder", "Delete functionality will be implemented later"));
+  };
+
+  const handleTableChange = (pagination, filters, sorter) => {
+    if (sorter.order) {
+      const orderKey =
+        sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
+      setFilterData({ ...filterData, sort: orderKey });
+    } else {
+      setFilterData({ ...filterData, sort: null });
+    }
+  };
+
+  const columns = [
+    {
+      title: t("brands.name", "Name"),
+      dataIndex: "name",
+      key: "name",
+      width: 200,
+      sorter: true,
+      render: (name) => (
+        <Typography.Text strong style={{ fontSize: "14px" }}>
+          {name || "-"}
+        </Typography.Text>
+      ),
+    },
+    {
+      title: t("brands.slug", "Slug"),
+      dataIndex: "slug",
+      key: "slug",
+      width: 200,
+      render: (slug) => <span style={{ fontSize: "14px" }}>{slug || "-"}</span>,
+    },
+    {
+      title: t("brands.platform", "Platform"),
+      dataIndex: "platform",
+      key: "platform",
+      width: 150,
+      render: (platform, record) => {
+        const platformName = platform?.display_name || platform?.name || "-";
+        return (
+          <Tag color="blue" style={{ fontSize: "13px" }}>
+            {platformName}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: t("brands.sellerAccount", "Seller Account"),
+      dataIndex: "seller_account",
+      key: "seller_account",
+      width: 180,
+      render: (sellerAccount, record) => {
+        const sellerId = record.platform_mappings?.[0]?.seller_id || sellerAccount || "-";
+        return (
+          <span style={{ fontSize: "14px" }}>
+            {sellerId}
+          </span>
+        );
+      },
+    },
+    {
+      title: t("brands.createdAt", "Created At"),
+      dataIndex: "created_at",
+      key: "created_at",
+      width: 180,
+      sorter: true,
+      render: (createdAt) => {
+        if (!createdAt) return "-";
+        // Handle timestamp (can be in seconds or a date format string)
+        const date = typeof createdAt === 'number' && createdAt > 10000000000 
+          ? new Date(Math.floor(createdAt / 10000)) // Handle YYYYMMDDHHMMSS format
+          : new Date(createdAt * 1000); // Handle Unix timestamp in seconds
+        
+        // Check if date is valid
+        if (isNaN(date.getTime())) return "-";
+        
+        return (
+          <span style={{ fontSize: "14px" }}>
+            {date.toLocaleDateString()} {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </span>
+        );
+      },
+    },
+    {
+      title: t("brands.status", "Status"),
+      dataIndex: "is_active",
+      key: "is_active",
+      width: 120,
+      render: (isActive) => {
+        const color = isActive ? "success" : "default";
+        const text = isActive ? t("brands.active", "ACTIVE") : t("brands.inactive", "INACTIVE");
+        return (
+          <Tag color={color} style={{ fontSize: "14px" }}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: t("brands.action", "Action"),
+      key: "actions",
+      width: 150,
+      align: "center",
+      render: (_, record) => (
+        <Space size="small">
+          <Button
+            onClick={() => handleDelete(record)}
+            size="small"
+            style={{ borderColor: "#073b4c", color: "#073b4c", padding: "12px" }}
+          >
+            {t("buttons.delete", "Delete")}
+          </Button>
+          <Button
+            type="primary"
+            onClick={() => handleEdit(record)}
+            size="small"
+            style={{ padding: "12px" }}
+          >
+            {t("buttons.edit", "Edit")}
+          </Button>
+        </Space>
+      ),
+    },
+  ];
+
+  return (
+    <Wrapper>
+      {/* Filters Section */}
+      <Row className="mt-7">
+        <Col span={24}>
+          <Card bordered={false} style={{ marginBottom: "16px" }}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={12} md={6}>
+                <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
+                  {t("brands.search", "Search")}
+                </div>
+                <DebouncedSearch
+                  onDebouncedChange={(value) => {
+                    setFilterData({ ...filterData, search: value });
+                    setCurrentPage(1);
+                  }}
+                  placeholder={t("brands.searchPlaceholder", "Search by name or slug...")}
+                  style={{ width: "100%" }}
+                />
+              </Col>
+              <Col xs={24} sm={12} md={6}>
+                <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
+                  {t("brands.platform", "Platform")}
+                </div>
+                <Select
+                  mode="multiple"
+                  allowClear
+                  placeholder={t("brands.allPlatforms", "All Platforms")}
+                  style={{ width: "100%" }}
+                  onChange={handlePlatformChange}
+                  value={filterData.platform || []}
+                >
+                  {dropdownData.platforms.map((platform) => (
+                    <Option key={platform.id} value={platform.name}>
+                      {platform.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Col>
+              <Col xs={24} sm={12} md={6}>
+                <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
+                  {t("brands.marketplace", "Marketplace")}
+                </div>
+                <Select
+                  allowClear
+                  placeholder={t("brands.allMarketplaces", "All Marketplaces")}
+                  style={{ width: "100%" }}
+                  onChange={handleMarketplaceChange}
+                  value={filterData.marketplace || undefined}
+                >
+                  {dropdownData.marketplaces.map((marketplace, index) => (
+                    <Option key={`${marketplace.id}-${index}`} value={marketplace.id}>
+                      {marketplace.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Col>
+              <Col xs={24} sm={12} md={6}>
+                <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
+                  {t("brands.seller", "Seller")}
+                </div>
+                <Select
+                  allowClear
+                  placeholder={t("brands.allSellers", "All Sellers")}
+                  style={{ width: "100%" }}
+                  onChange={handleSellerChange}
+                  value={filterData.seller || undefined}
+                >
+                  {dropdownData.sellers.map((seller) => (
+                    <Option key={seller.id} value={seller.id}>
+                      {seller.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Col>
+            </Row>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Table Section */}
+      <Row>
+        <Col span={24}>
+          <Card
+            title={t("brands.title", "Brands")}
+            bordered={false}
+            extra={
+              <Button 
+                className="p-5"
+                type="primary"
+                icon={<Icon icon="solar:add-circle-outline" width={18} />}
+              >
+                {t("brands.addBrand", "Add Brand")}
+              </Button>
+            }
+          >
+            <Table
+              dataSource={brands}
+              columns={columns}
+              loading={loading}
+              onChange={handleTableChange}
+              pagination={PaginationConfig({
+                perPage: pageSize,
+                page: currentPage,
+                totalPage: totalCount,
+                onChange: (page, pageSize) => {
+                  setCurrentPage(page);
+                  setPageSize(pageSize);
+                },
+              })}
+              bordered
+              sticky={true}
+              scroll={{ x: "max-content" }}
+              rowKey="id"
+            />
+          </Card>
+        </Col>
+      </Row>
+    </Wrapper>
+  );
+}
+
+export default Brands;

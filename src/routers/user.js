@@ -20,6 +20,7 @@ const TopWinners = lazy(() => import("../modules/user/reports/top-winners"));
 const SkuPerfomance = lazy(() => import("../modules/user/sku-perfomance"));
 const Products = lazy(() => import("../modules/user/products"));
 const Categories = lazy(() => import("../modules/user/categories"));
+const Brands = lazy(() => import("../modules/user/brands"));
 const AddCredentials = lazy(() => import("../modules/user/credentials"));
 const CentralLogs = lazy(() =>
   import("../modules/user/application-logs/central-log")
@@ -101,6 +102,10 @@ export const Users = [
   {
     path: "categories",
     element: <Categories />,
+  },
+  {
+    path: "brands",
+    element: <Brands />,
   },
   {
     path: "kpi-overview",
