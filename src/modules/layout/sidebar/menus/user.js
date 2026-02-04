@@ -14,18 +14,6 @@ export const UserMenus = [
     children: [
       { key: "order-summary", label: () => i18n.t('sidebar.orderSummary', 'Order Summary') },
       {
-        key: "new-orders",
-        label: () => i18n.t('sidebar.newOrders', 'New Orders'),
-      },
-      {
-        key: "shipping",
-        label: () => i18n.t('sidebar.shipping', 'Shipping'),
-      },
-      {
-        key: "delivered",
-        label: () => i18n.t('sidebar.delivered', 'Delivered'),
-      },
-      {
         key: "all-orders",
         label: () => i18n.t('sidebar.allOrders', 'All Orders'),
       },
