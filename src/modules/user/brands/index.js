@@ -17,6 +17,7 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import { MakeApiCall } from "../../../apis";
 import { PaginationConfig } from "../../../config";
 import DebouncedSearch from "../../../components/debounced-search";
+import BrandModal from "./brand-modal";
 
 const { Option } = Select;
 
@@ -40,6 +41,9 @@ function Brands({ userData }) {
     seller: null,
     sort: null,
   });
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingBrand, setEditingBrand] = useState(null);
 
   // Fetch brands from API
   useEffect(() => {
@@ -139,12 +143,49 @@ function Brands({ userData }) {
   
   const handleEdit = (record) => {
     console.log("Editing brand:", record);
-    message.info(t("brands.editPlaceholder", "Edit functionality will be implemented later"));
+    setEditingBrand(record);
+    setModalVisible(true);
   };
 
   const handleDelete = (record) => {
     console.log("Deleting brand:", record);
     message.warning(t("brands.deletePlaceholder", "Delete functionality will be implemented later"));
+  };
+
+  const handleModalCancel = () => {
+    setModalVisible(false);
+    setEditingBrand(null);
+  };
+
+  const handleCreateBrand = async (values) => {
+    console.log("Creating brand with values:", values);
+    
+    // Dummy API call simulation
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    message.success(t("brands.createSuccess", "Brand created successfully!"));
+    handleModalCancel();
+    
+    // Refresh brands list
+    setCurrentPage(1);
+  };
+
+  const handleUpdateBrand = async (values) => {
+    console.log("Updating brand:", editingBrand.id, "with values:", values);
+    
+    // Dummy API call simulation
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    message.success(t("brands.updateSuccess", "Brand updated successfully!"));
+    handleModalCancel();
+  };
+
+  const handleModalSubmit = (values) => {
+    if (editingBrand) {
+      handleUpdateBrand(values);
+    } else {
+      handleCreateBrand(values);
+    }
   };
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -361,6 +402,7 @@ function Brands({ userData }) {
                 className="p-5"
                 type="primary"
                 icon={<Icon icon="solar:add-circle-outline" width={18} />}
+                onClick={() => setModalVisible(true)}
               >
                 {t("brands.addBrand", "Add Brand")}
               </Button>
@@ -388,6 +430,13 @@ function Brands({ userData }) {
           </Card>
         </Col>
       </Row>
+
+      <BrandModal
+        visible={modalVisible}
+        onCancel={handleModalCancel}
+        onSubmit={handleModalSubmit}
+        data={editingBrand}
+      />
     </Wrapper>
   );
 }
