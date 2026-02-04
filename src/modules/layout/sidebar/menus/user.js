@@ -58,9 +58,23 @@ export const UserMenus = [
   //   ],
   // },
   {
-    label: () => i18n.t('sidebar.orderAnalysis', 'Order Analysis'),
-    key: "order-analysis",
+    label: () => i18n.t('sidebar.reports', 'Reports'),
+    key: "reports",
     icon: "solar:document-linear",
+    children: [
+      {
+        key: "order-analysis",
+        label: () => i18n.t('sidebar.orderAnalysis', 'Order Analysis'),
+      },
+      {
+        key: "sku-perfomance",
+        label: () => i18n.t('sidebar.skuPerformance', 'SKU Performance'),
+      },
+      {
+        key: "kpi-overview",
+        label: () => i18n.t('sidebar.kpiOverview', 'KPI Overview'),
+      },
+    ],
   },
   {
     label: () => i18n.t('sidebar.products', 'Products'),
@@ -76,16 +90,6 @@ export const UserMenus = [
     label: () => i18n.t('sidebar.brands', 'Brands'),
     key: "brands",
     icon: "solar:tag-linear",
-  },
-  {
-    label: () => i18n.t('sidebar.skuPerformance', 'SKU Performance'),
-    key: "sku-perfomance",
-    icon: "solar:card-broken",
-  },
-  {
-    label: () => i18n.t('sidebar.kpiOverview', 'KPI Overview'),
-    key: "kpi-overview",
-    icon: "solar:chart-linear",
   },
   {
     label: () => i18n.t('sidebar.myProfile', 'My Profile'),
