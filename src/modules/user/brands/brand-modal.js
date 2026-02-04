@@ -1,6 +1,7 @@
 import { Button, Form, Input, Modal, Row, Col, Select } from "antd";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -10,32 +11,14 @@ const BrandModal = ({
   onCancel,
   onSubmit,
   data,
+  platformOptions = [],
+  marketplaceOptions = [],
 }) => {
   const { t } = useTranslation();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-
-  // Dummy platform options
-  const platformOptions = [
-    { id: 1, name: "Amazon" },
-    { id: 2, name: "Shopify" },
-    { id: 3, name: "Salla" },
-    { id: 4, name: "Zid" },
-  ];
-
-  // Dummy marketplace options
-  const marketplaceOptions = [
-    { id: 1, name: "Amazon US" },
-    { id: 2, name: "Amazon UK" },
-    { id: 3, name: "Amazon SA" },
-    { id: 4, name: "Amazon AE" },
-  ];
-
-  // Dummy status options
-  const statusOptions = [
-    { value: true, label: "Active" },
-    { value: false, label: "Inactive" },
-  ];
+  const language = useSelector((state) => state.language);
+  const isRTL = language === "ar";
 
   useEffect(() => {
     if (visible) {
@@ -45,19 +28,21 @@ const BrandModal = ({
         // Edit mode - populate form with existing data
         form.setFieldsValue({
           name: data?.name,
+          name_ar: data?.name_ar,
           slug: data?.slug,
-          platform: data?.platform?.id,
-          marketplace: data?.marketplace?.id,
-          seller_id: data?.seller_id,
           description: data?.description,
-          is_active: data?.is_active ?? true,
-        });
-      } else {
-        // Create mode - set default values
-        form.setFieldsValue({
-          is_active: true,
+          description_ar: data?.description_ar,
+          logo_url: data?.logo_url,
+          website_url: data?.website_url,
+          platform: data?.platform?.name || data?.platform,
+          platform_brand_id: data?.platform_brand_id,
+          marketplace: data?.marketplace?.name || data?.marketplace,
+          marketplace_id: data?.marketplace_id,
         });
       }
+    } else {
+      // Reset loading when modal closes
+      setLoading(false);
     }
   }, [visible, form, data]);
 
@@ -78,8 +63,11 @@ const BrandModal = ({
     const name = e.target.value;
     const slug = name
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "") // Remove special characters except spaces and hyphens
+      .replace(/\s+/g, "-") // Replace spaces with hyphens
+      .replace(/-+/g, "-") // Replace multiple hyphens with single hyphen
+      .replace(/(^-|-$)/g, ""); // Remove leading/trailing hyphens
     form.setFieldsValue({ slug });
   };
 
@@ -93,6 +81,7 @@ const BrandModal = ({
       }
       onCancel={onCancel}
       width={700}
+      direction={isRTL ? "rtl" : "ltr"}
       footer={[
         <Button key="back" onClick={onCancel}>
           {t("buttons.cancel", "Cancel")}
@@ -110,12 +99,13 @@ const BrandModal = ({
         </Button>,
       ]}
     >
-      <Form form={form} layout="vertical" name="brandForm">
+      <Form form={form} layout="vertical" name="brandForm"  style={{ direction: isRTL ? "rtl" : "ltr" }}>
+        {/* Required Fields */}
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item
               name="name"
-              label={t("brandModal.name", "Brand Name")}
+              label={t("brandModal.name", "Brand Name (English)")}
               rules={[
                 {
                   required: true,
@@ -125,17 +115,17 @@ const BrandModal = ({
                   ),
                 },
                 {
-                  min: 2,
+                  max: 255,
                   message: t(
-                    "brandModal.nameMinLength",
-                    "Name must be at least 2 characters!"
+                    "brandModal.nameMaxLength",
+                    "Name cannot exceed 255 characters!"
                   ),
                 },
                 {
-                  max: 100,
+                  pattern: /^[A-Za-z0-9\-_.'()&\s]+$/,
                   message: t(
-                    "brandModal.nameMaxLength",
-                    "Name cannot exceed 100 characters!"
+                    "brandModal.namePattern",
+                    "Only English letters, numbers, and - _ . ' ( ) & are allowed!"
                   ),
                 },
               ]}
@@ -143,7 +133,7 @@ const BrandModal = ({
               <Input
                 placeholder={t(
                   "brandModal.namePlaceholder",
-                  "Enter brand name"
+                  "Enter brand name in English"
                 )}
                 size="large"
                 onChange={handleNameChange}
@@ -152,16 +142,50 @@ const BrandModal = ({
           </Col>
           <Col span={12}>
             <Form.Item
-              name="slug"
-              label={t("brandModal.slug", "Slug")}
+              name="name_ar"
+              label={t("brandModal.nameAr", "Brand Name (Arabic)")}
               rules={[
                 {
                   required: true,
                   message: t(
-                    "brandModal.slugRequired",
-                    "Please input brand slug!"
+                    "brandModal.nameArRequired",
+                    "Please input brand name in Arabic!"
                   ),
                 },
+                {
+                  max: 255,
+                  message: t(
+                    "brandModal.nameArMaxLength",
+                    "Name cannot exceed 255 characters!"
+                  ),
+                },
+                {
+                  pattern: /^[\u0600-\u06FF0-9\-_.'()&\s]+$/,
+                  message: t(
+                    "brandModal.nameArPattern",
+                    "Only Arabic letters, numbers, and - _ . ' ( ) & are allowed!"
+                  ),
+                },
+              ]}
+            >
+              <Input
+                placeholder={t(
+                  "brandModal.nameArPlaceholder",
+                  "Enter brand name in Arabic"
+                )}
+                size="large"
+                dir={isRTL ? "rtl" : "ltr"}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+          <Col span={24}>
+            <Form.Item
+              name="slug"
+              label={t("brandModal.slug", "Slug (Auto-generated)")}
+              rules={[
                 {
                   pattern: /^[a-z0-9-]+$/,
                   message: t(
@@ -174,153 +198,192 @@ const BrandModal = ({
               <Input
                 placeholder={t(
                   "brandModal.slugPlaceholder",
-                  "brand-slug"
+                  "Auto-generated from name"
                 )}
                 size="large"
+                disabled
               />
             </Form.Item>
           </Col>
         </Row>
 
+        {/* Required Fields - Description */}
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item
-              name="platform"
-              label={t("brandModal.platform", "Platform")}
+              name="description"
+              label={t("brandModal.description", "Description (English)")}
               rules={[
                 {
                   required: true,
                   message: t(
-                    "brandModal.platformRequired",
-                    "Please select a platform!"
+                    "brandModal.descriptionRequired",
+                    "Please input description in English!"
                   ),
                 },
               ]}
             >
-              <Select
+              <TextArea
+                rows={3}
                 placeholder={t(
-                  "brandModal.platformPlaceholder",
-                  "Select platform"
+                  "brandModal.descriptionPlaceholder",
+                  "Enter description in English"
                 )}
-                size="large"
-              >
-                {platformOptions.map((platform) => (
-                  <Option key={platform.id} value={platform.id}>
-                    {platform.name}
-                  </Option>
-                ))}
-              </Select>
+              />
             </Form.Item>
           </Col>
-
           <Col span={12}>
             <Form.Item
-              name="marketplace"
-              label={t("brandModal.marketplace", "Marketplace")}
+              name="description_ar"
+              label={t("brandModal.descriptionAr", "Description (Arabic)")}
               rules={[
                 {
                   required: true,
                   message: t(
-                    "brandModal.marketplaceRequired",
-                    "Please select a marketplace!"
+                    "brandModal.descriptionArRequired",
+                    "Please input description in Arabic!"
                   ),
                 },
               ]}
             >
-              <Select
+              <TextArea
+                rows={3}
                 placeholder={t(
-                  "brandModal.marketplacePlaceholder",
-                  "Select marketplace"
+                  "brandModal.descriptionArPlaceholder",
+                  "Enter description in Arabic"
                 )}
-                size="large"
-              >
-                {marketplaceOptions.map((marketplace) => (
-                  <Option key={marketplace.id} value={marketplace.id}>
-                    {marketplace.name}
-                  </Option>
-                ))}
-              </Select>
+                dir={isRTL ? "rtl" : "ltr"}
+              />
             </Form.Item>
           </Col>
         </Row>
 
+        {/* Optional Fields - URLs */}
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item
-              name="seller_id"
-              label={t("brandModal.sellerId", "Seller ID")}
+              name="logo_url"
+              label={t("brandModal.logoUrl", "Logo URL")}
               rules={[
                 {
-                  required: true,
+                  type: 'url',
                   message: t(
-                    "brandModal.sellerIdRequired",
-                    "Please input seller ID!"
+                    "brandModal.logoUrlInvalid",
+                    "Please enter a valid URL!"
                   ),
                 },
               ]}
             >
               <Input
                 placeholder={t(
-                  "brandModal.sellerIdPlaceholder",
-                  "Enter seller ID"
+                  "brandModal.logoUrlPlaceholder",
+                  "https://example.com/logo.png"
                 )}
                 size="large"
+                dir="ltr"
+                style={{ textAlign: 'left' }}
               />
             </Form.Item>
           </Col>
-
           <Col span={12}>
             <Form.Item
-              name="is_active"
-              label={t("brandModal.status", "Status")}
+              name="website_url"
+              label={t("brandModal.websiteUrl", "Website URL")}
               rules={[
                 {
-                  required: true,
+                  type: 'url',
                   message: t(
-                    "brandModal.statusRequired",
-                    "Please select status!"
+                    "brandModal.websiteUrlInvalid",
+                    "Please enter a valid URL!"
                   ),
                 },
               ]}
             >
-              <Select
+              <Input
                 placeholder={t(
-                  "brandModal.statusPlaceholder",
-                  "Select status"
+                  "brandModal.websiteUrlPlaceholder",
+                  "https://example.com"
                 )}
                 size="large"
+                dir="ltr"
+                style={{ textAlign: 'left' }}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        {/* Optional Fields - Platform & Marketplace */}
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              name="platform"
+              label={t("brandModal.platform", "Platform")}
+            >
+              <Select
+                placeholder={t(
+                  "brandModal.platformPlaceholder",
+                  "Select platform (optional)"
+                )}
+                size="large"
+                allowClear
               >
-                {statusOptions.map((status) => (
-                  <Option key={status.value.toString()} value={status.value}>
-                    {status.label}
+                {platformOptions.map((platform) => (
+                  <Option key={platform.id || platform.name} value={platform.name}>
+                    {platform.name}
                   </Option>
                 ))}
               </Select>
             </Form.Item>
           </Col>
+          <Col span={12}>
+            <Form.Item
+              name="platform_brand_id"
+              label={t("brandModal.platformBrandId", "Platform Brand ID")}
+            >
+              <Input
+                placeholder={t(
+                  "brandModal.platformBrandIdPlaceholder",
+                  "e.g., B0XXXXX"
+                )}
+                size="large"
+              />
+            </Form.Item>
+          </Col>
         </Row>
 
-        <Row>
-          <Col span={24}>
+        <Row gutter={16}>
+          <Col span={12}>
             <Form.Item
-              name="description"
-              label={t("brandModal.description", "Description")}
-              rules={[
-                {
-                  max: 500,
-                  message: t(
-                    "brandModal.descriptionMaxLength",
-                    "Description cannot exceed 500 characters!"
-                  ),
-                },
-              ]}
+              name="marketplace"
+              label={t("brandModal.marketplace", "Marketplace")}
             >
-              <TextArea
-                rows={4}
+              <Select
                 placeholder={t(
-                  "brandModal.descriptionPlaceholder",
-                  "Enter brand description (optional)"
+                  "brandModal.marketplacePlaceholder",
+                  "Select marketplace (optional)"
                 )}
+                size="large"
+                allowClear
+              >
+                {marketplaceOptions.map((marketplace) => (
+                  <Option key={marketplace.id} value={marketplace.name}>
+                    {marketplace.name}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="marketplace_id"
+              label={t("brandModal.marketplaceId", "Marketplace ID")}
+            >
+              <Input
+                placeholder={t(
+                  "brandModal.marketplaceIdPlaceholder",
+                  "e.g., A1XXXXX"
+                )}
+                size="large"
               />
             </Form.Item>
           </Col>

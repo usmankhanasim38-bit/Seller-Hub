@@ -46,54 +46,54 @@ function Brands({ userData }) {
   const [editingBrand, setEditingBrand] = useState(null);
 
   // Fetch brands from API
+  const fetchBrands = async () => {
+    if (!userData?.token) return;
+    
+    setLoading(true);
+    
+    // Build query parameters
+    const params = new URLSearchParams({
+      page: currentPage,
+      'per-page': pageSize,
+    });
+    
+    if (filterData.search) {
+      params.append('search', filterData.search);
+    }
+    if (filterData.platform && filterData.platform.length > 0) {
+      params.append('platform', filterData.platform.join(','));
+    }
+    if (filterData.marketplace) {
+      params.append('marketplace_id', filterData.marketplace);
+    }
+    if (filterData.seller) {
+      params.append('seller_id', filterData.seller);
+    }
+    if (filterData.sort) {
+      params.append('sort', filterData.sort);
+    }
+    
+    const response = await MakeApiCall(
+      `brands?${params.toString()}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    console.log("brands response", response);
+
+    if (response?.status === true && response?.data?.records) {
+      setBrands(response.data.records);
+      setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
+    } else {
+      setBrands([]);
+      setTotalCount(0);
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchBrands = async () => {
-      if (!userData?.token) return;
-      
-      setLoading(true);
-      
-      // Build query parameters
-      const params = new URLSearchParams({
-        page: currentPage,
-        'per-page': pageSize,
-      });
-      
-      if (filterData.search) {
-        params.append('search', filterData.search);
-      }
-      if (filterData.platform && filterData.platform.length > 0) {
-        params.append('platform', filterData.platform.join(','));
-      }
-      if (filterData.marketplace) {
-        params.append('marketplace_id', filterData.marketplace);
-      }
-      if (filterData.seller) {
-        params.append('seller_id', filterData.seller);
-      }
-      if (filterData.sort) {
-        params.append('sort', filterData.sort);
-      }
-      
-      const response = await MakeApiCall(
-        `brands?${params.toString()}`,
-        "get",
-        null,
-        true,
-        {},
-        userData?.token
-      );
-      console.log("brands response", response);
-
-      if (response?.status === true && response?.data?.records) {
-        setBrands(response.data.records);
-        setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
-      } else {
-        setBrands([]);
-        setTotalCount(0);
-      }
-      setLoading(false);
-    };
-
     fetchBrands();
   }, [currentPage, pageSize, filterData, userData?.token]);
 
@@ -160,24 +160,57 @@ function Brands({ userData }) {
   const handleCreateBrand = async (values) => {
     console.log("Creating brand with values:", values);
     
-    // Dummy API call simulation
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    message.success(t("brands.createSuccess", "Brand created successfully!"));
-    handleModalCancel();
-    
-    // Refresh brands list
-    setCurrentPage(1);
+    try {
+      const response = await MakeApiCall(
+        "brands",
+        "post",
+        values,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true) {
+        message.success(t("brands.createSuccess", "Brand created successfully!"));
+        handleModalCancel();
+        // Refresh brands list
+        await fetchBrands();
+      } else {
+        message.error(response?.message || t("brands.createError", "Failed to create brand"));
+      }
+    } catch (error) {
+      console.error("Error creating brand:", error);
+      message.error(t("brands.createError", "Failed to create brand"));
+    } finally {
+      // Reset loading state in modal
+    }
   };
 
   const handleUpdateBrand = async (values) => {
     console.log("Updating brand:", editingBrand.id, "with values:", values);
     
-    // Dummy API call simulation
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    message.success(t("brands.updateSuccess", "Brand updated successfully!"));
-    handleModalCancel();
+    try {
+      const response = await MakeApiCall(
+        `brands/${editingBrand.id}`,
+        "put",
+        values,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true) {
+        message.success(t("brands.updateSuccess", "Brand updated successfully!"));
+        handleModalCancel();
+        // Refresh brands list
+        await fetchBrands();
+      } else {
+        message.error(response?.message || t("brands.updateError", "Failed to update brand"));
+      }
+    } catch (error) {
+      console.error("Error updating brand:", error);
+      message.error(t("brands.updateError", "Failed to update brand"));
+    }
   };
 
   const handleModalSubmit = (values) => {
@@ -436,6 +469,8 @@ function Brands({ userData }) {
         onCancel={handleModalCancel}
         onSubmit={handleModalSubmit}
         data={editingBrand}
+        platformOptions={dropdownData.platforms}
+        marketplaceOptions={dropdownData.marketplaces}
       />
     </Wrapper>
   );
