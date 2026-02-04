@@ -357,18 +357,6 @@ export default function HeaderView({
             {isSmallScreen ? (
               <>
                 <Popover
-                  content={sellerTypeContent}
-                  title={t('header.selectSellerType', 'Select Seller Type')}
-                  trigger="click"
-                  visible={sellerPopoverVisible}
-                  onVisibleChange={setSellerPopoverVisible}
-                >
-                  <div className="d-flex align-items-center justify-content-center">
-                    <Icon icon="solar:shop-2-outline" width={22} />
-                  </div>
-                </Popover>
-
-                <Popover
                   content={sourceContent}
                   title={t('header.selectSource', 'Select Source')}
                   trigger="click"
@@ -393,21 +381,6 @@ export default function HeaderView({
             ) : (
               <>
                 <Select
-                  value={user?.seller_type}
-                  placeholder={t('header.selectSeller', 'Select Seller')}
-                  onChange={(value) => {
-                    const obj = { ...user, seller_type: value };
-                    setData(obj);
-                  }}
-                  options={[
-                    { label: t('header.seller', 'Seller'), value: "seller" },
-                    { label: t('header.vendor', 'Vendor'), value: "vendor" },
-                  ]}
-                  style={{ width: 150 }}
-                  size="large"
-                />
-
-                <Select
                   mode="multiple"
                   placeholder={t('header.selectSource', 'Select Source')}
                   value={user?.source}
@@ -419,7 +392,6 @@ export default function HeaderView({
                   loading={sourceListLoading}
                   style={{ width: 250 }}
                   size="large"
-                  className="ms-3"
                 />
 
                 {user?.admin && (
