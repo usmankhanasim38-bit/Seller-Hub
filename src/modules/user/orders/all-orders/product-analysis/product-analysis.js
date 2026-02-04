@@ -89,6 +89,18 @@ const StyledImage = styled(Image)`
   max-height: 500px;
 `;
 
+const FilterContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 0;
+
+  @media (max-width: 701px) {
+    padding-bottom: 16px;
+  }
+`;
+
 const ProductAnalysis = ({ setSkuSelectedPage }) => {
   const { t } = useTranslation();
   const [selectedItemId, setSelectedItemId] = useState(null);
@@ -229,14 +241,7 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
       title={t('productAnalysis.title', 'Product Analysis')}
       bordered={false}
       extra={
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "16px",
-            flexWrap: "wrap",
-          }}
-        >
+        <FilterContainer>
           <Button
             onClick={() => {
               setSkuSelectedPage(false);
@@ -244,7 +249,7 @@ const ProductAnalysis = ({ setSkuSelectedPage }) => {
           >
             {t('productAnalysis.back', 'Back')}
           </Button>
-        </div>
+        </FilterContainer>
       }
     >
       <Flex>

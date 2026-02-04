@@ -271,8 +271,8 @@ const Page = (props) => {
                     textAlign: "center",
                     position: "fixed",
                     bottom: "0",
-                    width: "100%",
-                    height: "auto",
+                    width: "85%",
+                    height: "38px",
                   }}
                 >
                   <div class="text-dark order-2 order-md-1">

@@ -36,6 +36,18 @@ import DebouncedSearch from "../../../../../components/debounced-search";
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 
+const FilterContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 0;
+
+  @media (max-width: 701px) {
+    padding-bottom: 16px;
+  }
+`;
+
 const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   const { t } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
@@ -395,14 +407,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title={t('orderList.title', 'All Orders')}
       bordered={false}
       extra={
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "16px",
-            flexWrap: "wrap",
-          }}
-        >
+        <FilterContainer>
           <DebouncedSearch
             onDebouncedChange={(value) => {
               setSearch(value);
@@ -441,7 +446,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
               setPage(1);
             }}
           />
-        </div>
+        </FilterContainer>
       }
     >
       <Table
