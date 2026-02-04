@@ -12,8 +12,9 @@ import {
   message,
   Flex,
   Input,
+  Tooltip,
 } from "antd";
-import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { EyeOutlined, EditOutlined, DeleteOutlined, CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { ActionButton } from "../style";
@@ -34,6 +35,18 @@ import DebouncedSearch from "../../../../../components/debounced-search";
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
+
+const FilterContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 0;
+
+  @media (max-width: 701px) {
+    padding-bottom: 16px;
+  }
+`;
 
 const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   const { t } = useTranslation();
@@ -142,6 +155,45 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   const handleOrderIdClick = async (orderId) => {
     setSelectedOrderId(orderId);
     setDrawerOpen(true);
+  };
+
+  const handleOrderAction = async (orderId, isApproved) => {
+    setLoading(true);
+
+    const data = {
+      is_order_approved: isApproved ? 1 : 2,
+    };
+    
+    const response = await MakeApiCall(
+      `update-order/${orderId}`,
+      "put",
+      data,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      message.success(
+        isApproved
+          ? t('newOrders.orderApprovedSuccess', 'Order approved successfully!')
+          : t('newOrders.orderDeclinedSuccess', 'Order declined successfully!')
+      );
+      getAllOrderList({
+        page: page,
+        "per-page": perPage,
+        start_date: filterData?.start_date,
+        end_date: filterData?.end_date,
+        source: userData?.source,
+        seller_type: userData?.seller_type,
+        order_status: filterData?.order_status,
+        sort: filterData?.sort,
+        search_data: search,
+      });
+    } else {
+      message.warning(response?.message);
+    }
+    setLoading(false);
   };
 
   const columns = [
@@ -284,38 +336,60 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       key: "order_status",
       // sorter: true,
       render: (text) => {
+        // Format status to human-readable form
+        const formatStatus = (status) => {
+          if (!status) return "-";
+          // Convert snake_case to Title Case
+          return status
+            .split('_')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+        };
+
         const colorMap = {
+          canceled: "red",
+          delivering: "blue",
+          in_progress: "processing",
+          payment_pending: "warning",
+          under_review: "orange",
+          // Legacy statuses
           Shipped: "green",
           Cancelled: "red",
           Pending: "warning",
         };
-        return <Tag color={colorMap[text]}>{text}</Tag>;
+        
+        const formattedStatus = formatStatus(text);
+        return <Tag color={colorMap[text?.toLowerCase()] || "default"}>{formattedStatus}</Tag>;
       },
     },
-    // {
-    //   title: "Actions",
-    //   key: "actions",
-    //   render: (_, record) => (
-    //     <Space size="small">
-    //       <ActionButton
-    //         type="primary"
-    //         icon={<EyeOutlined />}
-    //         onClick={() => handleView(record)}
-    //       />
-    //       <ActionButton
-    //         type="default"
-    //         icon={<EditOutlined />}
-    //         onClick={() => handleEdit(record)}
-    //       />
-    //       <ActionButton
-    //         type="default"
-    //         danger
-    //         icon={<DeleteOutlined />}
-    //         onClick={() => handleDelete(record)}
-    //       />
-    //     </Space>
-    //   ),
-    // },
+    {
+      title: t('shipping.action', 'Action'),
+      key: "action",
+      render: (_, record) => (
+        <>
+          <Tooltip title={t('newOrders.clickToApprove', 'Click to Approve Order')}>
+            <Button
+              type="primary"
+              icon={<CheckCircleOutlined />}
+              onClick={() => handleOrderAction(record.id, true)}
+              style={{ marginInlineEnd: 8 }}
+            >
+              {/* Approve */}
+            </Button>
+          </Tooltip>
+          <Tooltip title={t('newOrders.clickToDecline', 'Click to Decline Order')}>
+            <Button
+              type="danger"
+              icon={<CloseCircleOutlined />}
+              onClick={() => handleOrderAction(record.id, false)}
+            >
+              {/* Decline */}
+            </Button>
+          </Tooltip>
+        </>
+      ),
+      width: 150,
+    },
   ];
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -333,14 +407,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       title={t('orderList.title', 'All Orders')}
       bordered={false}
       extra={
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "16px",
-            flexWrap: "wrap",
-          }}
-        >
+        <FilterContainer>
           <DebouncedSearch
             onDebouncedChange={(value) => {
               setSearch(value);
@@ -379,7 +446,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
               setPage(1);
             }}
           />
-        </div>
+        </FilterContainer>
       }
     >
       <Table
