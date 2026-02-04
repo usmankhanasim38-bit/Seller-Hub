@@ -117,14 +117,8 @@ export default function HeaderView({
         {user?.loginType === "user" && (
           <>
             <Menu.Item className="py-3 ps-5 fw-semibold">
-              <Link to="/settings" key="profile">
+              <Link to="/my-profile" key="profile">
                 {t('header.myProfile', 'My Profile')}
-              </Link>
-            </Menu.Item>
-
-            <Menu.Item className="py-3 ps-5 fw-semibold">
-              <Link to="/settings" key="settings">
-                {t('header.accountSettings', 'Account Settings')}
               </Link>
             </Menu.Item>
 

@@ -92,11 +92,6 @@ export const UserMenus = [
     icon: "solar:tag-linear",
   },
   {
-    label: () => i18n.t('sidebar.myProfile', 'My Profile'),
-    key: "my-profile",
-    icon: "iconamoon:profile",
-  },
-  {
     label: () => i18n.t('sidebar.addCredentials', 'Add Credentials'),
     key: "callback-sp",
     icon: "lsicon:marketplace-outline",
