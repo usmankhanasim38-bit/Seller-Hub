@@ -324,12 +324,30 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       key: "order_status",
       // sorter: true,
       render: (text) => {
+        // Format status to human-readable form
+        const formatStatus = (status) => {
+          if (!status) return "-";
+          // Convert snake_case to Title Case
+          return status
+            .split('_')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+        };
+
         const colorMap = {
+          canceled: "red",
+          delivering: "blue",
+          in_progress: "processing",
+          payment_pending: "warning",
+          under_review: "orange",
+          // Legacy statuses
           Shipped: "green",
           Cancelled: "red",
           Pending: "warning",
         };
-        return <Tag color={colorMap[text]}>{text}</Tag>;
+        
+        const formattedStatus = formatStatus(text);
+        return <Tag color={colorMap[text?.toLowerCase()] || "default"}>{formattedStatus}</Tag>;
       },
     },
     {
