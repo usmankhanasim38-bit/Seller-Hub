@@ -17,6 +17,7 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import { MakeApiCall } from "../../../apis";
 import { PaginationConfig } from "../../../config";
 import DebouncedSearch from "../../../components/debounced-search";
+import CategoryModal from "./category-modal";
 
 const { Option } = Select;
 
@@ -40,6 +41,9 @@ function Categories({ userData }) {
     seller: null,
     sort: null,
   });
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(null);
 
   // Fetch categories from API
   useEffect(() => {
@@ -139,12 +143,49 @@ function Categories({ userData }) {
   
   const handleEdit = (record) => {
     console.log("Editing category:", record);
-    message.info(t("categories.editPlaceholder", "Edit functionality will be implemented later"));
+    setEditingCategory(record);
+    setModalVisible(true);
   };
 
   const handleDelete = (record) => {
     console.log("Deleting category:", record);
     message.warning(t("categories.deletePlaceholder", "Delete functionality will be implemented later"));
+  };
+
+  const handleModalCancel = () => {
+    setModalVisible(false);
+    setEditingCategory(null);
+  };
+
+  const handleCreateCategory = async (values) => {
+    console.log("Creating category with values:", values);
+    
+    // Dummy API call simulation
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    message.success(t("categories.createSuccess", "Category created successfully!"));
+    handleModalCancel();
+    
+    // Refresh categories list
+    setCurrentPage(1);
+  };
+
+  const handleUpdateCategory = async (values) => {
+    console.log("Updating category:", editingCategory.id, "with values:", values);
+    
+    // Dummy API call simulation
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    message.success(t("categories.updateSuccess", "Category updated successfully!"));
+    handleModalCancel();
+  };
+
+  const handleModalSubmit = (values) => {
+    if (editingCategory) {
+      handleUpdateCategory(values);
+    } else {
+      handleCreateCategory(values);
+    }
   };
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -362,6 +403,7 @@ function Categories({ userData }) {
                 className="p-5"
                 type="primary"
                 icon={<Icon icon="solar:add-circle-outline" width={18} />}
+                onClick={() => setModalVisible(true)}
               >
                 {t("categories.addCategory", "Add Category")}
               </Button>
@@ -389,6 +431,13 @@ function Categories({ userData }) {
           </Card>
         </Col>
       </Row>
+
+      <CategoryModal
+        visible={modalVisible}
+        onCancel={handleModalCancel}
+        onSubmit={handleModalSubmit}
+        data={editingCategory}
+      />
     </Wrapper>
   );
 }

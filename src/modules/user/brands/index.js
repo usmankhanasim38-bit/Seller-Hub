@@ -17,6 +17,7 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import { MakeApiCall } from "../../../apis";
 import { PaginationConfig } from "../../../config";
 import DebouncedSearch from "../../../components/debounced-search";
+import BrandModal from "./brand-modal";
 
 const { Option } = Select;
 
@@ -41,55 +42,58 @@ function Brands({ userData }) {
     sort: null,
   });
 
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingBrand, setEditingBrand] = useState(null);
+
   // Fetch brands from API
+  const fetchBrands = async () => {
+    if (!userData?.token) return;
+    
+    setLoading(true);
+    
+    // Build query parameters
+    const params = new URLSearchParams({
+      page: currentPage,
+      'per-page': pageSize,
+    });
+    
+    if (filterData.search) {
+      params.append('search', filterData.search);
+    }
+    if (filterData.platform && filterData.platform.length > 0) {
+      params.append('platform', filterData.platform.join(','));
+    }
+    if (filterData.marketplace) {
+      params.append('marketplace_id', filterData.marketplace);
+    }
+    if (filterData.seller) {
+      params.append('seller_id', filterData.seller);
+    }
+    if (filterData.sort) {
+      params.append('sort', filterData.sort);
+    }
+    
+    const response = await MakeApiCall(
+      `brands?${params.toString()}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    console.log("brands response", response);
+
+    if (response?.status === true && response?.data?.records) {
+      setBrands(response.data.records);
+      setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
+    } else {
+      setBrands([]);
+      setTotalCount(0);
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchBrands = async () => {
-      if (!userData?.token) return;
-      
-      setLoading(true);
-      
-      // Build query parameters
-      const params = new URLSearchParams({
-        page: currentPage,
-        'per-page': pageSize,
-      });
-      
-      if (filterData.search) {
-        params.append('search', filterData.search);
-      }
-      if (filterData.platform && filterData.platform.length > 0) {
-        params.append('platform', filterData.platform.join(','));
-      }
-      if (filterData.marketplace) {
-        params.append('marketplace_id', filterData.marketplace);
-      }
-      if (filterData.seller) {
-        params.append('seller_id', filterData.seller);
-      }
-      if (filterData.sort) {
-        params.append('sort', filterData.sort);
-      }
-      
-      const response = await MakeApiCall(
-        `brands?${params.toString()}`,
-        "get",
-        null,
-        true,
-        {},
-        userData?.token
-      );
-      console.log("brands response", response);
-
-      if (response?.status === true && response?.data?.records) {
-        setBrands(response.data.records);
-        setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
-      } else {
-        setBrands([]);
-        setTotalCount(0);
-      }
-      setLoading(false);
-    };
-
     fetchBrands();
   }, [currentPage, pageSize, filterData, userData?.token]);
 
@@ -139,12 +143,82 @@ function Brands({ userData }) {
   
   const handleEdit = (record) => {
     console.log("Editing brand:", record);
-    message.info(t("brands.editPlaceholder", "Edit functionality will be implemented later"));
+    setEditingBrand(record);
+    setModalVisible(true);
   };
 
   const handleDelete = (record) => {
     console.log("Deleting brand:", record);
     message.warning(t("brands.deletePlaceholder", "Delete functionality will be implemented later"));
+  };
+
+  const handleModalCancel = () => {
+    setModalVisible(false);
+    setEditingBrand(null);
+  };
+
+  const handleCreateBrand = async (values) => {
+    console.log("Creating brand with values:", values);
+    
+    try {
+      const response = await MakeApiCall(
+        "brands",
+        "post",
+        values,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true) {
+        message.success(t("brands.createSuccess", "Brand created successfully!"));
+        handleModalCancel();
+        // Refresh brands list
+        await fetchBrands();
+      } else {
+        message.error(response?.message || t("brands.createError", "Failed to create brand"));
+      }
+    } catch (error) {
+      console.error("Error creating brand:", error);
+      message.error(t("brands.createError", "Failed to create brand"));
+    } finally {
+      // Reset loading state in modal
+    }
+  };
+
+  const handleUpdateBrand = async (values) => {
+    console.log("Updating brand:", editingBrand.id, "with values:", values);
+    
+    try {
+      const response = await MakeApiCall(
+        `brands/${editingBrand.id}`,
+        "put",
+        values,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true) {
+        message.success(t("brands.updateSuccess", "Brand updated successfully!"));
+        handleModalCancel();
+        // Refresh brands list
+        await fetchBrands();
+      } else {
+        message.error(response?.message || t("brands.updateError", "Failed to update brand"));
+      }
+    } catch (error) {
+      console.error("Error updating brand:", error);
+      message.error(t("brands.updateError", "Failed to update brand"));
+    }
+  };
+
+  const handleModalSubmit = (values) => {
+    if (editingBrand) {
+      handleUpdateBrand(values);
+    } else {
+      handleCreateBrand(values);
+    }
   };
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -361,6 +435,7 @@ function Brands({ userData }) {
                 className="p-5"
                 type="primary"
                 icon={<Icon icon="solar:add-circle-outline" width={18} />}
+                onClick={() => setModalVisible(true)}
               >
                 {t("brands.addBrand", "Add Brand")}
               </Button>
@@ -388,6 +463,15 @@ function Brands({ userData }) {
           </Card>
         </Col>
       </Row>
+
+      <BrandModal
+        visible={modalVisible}
+        onCancel={handleModalCancel}
+        onSubmit={handleModalSubmit}
+        data={editingBrand}
+        platformOptions={dropdownData.platforms}
+        marketplaceOptions={dropdownData.marketplaces}
+      />
     </Wrapper>
   );
 }
