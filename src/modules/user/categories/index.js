@@ -46,55 +46,56 @@ function Categories({ userData }) {
   const [editingCategory, setEditingCategory] = useState(null);
 
   // Fetch categories from API
+  const fetchCategories = async () => {
+    if (!userData?.token) return;
+    
+    setLoading(true);
+    
+    // Build query parameters
+    const params = new URLSearchParams({
+      page: currentPage,
+      'per-page': pageSize,
+    });
+    
+    if (filterData.search) {
+      params.append('search', filterData.search);
+    }
+    if (filterData.platform && filterData.platform.length > 0) {
+      params.append('platform', filterData.platform.join(','));
+    }
+    if (filterData.marketplace) {
+      params.append('marketplace_id', filterData.marketplace);
+    }
+    if (filterData.seller) {
+      params.append('seller_id', filterData.seller);
+    }
+    if (filterData.sort) {
+      params.append('sort', filterData.sort);
+    }
+    
+    const response = await MakeApiCall(
+      `categories?${params.toString()}`,
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+    console.log("categories response", response);
+
+    if (response?.status === true && response?.data?.records) {
+      setCategories(response.data.records);
+      setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
+    } else {
+      setCategories([]);
+      setTotalCount(0);
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchCategories = async () => {
-      if (!userData?.token) return;
-      
-      setLoading(true);
-      
-      // Build query parameters
-      const params = new URLSearchParams({
-        page: currentPage,
-        'per-page': pageSize,
-      });
-      
-      if (filterData.search) {
-        params.append('search', filterData.search);
-      }
-      if (filterData.platform && filterData.platform.length > 0) {
-        params.append('platform', filterData.platform.join(','));
-      }
-      if (filterData.marketplace) {
-        params.append('marketplace_id', filterData.marketplace);
-      }
-      if (filterData.seller) {
-        params.append('seller_id', filterData.seller);
-      }
-      if (filterData.sort) {
-        params.append('sort', filterData.sort);
-      }
-      
-      const response = await MakeApiCall(
-        `categories?${params.toString()}`,
-        "get",
-        null,
-        true,
-        {},
-        userData?.token
-      );
-      console.log("categories response", response);
-
-      if (response?.status === true && response?.data?.records) {
-        setCategories(response.data.records);
-        setTotalCount(response.data.pagination?.totalCount || response.data.totalCount || 0);
-      } else {
-        setCategories([]);
-        setTotalCount(0);
-      }
-      setLoading(false);
-    };
-
     fetchCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, pageSize, filterData, userData?.token]);
 
   // Fetch dropdown data on mount
@@ -160,24 +161,57 @@ function Categories({ userData }) {
   const handleCreateCategory = async (values) => {
     console.log("Creating category with values:", values);
     
-    // Dummy API call simulation
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    message.success(t("categories.createSuccess", "Category created successfully!"));
-    handleModalCancel();
-    
-    // Refresh categories list
-    setCurrentPage(1);
+    try {
+      const response = await MakeApiCall(
+        "categories",
+        "post",
+        values,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true) {
+        message.success(t("categories.createSuccess", "Category created successfully!"));
+        handleModalCancel();
+        // Refresh categories list
+        await fetchCategories();
+      } else {
+        message.error(response?.message || t("categories.createError", "Failed to create category"));
+      }
+    } catch (error) {
+      console.error("Error creating category:", error);
+      message.error(t("categories.createError", "Failed to create category"));
+    } finally {
+      // Reset loading state in modal
+    }
   };
 
   const handleUpdateCategory = async (values) => {
     console.log("Updating category:", editingCategory.id, "with values:", values);
     
-    // Dummy API call simulation
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    message.success(t("categories.updateSuccess", "Category updated successfully!"));
-    handleModalCancel();
+    try {
+      const response = await MakeApiCall(
+        `categories/${editingCategory.id}`,
+        "put",
+        values,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true) {
+        message.success(t("categories.updateSuccess", "Category updated successfully!"));
+        handleModalCancel();
+        // Refresh categories list
+        await fetchCategories();
+      } else {
+        message.error(response?.message || t("categories.updateError", "Failed to update category"));
+      }
+    } catch (error) {
+      console.error("Error updating category:", error);
+      message.error(t("categories.updateError", "Failed to update category"));
+    }
   };
 
   const handleModalSubmit = (values) => {
@@ -437,6 +471,7 @@ function Categories({ userData }) {
         onCancel={handleModalCancel}
         onSubmit={handleModalSubmit}
         data={editingCategory}
+        marketplaceOptions={dropdownData.marketplaces}
       />
     </Wrapper>
   );

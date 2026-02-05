@@ -1,6 +1,7 @@
-import { Button, Form, Input, Modal, Row, Col, Select } from "antd";
+import { Button, Form, Input, Modal, Row, Col, Select, Switch, InputNumber } from "antd";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -10,32 +11,13 @@ const CategoryModal = ({
   onCancel,
   onSubmit,
   data,
+  marketplaceOptions = [],
 }) => {
   const { t } = useTranslation();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-
-  // Dummy platform options
-  const platformOptions = [
-    { id: 1, name: "Amazon" },
-    { id: 2, name: "Shopify" },
-    { id: 3, name: "Salla" },
-    { id: 4, name: "Zid" },
-  ];
-
-  // Dummy marketplace options
-  const marketplaceOptions = [
-    { id: 1, name: "Amazon US" },
-    { id: 2, name: "Amazon UK" },
-    { id: 3, name: "Amazon SA" },
-    { id: 4, name: "Amazon AE" },
-  ];
-
-  // Dummy status options
-  const statusOptions = [
-    { value: "active", label: "Active" },
-    { value: "inactive", label: "Inactive" },
-  ];
+  const language = useSelector((state) => state.language);
+  const isRTL = language === "ar";
 
   useEffect(() => {
     if (visible) {
@@ -43,21 +25,27 @@ const CategoryModal = ({
       form.resetFields();
       if (data?.id) {
         // Edit mode - populate form with existing data
+        // Try to get marketplace data from platform_mappings first, fallback to root level
+        const platformMapping = data?.platform_mappings?.[0];
+        const marketplace = platformMapping?.marketplace || data?.marketplace?.name || data?.marketplace;
+        const marketplaceId = platformMapping?.marketplace_id || data?.marketplace_id;
+        
         form.setFieldsValue({
           name: data?.name,
+          name_ar: data?.name_ar,
           slug: data?.slug,
-          platform: data?.platform?.id,
-          marketplace: data?.marketplace?.id,
-          seller_id: data?.seller_id,
           description: data?.description,
-          status: data?.status?.toLowerCase() || "active",
-        });
-      } else {
-        // Create mode - set default values
-        form.setFieldsValue({
-          status: "active",
+          description_ar: data?.description_ar,
+          parent_id: data?.parent_id,
+          is_active: data?.is_active === 1 || data?.is_active === true,
+          position: data?.position || 0,
+          marketplace: marketplace,
+          marketplace_id: marketplaceId,
         });
       }
+    } else {
+      // Reset loading when modal closes
+      setLoading(false);
     }
   }, [visible, form, data]);
 
@@ -78,8 +66,11 @@ const CategoryModal = ({
     const name = e.target.value;
     const slug = name
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "") // Remove special characters except spaces and hyphens
+      .replace(/\s+/g, "-") // Replace spaces with hyphens
+      .replace(/-+/g, "-") // Replace multiple hyphens with single hyphen
+      .replace(/(^-|-$)/g, ""); // Remove leading/trailing hyphens
     form.setFieldsValue({ slug });
   };
 
@@ -93,6 +84,7 @@ const CategoryModal = ({
       }
       onCancel={onCancel}
       width={700}
+      direction={isRTL ? "rtl" : "ltr"}
       footer={[
         <Button key="back" onClick={onCancel}>
           {t("buttons.cancel", "Cancel")}
@@ -110,12 +102,13 @@ const CategoryModal = ({
         </Button>,
       ]}
     >
-      <Form form={form} layout="vertical" name="categoryForm">
+      <Form form={form} layout="vertical" name="categoryForm"  style={{ direction: isRTL ? "rtl" : "ltr" }}>
+        {/* Required Fields */}
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item
               name="name"
-              label={t("categoryModal.name", "Category Name")}
+              label={t("categoryModal.name", "Category Name (English)")}
               rules={[
                 {
                   required: true,
@@ -125,17 +118,17 @@ const CategoryModal = ({
                   ),
                 },
                 {
-                  min: 3,
+                  max: 255,
                   message: t(
-                    "categoryModal.nameMinLength",
-                    "Name must be at least 3 characters!"
+                    "categoryModal.nameMaxLength",
+                    "Name cannot exceed 255 characters!"
                   ),
                 },
                 {
-                  max: 100,
+                  pattern: /^[A-Za-z0-9\-_.'()&\s]+$/,
                   message: t(
-                    "categoryModal.nameMaxLength",
-                    "Name cannot exceed 100 characters!"
+                    "categoryModal.namePattern",
+                    "Only English letters, numbers, and - _ . ' ( ) & are allowed!"
                   ),
                 },
               ]}
@@ -143,7 +136,7 @@ const CategoryModal = ({
               <Input
                 placeholder={t(
                   "categoryModal.namePlaceholder",
-                  "Enter category name"
+                  "Enter category name in English"
                 )}
                 size="large"
                 onChange={handleNameChange}
@@ -152,16 +145,50 @@ const CategoryModal = ({
           </Col>
           <Col span={12}>
             <Form.Item
-              name="slug"
-              label={t("categoryModal.slug", "Slug")}
+              name="name_ar"
+              label={t("categoryModal.nameAr", "Category Name (Arabic)")}
               rules={[
                 {
                   required: true,
                   message: t(
-                    "categoryModal.slugRequired",
-                    "Please input category slug!"
+                    "categoryModal.nameArRequired",
+                    "Please input category name in Arabic!"
                   ),
                 },
+                {
+                  max: 255,
+                  message: t(
+                    "categoryModal.nameArMaxLength",
+                    "Name cannot exceed 255 characters!"
+                  ),
+                },
+                {
+                  pattern: /^[\u0600-\u06FF0-9\-_.'()&\s]+$/,
+                  message: t(
+                    "categoryModal.nameArPattern",
+                    "Only Arabic letters, numbers, and - _ . ' ( ) & are allowed!"
+                  ),
+                },
+              ]}
+            >
+              <Input
+                placeholder={t(
+                  "categoryModal.nameArPlaceholder",
+                  "Enter category name in Arabic"
+                )}
+                size="large"
+                dir={isRTL ? "rtl" : "ltr"}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+          <Col span={24}>
+            <Form.Item
+              name="slug"
+              label={t("categoryModal.slug", "Slug (Auto-generated)")}
+              rules={[
                 {
                   pattern: /^[a-z0-9-]+$/,
                   message: t(
@@ -174,153 +201,144 @@ const CategoryModal = ({
               <Input
                 placeholder={t(
                   "categoryModal.slugPlaceholder",
-                  "category-slug"
+                  "Auto-generated from name"
                 )}
                 size="large"
+                disabled
               />
             </Form.Item>
           </Col>
         </Row>
 
+        {/* Required Fields - Description */}
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item
-              name="platform"
-              label={t("categoryModal.platform", "Platform")}
+              name="description"
+              label={t("categoryModal.description", "Description (English)")}
               rules={[
                 {
                   required: true,
                   message: t(
-                    "categoryModal.platformRequired",
-                    "Please select a platform!"
+                    "categoryModal.descriptionRequired",
+                    "Please input description in English!"
                   ),
                 },
               ]}
             >
-              <Select
+              <TextArea
+                rows={3}
                 placeholder={t(
-                  "categoryModal.platformPlaceholder",
-                  "Select platform"
+                  "categoryModal.descriptionPlaceholder",
+                  "Enter description in English"
                 )}
-                size="large"
-              >
-                {platformOptions.map((platform) => (
-                  <Option key={platform.id} value={platform.id}>
-                    {platform.name}
-                  </Option>
-                ))}
-              </Select>
+              />
             </Form.Item>
           </Col>
+          <Col span={12}>
+            <Form.Item
+              name="description_ar"
+              label={t("categoryModal.descriptionAr", "Description (Arabic)")}
+              rules={[
+                {
+                  required: true,
+                  message: t(
+                    "categoryModal.descriptionArRequired",
+                    "Please input description in Arabic!"
+                  ),
+                },
+              ]}
+            >
+              <TextArea
+                rows={3}
+                placeholder={t(
+                  "categoryModal.descriptionArPlaceholder",
+                  "Enter description in Arabic"
+                )}
+                dir={isRTL ? "rtl" : "ltr"}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
 
+        {/* Additional Fields */}
+        <Row gutter={16}>
+          <Col span={8}>
+            <Form.Item
+              name="parent_id"
+              label={t("categoryModal.parentId", "Parent Category")}
+            >
+              <InputNumber
+                placeholder={t("categoryModal.parentIdPlaceholder", "Enter parent ID (optional)")}
+                style={{ width: '100%' }}
+                size="large"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item
+              name="position"
+              label={t("categoryModal.position", "Position")}
+              initialValue={0}
+            >
+              <InputNumber
+                placeholder={t("categoryModal.positionPlaceholder", "0")}
+                style={{ width: '100%' }}
+                size="large"
+                min={0}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item
+              name="is_active"
+              label={t("categoryModal.isActive", "Active Status")}
+              valuePropName="checked"
+              initialValue={true}
+            >
+              <Switch 
+                checkedChildren={t("categoryModal.active", "Active")}
+                unCheckedChildren={t("categoryModal.inactive", "Inactive")}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        {/* Marketplace Fields */}
+        <Row gutter={16}>
           <Col span={12}>
             <Form.Item
               name="marketplace"
               label={t("categoryModal.marketplace", "Marketplace")}
-              rules={[
-                {
-                  required: true,
-                  message: t(
-                    "categoryModal.marketplaceRequired",
-                    "Please select a marketplace!"
-                  ),
-                },
-              ]}
             >
               <Select
                 placeholder={t(
                   "categoryModal.marketplacePlaceholder",
-                  "Select marketplace"
+                  "Select marketplace (optional)"
                 )}
                 size="large"
+                allowClear
               >
                 {marketplaceOptions.map((marketplace) => (
-                  <Option key={marketplace.id} value={marketplace.id}>
+                  <Option key={marketplace.id} value={marketplace.name}>
                     {marketplace.name}
                   </Option>
                 ))}
               </Select>
             </Form.Item>
           </Col>
-        </Row>
-
-        <Row gutter={16}>
           <Col span={12}>
             <Form.Item
-              name="seller_id"
-              label={t("categoryModal.sellerId", "Seller ID")}
-              rules={[
-                {
-                  required: true,
-                  message: t(
-                    "categoryModal.sellerIdRequired",
-                    "Please input seller ID!"
-                  ),
-                },
-              ]}
+              name="marketplace_id"
+              label={t("categoryModal.marketplaceId", "Marketplace ID")}
             >
               <Input
                 placeholder={t(
-                  "categoryModal.sellerIdPlaceholder",
-                  "Enter seller ID"
+                  "categoryModal.marketplaceIdPlaceholder",
+                  "e.g., A1XXXXX"
                 )}
                 size="large"
-              />
-            </Form.Item>
-          </Col>
-
-          <Col span={12}>
-            <Form.Item
-              name="status"
-              label={t("categoryModal.status", "Status")}
-              rules={[
-                {
-                  required: true,
-                  message: t(
-                    "categoryModal.statusRequired",
-                    "Please select status!"
-                  ),
-                },
-              ]}
-            >
-              <Select
-                placeholder={t(
-                  "categoryModal.statusPlaceholder",
-                  "Select status"
-                )}
-                size="large"
-              >
-                {statusOptions.map((status) => (
-                  <Option key={status.value} value={status.value}>
-                    {status.label}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-        </Row>
-
-        <Row>
-          <Col span={24}>
-            <Form.Item
-              name="description"
-              label={t("categoryModal.description", "Description")}
-              rules={[
-                {
-                  max: 500,
-                  message: t(
-                    "categoryModal.descriptionMaxLength",
-                    "Description cannot exceed 500 characters!"
-                  ),
-                },
-              ]}
-            >
-              <TextArea
-                rows={4}
-                placeholder={t(
-                  "categoryModal.descriptionPlaceholder",
-                  "Enter category description (optional)"
-                )}
               />
             </Form.Item>
           </Col>
