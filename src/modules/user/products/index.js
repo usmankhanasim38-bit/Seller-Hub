@@ -537,6 +537,19 @@ function Products({ userData }) {
         visible={drawerVisible}
         onClose={handleDrawerClose}
         product={selectedProduct}
+        userData={userData}
+        onDelete={() => {
+          // Refresh products list after delete
+          fetchProducts({
+            platform: filterData.platform || userData?.source,
+            page: currentPage,
+            "per-page": pageSize,
+            search: filterData.search,
+            status: filterData.status,
+            category_id: filterData.category_id,
+            sort: filterData.sort,
+          });
+        }}
       />
     </Wrapper>
   );
