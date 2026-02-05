@@ -287,7 +287,7 @@ function Products({ userData }) {
           return (
             <span style={{ display: "flex", alignItems: "center", gap: "6px", fontSize  : "14px" }}>
               <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
-              {price.amount?.toFixed(2)}
+              {price.price?.toFixed(2)}
             </span>
           );
         }
