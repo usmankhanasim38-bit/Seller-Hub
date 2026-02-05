@@ -214,11 +214,11 @@ function Categories({ userData }) {
     }
   };
 
-  const handleModalSubmit = (values) => {
+  const handleModalSubmit = async (values) => {
     if (editingCategory) {
-      handleUpdateCategory(values);
+      await handleUpdateCategory(values);
     } else {
-      handleCreateCategory(values);
+      await handleCreateCategory(values);
     }
   };
 
