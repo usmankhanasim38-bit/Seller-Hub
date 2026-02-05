@@ -57,7 +57,18 @@ function ProductDrawer({ visible, onClose, product }) {
         <Descriptions.Item label={t("products.sku")}>
           {product.sku || "-"}
         </Descriptions.Item>
-    
+        <Descriptions.Item label={t("products.price")}>
+          {product.price ? (
+            <Text strong style={{ fontSize: 16 }}>
+              <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                {product?.price.toFixed(2)}
+              </span>
+            </Text>
+          ) : (
+            "-"
+          )}
+        </Descriptions.Item>
         <Descriptions.Item label={t("products.status")}>
           <Tag color="default">
             {product.status ? t(`products.${product.status.toLowerCase()}`, product.status.toUpperCase()) : "-"}
