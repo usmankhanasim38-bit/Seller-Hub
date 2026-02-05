@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography } from "antd";
+import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography, Button } from "antd";
 import { Icon } from "@iconify/react/dist/iconify.js";
 
 const { Title, Text, Paragraph } = Typography;
@@ -57,7 +57,18 @@ function ProductDrawer({ visible, onClose, product }) {
         <Descriptions.Item label={t("products.sku")}>
           {product.sku || "-"}
         </Descriptions.Item>
-    
+        <Descriptions.Item label={t("products.price")}>
+          {product.price ? (
+            <Text strong style={{ fontSize: 16 }}>
+              <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                {product?.price.toFixed(2)}
+              </span>
+            </Text>
+          ) : (
+            "-"
+          )}
+        </Descriptions.Item>
         <Descriptions.Item label={t("products.status")}>
           <Tag color="default">
             {product.status ? t(`products.${product.status.toLowerCase()}`, product.status.toUpperCase()) : "-"}
@@ -100,14 +111,53 @@ function ProductDrawer({ visible, onClose, product }) {
         </>
       )}
 
-      {/* Platform Information */}
+      {/* Marketplaces Information */}
       {product.platforms && product.platforms.length > 0 && (
         <>
-          <Title level={5}>{t("products.platforms")}</Title>
+          <Title level={5}>{t("products.marketplaces")}</Title>
           <Space direction="vertical" style={{ width: "100%"}}>
             {product.platforms.map((platform) => (
-              <Descriptions key={platform.id} bordered size="small" column={1}>
-                <Descriptions.Item label={t("products.platform")}>
+              <div key={platform.id}>
+                <div style={{ 
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: "8px",
+                  marginBottom: "8px"
+                }}>
+                  <Button
+                    size="small"
+                    onClick={() => console.log("Edit platform:", platform.id)}
+                    style={{ 
+                      borderColor: "#263e47",
+                      color: "#263e47",
+                      fontSize: "14px",
+                      borderRadius: "8px",
+                      height: "32px",
+                      padding: "0 12px",
+                      fontWeight: "500"
+                    }}
+                  >
+                    {t("buttons.edit")}
+                  </Button>
+                  <Button
+                    size="small"
+                    onClick={() => console.log("Delete platform:", platform.id)}
+                    style={{ 
+                      borderColor: "#d9534f",
+                      color: "#d9534f",
+                      fontSize: "14px",
+                      borderRadius: "8px",
+                      height: "32px",
+                      padding: "0 12px",
+                      fontWeight: "500",
+                      backgroundColor: "transparent"
+                    }}
+                  >
+                    {t("buttons.delete")}
+                  </Button>
+                </div>
+                <Descriptions bordered size="small" column={1}>
+                  <Descriptions.Item label={t("products.marketplace")}>
                   <Tag>
                     {platform.display_name || platform.name}
                   </Tag>
@@ -144,7 +194,8 @@ function ProductDrawer({ visible, onClose, product }) {
                     </a>
                   </Descriptions.Item>
                 )}
-              </Descriptions>
+                </Descriptions>
+              </div>
             ))}
           </Space>
           <Divider />
@@ -339,6 +390,63 @@ function ProductDrawer({ visible, onClose, product }) {
           </Descriptions>
         </>
       )}
+
+      {/* Footer Buttons */}
+      <div style={{
+        backgroundColor: "#fff",
+        paddingTop: "16px",
+        borderTop: "1px solid #f0f0f0",
+        marginTop: "24px",
+        display: "flex",
+        justifyContent: "flex-end",
+        gap: "8px"
+      }}>
+        <Button
+          size="middle"
+          onClick={() => console.log("Edit product:", product.product_id)}
+          style={{
+            borderColor: "#263e47",
+            color: "#263e47",
+            fontSize: "14px",
+            borderRadius: "8px",
+            height: "36px",
+            padding: "0 20px",
+            fontWeight: "500"
+          }}
+        >
+          {t("buttons.edit")}
+        </Button>
+        <Button
+          size="middle"
+          onClick={() => console.log("Delete product:", product.product_id)}
+          style={{
+            borderColor: "#d9534f",
+            color: "#d9534f",
+            fontSize: "14px",
+            borderRadius: "8px",
+            height: "36px",
+            padding: "0 20px",
+            fontWeight: "500",
+            backgroundColor: "transparent"
+          }}
+        >
+          {t("buttons.delete")}
+        </Button>
+        <Button
+          type="primary"
+          size="middle"
+          onClick={() => console.log("Publish product:", product.product_id)}
+          style={{
+            fontSize: "14px",
+            borderRadius: "8px",
+            height: "36px",
+            padding: "0 20px",
+            fontWeight: "500"
+          }}
+        >
+          Publish
+        </Button>
+      </div>
     </Drawer>
   );
 }

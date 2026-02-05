@@ -16,7 +16,8 @@
     "refresh": "Refresh",
     "back": "Back",
     "next": "Next",
-    "previous": "Previous"
+    "previous": "Previous",
+    "publish": "Publish"
   },
   "confirmDelete": "Are you sure you want to delete?",
   "yes": "Yes",
@@ -323,6 +324,7 @@
     "name": "Name",
     "sku": "SKU",
     "skuCode": "SKU Code",
+    "shortDescription": "Short Description",
     "price": "Price",
     "platforms": "Platforms",
     "category": "Category",
@@ -346,6 +348,7 @@
     "pricing": "Pricing",
     "comparePrice": "Compare Price",
     "platform": "Platform",
+    "marketplaces": "Marketplaces",
     "platformProductID": "Platform Product ID",
     "platformSKU": "Platform SKU",
     "productURL": "Product URL",

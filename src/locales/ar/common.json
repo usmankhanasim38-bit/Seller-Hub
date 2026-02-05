@@ -16,7 +16,8 @@
     "refresh": "تحديث",
     "back": "السابق",
     "next": "التالي",
-    "previous": "السابق"
+    "previous": "السابق",
+    "publish": "نشر"
   },
   "confirmDelete": "هل أنت متأكد من أنك تريد الحذف؟",
   "yes": "نعم",
@@ -324,6 +325,7 @@
     "name": "الاسم",
     "sku": "رمز المنتج",
     "skuCode": "كود المنتج",
+    "shortDescription": "وصف مختصر",
     "price": "السعر",
     "platforms": "المنصات",
     "platform": "المنصة",
@@ -355,6 +357,7 @@
     "more": "المزيد",
     "pricing": "التسعير",
     "comparePrice": "سعر المقارنة",
+    "marketplaces": "الأسواق الإلكترونية",
     "platformProductID": "معرف المنتج في المنصة",
     "platformSKU": "SKU المنصة",
     "productURL": "رابط المنتج",
