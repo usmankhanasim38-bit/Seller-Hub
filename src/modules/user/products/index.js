@@ -14,6 +14,8 @@ import {
   Button,
   Typography,
   Checkbox,
+  Tooltip,
+  Modal,
 } from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react/dist/iconify.js";
@@ -142,9 +144,53 @@ function Products({ userData }) {
     //message.info("Edit functionality to be implemented");
   };
 
-  const handleDelete = (record) => {
-    console.log("Deleting product:", record);
-    //message.warning("Delete functionality to be implemented");
+  const handleDelete = async (record) => {
+    Modal.confirm({
+      title: t("products.deleteConfirmTitle", "Delete Product"),
+      content: t(
+        "products.deleteConfirmMessage",
+        "Are you sure you want to delete this product? This action cannot be undone."
+      ),
+      okText: t("buttons.delete", "Delete"),
+      okType: "danger",
+      cancelText: t("buttons.cancel", "Cancel"),
+      onOk: async () => {
+        try {
+          const response = await MakeApiCall(
+            `products/${record.product_id}`,
+            "delete",
+            null,
+            true,
+            {},
+            userData?.token
+          );
+
+          if (response?.status === true) {
+            message.success(
+              t("products.deleteSuccess", "Product deleted successfully!")
+            );
+            // Refresh products list
+            fetchProducts({
+              platform: filterData.platform || userData?.source,
+              page: currentPage,
+              "per-page": pageSize,
+              search: filterData.search,
+              status: filterData.status,
+              category_id: filterData.category_id,
+              sort: filterData.sort,
+            });
+          } else {
+            message.error(
+              response?.message ||
+                t("products.deleteError", "Failed to delete product")
+            );
+          }
+        } catch (error) {
+          console.error("Error deleting product:", error);
+          message.error(t("products.deleteError", "Failed to delete product"));
+        }
+      },
+    });
   };
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -326,33 +372,50 @@ function Products({ userData }) {
       key: "actions",
       width: 230,
        align: "center",
-      render: (_, record) => (
-        <Space size="small">
-          <Button
-            onClick={() => handleDelete(record)}
-            size="small"
-            style={{ borderColor: "#073b4c", color: "#073b4c" ,padding:"12px"}}
-          >
-            {t("buttons.delete", "Delete")}
-          </Button>
-          <Button
-            type="primary"
-            onClick={() => handleEdit(record)}
-            size="small"
-            style={{padding:"12px"}}
-          >
-            {t("buttons.edit", "Edit")}
-          </Button>
-          <Button
-            type="primary"
-            onClick={() => console.log("Publish product:", record.product_id)}
-            size="small"
-            style={{padding:"12px"}}
-          >
-            {t("buttons.publish", "Publish")}
-          </Button>
-        </Space>
-      ),
+      render: (_, record) => {
+        const hasActivePlatforms = record.platforms && record.platforms.length > 0;
+        const deleteDisabledTooltip = t(
+          "products.deleteDisabledTooltip",
+          "Delete is not allowed because product is listed on the marketplace"
+        );
+
+        return (
+          <Space size="small">
+            <Tooltip title={hasActivePlatforms ? deleteDisabledTooltip : ""}>
+              <Button
+                onClick={() => handleDelete(record)}
+                size="small"
+                disabled={hasActivePlatforms}
+                style={{
+                  borderColor: "#073b4c",
+                  color: "#073b4c",
+                  padding: "12px",
+                  opacity: hasActivePlatforms ? 0.5 : 1,
+                  cursor: hasActivePlatforms ? "not-allowed" : "pointer",
+                }}
+              >
+                {t("buttons.delete", "Delete")}
+              </Button>
+            </Tooltip>
+            <Button
+              type="primary"
+              onClick={() => handleEdit(record)}
+              size="small"
+              style={{ padding: "12px" }}
+            >
+              {t("buttons.edit", "Edit")}
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => console.log("Publish product:", record.product_id)}
+              size="small"
+              style={{ padding: "12px" }}
+            >
+              {t("buttons.publish", "Publish")}
+            </Button>
+          </Space>
+        );
+      },
     },
   ];
 

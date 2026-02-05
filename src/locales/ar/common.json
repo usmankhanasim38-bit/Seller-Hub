@@ -382,7 +382,12 @@
     "reviews": "المراجعات",
     "seo": "تحسين محركات البحث",
     "metaTitle": "عنوان الميتا",
-    "metaDescription": "وصف الميتا"
+    "metaDescription": "وصف الميتا",
+    "deleteConfirmTitle": "حذف المنتج",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذا المنتج؟ لا يمكن التراجع عن هذا الإجراء.",
+    "deleteSuccess": "تم حذف المنتج بنجاح!",
+    "deleteError": "فشل حذف المنتج",
+    "deleteDisabledTooltip": "الحذف غير مسموح لأن المنتج مدرج في السوق الإلكتروني"
   },
   "platforms": {
     "salla": "سلة",
