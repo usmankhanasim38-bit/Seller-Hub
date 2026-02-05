@@ -1,14 +1,56 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography, Button } from "antd";
+import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography, Button, Tooltip, Modal, message } from "antd";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import { MakeApiCall } from "../../../apis";
 
 const { Title, Text, Paragraph } = Typography;
 
-function ProductDrawer({ visible, onClose, product }) {
+function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
   const { t } = useTranslation();
   
   if (!product) return null;
+
+  const handleDelete = () => {
+    Modal.confirm({
+      title: t("products.deleteConfirmTitle", "Delete Product"),
+      content: t(
+        "products.deleteConfirmMessage",
+        "Are you sure you want to delete this product? This action cannot be undone."
+      ),
+      okText: t("buttons.delete", "Delete"),
+      okType: "danger",
+      cancelText: t("buttons.cancel", "Cancel"),
+      onOk: async () => {
+        try {
+          const response = await MakeApiCall(
+            `products/${product.product_id}`,
+            "delete",
+            null,
+            true,
+            {},
+            userData?.token
+          );
+
+          if (response?.status === true) {
+            message.success(
+              t("products.deleteSuccess", "Product deleted successfully!")
+            );
+            onClose();
+            if (onDelete) onDelete();
+          } else {
+            message.error(
+              response?.message ||
+                t("products.deleteError", "Failed to delete product")
+            );
+          }
+        } catch (error) {
+          console.error("Error deleting product:", error);
+          message.error(t("products.deleteError", "Failed to delete product"));
+        }
+      },
+    });
+  };
 
 
   return (
@@ -413,22 +455,31 @@ function ProductDrawer({ visible, onClose, product }) {
         >
           {t("buttons.edit")}
         </Button>
-        <Button
-          size="middle"
-          onClick={() => console.log("Delete product:", product.product_id)}
-          style={{
-            borderColor: "#d9534f",
-            color: "#d9534f",
-            fontSize: "14px",
-            borderRadius: "8px",
-            height: "36px",
-            padding: "0 20px",
-            fontWeight: "500",
-            backgroundColor: "transparent"
-          }}
+        <Tooltip 
+          title={product.platforms && product.platforms.length > 0 
+            ? t("products.deleteDisabledTooltip", "Delete is not allowed because product is listed on the marketplace")
+            : ""}
         >
-          {t("buttons.delete")}
-        </Button>
+          <Button
+            size="middle"
+            onClick={handleDelete}
+            disabled={product.platforms && product.platforms.length > 0}
+            style={{
+              borderColor: "#d9534f",
+              color: "#d9534f",
+              fontSize: "14px",
+              borderRadius: "8px",
+              height: "36px",
+              padding: "0 20px",
+              fontWeight: "500",
+              backgroundColor: "transparent",
+              opacity: product.platforms && product.platforms.length > 0 ? 0.5 : 1,
+              cursor: product.platforms && product.platforms.length > 0 ? "not-allowed" : "pointer"
+            }}
+          >
+            {t("buttons.delete")}
+          </Button>
+        </Tooltip>
         <Button
           type="primary"
           size="middle"
