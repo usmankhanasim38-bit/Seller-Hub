@@ -311,9 +311,20 @@ function Products({ userData }) {
       },
     },
     {
+      title: t("products.shortDescription", "Short Description"),
+      dataIndex: "short_description",
+      key: "short_description",
+      width: 300,
+      render: (short_description) => (
+        <div style={{ fontSize: "14px", whiteSpace: "normal", wordBreak: "break-word" }}>
+          {short_description || "-"}
+        </div>
+      ),
+    },
+    {
       title: t("products.action", "Action"),
       key: "actions",
-      width: 150,
+      width: 230,
        align: "center",
       render: (_, record) => (
         <Space size="small">
@@ -331,6 +342,14 @@ function Products({ userData }) {
             style={{padding:"12px"}}
           >
             {t("buttons.edit", "Edit")}
+          </Button>
+          <Button
+            type="primary"
+            onClick={() => console.log("Publish product:", record.product_id)}
+            size="small"
+            style={{padding:"12px"}}
+          >
+            {t("buttons.publish", "Publish")}
           </Button>
         </Space>
       ),
