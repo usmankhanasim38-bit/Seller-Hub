@@ -157,7 +157,7 @@ function ProductDrawer({ visible, onClose, product }) {
                   </Button>
                 </div>
                 <Descriptions bordered size="small" column={1}>
-                  <Descriptions.Item label={t("products.marketplace")}>
+                  <Descriptions.Item label={t("products.platform")}>
                   <Tag>
                     {platform.display_name || platform.name}
                   </Tag>
@@ -285,9 +285,6 @@ function ProductDrawer({ visible, onClose, product }) {
                   <Text type="secondary" style={{ marginLeft: 8 }}>
                     ({variant.sku || "-"})
                   </Text>
-                </Descriptions.Item>
-                <Descriptions.Item label={t("products.platform")} span={2}>
-                  <Tag>{variant.prices?.[0]?.platform_display_name || "-"}</Tag>
                 </Descriptions.Item>
                 <Descriptions.Item label={t("products.price")}>
                   <Text strong>
