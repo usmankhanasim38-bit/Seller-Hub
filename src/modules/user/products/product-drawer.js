@@ -111,10 +111,10 @@ function ProductDrawer({ visible, onClose, product }) {
         </>
       )}
 
-      {/* Platform Information */}
+      {/* Marketplaces Information */}
       {product.platforms && product.platforms.length > 0 && (
         <>
-          <Title level={5}>{t("products.platforms")}</Title>
+          <Title level={5}>{t("products.marketplaces")}</Title>
           <Space direction="vertical" style={{ width: "100%"}}>
             {product.platforms.map((platform) => (
               <Descriptions key={platform.id} bordered size="small" column={1}>
