@@ -100,11 +100,11 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           {product.sku || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.price")}>
-          {product.price ? (
+          {product.product_prices.price ? (
             <Text strong style={{ fontSize: 16 }}>
               <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
-                {product?.price.toFixed(2)}
+                {product.product_prices.price.toFixed(2)}
               </span>
             </Text>
           ) : (
