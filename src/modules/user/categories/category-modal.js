@@ -49,16 +49,16 @@ const CategoryModal = ({
     }
   }, [visible, form, data]);
 
-  const handleOk = () => {
-    form
-      .validateFields()
-      .then((values) => {
-        setLoading(true);
-        onSubmit(values);
-      })
-      .catch((info) => {
-        console.log("Validation Failed:", info);
-      });
+  const handleOk = async () => {
+    try {
+      const values = await form.validateFields();
+      setLoading(true);
+      await onSubmit(values);
+    } catch (info) {
+      console.log("Validation Failed:", info);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Auto-generate slug from name
@@ -224,6 +224,13 @@ const CategoryModal = ({
                     "Please input description in English!"
                   ),
                 },
+                {
+                  pattern: /^[A-Za-z0-9\-_.'()&\s,!?@#$%*+=/\n]+$/,
+                  message: t(
+                    "categoryModal.descriptionPattern",
+                    "Description should contain English characters only!"
+                  ),
+                },
               ]}
             >
               <TextArea
@@ -245,6 +252,13 @@ const CategoryModal = ({
                   message: t(
                     "categoryModal.descriptionArRequired",
                     "Please input description in Arabic!"
+                  ),
+                },
+                {
+                  pattern: /^[\u0600-\u06FF0-9\-_.'()&\s,!?@#$%*+=/\n]+$/,
+                  message: t(
+                    "categoryModal.descriptionArPattern",
+                    "Description should contain Arabic characters only!"
                   ),
                 },
               ]}
