@@ -154,6 +154,7 @@ function Products({ userData }) {
       okText: t("buttons.delete", "Delete"),
       okType: "danger",
       cancelText: t("buttons.cancel", "Cancel"),
+      centered: true,
       onOk: async () => {
         try {
           const response = await MakeApiCall(
