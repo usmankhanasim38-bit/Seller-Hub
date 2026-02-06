@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { MakeApiCall } from "../../../apis";
 import {
   Row,
   Col,
@@ -87,29 +89,272 @@ const titleStyle = {
   gap: '8px'
 };
 
+// Validation patterns for strict field validation
+const VALIDATION_PATTERNS = {
+  englishText: /^[A-Za-z0-9\s.,()&]+$/,
+  arabicText: /^[\u0600-\u06FF0-9\s\-_.,()]+$/,
+  englishDescription: /^[A-Za-z0-9\s\n\-_'.,()&]+$/,
+  arabicDescription: /^[\u0600-\u06FF0-9\s\n'.,()]+$/,
+  integer: /^\d+$/,
+  decimal: /^\d{1,10}(\.\d{1,2})?$/,
+  dimensionDecimal: /^\d{1,8}(\.\d{1,2})?$/
+};
+
 function AddProduct({ userData }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const user = useSelector((state) => state.user.data);
   const [form] = Form.useForm();
-  const [fileList, setFileList] = useState([]);
   const [loading, setLoading] = useState(false);
-
-  const handleUploadChange = ({ fileList: newFileList }) => {
-    setFileList(newFileList);
-  };
 
   const handleDiscard = () => {
     navigate("/products");
   };
 
+  /**
+   * Helper function: Upload a single image file to the media endpoint
+   * @param {File} file - The image file to upload
+   * @param {string} token - Auth token
+   * @returns {Promise<string>} - The S3 URL returned from the server
+   */
+  const uploadImageToBackend = async (file, token) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // Using project's MakeApiCall pattern
+    const response = await MakeApiCall(
+      'products/media/upload',
+      'post',
+      formData,
+      true, // withBearer
+      {}, // headers
+      token
+    );
+    
+    return response.url; // Assuming API returns { url: "https://s3.amazonaws.com/..." }
+  };
+
+  /**
+   * Helper function: Convert string boolean values to actual booleans
+   * @param {string|boolean} value - The value to convert
+   * @returns {boolean}
+   */
+  const toBoolean = (value) => {
+    if (typeof value === 'boolean') return value;
+    return value === 'true' || value === true;
+  };
+
+  /**
+   * Helper function: Safely convert to integer
+   * @param {string|number} value - The value to convert
+   * @returns {number}
+   */
+  const toInteger = (value) => {
+    if (!value) return 0;
+    return parseInt(value, 10);
+  };
+
+  /**
+   * Helper function: Safely convert to float
+   * @param {string|number} value - The value to convert
+   * @returns {number}
+   */
+  const toFloat = (value) => {
+    if (!value) return 0;
+    return parseFloat(value);
+  };
+
   const handleSubmit = async (values) => {
     setLoading(true);
     try {
-      console.log("Form values:", values);
-      message.success(t("products.addSuccess", "Product added successfully!"));
-      navigate("/products");
+      console.log("Raw form values:", values);
+
+      // Get auth token from Redux store
+      const token = user?.token;
+
+      if (!token) {
+        message.error(t("auth.tokenMissing", "Authentication token not found. Please login again."));
+        navigate("/sign-in");
+        setLoading(false);
+        return;
+      }
+
+      // ============================================================
+      // STEP 1: Upload Images to Media Endpoint
+      // ============================================================
+      let media = [];
+      if (values.raw_images && values.raw_images.length > 0) {
+        try {
+          const uploadPromises = values.raw_images.map(async (file, index) => {
+            // Only upload if it's a new file (has originFileObj)
+            if (file.originFileObj) {
+              const uploadedUrl = await uploadImageToBackend(file.originFileObj, token);
+              return {
+                url: uploadedUrl,
+                type: 'image',
+                position: index,
+                alt_text: values.name_en || ''
+              };
+            }
+            // If file already has a URL (editing scenario), use it
+            return {
+              url: file.url || file.thumbUrl,
+              type: 'image',
+              position: index,
+              alt_text: values.name_en || ''
+            };
+          });
+
+          media = await Promise.all(uploadPromises);
+        } catch (uploadError) {
+          console.error("Image upload failed:", uploadError);
+          message.error(t("products.imageUploadError", "Failed to upload images"));
+          setLoading(false);
+          return; // Stop submission if image upload fails
+        }
+      }
+
+      // ============================================================
+      // STEP 2: Transform Form Data to API Payload Structure
+      // ============================================================
+
+      // 2.1: Brand IDs - Convert single brand ID to array
+      const brand_ids = values.brand ? [values.brand] : [];
+
+      // 2.2: Category IDs - Convert single category to array with object structure
+      const category_ids = values.category 
+        ? [{ category_id: values.category, is_primary: true }]
+        : [];
+
+      // 2.3: Price Object - Nested structure with type conversions
+      const price = {
+        price: toFloat(values.price),
+        cost_price: toFloat(values.cost),
+        compare_at_price: toFloat(values.compare_price),
+        currency: values.currency || 'USD',
+        is_active: toBoolean(values.price_status)
+      };
+
+      // 2.4: Inventory Object - Nested structure with field name mappings
+      const inventory = {
+        quantity: toInteger(values.quantity),
+        reserved_quantity: toInteger(values.reserved_qty),
+        low_stock_threshold: toInteger(values.low_stock),
+        allow_backorders: toBoolean(values.allow_backorder),
+        location_id: values.location || null
+      };
+
+      // 2.5: Variants Array - Transform with nested inventory structure
+      const variants = values.variants && values.variants.length > 0
+        ? values.variants.map((variant) => ({
+            sku: variant.sku,
+            price: toFloat(variant.price),
+            name: variant.name || '',
+            barcode: variant.barcode || '',
+            inventory: {
+              quantity: toInteger(variant.inventory?.quantity),
+              stock_status: 'in_stock'
+            }
+          }))
+        : [];
+
+      // 2.6: Weight & Dimensions - Separate objects
+      const weight = values.weight ? {
+        value: toFloat(values.weight),
+        unit: values.weight_unit || 'kg'
+      } : null;
+
+      const dimensions = (values.length || values.width || values.height) ? {
+        length: toFloat(values.length),
+        width: toFloat(values.width),
+        height: toFloat(values.height),
+        unit: values.dim_unit || 'cm'
+      } : null;
+
+      // 2.7: Meta Data Object
+      const meta_data = {
+        meta_title: values.meta_title || '',
+        meta_description: values.meta_desc || '', // Note: meta_desc → meta_description
+        meta_keywords: values.meta_keywords || ''
+      };
+
+      // ============================================================
+      // STEP 3: Construct Final API Payload
+      // ============================================================
+      const payload = {
+        // Root fields with direct mappings
+        name: values.name_en, // Primary name from English field
+        name_ar: values.name_ar || '',
+        sku: values.sku,
+        upc: values.upc || '',
+        barcode: values.barcode || '',
+        product_type: values.product_type || 'physical',
+        status: values.status || 'active',
+        
+        // Field name transformations
+        min_order_quantity: toInteger(values.mix_order_qty), // mix_order_qty → min_order_quantity
+        max_order_quantity: toInteger(values.max_order_qty),
+        
+        // Boolean conversions
+        is_downloadable: toBoolean(values.downloadable),
+        is_virtual: toBoolean(values.virtual),
+        requires_shipping: toBoolean(values.req_shipping), // req_shipping → requires_shipping
+        is_taxable: toBoolean(values.taxable),
+        
+        // Descriptions
+        short_description: values.short_description_en || '',
+        short_description_ar: values.short_description_ar || '',
+        description: values.description_en || '',
+        description_ar: values.description_ar || '',
+        
+        // Transformed arrays
+        brand_ids: brand_ids,
+        category_ids: category_ids,
+        
+        // Nested objects
+        price: price,
+        inventory: inventory,
+        
+        // Optional nested structures
+        ...(weight && { weight }),
+        ...(dimensions && { dimensions }),
+        
+        // Meta data
+        meta_data: meta_data,
+        
+        // Media array from uploaded images
+        media: media,
+        
+        // Variants array
+        variants: variants
+      };
+
+      console.log("Transformed API payload:", payload);
+
+      // ============================================================
+      // STEP 4: Send to Backend API using MakeApiCall
+      // ============================================================
+      const response = await MakeApiCall(
+        'products',
+        'post',
+        payload,
+        true, // withBearer - requires authentication
+        {}, // additional headers
+        token
+      );
+
+      console.log("API response:", response);
+      
+      if (response.status || response.success) {
+        message.success(t("products.addSuccess", "Product added successfully!"));
+        navigate("/products");
+      } else {
+        message.error(response.message || t("products.addError", "Failed to add product"));
+      }
+      
     } catch (error) {
-      message.error(t("products.addError", "Failed to add product"));
+      console.error("Product creation error:", error);
+      message.error(error.message || t("products.addError", "Failed to add product"));
     } finally {
       setLoading(false);
     }
@@ -175,55 +420,162 @@ function AddProduct({ userData }) {
             >
               <Row gutter={10}>
                 <Col span={12}>
-                  <Form.Item label={t("products.englishName", "English Name")} name="name_en" rules={[{ required: true }]} style={{marginBottom: '8px'}}>
+                  <Form.Item 
+                    label={t("products.englishName", "English Name")} 
+                    name="name_en" 
+                    rules={[
+                      { required: true, message: t("validation.required", "This field is required") },
+                      { max: 255, message: t("validation.maxLength", "Maximum 255 characters allowed") },
+                      { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") },
+                      { 
+                        pattern: VALIDATION_PATTERNS.englishText, 
+                        message: t("validation.englishOnly", "Only English characters (A-Z, a-z, 0-9, spaces, .,()&) allowed") 
+                      }
+                    ]} 
+                    style={{marginBottom: '8px'}}
+                  >
                     <Input style={inputStyle} placeholder={t("products.englishName", "English Name")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.arabicName", "Arabic Name")} name="name_ar" style={{marginBottom: '8px'}}>
+                  <Form.Item 
+                    label={t("products.arabicName", "Arabic Name")} 
+                    name="name_ar" 
+                    rules={[
+                      { max: 255, message: t("validation.maxLength", "Maximum 255 characters allowed") },
+                      { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") },
+                      { 
+                        pattern: VALIDATION_PATTERNS.arabicText, 
+                        message: t("validation.arabicOnly", "Only Arabic characters, numbers, spaces, and -_.,() allowed") 
+                      }
+                    ]} 
+                    style={{marginBottom: '8px'}}
+                  >
                     <Input style={inputStyle} placeholder={t("products.arabicName", "Arabic Name")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.shortEnglishDescription", "Short English Description")} name="short_description_en" style={{marginBottom: '8px'}}>
+                  <Form.Item 
+                    label={t("products.shortEnglishDescription", "Short English Description")} 
+                    name="short_description_en" 
+                    rules={[
+                      { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") },
+                      { 
+                        pattern: VALIDATION_PATTERNS.englishDescription, 
+                        message: t("validation.englishDescOnly", "Only English characters, newlines, and -_'.,()& allowed") 
+                      }
+                    ]} 
+                    style={{marginBottom: '8px'}}
+                  >
                     <Input style={inputStyle} placeholder={t("products.shortEnglishDescription", "Short English Description")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.shortArabicDescription", "Short Arabic Description")} name="short_description_ar" style={{marginBottom: '8px'}}>
+                  <Form.Item 
+                    label={t("products.shortArabicDescription", "Short Arabic Description")} 
+                    name="short_description_ar" 
+                    rules={[
+                      { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") },
+                      { 
+                        pattern: VALIDATION_PATTERNS.arabicDescription, 
+                        message: t("validation.arabicDescOnly", "Only Arabic characters, numbers, newlines, and '.,() allowed") 
+                      }
+                    ]} 
+                    style={{marginBottom: '8px'}}
+                  >
                     <Input style={inputStyle} placeholder={t("products.shortArabicDescription", "Short Arabic Description")} />
                   </Form.Item>
                 </Col>
                 <Col span={24}>
-                  <Form.Item label={t("products.englishDescription", "English Description")} name="description_en" style={{marginBottom: '8px'}}>
+                  <Form.Item 
+                    label={t("products.englishDescription", "English Description")} 
+                    name="description_en" 
+                    rules={[
+                      { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") },
+                      { 
+                        pattern: VALIDATION_PATTERNS.englishDescription, 
+                        message: t("validation.englishDescOnly", "Only English characters, newlines, and -_'.,()& allowed") 
+                      }
+                    ]} 
+                    style={{marginBottom: '8px'}}
+                  >
                     <TextArea rows={4} style={inputStyle} placeholder={t("products.englishDescription", "English Description")} />
                   </Form.Item>
                 </Col>
                 <Col span={24}>
-                  <Form.Item label={t("products.arabicDescription", "Arabic Description")} name="description_ar" style={{marginBottom: '8px'}}>
+                  <Form.Item 
+                    label={t("products.arabicDescription", "Arabic Description")} 
+                    name="description_ar" 
+                    rules={[
+                      { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") },
+                      { 
+                        pattern: VALIDATION_PATTERNS.arabicDescription, 
+                        message: t("validation.arabicDescOnly", "Only Arabic characters, numbers, newlines, and '.,() allowed") 
+                      }
+                    ]} 
+                    style={{marginBottom: '8px'}}
+                  >
                     <TextArea rows={4} style={inputStyle} placeholder={t("products.arabicDescription", "Arabic Description")} />
                   </Form.Item>
                 </Col>
                 {/* Brand & Category Row */}
                 <Col span={12}>
-                   <Form.Item label={t("products.brand", "Brand")} name="brand" style={{marginBottom: '8px'}}>
+                   <Form.Item 
+                     label={t("products.brand", "Brand")} 
+                     name="brand" 
+                     rules={[
+                       { required: true, message: t("validation.required", "This field is required") }
+                     ]} 
+                     style={{marginBottom: '8px'}}
+                   >
                      <Select style={selectStyle} placeholder={t("products.brand", "Brand")}><Option value="1">Brand A</Option></Select>
                    </Form.Item>
                 </Col>
                 <Col span={12}>
-                   <Form.Item label={t("products.category", "Category")} name="category" style={{marginBottom: '8px'}}>
+                   <Form.Item 
+                     label={t("products.category", "Category")} 
+                     name="category" 
+                     rules={[
+                       { required: true, message: t("validation.required", "This field is required") }
+                     ]} 
+                     style={{marginBottom: '8px'}}
+                   >
                      <Select style={selectStyle} placeholder={t("products.category", "Category")}><Option value="1">Category A</Option></Select>
                    </Form.Item>
                 </Col>
                 {/* Brand & Category Row */}
                 <Col span={12}>
-                   <Form.Item label={t("products.producttype", "Product Type")} name="product_type" style={{marginBottom: '8px'}}>
-                     <Select style={selectStyle} placeholder={t("products.producttype", "Product Type")}><Option value="1">Type A</Option></Select>
+                   <Form.Item 
+                     label={t("products.producttype", "Product Type")} 
+                     name="product_type" 
+                     rules={[
+                       { required: true, message: t("validation.required", "This field is required") },
+                       { max: 100, message: t("validation.maxLength100", "Maximum 100 characters allowed") }
+                     ]} 
+                     initialValue="physical"
+                     style={{marginBottom: '8px'}}
+                   >
+                     <Select style={selectStyle} placeholder={t("products.producttype", "Product Type")}>
+                       <Option value="physical">Physical</Option>
+                       <Option value="digital">Digital</Option>
+                       <Option value="service">Service</Option>
+                     </Select>
                    </Form.Item>
                 </Col>
                 <Col span={12}>
-                   <Form.Item label={t("products.status", "Status")} name="status " style={{marginBottom: '8px'}}>
-                     <Select style={selectStyle} placeholder={t("products.status", "Status")}><Option value="1">Status A</Option></Select>
+                   <Form.Item 
+                     label={t("products.status", "Status")} 
+                     name="status" 
+                     rules={[
+                       { required: true, message: t("validation.required", "This field is required") }
+                     ]} 
+                     initialValue="active"
+                     style={{marginBottom: '8px'}}
+                   >
+                     <Select style={selectStyle} placeholder={t("products.status", "Status")}>
+                       <Option value="active">Active</Option>
+                       <Option value="inactive">Inactive</Option>
+                     </Select>
                    </Form.Item>
                 </Col>
               </Row>
@@ -231,6 +583,22 @@ function AddProduct({ userData }) {
           </Col>
 
           {/* Product Image */}
+          {/* 
+            WORKFLOW NOTE:
+            This Form.Item captures raw image files from the user (raw_images).
+            On submission, handleSubmit must:
+            1. Upload each file to POST /api/v1/products/media/upload (returns S3 URL)
+            2. Transform raw_images fileList into the media array structure expected by the API:
+               media: [
+                 { url: "S3_URL_FROM_UPLOAD", type: "image", position: 0, alt_text: "" },
+                 ...
+               ]
+            The media field itself is optional, but if present:
+            - url: Required, Max 500 chars
+            - type: Defaults to "image"
+            - position: Integer (order of display)
+            - alt_text: Optional
+          */}
           <Col xs={24} xl={8}>
             <Card
               title={<span style={titleStyle}>
@@ -246,38 +614,125 @@ function AddProduct({ userData }) {
               style={cardStyle}
               headStyle={cardHeadStyle}
             >
-              <Dragger
-                style={{ 
-                  padding: '122px 0', 
-                  background: '#fff', 
-                  border: '2px dashed #d9d9d9',
-                  borderRadius: '8px',
-                  marginBottom: '24px'
+              <Form.Item
+                name="raw_images"
+                valuePropName="fileList"
+                getValueFromEvent={(e) => {
+                  if (Array.isArray(e)) {
+                    return e;
+                  }
+                  return e?.fileList;
                 }}
-                fileList={fileList}
-                onChange={handleUploadChange}
-                showUploadList={false}
-                beforeUpload={() => false}
               >
-                <p style={{ fontSize: '16px', color: '#666', margin: '0 0 8px' }}>
-                  {t("products.dragAndDrop", "Drag and Drop here")}
-                </p>
-                <p style={{ margin: "4px 0", color: "#999" }}>Or</p>
-                <p style={{ color: '#11263C', fontWeight: 600, marginTop: '8px', cursor: 'pointer', textDecoration: 'underline', fontSize: '16px', color: '#118AB2' }}>
-                  {t("products.browse", "Browse")}
-                </p>
-              </Dragger>
+                <Dragger
+                  style={{ 
+                    padding: '122px 0', 
+                    background: '#fff', 
+                    border: '2px dashed #d9d9d9',
+                    borderRadius: '8px',
+                    marginBottom: '24px'
+                  }}
+                  showUploadList={false}
+                  multiple
+                  beforeUpload={(file) => {
+                    // Validation 1: Check file type (JPG/PNG only)
+                    const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
+                    if (!isJpgOrPng) {
+                      message.error(
+                        t("validation.imageTypeError", "Only JPG and PNG images are allowed")
+                      );
+                      return Upload.LIST_IGNORE;
+                    }
+
+                    // Validation 2: Check file size (max 1MB)
+                    const isLt1M = file.size / 1024 / 1024 < 1;
+                    if (!isLt1M) {
+                      message.error(
+                        t("validation.imageSizeError", "Image must be smaller than 1MB")
+                      );
+                      return Upload.LIST_IGNORE;
+                    }
+
+                    // Prevent automatic upload (we'll handle it manually on form submit)
+                    return false;
+                  }}
+                >
+                  <p style={{ fontSize: '16px', color: '#666', margin: '0 0 8px' }}>
+                    {t("products.dragAndDrop", "Drag and Drop here")}
+                  </p>
+                  <p style={{ margin: "4px 0", color: "#999" }}>Or</p>
+                  <p style={{ color: '#11263C', fontWeight: 600, marginTop: '8px', cursor: 'pointer', textDecoration: 'underline', fontSize: '16px', color: '#118AB2' }}>
+                    {t("products.browse", "Browse")}
+                  </p>
+                </Dragger>
+              </Form.Item>
               
-              <Row gutter={[12, 12]} style={{ marginTop: 'auto' }}>
-                 {[1,2,3,4].map(i => (
-                    <Col span={6} key={i}>
-                       <div style={{ width: '100%', aspectRatio: '1/1', background: '#E8E8E8', borderRadius: '6px' }} />
-                    </Col>
-                 ))}
-              </Row>
-              <Button type="primary" block style={{fontSize: '16px !important', marginTop: '24px', backgroundColor: "#083B4C", height: '42px', fontWeight: 600 }}>
-                {t("products.uploadNow", "Upload Now")}
-              </Button>
+              {/* Uploaded Images Preview */}
+              <Form.Item noStyle shouldUpdate={(prevValues, currentValues) => prevValues.raw_images !== currentValues.raw_images}>
+                {({ getFieldValue }) => {
+                  const fileList = getFieldValue('raw_images') || [];
+                  
+                  if (fileList.length === 0) {
+                    // Show placeholder grid when no images uploaded
+                    return (
+                      <Row gutter={[12, 12]} style={{ marginTop: 'auto' }}>
+                        {[1,2,3,4].map(i => (
+                          <Col span={6} key={i}>
+                            <div style={{ width: '100%', aspectRatio: '1/1', background: '#E8E8E8', borderRadius: '6px' }} />
+                          </Col>
+                        ))}
+                      </Row>
+                    );
+                  }
+
+                  // Show uploaded images with horizontal scroll
+                  return (
+                    <div style={{ 
+                      overflowX: 'auto',
+                      overflowY: 'hidden',
+                      whiteSpace: 'nowrap',
+                      paddingBottom: '8px',
+                      marginTop: '0'
+                    }}>
+                      <div style={{ 
+                        display: 'inline-flex', 
+                        gap: '12px'
+                      }}>
+                        {fileList.map((file, index) => {
+                          const imageUrl = file.originFileObj 
+                            ? URL.createObjectURL(file.originFileObj)
+                            : file.url || file.thumbUrl;
+                          
+                          return (
+                            <div 
+                              key={file.uid || index}
+                              style={{ 
+                                width: '100px',
+                                height: '100px',
+                                flexShrink: 0,
+                                background: '#E8E8E8', 
+                                borderRadius: '6px',
+                                overflow: 'hidden',
+                                position: 'relative'
+                              }}
+                            >
+                              <img 
+                                src={imageUrl} 
+                                alt={file.name}
+                                style={{ 
+                                  width: '100%', 
+                                  height: '100%', 
+                                  objectFit: 'cover' 
+                                }}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                }}
+              </Form.Item>
             </Card>
           </Col>
         </Row>
@@ -302,33 +757,96 @@ function AddProduct({ userData }) {
             >
               <Row gutter={16}>
                 <Col span={12}>
-                  <Form.Item label={t("products.minOrderQty", "Mix Order Quantity")} name="mix_order_qty">
-                    <Select placeholder="0" style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.minOrderQty", "Min Order Quantity")} 
+                    name="mix_order_qty"
+                    rules={[
+                      { 
+                        pattern: VALIDATION_PATTERNS.integer, 
+                        message: t("validation.integerOnly", "Must be a valid integer") 
+                      }
+                    ]}
+                    initialValue="1"
+                  >
+                    <Select placeholder="0" style={selectStyle}>
+                      {[...Array(100)].map((_, i) => (
+                        <Option key={i + 1} value={(i + 1).toString()}>{i + 1}</Option>
+                      ))}
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.maxOrderQty", "Max Order Quantity")} name="max_order_qty">
+                  <Form.Item 
+                    label={t("products.maxOrderQty", "Max Order Quantity")} 
+                    name="max_order_qty"
+                    dependencies={['mix_order_qty']}
+                    rules={[
+                      { 
+                        pattern: VALIDATION_PATTERNS.integer, 
+                        message: t("validation.integerOnly", "Must be a valid integer") 
+                      },
+                      ({ getFieldValue }) => ({
+                        validator(_, value) {
+                          const minQty = getFieldValue('mix_order_qty');
+                          if (!value || !minQty || parseInt(value) >= parseInt(minQty)) {
+                            return Promise.resolve();
+                          }
+                          return Promise.reject(
+                            new Error(t("validation.maxGreaterThanMin", "Max quantity must be greater than or equal to min quantity"))
+                          );
+                        },
+                      }),
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.sku", "SKU")} name="sku">
+                  <Form.Item 
+                    label={t("products.sku", "SKU")} 
+                    name="sku"
+                    rules={[
+                      { required: true, message: t("validation.required", "This field is required") },
+                      { max: 100, message: t("validation.maxLength100", "Maximum 100 characters allowed") },
+                      { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") }
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder={t("products.sku", "SKU")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.upc", "UPC")} name="upc">
+                  <Form.Item 
+                    label={t("products.upc", "UPC")} 
+                    name="upc"
+                    rules={[
+                      { max: 50, message: t("validation.maxLength50", "Maximum 50 characters allowed") }
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder={t("products.upc", "UPC")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.downloadable", "Downloadable")} name="downloadable">
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.downloadable", "Downloadable")} 
+                    name="downloadable"
+                    initialValue="false"
+                  >
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="true">{t("common.yes", "Yes")}</Option>
+                      <Option value="false">{t("common.no", "No")}</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.virtual", "Virtual")} name="virtual">
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.virtual", "Virtual")} 
+                    name="virtual"
+                    initialValue="false"
+                  >
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="true">{t("common.yes", "Yes")}</Option>
+                      <Option value="false">{t("common.no", "No")}</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>
@@ -352,28 +870,75 @@ function AddProduct({ userData }) {
             >
               <Row gutter={16}>
                 <Col span={12}>
-                  <Form.Item label={t("products.quantity", "Quantity")} name="quantity">
+                  <Form.Item 
+                    label={t("products.quantity", "Quantity")} 
+                    name="quantity"
+                    rules={[
+                      { 
+                        pattern: VALIDATION_PATTERNS.integer, 
+                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      }
+                    ]}
+                    initialValue="0"
+                  >
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.reservedQty", "Reserved Quantity")} name="reserved_qty">
+                  <Form.Item 
+                    label={t("products.reservedQty", "Reserved Quantity")} 
+                    name="reserved_qty"
+                    rules={[
+                      { 
+                        pattern: VALIDATION_PATTERNS.integer, 
+                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      }
+                    ]}
+                    initialValue="0"
+                  >
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.lowStockThreshold", "Low Stock Threshold")} name="low_stock">
+                  <Form.Item 
+                    label={t("products.lowStockThreshold", "Low Stock Threshold")} 
+                    name="low_stock"
+                    rules={[
+                      { 
+                        pattern: VALIDATION_PATTERNS.integer, 
+                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      }
+                    ]}
+                    initialValue="0"
+                  >
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.allowBackOrder", "Allow BackOrder")} name="allow_backorder">
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.allowBackOrder", "Allow BackOrder")} 
+                    name="allow_backorder"
+                    initialValue="false"
+                  >
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="true">{t("common.yes", "Yes")}</Option>
+                      <Option value="false">{t("common.no", "No")}</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={24}>
-                  <Form.Item label={t("products.location", "Location")} name="location">
-                    <Select placeholder={t("products.location", "Location")} style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.location", "Location")} 
+                    name="location"
+                    rules={[
+                      { max: 255, message: t("validation.maxLength", "Maximum 255 characters allowed") }
+                    ]}
+                  >
+                    <Select placeholder={t("products.location", "Location")} style={selectStyle}>
+                      <Option value="warehouse-a">Warehouse A</Option>
+                      <Option value="warehouse-b">Warehouse B</Option>
+                      <Option value="warehouse-c">Warehouse C</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>
@@ -397,33 +962,96 @@ function AddProduct({ userData }) {
             >
               <Row gutter={16}>
                 <Col span={12}>
-                  <Form.Item label={t("products.price", "Price")} name="price">
+                  <Form.Item 
+                    label={t("products.price", "Price")} 
+                    name="price"
+                    rules={[
+                      { required: true, message: t("validation.required", "This field is required") },
+                      { 
+                        pattern: VALIDATION_PATTERNS.decimal, 
+                        message: t("validation.invalidPrice", "Enter a valid price (e.g., 10.99)") 
+                      },
+                      {
+                        validator: (_, value) => {
+                          if (value && parseFloat(value) <= 0) {
+                            return Promise.reject(new Error(t("validation.priceGreaterThanZero", "Price must be greater than 0")));
+                          }
+                          return Promise.resolve();
+                        }
+                      }
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.00" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.cost", "Cost")} name="cost">
+                  <Form.Item 
+                    label={t("products.cost", "Cost")} 
+                    name="cost"
+                    rules={[
+                      { 
+                        pattern: VALIDATION_PATTERNS.decimal, 
+                        message: t("validation.invalidPrice", "Enter a valid price (e.g., 10.99)") 
+                      }
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.00" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.compareAtPrice", "Compare at Price")} name="compare_price">
+                  <Form.Item 
+                    label={t("products.compareAtPrice", "Compare at Price")} 
+                    name="compare_price"
+                    rules={[
+                      { 
+                        pattern: VALIDATION_PATTERNS.decimal, 
+                        message: t("validation.invalidPrice", "Enter a valid price (e.g., 10.99)") 
+                      }
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.00" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.currency", "Currency")} name="currency">
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.currency", "Currency")} 
+                    name="currency"
+                    rules={[
+                      { max: 10, message: t("validation.maxLength10", "Maximum 10 characters allowed") }
+                    ]}
+                    initialValue="USD"
+                  >
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="USD">USD</Option>
+                      <Option value="SAR">SAR</Option>
+                      <Option value="AED">AED</Option>
+                      <Option value="EUR">EUR</Option>
+                      <Option value="GBP">GBP</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.taxable", "Taxable")} name="taxable">
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.taxable", "Taxable")} 
+                    name="taxable"
+                    initialValue="false"
+                  >
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="true">{t("common.yes", "Yes")}</Option>
+                      <Option value="false">{t("common.no", "No")}</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.status", "Status")} name="price_status">
-                    <Select placeholder={t("products.status", "Status")} style={selectStyle} />
+                  <Form.Item 
+                    label={t("products.status", "Status")} 
+                    name="price_status"
+                    initialValue="true"
+                  >
+                    <Select placeholder={t("products.status", "Status")} style={selectStyle}>
+                      <Option value="true">Active</Option>
+                      <Option value="false">Inactive</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>
@@ -449,18 +1077,54 @@ function AddProduct({ userData }) {
               {/* Row 1: Weight | Unit | Requires Shipping */}
               <Row gutter={10}>
                 <Col span={10}>
-                  <Form.Item label={t("products.weight", "Weight")} name="weight">
+                <Form.Item
+                  label={t("products.weight", "Weight")}
+                  name="weight"
+                  rules={[
+                    {
+                      pattern: VALIDATION_PATTERNS.dimensionDecimal,
+                      message: t(
+                        "validation.invalidDecimal",
+                        "Enter a valid number (max 8 digits before decimal, 2 after)"
+                      ),
+                    },
+                  ]}
+                >
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label={t("products.unit", "Unit")} name="weight_unit">
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle} />
+                  <Form.Item
+                    label={t("products.unit", "Unit")}
+                    name="weight_unit"
+                    rules={[
+                      {
+                        max: 10,
+                        message: t(
+                          "validation.maxLength10",
+                          "Maximum 10 characters allowed"
+                        ),
+                      },
+                    ]}
+                  >
+                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
+                      <Option value="kg">{t("products.kg", "kg")}</Option>
+                      <Option value="g">{t("products.g", "g")}</Option>
+                      <Option value="lb">{t("products.lb", "lb")}</Option>
+                      <Option value="oz">{t("products.oz", "oz")}</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={8}>
-                  <Form.Item label={t("products.requiresShipping", "Requires Shipping")} name="req_shipping">
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle} />
+                  <Form.Item
+                    label={t("products.requiresShipping", "Requires Shipping")}
+                    name="req_shipping"
+                    initialValue="true"
+                  >
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="true">{t("common.yes", "Yes")}</Option>
+                      <Option value="false">{t("common.no", "No")}</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>
@@ -468,23 +1132,76 @@ function AddProduct({ userData }) {
               {/* Row 2: Length | Width | Height | Unit */}
               <Row gutter={10}>
                 <Col span={6}>
-                  <Form.Item label={t("products.length", "Length")} name="length">
+                  <Form.Item
+                    label={t("products.length", "Length")}
+                    name="length"
+                    rules={[
+                      {
+                        pattern: VALIDATION_PATTERNS.dimensionDecimal,
+                        message: t(
+                          "validation.invalidDecimal",
+                          "Enter a valid number (max 8 digits before decimal, 2 after)"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label={t("products.width", "Width")} name="width">
+                  <Form.Item
+                    label={t("products.width", "Width")}
+                    name="width"
+                    rules={[
+                      {
+                        pattern: VALIDATION_PATTERNS.dimensionDecimal,
+                        message: t(
+                          "validation.invalidDecimal",
+                          "Enter a valid number (max 8 digits before decimal, 2 after)"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label={t("products.height", "Height")} name="height">
+                  <Form.Item
+                    label={t("products.height", "Height")}
+                    name="height"
+                    rules={[
+                      {
+                        pattern: VALIDATION_PATTERNS.dimensionDecimal,
+                        message: t(
+                          "validation.invalidDecimal",
+                          "Enter a valid number (max 8 digits before decimal, 2 after)"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label={t("products.unit", "Unit")} name="dim_unit">
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle} />
+                  <Form.Item
+                    label={t("products.unit", "Unit")}
+                    name="dim_unit"
+                    rules={[
+                      {
+                        max: 10,
+                        message: t(
+                          "validation.maxLength10",
+                          "Maximum 10 characters allowed"
+                        ),
+                      },
+                    ]}
+                  >
+                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
+                      <Option value="cm">{t("products.cm", "cm")}</Option>
+                      <Option value="m">{t("products.m", "m")}</Option>
+                      <Option value="in">{t("products.in", "in")}</Option>
+                      <Option value="ft">{t("products.ft", "ft")}</Option>
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>
@@ -506,17 +1223,60 @@ function AddProduct({ userData }) {
             >
               <Row gutter={16}>
                 <Col span={12}>
-                  <Form.Item label={t("products.metaTitle", "Title")} name="meta_title">
+                  <Form.Item
+                    label={t("products.metaTitle", "Title")}
+                    name="meta_title"
+                    rules={[
+                      {
+                        max: 255,
+                        message: t(
+                          "validation.max255",
+                          "Maximum 255 characters allowed"
+                        ),
+                      },
+                      {
+                        whitespace: true,
+                        message: t(
+                          "validation.noWhitespaceOnly",
+                          "Cannot contain only whitespace"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder={t("products.metaTitle", "Title")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label={t("products.metaKeywords", "Key words")} name="meta_keywords">
+                  <Form.Item
+                    label={t("products.metaKeywords", "Key words")}
+                    name="meta_keywords"
+                    rules={[
+                      {
+                        whitespace: true,
+                        message: t(
+                          "validation.noWhitespaceOnly",
+                          "Cannot contain only whitespace"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder={t("products.metaKeywords", "Key words")} />
                   </Form.Item>
                 </Col>
                 <Col span={24}>
-                  <Form.Item label={t("products.metaDescription", "Description")} name="meta_desc">
+                  <Form.Item
+                    label={t("products.metaDescription", "Description")}
+                    name="meta_desc"
+                    rules={[
+                      {
+                        whitespace: true,
+                        message: t(
+                          "validation.noWhitespaceOnly",
+                          "Cannot contain only whitespace"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder={t("products.metaDescription", "Description")} />
                   </Form.Item>
                 </Col>
@@ -525,59 +1285,172 @@ function AddProduct({ userData }) {
           </Col>
 
           {/* 6. Variation */}
-        <Col xs={24} lg={8}>
-  <Card
-    title={
-      <span style={titleStyle}>
-        <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M9 3.5V8.5C9 8.81 8.99 9.085 8.955 9.33C8.81 10.645 8.19 11 6.5 11H5.5C3.81 11 3.19 10.645 3.045 9.33C3.01 9.085 3 8.81 3 8.5V3.5C3 3.19 3.01 2.915 3.045 2.67C3.19 1.355 3.81 1 5.5 1H6.5C8.19 1 8.81 1.355 8.955 2.67C8.99 2.915 9 3.19 9 3.5Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M3 8.50004C3 8.81004 3.01 9.08504 3.045 9.33004C2.975 9.33504 2.91 9.33504 2.835 9.33504H2.665C1.335 9.33504 1 9.00004 1 7.66504V4.33504C1 3.00004 1.335 2.66504 2.665 2.66504H2.835C2.91 2.66504 2.975 2.66504 3.045 2.67004C3.01 2.91504 3 3.19004 3 3.50004V8.50004Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M11.0001 4.33504V7.66504C11.0001 9.00004 10.6651 9.33504 9.33508 9.33504H9.16508C9.09008 9.33504 9.02508 9.33504 8.95508 9.33004C8.99008 9.08504 9.00008 8.81004 9.00008 8.50004V3.50004C9.00008 3.19004 8.99008 2.91504 8.95508 2.67004C9.02508 2.66504 9.09008 2.66504 9.16508 2.66504H9.33508C10.6651 2.66504 11.0001 3.00004 11.0001 4.33504Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-        {" "}{t("products.variation", "Variation")}
-      </span>
-    }
-    extra={
-      <svg width="16" height="16" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ cursor: 'pointer' }}>
-        <path d="M4.5 0.5V4.5M4.5 8.5V4.5M4.5 4.5H8.5M4.5 4.5H0.5" stroke="#030F1B" strokeLinecap="round" strokeLinejoin="round"/>
-      </svg>
-    }
-    bordered={false}
-    style={cardStyle}
-    headStyle={cardHeadStyle}
-    bodyStyle={{ padding: 0 }}
-  >
-    {/* Variation Rows */}
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {[1, 2, 3].map((_, index, arr) => (
-        <div 
-          key={index} 
-          style={{ 
-            display: 'flex', 
-            borderBottom: index === arr.length - 1 ? 'none' : '1px solid #f0f0f0',
-            alignItems: 'center' 
-          }}
-        >
-          <div style={{ 
-            flex: 1, 
-            padding: '20px 24px', 
-            borderRight: '1px solid #f0f0f0',
-            backgroundColor: '#FAFAFA',   
-          }}>
-            {t("products.variationName", "Name")}
-          </div>
-          <div style={{ 
-            flex: 1, 
-            padding: '20px 24px', 
-            color: '#999' 
-          }}>
-            {t("products.variationValue", "Value")}
-          </div>
-        </div>
-      ))}
-    </div>
-  </Card>
-</Col>
+          <Col xs={24} lg={8}>
+            <Card
+              title={
+                <span style={titleStyle}>
+                  <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 3.5V8.5C9 8.81 8.99 9.085 8.955 9.33C8.81 10.645 8.19 11 6.5 11H5.5C3.81 11 3.19 10.645 3.045 9.33C3.01 9.085 3 8.81 3 8.5V3.5C3 3.19 3.01 2.915 3.045 2.67C3.19 1.355 3.81 1 5.5 1H6.5C8.19 1 8.81 1.355 8.955 2.67C8.99 2.915 9 3.19 9 3.5Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 8.50004C3 8.81004 3.01 9.08504 3.045 9.33004C2.975 9.33504 2.91 9.33504 2.835 9.33504H2.665C1.335 9.33504 1 9.00004 1 7.66504V4.33504C1 3.00004 1.335 2.66504 2.665 2.66504H2.835C2.91 2.66504 2.975 2.66504 3.045 2.67004C3.01 2.91504 3 3.19004 3 3.50004V8.50004Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M11.0001 4.33504V7.66504C11.0001 9.00004 10.6651 9.33504 9.33508 9.33504H9.16508C9.09008 9.33504 9.02508 9.33504 8.95508 9.33004C8.99008 9.08504 9.00008 8.81004 9.00008 8.50004V3.50004C9.00008 3.19004 8.99008 2.91504 8.95508 2.67004C9.02508 2.66504 9.09008 2.66504 9.16508 2.66504H9.33508C10.6651 2.66504 11.0001 3.00004 11.0001 4.33504Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  {" "}{t("products.variation", "Variation")}
+                </span>
+              }
+              bordered={false}
+              style={cardStyle}
+              headStyle={cardHeadStyle}
+            >
+              <Form.List name="variants">
+                {(fields, { add, remove }) => (
+                  <>
+                    {fields.map(({ key, name, ...restField }) => (
+                      <div
+                        key={key}
+                        style={{
+                          marginBottom: 16,
+                          padding: 16,
+                          border: '1px solid #f0f0f0',
+                          borderRadius: 4,
+                          backgroundColor: '#fafafa',
+                        }}
+                      >
+                        <Row gutter={10}>
+                          <Col span={8}>
+                            <Form.Item
+                              {...restField}
+                              label={t("products.sku", "SKU")}
+                              name={[name, 'sku']}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("validation.required", "This field is required"),
+                                },
+                                {
+                                  max: 100,
+                                  message: t("validation.max100", "Maximum 100 characters allowed"),
+                                },
+                                {
+                                  whitespace: true,
+                                  message: t("validation.noWhitespaceOnly", "Cannot contain only whitespace"),
+                                },
+                              ]}
+                            >
+                              <Input style={inputStyle} placeholder={t("products.sku", "SKU")} />
+                            </Form.Item>
+                          </Col>
+                          <Col span={8}>
+                            <Form.Item
+                              {...restField}
+                              label={t("products.price", "Price")}
+                              name={[name, 'price']}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("validation.required", "This field is required"),
+                                },
+                                {
+                                  pattern: VALIDATION_PATTERNS.decimal,
+                                  message: t("validation.invalidPrice", "Enter a valid price (max 10 digits before decimal, 2 after)"),
+                                },
+                                {
+                                  validator: (_, value) => {
+                                    if (!value || parseFloat(value) > 0) {
+                                      return Promise.resolve();
+                                    }
+                                    return Promise.reject(
+                                      new Error(t("validation.priceGreaterThanZero", "Price must be greater than 0"))
+                                    );
+                                  },
+                                },
+                              ]}
+                            >
+                              <Input style={inputStyle} placeholder="0.00" />
+                            </Form.Item>
+                          </Col>
+                          <Col span={8}>
+                            <Form.Item
+                              {...restField}
+                              label={t("products.variationName", "Variation Name")}
+                              name={[name, 'name']}
+                              rules={[
+                                {
+                                  max: 255,
+                                  message: t("validation.max255", "Maximum 255 characters allowed"),
+                                },
+                                {
+                                  whitespace: true,
+                                  message: t("validation.noWhitespaceOnly", "Cannot contain only whitespace"),
+                                },
+                              ]}
+                            >
+                              <Input style={inputStyle} placeholder={t("products.variationName", "e.g., Red / M")} />
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                        <Row gutter={10}>
+                          <Col span={8}>
+                            <Form.Item
+                              {...restField}
+                              label={t("products.barcode", "Barcode")}
+                              name={[name, 'barcode']}
+                              rules={[
+                                {
+                                  max: 50,
+                                  message: t("validation.max50", "Maximum 50 characters allowed"),
+                                },
+                              ]}
+                            >
+                              <Input style={inputStyle} placeholder={t("products.barcode", "Barcode")} />
+                            </Form.Item>
+                          </Col>
+                          <Col span={8}>
+                            <Form.Item
+                              {...restField}
+                              label={t("products.quantity", "Quantity")}
+                              name={[name, 'inventory', 'quantity']}
+                              rules={[
+                                {
+                                  pattern: VALIDATION_PATTERNS.integer,
+                                  message: t("validation.integerOnly", "Must be a valid integer"),
+                                },
+                              ]}
+                            >
+                              <Input style={inputStyle} placeholder="0" />
+                            </Form.Item>
+                          </Col>
+                          <Col span={8}>
+                            <Button
+                              type="text"
+                              danger
+                              onClick={() => remove(name)}
+                              style={{ marginTop: 30 }}
+                            >
+                              {t("common.remove", "Remove")}
+                            </Button>
+                          </Col>
+                        </Row>
+                      </div>
+                    ))}
+                    <Form.Item>
+                      <Button
+                        type="dashed"
+                        onClick={() => add()}
+                        block
+                        icon={
+                          <svg width="16" height="16" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: 8 }}>
+                            <path d="M4.5 0.5V4.5M4.5 8.5V4.5M4.5 4.5H8.5M4.5 4.5H0.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        }
+                      >
+                        {t("products.addVariation", "Add Variation")}
+                      </Button>
+                    </Form.Item>
+                  </>
+                )}
+              </Form.List>
+            </Card>
+          </Col>
 
         </Row>
       </Form>
