@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { Wrapper } from "./style";
 import {
   Col,
@@ -28,6 +29,7 @@ const { Option } = Select;
 
 function Products({ userData }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -506,6 +508,7 @@ function Products({ userData }) {
               className="p-5"
                 type="primary" 
                 icon={<Icon icon="solar:add-circle-outline" width={18} />}
+                onClick={() => navigate("/products/add")}
               >
                 {t("products.addProduct", "Add Product")}
               </Button>

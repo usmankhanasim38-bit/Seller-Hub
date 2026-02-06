@@ -171,6 +171,8 @@ const Page = (props) => {
           >
             {reloadPage ? (
               <Layout>
+                {/* Hide header for specific routes */}
+                {location.pathname !== '/products/add' && (
                 <div
                   style={{
                     display: "flex",
@@ -242,9 +244,10 @@ const Page = (props) => {
                     </li>
                   </ul>
                 </div>
+                )}
                 <Content
                   style={{
-                    margin: "14px 15px 10px 15px",
+                    margin: location.pathname === '/products/add' ? "0px" : "14px 15px 10px 15px",
                     minHeight: 580,
                     background: "transparent",
                     borderRadius: borderRadiusLG,
