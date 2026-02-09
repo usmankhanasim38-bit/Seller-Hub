@@ -298,7 +298,6 @@ function AddProduct({ userData }) {
             name_ar: product.name_ar || '',
             sku: product.sku || '',
             upc: product.upc_ean || '',
-            barcode: product.barcode || '',
             product_type: product.product_type || 'physical',
             status: product.status || 'active',
             short_description_en: product.short_description || '',
@@ -307,17 +306,18 @@ function AddProduct({ userData }) {
             description_ar: product.description_ar || '',
             brand: product.brands?.[0]?.id?.toString() || null,
             category: product.categories?.find(c => c.is_primary)?.id?.toString() || product.categories?.[0]?.id?.toString() || null,
-            price: product.product_prices?.[0]?.price || product.price?.price || 0,
-            cost: product.product_prices?.[0]?.cost_price || product.price?.cost_price || 0,
-            compare_price: product.product_prices?.[0]?.compare_at_price || product.price?.compare_at_price || 0,
-            currency: product.product_prices?.[0]?.currency || product.price?.currency || 'USD',
-            price_status: product.product_prices?.[0]?.is_active || product.price?.is_active || true,
+            price: product.price?.price || product.variants?.[0]?.price || product.product_prices?.[0]?.price || 0,
+            cost: product.price?.cost_price || product.variants?.[0]?.cost_price || product.product_prices?.[0]?.cost_price || 0,
+            compare_price: product.price?.compare_at_price || product.variants?.[0]?.compare_at_price || product.product_prices?.[0]?.compare_at_price || 0,
+            currency: product.price?.currency || product.product_prices?.[0]?.currency || 'USD',
+            price_status: product.price?.is_active !== undefined ? String(product.price.is_active) : (product.product_prices?.[0]?.is_active !== undefined ? String(product.product_prices[0].is_active) : "true"),
             quantity: product.product_inventory?.[0]?.quantity || product.inventory?.quantity || 0,
             reserved_qty: product.product_inventory?.[0]?.reserved_quantity || product.inventory?.reserved_quantity || 0,
             low_stock: product.product_inventory?.[0]?.low_stock_threshold || product.inventory?.low_stock_threshold || 0,
-            allow_backorder: product.product_inventory?.[0]?.allow_backorders || product.inventory?.allow_backorders || false,
-            weight: product.weight?.value || product.weight || null,
-            weight_unit: product.weight?.unit || product.weight_unit || 'kg',
+            allow_backorder: (product.product_inventory?.[0]?.allow_backorders || product.inventory?.allow_backorders) ? "true" : "false",
+            location: product.product_inventory?.[0]?.location_id || '',
+            weight: product.weight || null,
+            weight_unit: product.weight_unit || 'kg',
             length: product.dimensions?.length || null,
             width: product.dimensions?.width || null,
             height: product.dimensions?.height || null,
@@ -325,12 +325,26 @@ function AddProduct({ userData }) {
             meta_title: product.meta_title || '',
             meta_desc: product.meta_description || '',
             meta_keywords: product.meta_keywords || '',
-            min_qty: product.min_order_quantity || 1,
-            max_qty: product.max_order_quantity || 0,
-            is_downloadable: product.is_downloadable || false,
-            is_virtual: product.is_virtual || false,
-            is_taxable: product.is_taxable || false,
+            min_order_qty: product.min_order_quantity || 1,
+            max_order_qty: product.max_order_quantity || 0,
+            downloadable: product.is_downloadable ? "true" : "false",
+            virtual: product.is_virtual ? "true" : "false",
+            taxable: product.is_taxable ? "true" : "false",
+            req_shipping: product.requires_shipping ? "true" : "false",
           };
+
+          // Handle variants
+          if (product.variants && product.variants.length > 0) {
+            formData.variants = product.variants.map(variant => ({
+              sku: variant.sku || '',
+              price: variant.price || 0,
+              name: variant.name || '',
+              barcode: variant.barcode || '',
+              inventory: {
+                quantity: variant.inventory?.[0]?.quantity || 0
+              }
+            }));
+          }
 
           // Handle images
           if (product.images && product.images.length > 0) {
@@ -569,17 +583,140 @@ function AddProduct({ userData }) {
     if (formValues.short_description_ar !== (originalProduct.short_description_ar || '')) {
       changes.short_description_ar = formValues.short_description_ar || '';
     }
+    
+    // Check product type
+    if (formValues.product_type !== originalProduct.product_type) {
+      changes.product_type = formValues.product_type;
+    }
+    
+    // Check UPC/Barcode - only if actually changed (handle empty string vs null/undefined)
+    const normalizedOriginalUpc = originalProduct.upc_ean || '';
+    const normalizedCurrentUpc = formValues.upc || '';
+    if (normalizedCurrentUpc !== normalizedOriginalUpc) {
+      changes.upc_ean = normalizedCurrentUpc;
+    }
+    
+    // Note: barcode is handled in variants, not at product level
+    
+    // Check brand changes
+    const originalBrandId = originalProduct.brands?.[0]?.id?.toString() || null;
+    const currentBrandId = formValues.brand?.toString() || null;
+    if (currentBrandId !== originalBrandId) {
+      changes.brand_ids = currentBrandId ? [currentBrandId] : [];
+    }
+    
+    // Check category changes
+    const originalCategoryId = originalProduct.categories?.find(c => c.is_primary)?.id?.toString() || 
+                               originalProduct.categories?.[0]?.id?.toString() || null;
+    const currentCategoryId = formValues.category?.toString() || null;
+    if (currentCategoryId !== originalCategoryId) {
+      changes.category_ids = currentCategoryId ? [{category_id: currentCategoryId, is_primary: true}] : [];
+    }
+    
+    // Check meta fields - only if actually changed
+    const normalizedOriginalMetaTitle = originalProduct.meta_title || '';
+    const normalizedCurrentMetaTitle = formValues.meta_title || '';
+    if (normalizedCurrentMetaTitle !== normalizedOriginalMetaTitle) {
+      changes.meta_title = normalizedCurrentMetaTitle;
+    }
+    
+    const normalizedOriginalMetaDesc = originalProduct.meta_description || '';
+    const normalizedCurrentMetaDesc = formValues.meta_desc || '';
+    if (normalizedCurrentMetaDesc !== normalizedOriginalMetaDesc) {
+      changes.meta_description = normalizedCurrentMetaDesc;
+    }
+    
+    const normalizedOriginalMetaKeywords = originalProduct.meta_keywords || '';
+    const normalizedCurrentMetaKeywords = formValues.meta_keywords || '';
+    if (normalizedCurrentMetaKeywords !== normalizedOriginalMetaKeywords) {
+      changes.meta_keywords = normalizedCurrentMetaKeywords;
+    }
+    
+    // Check weight and dimensions
+    if (formValues.weight !== (originalProduct.weight || null)) {
+      changes.weight = formValues.weight || null;
+    }
+    if (formValues.weight_unit !== (originalProduct.weight_unit || 'kg')) {
+      changes.weight_unit = formValues.weight_unit;
+    }
+    if (formValues.length !== (originalProduct.dimensions?.length || null)) {
+      changes.length = formValues.length || null;
+    }
+    if (formValues.width !== (originalProduct.dimensions?.width || null)) {
+      changes.width = formValues.width || null;
+    }
+    if (formValues.height !== (originalProduct.dimensions?.height || null)) {
+      changes.height = formValues.height || null;
+    }
+    if (formValues.dim_unit !== (originalProduct.dimensions?.unit || 'cm')) {
+      changes.dimension_unit = formValues.dim_unit;
+    }
+    
+    // Check order quantities
+    if (formValues.min_order_qty !== (originalProduct.min_order_quantity || 1)) {
+      changes.min_order_quantity = parseInt(formValues.min_order_qty) || 1;
+    }
+    if (formValues.max_order_qty !== (originalProduct.max_order_quantity || 0)) {
+      changes.max_order_quantity = parseInt(formValues.max_order_qty) || 0;
+    }
+    
+    // Check boolean flags - properly handle string "true"/"false" from Select dropdowns
+    const toBoolean = (val) => val === "true" || val === true;
+    
+    if (toBoolean(formValues.downloadable) !== Boolean(originalProduct.is_downloadable)) {
+      changes.is_downloadable = toBoolean(formValues.downloadable);
+    }
+    if (toBoolean(formValues.virtual) !== Boolean(originalProduct.is_virtual)) {
+      changes.is_virtual = toBoolean(formValues.virtual);
+    }
+    if (toBoolean(formValues.taxable) !== Boolean(originalProduct.is_taxable)) {
+      changes.is_taxable = toBoolean(formValues.taxable);
+    }
+    if (toBoolean(formValues.req_shipping) !== Boolean(originalProduct.requires_shipping)) {
+      changes.requires_shipping = toBoolean(formValues.req_shipping);
+    }
 
     // Check inventory changes
     const originalInventory = originalProduct.product_inventory?.[0] || originalProduct.inventory || {};
+    const inventoryChanges = {};
+    let hasInventoryChange = false;
+    
     const currentQuantity = toInteger(formValues.quantity);
     if (currentQuantity !== (originalInventory.quantity || 0)) {
-      changes.product_inventory = changes.product_inventory || [];
-      const inventoryUpdate = { quantity: currentQuantity };
+      inventoryChanges.quantity = currentQuantity;
+      hasInventoryChange = true;
+    }
+    
+    const currentReservedQty = toInteger(formValues.reserved_qty);
+    if (currentReservedQty !== (originalInventory.reserved_quantity || 0)) {
+      inventoryChanges.reserved_quantity = currentReservedQty;
+      hasInventoryChange = true;
+    }
+    
+    const currentLowStock = toInteger(formValues.low_stock);
+    if (currentLowStock !== (originalInventory.low_stock_threshold || 0)) {
+      inventoryChanges.low_stock_threshold = currentLowStock;
+      hasInventoryChange = true;
+    }
+    
+    const currentAllowBackorder = formValues.allow_backorder === "true" || formValues.allow_backorder === true;
+    if (currentAllowBackorder !== Boolean(originalInventory.allow_backorders)) {
+      inventoryChanges.allow_backorders = currentAllowBackorder;
+      hasInventoryChange = true;
+    }
+    
+    const currentLocation = formValues.location || '';
+    const originalLocation = originalInventory.location_id || '';
+    if (currentLocation !== originalLocation) {
+      inventoryChanges.location_id = currentLocation;
+      hasInventoryChange = true;
+    }
+    
+    if (hasInventoryChange) {
       if (originalInventory.id) {
-        inventoryUpdate.id = originalInventory.id;
+        inventoryChanges.id = originalInventory.id;
       }
-      changes.product_inventory.push(inventoryUpdate);
+      changes.product_inventory = [inventoryChanges];
     }
 
     // Check price changes
@@ -587,22 +724,122 @@ function AddProduct({ userData }) {
     const currentPrice = toFloat(formValues.price);
     const currentCostPrice = toFloat(formValues.cost);
     const currentComparePrice = toFloat(formValues.compare_price);
+    const currentCurrency = formValues.currency || 'USD';
+    const currentPriceStatus = toBoolean(formValues.price_status);
     
-    if (currentPrice !== (originalPrice.price || 0) || 
-        currentCostPrice !== (originalPrice.cost_price || 0) ||
-        currentComparePrice !== (originalPrice.compare_at_price || 0)) {
-      changes.product_prices = changes.product_prices || [];
-      const priceUpdate = {
-        price: currentPrice,
-        cost_price: currentCostPrice,
-        compare_at_price: currentComparePrice,
-        currency: formValues.currency || 'USD',
-        is_active: toBoolean(formValues.price_status)
-      };
-      if (originalPrice.id) {
-        priceUpdate.id = originalPrice.id;
+    // Normalize original values for comparison (null -> 0)
+    const originalPriceValue = toFloat(originalPrice.price);
+    const originalCostValue = toFloat(originalPrice.cost_price);
+    const originalCompareValue = toFloat(originalPrice.compare_at_price);
+    const originalCurrencyValue = originalPrice.currency || 'USD';
+    const originalStatusValue = Boolean(originalPrice.is_active);
+    
+    if (currentPrice !== originalPriceValue || 
+        currentCostPrice !== originalCostValue ||
+        currentComparePrice !== originalCompareValue ||
+        currentCurrency !== originalCurrencyValue ||
+        currentPriceStatus !== originalStatusValue) {
+      
+      // Check if there's an actual price record ID in product_prices array
+      const priceRecordId = originalProduct.product_prices?.[0]?.id;
+      
+      if (priceRecordId) {
+        // Has existing price record - send with ID
+        changes.product_prices = [{
+          id: priceRecordId,
+          price: currentPrice,
+          cost_price: currentCostPrice,
+          compare_at_price: currentComparePrice,
+          currency: currentCurrency,
+          is_active: currentPriceStatus
+        }];
+      } else {
+        // No price record ID - send without ID (backend will create or update)
+        changes.product_prices = [{
+          price: currentPrice,
+          cost_price: currentCostPrice,
+          compare_at_price: currentComparePrice,
+          currency: currentCurrency,
+          is_active: currentPriceStatus
+        }];
       }
-      changes.product_prices.push(priceUpdate);
+    }
+
+    // Check variants changes
+    const originalVariants = originalProduct.variants || [];
+    const currentVariants = formValues.variants || [];
+    
+    // Detect if variants array changed (additions, modifications, or deletions)
+    if (currentVariants.length > 0 || originalVariants.length > 0) {
+      const variantsChanged = [];
+      
+      currentVariants.forEach((currentVariant, index) => {
+        const originalVariant = originalVariants[index];
+        
+        if (!originalVariant) {
+          // New variant - add all fields
+          variantsChanged.push({
+            sku: currentVariant.sku,
+            price: toFloat(currentVariant.price),
+            name: currentVariant.name || '',
+            barcode: currentVariant.barcode || '',
+            inventory: {
+              quantity: toInteger(currentVariant.inventory?.quantity)
+            }
+          });
+        } else {
+          // Check if existing variant changed
+          const variantChanges = {};
+          let hasChange = false;
+          
+          if (currentVariant.sku !== originalVariant.sku) {
+            variantChanges.sku = currentVariant.sku;
+            hasChange = true;
+          }
+          if (toFloat(currentVariant.price) !== (originalVariant.price || 0)) {
+            variantChanges.price = toFloat(currentVariant.price);
+            hasChange = true;
+          }
+          if ((currentVariant.name || '') !== (originalVariant.name || '')) {
+            variantChanges.name = currentVariant.name || '';
+            hasChange = true;
+          }
+          if ((currentVariant.barcode || '') !== (originalVariant.barcode || '')) {
+            variantChanges.barcode = currentVariant.barcode || '';
+            hasChange = true;
+          }
+          
+          const currentQty = toInteger(currentVariant.inventory?.quantity);
+          const originalQty = originalVariant.inventory?.[0]?.quantity || 0;
+          if (currentQty !== originalQty) {
+            variantChanges.inventory = { quantity: currentQty };
+            hasChange = true;
+          }
+          
+          if (hasChange) {
+            variantChanges.id = originalVariant.id; // Include variant ID for update
+            variantsChanged.push(variantChanges);
+          }
+        }
+      });
+      
+      // Check if number of variants changed (deletion detected)
+      if (currentVariants.length !== originalVariants.length || variantsChanged.length > 0) {
+        // Send all current variants (backend will handle deletions by comparing)
+        changes.variants = currentVariants.map((variant, index) => {
+          const original = originalVariants[index];
+          return {
+            ...(original?.id && { id: original.id }),
+            sku: variant.sku,
+            price: toFloat(variant.price),
+            name: variant.name || '',
+            barcode: variant.barcode || '',
+            inventory: {
+              quantity: toInteger(variant.inventory?.quantity)
+            }
+          };
+        });
+      }
     }
 
     return changes;
@@ -1338,7 +1575,7 @@ function AddProduct({ userData }) {
                 <Col span={12}>
                   <Form.Item 
                     label={t("products.minOrderQty", "Min Order Quantity")} 
-                    name="mix_order_qty"
+                    name="min_order_qty"
                     rules={[
                       { 
                         pattern: VALIDATION_PATTERNS.integer, 
@@ -1358,7 +1595,7 @@ function AddProduct({ userData }) {
                   <Form.Item 
                     label={t("products.maxOrderQty", "Max Order Quantity")} 
                     name="max_order_qty"
-                    dependencies={['mix_order_qty']}
+                    dependencies={['min_order_qty']}
                     rules={[
                       { 
                         pattern: VALIDATION_PATTERNS.integer, 
@@ -1366,7 +1603,7 @@ function AddProduct({ userData }) {
                       },
                       ({ getFieldValue }) => ({
                         validator(_, value) {
-                          const minQty = getFieldValue('mix_order_qty');
+                          const minQty = getFieldValue('min_order_qty');
                           if (!value || !minQty || parseInt(value) >= parseInt(minQty)) {
                             return Promise.resolve();
                           }
@@ -1872,7 +2109,7 @@ function AddProduct({ userData }) {
                 </span>
               }
               bordered={false}
-              style={cardStyle}
+              style={{ ...cardStyle, maxHeight: '278px', overflowY: 'auto' }}
               headStyle={cardHeadStyle}
             >
               <Form.List name="variants">
