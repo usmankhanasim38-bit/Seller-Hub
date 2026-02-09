@@ -187,7 +187,7 @@ const CategoryModal = ({
           <Col span={24}>
             <Form.Item
               name="slug"
-              label={t("categoryModal.slug", "Slug (Auto-generated)")}
+              label={t("categoryModal.slug", "Slug")}
               rules={[
                 {
                   pattern: /^[a-z0-9-]+$/,
@@ -201,10 +201,9 @@ const CategoryModal = ({
               <Input
                 placeholder={t(
                   "categoryModal.slugPlaceholder",
-                  "Auto-generated from name"
+                  "Enter slug or leave empty to generate from name"
                 )}
                 size="large"
-                disabled
               />
             </Form.Item>
           </Col>

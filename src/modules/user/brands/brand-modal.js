@@ -184,7 +184,7 @@ const BrandModal = ({
           <Col span={24}>
             <Form.Item
               name="slug"
-              label={t("brandModal.slug", "Slug (Auto-generated)")}
+              label={t("brandModal.slug", "Slug")}
               rules={[
                 {
                   pattern: /^[a-z0-9-]+$/,
@@ -198,10 +198,9 @@ const BrandModal = ({
               <Input
                 placeholder={t(
                   "brandModal.slugPlaceholder",
-                  "Auto-generated from name"
+                  "Enter slug or leave empty to generate from name"
                 )}
                 size="large"
-                disabled
               />
             </Form.Item>
           </Col>
