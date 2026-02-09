@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -9,12 +9,11 @@ import {
   Card,
   Input,
   Select,
-  InputNumber,
   Button,
   Upload,
   message,
   Form,
-  Divider
+  Modal
 } from "antd";
 import { Wrapper } from "./style";
 import { createGlobalStyle } from 'styled-components';
@@ -106,16 +105,242 @@ function AddProduct({ userData }) {
   const user = useSelector((state) => state.user.data);
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const draftModalShown = useRef(false); // Prevent multiple modal displays
+
+  // localStorage keys
+  const DRAFT_KEY = 'product_draft';
+  const DRAFT_TIMESTAMP_KEY = 'product_draft_timestamp';
+  const DRAFT_IMAGES_KEY = 'product_draft_images';
+  const MAX_DRAFT_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+  /**
+   * Convert File to Base64 data URL for localStorage storage
+   */
+  const fileToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  /**
+   * Convert Base64 data URL back to File object
+   */
+  const base64ToFile = (dataUrl, filename) => {
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
+  };
+
+  // Load draft on component mount
+  useEffect(() => {
+    // Prevent showing modal multiple times (React Strict Mode or re-renders)
+    if (draftModalShown.current) return;
+
+    const loadDraft = async () => {
+      try {
+        const savedDraft = localStorage.getItem(DRAFT_KEY);
+        const savedImages = localStorage.getItem(DRAFT_IMAGES_KEY);
+        const draftTimestamp = localStorage.getItem(DRAFT_TIMESTAMP_KEY);
+        
+        if (savedDraft) {
+          // Check draft age
+          if (draftTimestamp) {
+            const age = Date.now() - parseInt(draftTimestamp);
+            if (age > MAX_DRAFT_AGE) {
+              // Draft too old, delete it
+              localStorage.removeItem(DRAFT_KEY);
+              localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+              localStorage.removeItem(DRAFT_IMAGES_KEY);
+              console.log('Old draft deleted');
+              return;
+            }
+          }
+
+          const draftData = JSON.parse(savedDraft);
+          
+          // Restore images if they exist
+          if (savedImages) {
+            try {
+              const imagesData = JSON.parse(savedImages);
+              const restoredImages = imagesData.map((imgData, index) => ({
+                uid: imgData.uid || `-${index}`,
+                name: imgData.name || `image-${index}.jpg`,
+                status: 'done',
+                url: imgData.dataUrl, // Base64 data URL
+                thumbUrl: imgData.dataUrl
+              }));
+              draftData.raw_images = restoredImages;
+            } catch (imgError) {
+              console.error('Failed to restore images:', imgError);
+            }
+          }
+          
+          // Mark modal as shown to prevent duplicates
+          draftModalShown.current = true;
+          
+          // Ask user if they want to restore
+          Modal.confirm({
+            title: t("products.draftFound", "Draft Found"),
+            content: t("products.restoreDraft", "Would you like to restore your previous work?"),
+            okText: t("common.yes", "Yes"),
+            cancelText: t("common.no", "No"),
+            centered: true,
+            onOk: () => {
+              form.setFieldsValue(draftData);
+              message.success(t("products.draftRestored", "Draft restored successfully!"));
+            },
+            onCancel: () => {
+              localStorage.removeItem(DRAFT_KEY);
+              localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+              localStorage.removeItem(DRAFT_IMAGES_KEY);
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Failed to load draft:', error);
+        localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+        localStorage.removeItem(DRAFT_IMAGES_KEY);
+      }
+    };
+
+    loadDraft();
+  }, []); // Empty dependency array - only run once on mount
+
+  // Auto-save draft every 10 seconds
+  useEffect(() => {
+    const saveInterval = setInterval(async () => {
+      if (form.isFieldsTouched()) {
+        const values = form.getFieldsValue(true);
+        
+        // Handle images separately
+        const images = values.raw_images || [];
+        const imagesData = [];
+        
+        // Convert images to Base64 for storage
+        if (images.length > 0) {
+          for (const img of images) {
+            try {
+              if (img.originFileObj) {
+                // New uploaded file
+                const dataUrl = await fileToBase64(img.originFileObj);
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: dataUrl
+                });
+              } else if (img.url || img.thumbUrl) {
+                // Already has URL (from previous restore)
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: img.url || img.thumbUrl
+                });
+              }
+            } catch (error) {
+              console.error('Failed to convert image:', error);
+            }
+          }
+        }
+        
+        // Remove raw_images from main values (can't serialize File objects)
+        const { raw_images, ...valuesToSave } = values;
+        
+        // Save form values and images separately
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(valuesToSave));
+        localStorage.setItem(DRAFT_IMAGES_KEY, JSON.stringify(imagesData));
+        localStorage.setItem(DRAFT_TIMESTAMP_KEY, Date.now().toString());
+        console.log('Draft auto-saved with', imagesData.length, 'images');
+      }
+    }, 10000); // Save every 10 seconds
+
+    return () => clearInterval(saveInterval);
+  }, [form]);
+
+  // Warn user before leaving page with unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = async (e) => {
+      if (form.isFieldsTouched()) {
+        // Save one final time before leaving
+        const values = form.getFieldsValue(true);
+        const images = values.raw_images || [];
+        const imagesData = [];
+        
+        // Convert images to Base64
+        if (images.length > 0) {
+          for (const img of images) {
+            try {
+              if (img.originFileObj) {
+                const dataUrl = await fileToBase64(img.originFileObj);
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: dataUrl
+                });
+              } else if (img.url || img.thumbUrl) {
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: img.url || img.thumbUrl
+                });
+              }
+            } catch (error) {
+              console.error('Failed to save image before unload:', error);
+            }
+          }
+        }
+        
+        const { raw_images, ...valuesToSave } = values;
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(valuesToSave));
+        localStorage.setItem(DRAFT_IMAGES_KEY, JSON.stringify(imagesData));
+        localStorage.setItem(DRAFT_TIMESTAMP_KEY, Date.now().toString());
+        
+        // Show browser warning
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [form]);
 
   const handleDiscard = () => {
-    navigate("/products");
+    if (form.isFieldsTouched()) {
+      Modal.confirm({
+        title: t("products.discardConfirm", "Discard changes?"),
+        content: t("products.discardMessage", "All unsaved changes will be lost. This action cannot be undone."),
+        okText: t("common.yes", "Yes, discard"),
+        cancelText: t("common.no", "No, keep editing"),
+        okType: 'danger',
+        centered: true,
+        onOk: () => {
+          // Clear draft from localStorage (including images)
+          localStorage.removeItem(DRAFT_KEY);
+          localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+          localStorage.removeItem(DRAFT_IMAGES_KEY);
+          navigate("/products");
+        }
+      });
+    } else {
+      navigate("/products");
+    }
   };
 
   /**
    * Helper function: Upload a single image file to the media endpoint
    * @param {File} file - The image file to upload
    * @param {string} token - Auth token
-   * @returns {Promise<string>} - The S3 URL returned from the server
+   * @returns {Promise<Object>} - The media object with id, url, etc.
    */
   const uploadImageToBackend = async (file, token) => {
     const formData = new FormData();
@@ -131,7 +356,7 @@ function AddProduct({ userData }) {
       token
     );
     
-    return response.url; // Assuming API returns { url: "https://s3.amazonaws.com/..." }
+    return response.data; // API returns { data: { id, url, type, ... } }
   };
 
   /**
@@ -186,24 +411,38 @@ function AddProduct({ userData }) {
       if (values.raw_images && values.raw_images.length > 0) {
         try {
           const uploadPromises = values.raw_images.map(async (file, index) => {
-            // Only upload if it's a new file (has originFileObj)
+            let fileToUpload;
+            
+            // Check if it's a new file upload
             if (file.originFileObj) {
-              const uploadedUrl = await uploadImageToBackend(file.originFileObj, token);
+              fileToUpload = file.originFileObj;
+            } 
+            // Check if it's a restored draft with Base64 URL
+            else if (file.url && file.url.startsWith('data:')) {
+              // Convert Base64 back to File for upload
+              fileToUpload = base64ToFile(file.url, file.name);
+            } 
+            // Already uploaded (has S3 URL) - reuse it
+            else if (file.url && (file.url.startsWith('http://') || file.url.startsWith('https://'))) {
               return {
-                url: uploadedUrl,
+                url: file.url,
                 type: 'image',
                 position: index,
                 alt_text: values.name_en || ''
               };
             }
-            // If file already has a URL (editing scenario), use it
-            return {
-              url: file.url || file.thumbUrl,
-              type: 'image',
-              position: index,
-              alt_text: values.name_en || ''
-            };
-          });
+            
+            // Upload the file (either new or converted from Base64)
+            if (fileToUpload) {
+              const uploadedMedia = await uploadImageToBackend(fileToUpload, token);
+              return {
+                url: uploadedMedia.url // Backend expects object with url property
+              };
+            }
+            
+            // Fallback (shouldn't reach here)
+            return null;
+          }).filter(Boolean); // Remove any null entries
 
           media = await Promise.all(uploadPromises);
         } catch (uploadError) {
@@ -335,7 +574,7 @@ function AddProduct({ userData }) {
       // STEP 4: Send to Backend API using MakeApiCall
       // ============================================================
       const response = await MakeApiCall(
-        'products',
+        'products/full-product',
         'post',
         payload,
         true, // withBearer - requires authentication
@@ -346,13 +585,20 @@ function AddProduct({ userData }) {
       console.log("API response:", response);
       
       if (response.status || response.success) {
+        // Success - Clear draft from localStorage (including images)
+        localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+        localStorage.removeItem(DRAFT_IMAGES_KEY);
+        
         message.success(t("products.addSuccess", "Product added successfully!"));
         navigate("/products");
       } else {
+        // API Error - Keep draft for retry
         message.error(response.message || t("products.addError", "Failed to add product"));
       }
       
     } catch (error) {
+      // Exception - Keep draft for retry
       console.error("Product creation error:", error);
       message.error(error.message || t("products.addError", "Failed to add product"));
     } finally {
