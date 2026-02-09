@@ -1131,7 +1131,13 @@ function AddProduct({ userData }) {
                    >
                      <Select style={selectStyle} placeholder={t("products.producttype", "Product Type")}>
                        <Option value="physical">{t("products.physical", "Physical")}</Option>
+                       <Option value="group_product">{t("products.groupProduct", "Group Product")}</Option>
+                       <Option value="service">{t("products.service", "Service")}</Option>
                        <Option value="digital">{t("products.digital", "Digital")}</Option>
+                       <Option value="food">{t("products.food", "Food")}</Option>
+                       <Option value="donation">{t("products.donation", "Donation")}</Option>
+                       <Option value="booking">{t("products.booking", "Booking")}</Option>
+                       <Option value="codes">{t("products.codes", "Codes")}</Option>
                      </Select>
                    </Form.Item>
                 </Col>
@@ -1148,8 +1154,6 @@ function AddProduct({ userData }) {
                      <Select style={selectStyle} placeholder={t("products.status", "Status")}>
                        <Option value="active">{t("products.active", "Active")}</Option>
                        <Option value="inactive">{t("products.inactive", "Inactive")}</Option>
-                       <Option value="draft">{t("products.draft", "Draft")}</Option>
-                       <Option value="archived">{t("products.archived", "Archived")}</Option>
                      </Select>
                    </Form.Item>
                 </Col>
@@ -1597,11 +1601,8 @@ function AddProduct({ userData }) {
                     initialValue="USD"
                   >
                     <Select placeholder={t("common.select", "Select")} style={selectStyle}>
-                      <Option value="USD">USD</Option>
-                      <Option value="SAR">SAR</Option>
-                      <Option value="AED">AED</Option>
-                      <Option value="EUR">EUR</Option>
-                      <Option value="GBP">GBP</Option>
+                      <Option value="SAR">{t("products.sar", "SAR")}</Option>
+                      <Option value="USD">{t("products.usd", "USD")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1624,8 +1625,8 @@ function AddProduct({ userData }) {
                     initialValue="true"
                   >
                     <Select placeholder={t("products.status", "Status")} style={selectStyle}>
-                      <Option value="true">Active</Option>
-                      <Option value="false">Inactive</Option>
+                      <Option value="true">{t("products.active", "Active")}</Option>
+                      <Option value="false">{t("products.inactive", "Inactive")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1683,10 +1684,10 @@ function AddProduct({ userData }) {
                     ]}
                   >
                     <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="kg">{t("products.kg", "kg")}</Option>
-                      <Option value="g">{t("products.g", "g")}</Option>
-                      <Option value="lb">{t("products.lb", "lb")}</Option>
-                      <Option value="oz">{t("products.oz", "oz")}</Option>
+                      <Option value="kg">{t("products.kilograms", "Kilograms")}</Option>
+                      <Option value="g">{t("products.grams", "Grams")}</Option>
+                      <Option value="lb">{t("products.pound", "Pound")}</Option>
+                      <Option value="oz">{t("products.ounce", "Ounce")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1772,10 +1773,8 @@ function AddProduct({ userData }) {
                     ]}
                   >
                     <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="cm">{t("products.cm", "cm")}</Option>
-                      <Option value="m">{t("products.m", "m")}</Option>
-                      <Option value="in">{t("products.in", "in")}</Option>
-                      <Option value="ft">{t("products.ft", "ft")}</Option>
+                      <Option value="in">{t("products.inches", "Inches")}</Option>
+                      <Option value="cm">{t("products.centimeters", "Centimeters")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
