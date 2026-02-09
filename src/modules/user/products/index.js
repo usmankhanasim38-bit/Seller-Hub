@@ -143,7 +143,7 @@ function Products({ userData }) {
   
   const handleEdit = (record) => {
     console.log("Editing product:", record);
-    //message.info("Edit functionality to be implemented");
+    navigate(`/products/add?id=${record.product_id}`);
   };
 
   const handleDelete = async (record) => {

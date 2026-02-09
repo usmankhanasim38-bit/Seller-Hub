@@ -1,20 +1,20 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { MakeApiCall } from "../../../apis";
+import RootLoading from "../../../components/root-loading";
 import {
   Row,
   Col,
   Card,
   Input,
   Select,
-  InputNumber,
   Button,
   Upload,
   message,
   Form,
-  Divider
+  Modal
 } from "antd";
 import { Wrapper } from "./style";
 import { createGlobalStyle } from 'styled-components';
@@ -101,21 +101,394 @@ const VALIDATION_PATTERNS = {
 };
 
 function AddProduct({ userData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const productId = searchParams.get('id'); // Get product ID from URL
+  const isEditMode = Boolean(productId);
+  const currentLanguage = i18n.language; // Get current language ('en' or 'ar')
+  
   const user = useSelector((state) => state.user.data);
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const draftModalShown = useRef(false); // Prevent multiple modal displays
+  const productLoadedRef = useRef(false); // Prevent multiple product fetch calls
+  const [originalData, setOriginalData] = useState(null); // Store original product data for comparison
+  
+  // Dropdown options state
+  const [brands, setBrands] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  // localStorage keys
+  const DRAFT_KEY = 'product_draft';
+  const DRAFT_TIMESTAMP_KEY = 'product_draft_timestamp';
+  const DRAFT_IMAGES_KEY = 'product_draft_images';
+  const MAX_DRAFT_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+  /**
+   * Convert File to Base64 data URL for localStorage storage
+   */
+  const fileToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  /**
+   * Convert Base64 data URL back to File object
+   */
+  const base64ToFile = (dataUrl, filename) => {
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
+  };
+
+  /**
+   * Helper function: Get display name based on current language
+   */
+  const getDisplayName = (item) => {
+    if (currentLanguage === 'ar') {
+      return item.name_ar || item.name_en || item.name;
+    }
+    return item.name_en || item.name;
+  };
+
+  // Fetch dropdowns (brands, categories) on component mount
+  useEffect(() => {
+    const fetchDropdowns = async () => {
+      try {
+        const token = user?.token || userData?.token;
+        const response = await MakeApiCall(
+          'dropdowns/all',
+          'get',
+          null,
+          true,
+          {},
+          token
+        );
+
+        if (response?.brands) {
+          setBrands(response.brands);
+        }
+        if (response?.categories) {
+          setCategories(response.categories);
+        }
+      } catch (error) {
+        console.error('Failed to fetch dropdowns:', error);
+      }
+    };
+
+    fetchDropdowns();
+  }, [user, userData]);
+
+  // Load draft on component mount (skip if editing existing product)
+  useEffect(() => {
+    // Skip draft loading if in edit mode
+    if (isEditMode) return;
+    
+    // Prevent showing modal multiple times (React Strict Mode or re-renders)
+    if (draftModalShown.current) return;
+
+    const loadDraft = async () => {
+      try {
+        const savedDraft = localStorage.getItem(DRAFT_KEY);
+        const savedImages = localStorage.getItem(DRAFT_IMAGES_KEY);
+        const draftTimestamp = localStorage.getItem(DRAFT_TIMESTAMP_KEY);
+        
+        if (savedDraft) {
+          // Check draft age
+          if (draftTimestamp) {
+            const age = Date.now() - parseInt(draftTimestamp);
+            if (age > MAX_DRAFT_AGE) {
+              // Draft too old, delete it
+              localStorage.removeItem(DRAFT_KEY);
+              localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+              localStorage.removeItem(DRAFT_IMAGES_KEY);
+              console.log('Old draft deleted');
+              return;
+            }
+          }
+
+          const draftData = JSON.parse(savedDraft);
+          
+          // Restore images if they exist
+          if (savedImages) {
+            try {
+              const imagesData = JSON.parse(savedImages);
+              const restoredImages = imagesData.map((imgData, index) => ({
+                uid: imgData.uid || `-${index}`,
+                name: imgData.name || `image-${index}.jpg`,
+                status: 'done',
+                url: imgData.dataUrl, // Base64 data URL
+                thumbUrl: imgData.dataUrl
+              }));
+              draftData.raw_images = restoredImages;
+            } catch (imgError) {
+              console.error('Failed to restore images:', imgError);
+            }
+          }
+          
+          // Mark modal as shown to prevent duplicates
+          draftModalShown.current = true;
+          
+          // Ask user if they want to restore
+          Modal.confirm({
+            title: t("products.draftFound", "Draft Found"),
+            content: t("products.restoreDraft", "Would you like to restore your previous work?"),
+            okText: t("common.yes", "Yes"),
+            cancelText: t("common.no", "No"),
+            centered: true,
+            onOk: () => {
+              form.setFieldsValue(draftData);
+              message.success(t("products.draftRestored", "Draft restored successfully!"));
+            },
+            onCancel: () => {
+              localStorage.removeItem(DRAFT_KEY);
+              localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+              localStorage.removeItem(DRAFT_IMAGES_KEY);
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Failed to load draft:', error);
+        localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+        localStorage.removeItem(DRAFT_IMAGES_KEY);
+      }
+    };
+
+    loadDraft();
+  }, []); // Empty dependency array - only run once on mount
+
+  // Fetch product data if in edit mode
+  useEffect(() => {
+    if (!isEditMode || !productId) return;
+    if (productLoadedRef.current) return; // Already loaded
+    
+    const fetchProduct = async () => {
+      setLoading(true);
+      try {
+        const token = user?.token || userData?.token;
+        const response = await MakeApiCall(
+          `products/${productId}`,
+          'get',
+          null,
+          true,
+          {},
+          token
+        );
+
+        if (response?.status && response?.data) {
+          const product = response.data;
+          setOriginalData(product); // Store for change detection
+          productLoadedRef.current = true; // Mark as loaded
+          
+          // Map product data to form fields
+          const formData = {
+            name_en: product.name || '',
+            name_ar: product.name_ar || '',
+            sku: product.sku || '',
+            upc: product.upc_ean || '',
+            barcode: product.barcode || '',
+            product_type: product.product_type || 'physical',
+            status: product.status || 'active',
+            short_description_en: product.short_description || '',
+            short_description_ar: product.short_description_ar || '',
+            description_en: product.description || '',
+            description_ar: product.description_ar || '',
+            brand: product.brands?.[0]?.id?.toString() || null,
+            category: product.categories?.find(c => c.is_primary)?.id?.toString() || product.categories?.[0]?.id?.toString() || null,
+            price: product.product_prices?.[0]?.price || product.price?.price || 0,
+            cost: product.product_prices?.[0]?.cost_price || product.price?.cost_price || 0,
+            compare_price: product.product_prices?.[0]?.compare_at_price || product.price?.compare_at_price || 0,
+            currency: product.product_prices?.[0]?.currency || product.price?.currency || 'USD',
+            price_status: product.product_prices?.[0]?.is_active || product.price?.is_active || true,
+            quantity: product.product_inventory?.[0]?.quantity || product.inventory?.quantity || 0,
+            reserved_qty: product.product_inventory?.[0]?.reserved_quantity || product.inventory?.reserved_quantity || 0,
+            low_stock: product.product_inventory?.[0]?.low_stock_threshold || product.inventory?.low_stock_threshold || 0,
+            allow_backorder: product.product_inventory?.[0]?.allow_backorders || product.inventory?.allow_backorders || false,
+            weight: product.weight?.value || product.weight || null,
+            weight_unit: product.weight?.unit || product.weight_unit || 'kg',
+            length: product.dimensions?.length || null,
+            width: product.dimensions?.width || null,
+            height: product.dimensions?.height || null,
+            dim_unit: product.dimensions?.unit || 'cm',
+            meta_title: product.meta_title || '',
+            meta_desc: product.meta_description || '',
+            meta_keywords: product.meta_keywords || '',
+            min_qty: product.min_order_quantity || 1,
+            max_qty: product.max_order_quantity || 0,
+            is_downloadable: product.is_downloadable || false,
+            is_virtual: product.is_virtual || false,
+            is_taxable: product.is_taxable || false,
+          };
+
+          // Handle images
+          if (product.images && product.images.length > 0) {
+            const imagesList = product.images.map((img, index) => ({
+              uid: img.id?.toString() || `-${index}`,
+              name: img.title || `image-${index}`,
+              status: 'done',
+              url: img.url,
+              thumbUrl: img.thumbnail_url || img.url
+            }));
+            formData.raw_images = imagesList;
+          }
+
+          form.setFieldsValue(formData);
+        } else {
+          message.error(t("products.loadError", "Failed to load product"));
+          navigate("/products");
+        }
+      } catch (error) {
+        console.error("Failed to fetch product:", error);
+        message.error(t("products.loadError", "Failed to load product"));
+        navigate("/products");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [productId, isEditMode]); // Minimal dependencies
+
+  // Auto-save draft every 10 seconds (skip in edit mode)
+  useEffect(() => {
+    // Don't auto-save drafts in edit mode
+    if (isEditMode) return;
+    
+    const saveInterval = setInterval(async () => {
+      if (form.isFieldsTouched()) {
+        const values = form.getFieldsValue(true);
+        
+        // Handle images separately
+        const images = values.raw_images || [];
+        const imagesData = [];
+        
+        // Convert images to Base64 for storage
+        if (images.length > 0) {
+          for (const img of images) {
+            try {
+              if (img.originFileObj) {
+                // New uploaded file
+                const dataUrl = await fileToBase64(img.originFileObj);
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: dataUrl
+                });
+              } else if (img.url || img.thumbUrl) {
+                // Already has URL (from previous restore)
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: img.url || img.thumbUrl
+                });
+              }
+            } catch (error) {
+              console.error('Failed to convert image:', error);
+            }
+          }
+        }
+        
+        // Remove raw_images from main values (can't serialize File objects)
+        const { raw_images, ...valuesToSave } = values;
+        
+        // Save form values and images separately
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(valuesToSave));
+        localStorage.setItem(DRAFT_IMAGES_KEY, JSON.stringify(imagesData));
+        localStorage.setItem(DRAFT_TIMESTAMP_KEY, Date.now().toString());
+        console.log('Draft auto-saved with', imagesData.length, 'images');
+      }
+    }, 10000); // Save every 10 seconds
+
+    return () => clearInterval(saveInterval);
+  }, [form]);
+
+  // Warn user before leaving page with unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = async (e) => {
+      if (form.isFieldsTouched()) {
+        // Save one final time before leaving
+        const values = form.getFieldsValue(true);
+        const images = values.raw_images || [];
+        const imagesData = [];
+        
+        // Convert images to Base64
+        if (images.length > 0) {
+          for (const img of images) {
+            try {
+              if (img.originFileObj) {
+                const dataUrl = await fileToBase64(img.originFileObj);
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: dataUrl
+                });
+              } else if (img.url || img.thumbUrl) {
+                imagesData.push({
+                  uid: img.uid,
+                  name: img.name,
+                  dataUrl: img.url || img.thumbUrl
+                });
+              }
+            } catch (error) {
+              console.error('Failed to save image before unload:', error);
+            }
+          }
+        }
+        
+        const { raw_images, ...valuesToSave } = values;
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(valuesToSave));
+        localStorage.setItem(DRAFT_IMAGES_KEY, JSON.stringify(imagesData));
+        localStorage.setItem(DRAFT_TIMESTAMP_KEY, Date.now().toString());
+        
+        // Show browser warning
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [form]);
 
   const handleDiscard = () => {
-    navigate("/products");
+    if (form.isFieldsTouched()) {
+      Modal.confirm({
+        title: t("products.discardConfirm", "Discard changes?"),
+        content: t("products.discardMessage", "All unsaved changes will be lost. This action cannot be undone."),
+        okText: t("common.yes", "Yes, discard"),
+        cancelText: t("common.no", "No, keep editing"),
+        okType: 'danger',
+        centered: true,
+        onOk: () => {
+          // Clear draft from localStorage (including images)
+          localStorage.removeItem(DRAFT_KEY);
+          localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+          localStorage.removeItem(DRAFT_IMAGES_KEY);
+          navigate("/products");
+        }
+      });
+    } else {
+      navigate("/products");
+    }
   };
 
   /**
    * Helper function: Upload a single image file to the media endpoint
    * @param {File} file - The image file to upload
    * @param {string} token - Auth token
-   * @returns {Promise<string>} - The S3 URL returned from the server
+   * @returns {Promise<Object>} - The media object with id, url, etc.
    */
   const uploadImageToBackend = async (file, token) => {
     const formData = new FormData();
@@ -131,7 +504,7 @@ function AddProduct({ userData }) {
       token
     );
     
-    return response.url; // Assuming API returns { url: "https://s3.amazonaws.com/..." }
+    return response.data; // API returns { data: { id, url, type, ... } }
   };
 
   /**
@@ -164,6 +537,77 @@ function AddProduct({ userData }) {
     return parseFloat(value);
   };
 
+  /**
+   * Helper function: Detect changes between original and current data
+   * Returns only the fields that have changed
+   */
+  const getChangedFields = (originalProduct, formValues) => {
+    const changes = {};
+    
+    // Check basic fields
+    if (formValues.name_en !== originalProduct.name) {
+      changes.name = formValues.name_en;
+    }
+    if (formValues.name_ar !== (originalProduct.name_ar || '')) {
+      changes.name_ar = formValues.name_ar || '';
+    }
+    if (formValues.sku !== originalProduct.sku) {
+      changes.sku = formValues.sku;
+    }
+    if (formValues.status !== originalProduct.status) {
+      changes.status = formValues.status;
+    }
+    if (formValues.description_en !== (originalProduct.description || '')) {
+      changes.description = formValues.description_en || '';
+    }
+    if (formValues.description_ar !== (originalProduct.description_ar || '')) {
+      changes.description_ar = formValues.description_ar || '';
+    }
+    if (formValues.short_description_en !== (originalProduct.short_description || '')) {
+      changes.short_description = formValues.short_description_en || '';
+    }
+    if (formValues.short_description_ar !== (originalProduct.short_description_ar || '')) {
+      changes.short_description_ar = formValues.short_description_ar || '';
+    }
+
+    // Check inventory changes
+    const originalInventory = originalProduct.product_inventory?.[0] || originalProduct.inventory || {};
+    const currentQuantity = toInteger(formValues.quantity);
+    if (currentQuantity !== (originalInventory.quantity || 0)) {
+      changes.product_inventory = changes.product_inventory || [];
+      const inventoryUpdate = { quantity: currentQuantity };
+      if (originalInventory.id) {
+        inventoryUpdate.id = originalInventory.id;
+      }
+      changes.product_inventory.push(inventoryUpdate);
+    }
+
+    // Check price changes
+    const originalPrice = originalProduct.product_prices?.[0] || originalProduct.price || {};
+    const currentPrice = toFloat(formValues.price);
+    const currentCostPrice = toFloat(formValues.cost);
+    const currentComparePrice = toFloat(formValues.compare_price);
+    
+    if (currentPrice !== (originalPrice.price || 0) || 
+        currentCostPrice !== (originalPrice.cost_price || 0) ||
+        currentComparePrice !== (originalPrice.compare_at_price || 0)) {
+      changes.product_prices = changes.product_prices || [];
+      const priceUpdate = {
+        price: currentPrice,
+        cost_price: currentCostPrice,
+        compare_at_price: currentComparePrice,
+        currency: formValues.currency || 'USD',
+        is_active: toBoolean(formValues.price_status)
+      };
+      if (originalPrice.id) {
+        priceUpdate.id = originalPrice.id;
+      }
+      changes.product_prices.push(priceUpdate);
+    }
+
+    return changes;
+  };
+
   const handleSubmit = async (values) => {
     setLoading(true);
     try {
@@ -186,24 +630,38 @@ function AddProduct({ userData }) {
       if (values.raw_images && values.raw_images.length > 0) {
         try {
           const uploadPromises = values.raw_images.map(async (file, index) => {
-            // Only upload if it's a new file (has originFileObj)
+            let fileToUpload;
+            
+            // Check if it's a new file upload
             if (file.originFileObj) {
-              const uploadedUrl = await uploadImageToBackend(file.originFileObj, token);
+              fileToUpload = file.originFileObj;
+            } 
+            // Check if it's a restored draft with Base64 URL
+            else if (file.url && file.url.startsWith('data:')) {
+              // Convert Base64 back to File for upload
+              fileToUpload = base64ToFile(file.url, file.name);
+            } 
+            // Already uploaded (has S3 URL) - reuse it
+            else if (file.url && (file.url.startsWith('http://') || file.url.startsWith('https://'))) {
               return {
-                url: uploadedUrl,
+                url: file.url,
                 type: 'image',
                 position: index,
                 alt_text: values.name_en || ''
               };
             }
-            // If file already has a URL (editing scenario), use it
-            return {
-              url: file.url || file.thumbUrl,
-              type: 'image',
-              position: index,
-              alt_text: values.name_en || ''
-            };
-          });
+            
+            // Upload the file (either new or converted from Base64)
+            if (fileToUpload) {
+              const uploadedMedia = await uploadImageToBackend(fileToUpload, token);
+              return {
+                url: uploadedMedia.url // Backend expects object with url property
+              };
+            }
+            
+            // Fallback (shouldn't reach here)
+            return null;
+          }).filter(Boolean); // Remove any null entries
 
           media = await Promise.all(uploadPromises);
         } catch (uploadError) {
@@ -241,6 +699,7 @@ function AddProduct({ userData }) {
         reserved_quantity: toInteger(values.reserved_qty),
         low_stock_threshold: toInteger(values.low_stock),
         allow_backorders: toBoolean(values.allow_backorder),
+        stock_status: 'in_stock', // Default stock status
         location_id: values.location || null
       };
 
@@ -258,25 +717,18 @@ function AddProduct({ userData }) {
           }))
         : [];
 
-      // 2.6: Weight & Dimensions - Separate objects
-      const weight = values.weight ? {
-        value: toFloat(values.weight),
-        unit: values.weight_unit || 'kg'
-      } : null;
+      // 2.6: Weight & Dimensions - Root level fields (not nested objects)
+      const weight = values.weight ? toFloat(values.weight) : null;
+      const weight_unit = values.weight_unit || 'kg';
+      const length = values.length ? toFloat(values.length) : null;
+      const width = values.width ? toFloat(values.width) : null;
+      const height = values.height ? toFloat(values.height) : null;
+      const dimension_unit = values.dim_unit || 'cm';
 
-      const dimensions = (values.length || values.width || values.height) ? {
-        length: toFloat(values.length),
-        width: toFloat(values.width),
-        height: toFloat(values.height),
-        unit: values.dim_unit || 'cm'
-      } : null;
-
-      // 2.7: Meta Data Object
-      const meta_data = {
-        meta_title: values.meta_title || '',
-        meta_description: values.meta_desc || '', // Note: meta_desc → meta_description
-        meta_keywords: values.meta_keywords || ''
-      };
+      // 2.7: Meta fields (root level, not nested object)
+      const meta_title = values.meta_title || '';
+      const meta_description = values.meta_desc || '';
+      const meta_keywords = values.meta_keywords || '';
 
       // ============================================================
       // STEP 3: Construct Final API Payload
@@ -284,9 +736,10 @@ function AddProduct({ userData }) {
       const payload = {
         // Root fields with direct mappings
         name: values.name_en, // Primary name from English field
+        name_en: values.name_en,
         name_ar: values.name_ar || '',
         sku: values.sku,
-        upc: values.upc || '',
+        upc_ean: values.upc || '', // upc → upc_ean
         barcode: values.barcode || '',
         product_type: values.product_type || 'physical',
         status: values.status || 'active',
@@ -302,10 +755,25 @@ function AddProduct({ userData }) {
         is_taxable: toBoolean(values.taxable),
         
         // Descriptions
-        short_description: values.short_description_en || '',
-        short_description_ar: values.short_description_ar || '',
         description: values.description_en || '',
+        description_en: values.description_en || '',
         description_ar: values.description_ar || '',
+        short_description: values.short_description_en || '',
+        short_description_en: values.short_description_en || '',
+        short_description_ar: values.short_description_ar || '',
+        
+        // Weight & Dimensions (root level)
+        ...(weight && { weight }),
+        ...(weight && { weight_unit }),
+        ...(length && { length }),
+        ...(width && { width }),
+        ...(height && { height }),
+        ...((length || width || height) && { dimension_unit }),
+        
+        // Meta fields (root level)
+        meta_title,
+        meta_description,
+        meta_keywords,
         
         // Transformed arrays
         brand_ids: brand_ids,
@@ -314,13 +782,6 @@ function AddProduct({ userData }) {
         // Nested objects
         price: price,
         inventory: inventory,
-        
-        // Optional nested structures
-        ...(weight && { weight }),
-        ...(dimensions && { dimensions }),
-        
-        // Meta data
-        meta_data: meta_data,
         
         // Media array from uploaded images
         media: media,
@@ -334,27 +795,101 @@ function AddProduct({ userData }) {
       // ============================================================
       // STEP 4: Send to Backend API using MakeApiCall
       // ============================================================
-      const response = await MakeApiCall(
-        'products',
-        'post',
-        payload,
-        true, // withBearer - requires authentication
-        {}, // additional headers
-        token
-      );
+      
+      let response;
+      if (isEditMode && originalData) {
+        // Edit mode - Use PATCH with only changed fields
+        const changedFields = getChangedFields(originalData, values);
+        
+        // Detect if images have changed
+        const originalImageUrls = (originalData.images || []).map(img => img.url).sort();
+        const currentImageUrls = media.map(m => m.url).sort();
+        const imagesChanged = JSON.stringify(originalImageUrls) !== JSON.stringify(currentImageUrls);
+        
+        // Only add media if images actually changed
+        if (imagesChanged && media.length > 0) {
+          changedFields.media = media;
+        }
+        
+        console.log("Changed fields for PATCH:", changedFields);
+        
+        if (Object.keys(changedFields).length === 0) {
+          message.info(t("products.noChanges", "No changes detected"));
+          setLoading(false);
+          return;
+        }
+        
+        response = await MakeApiCall(
+          `products/${productId}/full-product`,
+          'patch',
+          changedFields,
+          true,
+          {},
+          token
+        );
+      } else {
+        // Create mode - Use POST with full payload
+        response = await MakeApiCall(
+          'products/full-product',
+          'post',
+          payload,
+          true,
+          {},
+          token
+        );
+      }
 
       console.log("API response:", response);
       
       if (response.status || response.success) {
-        message.success(t("products.addSuccess", "Product added successfully!"));
+        // Success - Clear draft from localStorage (including images)
+        localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem(DRAFT_TIMESTAMP_KEY);
+        localStorage.removeItem(DRAFT_IMAGES_KEY);
+        
+        const successMessage = isEditMode 
+          ? t("products.updateSuccess", "Product updated successfully!")
+          : t("products.addSuccess", "Product added successfully!");
+        message.success(successMessage);
         navigate("/products");
       } else {
-        message.error(response.message || t("products.addError", "Failed to add product"));
+        // API Error - Keep draft for retry
+        const errorMessage = isEditMode
+          ? t("products.updateError", "Failed to update product")
+          : t("products.addError", "Failed to add product");
+        
+        // Show API error message if available
+        const displayMessage = response.message || response.error || errorMessage;
+        
+        message.error(displayMessage, 5); // Show for 5 seconds
+        console.error("API Error:", response);
       }
       
     } catch (error) {
-      console.error("Product creation error:", error);
-      message.error(error.message || t("products.addError", "Failed to add product"));
+      // Exception - Keep draft for retry
+      console.error("Product creation/update error:", error);
+      console.error("Error response data:", error.response?.data);
+      
+      const fallbackMessage = isEditMode
+        ? t("products.updateError", "Failed to update product")
+        : t("products.addError", "Failed to add product");
+      
+      // Extract error message from API response - handle wrapped response structure
+      let apiMessage = null;
+      
+      if (error.response?.data) {
+        const responseData = error.response.data;
+        // Try different response structures
+        apiMessage = responseData.message 
+          || responseData.error 
+          || (responseData.errors && Array.isArray(responseData.errors) 
+              ? responseData.errors.join(', ') 
+              : null);
+      }
+      
+      const displayMessage = apiMessage || error.message || fallbackMessage;
+      
+      message.error(displayMessage, 5); // Show for 5 seconds
     } finally {
       setLoading(false);
     }
@@ -363,6 +898,13 @@ function AddProduct({ userData }) {
   return (
     <Wrapper style={{ padding: "20px", margin: '0px' }}>
       <GlobalSelectStyle />
+      
+      {/* Show loading spinner while fetching product data in edit mode */}
+      {isEditMode && loading && !productLoadedRef.current ? (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh' }}>
+          <RootLoading />
+        </div>
+      ) : (
       <Form form={form} layout="vertical" onFinish={handleSubmit} style={{margin:'0px'}}>
         
         {/* --- Header Actions --- */}
@@ -370,10 +912,14 @@ function AddProduct({ userData }) {
           <Col span={24}>
                 <div>
                 <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 700, color: "#1a1a1a" }}>
-                  {t("products.createNewProduct", "Create New Product")}
+                  {isEditMode 
+                    ? t("products.editProduct", "Edit Product")
+                    : t("products.createNewProduct", "Create New Product")}
                 </h2>
                 <p style={{ margin: "4px 0 0", color: "#999", fontSize: "14px" }}>
-                  {t("products.addProduct", "Add Product")}
+                  {isEditMode
+                    ? t("products.updateProduct", "Update Product Details")
+                    : t("products.addProduct", "Add Product")}
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
@@ -394,7 +940,9 @@ function AddProduct({ userData }) {
                   loading={loading}
                   style={{ backgroundColor: "#11263C", borderColor: "#11263C", height: "40px", padding: "0 24px" }}
                 >
-                  {t("products.addProduct", "Add Product")}
+                  {isEditMode
+                    ? t("products.updateProduct", "Update Product")
+                    : t("products.addProduct", "Add Product")}
                 </Button>
               </div>
           </Col>
@@ -528,7 +1076,20 @@ function AddProduct({ userData }) {
                      ]} 
                      style={{marginBottom: '8px'}}
                    >
-                     <Select style={selectStyle} placeholder={t("products.brand", "Brand")}><Option value="1">Brand A</Option></Select>
+                     <Select 
+                       style={selectStyle} 
+                       placeholder={t("products.brand", "Brand")}
+                       showSearch
+                       filterOption={(input, option) =>
+                         option.children.toLowerCase().includes(input.toLowerCase())
+                       }
+                     >
+                       {brands.map(brand => (
+                         <Option key={brand.id} value={brand.id.toString()}>
+                           {getDisplayName(brand)}
+                         </Option>
+                       ))}
+                     </Select>
                    </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -540,7 +1101,20 @@ function AddProduct({ userData }) {
                      ]} 
                      style={{marginBottom: '8px'}}
                    >
-                     <Select style={selectStyle} placeholder={t("products.category", "Category")}><Option value="1">Category A</Option></Select>
+                     <Select 
+                       style={selectStyle} 
+                       placeholder={t("products.category", "Category")}
+                       showSearch
+                       filterOption={(input, option) =>
+                         option.children.toLowerCase().includes(input.toLowerCase())
+                       }
+                     >
+                       {categories.map(category => (
+                         <Option key={category.id} value={category.id.toString()}>
+                           {getDisplayName(category)}
+                         </Option>
+                       ))}
+                     </Select>
                    </Form.Item>
                 </Col>
                 {/* Brand & Category Row */}
@@ -556,9 +1130,14 @@ function AddProduct({ userData }) {
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.producttype", "Product Type")}>
-                       <Option value="physical">Physical</Option>
-                       <Option value="digital">Digital</Option>
-                       <Option value="service">Service</Option>
+                       <Option value="physical">{t("products.physical", "Physical")}</Option>
+                       <Option value="group_product">{t("products.groupProduct", "Group Product")}</Option>
+                       <Option value="service">{t("products.service", "Service")}</Option>
+                       <Option value="digital">{t("products.digital", "Digital")}</Option>
+                       <Option value="food">{t("products.food", "Food")}</Option>
+                       <Option value="donation">{t("products.donation", "Donation")}</Option>
+                       <Option value="booking">{t("products.booking", "Booking")}</Option>
+                       <Option value="codes">{t("products.codes", "Codes")}</Option>
                      </Select>
                    </Form.Item>
                 </Col>
@@ -573,8 +1152,8 @@ function AddProduct({ userData }) {
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.status", "Status")}>
-                       <Option value="active">Active</Option>
-                       <Option value="inactive">Inactive</Option>
+                       <Option value="active">{t("products.active", "Active")}</Option>
+                       <Option value="inactive">{t("products.inactive", "Inactive")}</Option>
                      </Select>
                    </Form.Item>
                 </Col>
@@ -1022,11 +1601,8 @@ function AddProduct({ userData }) {
                     initialValue="USD"
                   >
                     <Select placeholder={t("common.select", "Select")} style={selectStyle}>
-                      <Option value="USD">USD</Option>
-                      <Option value="SAR">SAR</Option>
-                      <Option value="AED">AED</Option>
-                      <Option value="EUR">EUR</Option>
-                      <Option value="GBP">GBP</Option>
+                      <Option value="SAR">{t("products.sar", "SAR")}</Option>
+                      <Option value="USD">{t("products.usd", "USD")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1049,8 +1625,8 @@ function AddProduct({ userData }) {
                     initialValue="true"
                   >
                     <Select placeholder={t("products.status", "Status")} style={selectStyle}>
-                      <Option value="true">Active</Option>
-                      <Option value="false">Inactive</Option>
+                      <Option value="true">{t("products.active", "Active")}</Option>
+                      <Option value="false">{t("products.inactive", "Inactive")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1108,10 +1684,10 @@ function AddProduct({ userData }) {
                     ]}
                   >
                     <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="kg">{t("products.kg", "kg")}</Option>
-                      <Option value="g">{t("products.g", "g")}</Option>
-                      <Option value="lb">{t("products.lb", "lb")}</Option>
-                      <Option value="oz">{t("products.oz", "oz")}</Option>
+                      <Option value="kg">{t("products.kilograms", "Kilograms")}</Option>
+                      <Option value="g">{t("products.grams", "Grams")}</Option>
+                      <Option value="lb">{t("products.pound", "Pound")}</Option>
+                      <Option value="oz">{t("products.ounce", "Ounce")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1197,10 +1773,8 @@ function AddProduct({ userData }) {
                     ]}
                   >
                     <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="cm">{t("products.cm", "cm")}</Option>
-                      <Option value="m">{t("products.m", "m")}</Option>
-                      <Option value="in">{t("products.in", "in")}</Option>
-                      <Option value="ft">{t("products.ft", "ft")}</Option>
+                      <Option value="in">{t("products.inches", "Inches")}</Option>
+                      <Option value="cm">{t("products.centimeters", "Centimeters")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1454,6 +2028,7 @@ function AddProduct({ userData }) {
 
         </Row>
       </Form>
+      )}
     </Wrapper>
   );
 }
