@@ -188,7 +188,6 @@ function PublishProduct({ userData }) {
              const matchingAccount = response.data.list.find(account => account.id === platformId);
              
              if (matchingAccount) {
-               console.log("Matched seller account:", matchingAccount);
                form.setFieldsValue({ seller_account: matchingAccount.id });
              }
            }
@@ -229,7 +228,6 @@ function PublishProduct({ userData }) {
              );
              
              if (matchingMapping) {
-               console.log("Found matching platform mapping:", matchingMapping);
                setOriginalData(matchingMapping); // Store for change detection
                productLoadedRef.current = true;
                
@@ -291,6 +289,93 @@ function PublishProduct({ userData }) {
                message.error(t("products.platformDataNotFound", "Platform data not found"));
                navigate("/products");
              }
+           } else {
+             message.error(t("products.loadError", "Failed to load product"));
+             navigate("/products");
+           }
+         } else {
+           // Coming from list page - fetch base product data
+           const response = await MakeApiCall(
+             `products/${productId}`,
+             'get',
+             null,
+             true,
+             {},
+             token
+           );
+   
+           if (response?.status && response?.data) {
+             const product = response.data;
+             setOriginalData(product); // Store for change detection
+             productLoadedRef.current = true; // Mark as loaded
+             
+             // Map product data to form fields
+             const formData = {
+               name_en: product.name || '',
+               name_ar: product.name_ar || '',
+               sku: product.sku || '',
+               upc: product.upc_ean || '',
+               product_type: product.product_type || 'physical',
+               status: product.status || 'active',
+               short_description_en: product.short_description || '',
+               short_description_ar: product.short_description_ar || '',
+               description_en: product.description || '',
+               description_ar: product.description_ar || '',
+               brand: product.brands?.[0]?.id?.toString() || null,
+               category: product.categories?.find(c => c.is_primary)?.id?.toString() || product.categories?.[0]?.id?.toString() || null,
+               price: product.price?.price || product.variants?.[0]?.price || product.product_prices?.[0]?.price || 0,
+               cost: product.price?.cost_price || product.variants?.[0]?.cost_price || product.product_prices?.[0]?.cost_price || 0,
+               compare_price: product.price?.compare_at_price || product.variants?.[0]?.compare_at_price || product.product_prices?.[0]?.compare_at_price || 0,
+               currency: product.price?.currency || product.product_prices?.[0]?.currency || 'USD',
+               price_status: product.price?.is_active !== undefined ? String(product.price.is_active) : (product.product_prices?.[0]?.is_active !== undefined ? String(product.product_prices[0].is_active) : "true"),
+               quantity: product.product_inventory?.[0]?.quantity || product.inventory?.quantity || 0,
+               reserved_qty: product.product_inventory?.[0]?.reserved_quantity || product.inventory?.reserved_quantity || 0,
+               low_stock: product.product_inventory?.[0]?.low_stock_threshold || product.inventory?.low_stock_threshold || 0,
+               allow_backorder: (product.product_inventory?.[0]?.allow_backorders || product.inventory?.allow_backorders) ? "true" : "false",
+               location: product.product_inventory?.[0]?.location_id || '',
+               weight: product.weight || null,
+               weight_unit: product.weight_unit || 'kg',
+               length: product.dimensions?.length || null,
+               width: product.dimensions?.width || null,
+               height: product.dimensions?.height || null,
+               dim_unit: product.dimensions?.unit || 'cm',
+               meta_title: product.meta_title || '',
+               meta_desc: product.meta_description || '',
+               meta_keywords: product.meta_keywords || '',
+               min_order_qty: product.min_order_quantity || 1,
+               max_order_qty: product.max_order_quantity || 0,
+               downloadable: product.is_downloadable ? "true" : "false",
+               virtual: product.is_virtual ? "true" : "false",
+               taxable: product.is_taxable ? "true" : "false",
+               req_shipping: product.requires_shipping ? "true" : "false",
+             };
+   
+             // Handle variants
+             if (product.variants && product.variants.length > 0) {
+               formData.variants = product.variants.map(variant => ({
+                 sku: variant.sku || '',
+                 price: variant.price || 0,
+                 name: variant.name || '',
+                 barcode: variant.barcode || '',
+                 inventory: {
+                   quantity: variant.inventory?.[0]?.quantity || 0
+                 }
+               }));
+             }
+   
+             // Handle images
+             if (product.images && product.images.length > 0) {
+               const imagesList = product.images.map((img, index) => ({
+                 uid: img.id?.toString() || `-${index}`,
+                 name: img.title || `image-${index}`,
+                 status: 'done',
+                 url: img.url,
+                 thumbUrl: img.thumbnail_url || img.url
+               }));
+               formData.raw_images = imagesList;
+             }
+   
+             form.setFieldsValue(formData);
            } else {
              message.error(t("products.loadError", "Failed to load product"));
              navigate("/products");
@@ -675,7 +760,6 @@ function PublishProduct({ userData }) {
    const handleSubmit = async (values) => {
      setLoading(true);
      try {
-       console.log("Raw form values:", values);
  
        // Get auth token from Redux store
        const token = user?.token;
@@ -714,7 +798,6 @@ function PublishProduct({ userData }) {
        if (originalData) {
          // Track only changed fields
          changedFields = getChangedFields(originalData, values);
-         console.log("Changed fields detected:", changedFields);
          
          // Check if images have changed
          const originalImageUrls = (originalData.images || []).map(img => img.url).sort();
@@ -976,15 +1059,31 @@ function PublishProduct({ userData }) {
          });
        }
 
-       const publishPayload = {
-         platform_mappings: [platformMapping]
-       };
+       // Determine method: POST for new publish, PUT for editing existing
+       const isEditingPlatform = Boolean(originalData?.id);
+       const apiMethod = isEditingPlatform ? 'put' : 'post';
 
-       console.log("Publishing to platform with payload:", publishPayload);
+       let publishPayload;
+
+       if (isEditingPlatform) {
+         // PUT - Use platform_mappings structure for updating existing
+         publishPayload = {
+           platform_mappings: [platformMapping]
+         };
+         console.log("Updating existing platform mapping with PUT:", publishPayload);
+       } else {
+         // POST - Use simple structure with changed fields for creating new
+         publishPayload = {
+           user_credential_id: values.seller_account,
+           platform_product_id: values.sku,
+           ...changedFields // Include any changed product fields
+         };
+         console.log("Creating new platform mapping with POST:", publishPayload);
+       }
 
        const response = await MakeApiCall(
          `products/${productId}/platform-data`,
-         'put',
+         apiMethod,
          publishPayload,
          true,
          {},
