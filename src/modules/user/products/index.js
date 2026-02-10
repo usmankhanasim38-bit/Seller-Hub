@@ -410,7 +410,7 @@ function Products({ userData }) {
             </Button>
             <Button
               type="primary"
-              onClick={() => console.log("Publish product:", record.product_id)}
+              onClick={() => navigate(`/products/publish?id=${record.product_id}`)}
               size="small"
               style={{ padding: "12px" }}
             >

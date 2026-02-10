@@ -457,7 +457,19 @@
     "restoreDraft": "Would you like to restore your previous work?",
     "draftRestored": "Draft restored successfully!",
     "discardConfirm": "Discard changes?",
-    "discardMessage": "All unsaved changes will be lost. This action cannot be undone."
+    "discardMessage": "All unsaved changes will be lost. This action cannot be undone.",
+    "publishSuccess": "Product published successfully!",
+    "publishError": "Failed to publish product",
+    "publishMarketplaceProduct": "Publish Marketplace Product",
+    "publishProductDescription": "Publish Product",
+    "publish": "Publish",
+    "marketplace": "Select Marketplace",
+    "selectMarketplace": "Select Marketplace",
+    "amazon": "Amazon",
+    "noon": "Noon",
+    "zid": "Zid",
+    "salla": "Salla",
+    "selectSellerAccount": "Select Seller Account"
   },
   "common": {
     "select": "Select",
@@ -1166,7 +1178,10 @@
     "priceGreaterThanZero": "Price must be greater than 0",
     "maxGreaterThanMin": "Max quantity must be greater than or equal to min quantity",
     "imageTypeError": "Only JPG and PNG images are allowed",
-    "imageSizeError": "Image must be smaller than 1MB"
+    "imageSizeError": "Image must be smaller than 1MB",
+    "sellerAccountRequired": "Please select a seller account",
+    "skuRequired": "Product SKU is required",
+    "productIdRequired": "Product ID is missing"
   },
   "auth": {
     "tokenMissing": "Authentication token not found. Please login again."

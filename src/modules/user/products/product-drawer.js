@@ -502,7 +502,8 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           type="primary"
           size="middle"
           onClick={() => {
-            message.info(t("products.publishNotImplemented", "Product publishing to marketplace coming soon"));
+            onClose();
+            navigate(`/products/publish?id=${product.product_id}`);
           }}
           style={{
             fontSize: "14px",
