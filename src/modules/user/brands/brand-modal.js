@@ -46,16 +46,16 @@ const BrandModal = ({
     }
   }, [visible, form, data]);
 
-  const handleOk = () => {
-    form
-      .validateFields()
-      .then((values) => {
-        setLoading(true);
-        onSubmit(values);
-      })
-      .catch((info) => {
-        console.log("Validation Failed:", info);
-      });
+  const handleOk = async () => {
+    try {
+      const values = await form.validateFields();
+      setLoading(true);
+      await onSubmit(values);
+    } catch (info) {
+      console.log("Validation Failed:", info);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Auto-generate slug from name

@@ -39,7 +39,7 @@ function Brands({ userData }) {
     platform: [],
     marketplace: null,
     seller: null,
-    sort: null,
+    sort: "-created_at",
   });
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -69,9 +69,8 @@ function Brands({ userData }) {
     if (filterData.seller) {
       params.append('seller_id', filterData.seller);
     }
-    if (filterData.sort) {
-      params.append('sort', filterData.sort);
-    }
+    // Always apply sort - use user's selection or default to newest first
+    params.append('sort', filterData.sort || '-created_at');
     
     const response = await MakeApiCall(
       `brands?${params.toString()}`,
@@ -160,56 +159,44 @@ function Brands({ userData }) {
   const handleCreateBrand = async (values) => {
     console.log("Creating brand with values:", values);
     
-    try {
-      const response = await MakeApiCall(
-        "brands",
-        "post",
-        values,
-        true,
-        {},
-        userData?.token
-      );
+    const response = await MakeApiCall(
+      "brands",
+      "post",
+      values,
+      true,
+      {},
+      userData?.token
+    );
 
-      if (response?.status === true) {
-        message.success(t("brands.createSuccess", "Brand created successfully!"));
-        handleModalCancel();
-        // Refresh brands list
-        await fetchBrands();
-      } else {
-        message.error(response?.message || t("brands.createError", "Failed to create brand"));
-      }
-    } catch (error) {
-      console.error("Error creating brand:", error);
-      message.error(t("brands.createError", "Failed to create brand"));
-    } finally {
-      // Reset loading state in modal
+    if (response?.status === true) {
+      message.success(t("brands.createSuccess", "Brand created successfully!"));
+      handleModalCancel();
+      // Refresh brands list
+      await fetchBrands();
+    } else {
+      message.error(response?.message || t("brands.createError", "Failed to create brand"));
     }
   };
 
   const handleUpdateBrand = async (values) => {
     console.log("Updating brand:", editingBrand.id, "with values:", values);
     
-    try {
-      const response = await MakeApiCall(
-        `brands/${editingBrand.id}`,
-        "put",
-        values,
-        true,
-        {},
-        userData?.token
-      );
+    const response = await MakeApiCall(
+      `brands/${editingBrand.id}`,
+      "put",
+      values,
+      true,
+      {},
+      userData?.token
+    );
 
-      if (response?.status === true) {
-        message.success(t("brands.updateSuccess", "Brand updated successfully!"));
-        handleModalCancel();
-        // Refresh brands list
-        await fetchBrands();
-      } else {
-        message.error(response?.message || t("brands.updateError", "Failed to update brand"));
-      }
-    } catch (error) {
-      console.error("Error updating brand:", error);
-      message.error(t("brands.updateError", "Failed to update brand"));
+    if (response?.status === true) {
+      message.success(t("brands.updateSuccess", "Brand updated successfully!"));
+      handleModalCancel();
+      // Refresh brands list
+      await fetchBrands();
+    } else {
+      message.error(response?.message || t("brands.updateError", "Failed to update brand"));
     }
   };
 
@@ -227,7 +214,15 @@ function Brands({ userData }) {
         sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
       setFilterData({ ...filterData, sort: orderKey });
     } else {
-      setFilterData({ ...filterData, sort: null });
+      // When user clears sort on a non-default column, revert to default
+      // When clearing the default column (created_at), keep reverting to default
+      const clearedColumn = sorter.field || sorter.columnKey;
+      if (clearedColumn && clearedColumn !== "created_at") {
+        setFilterData({ ...filterData, sort: "-created_at" });
+      } else {
+        // Still maintain default sort even when created_at is toggled
+        setFilterData({ ...filterData, sort: "-created_at" });
+      }
     }
   };
 

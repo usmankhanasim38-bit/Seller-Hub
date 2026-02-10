@@ -39,7 +39,7 @@ function Categories({ userData }) {
     platform: [],
     marketplace: null,
     seller: null,
-    sort: null,
+    sort: "-created_at",
   });
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -69,9 +69,8 @@ function Categories({ userData }) {
     if (filterData.seller) {
       params.append('seller_id', filterData.seller);
     }
-    if (filterData.sort) {
-      params.append('sort', filterData.sort);
-    }
+    // Always apply sort - use user's selection or default to newest first
+    params.append('sort', filterData.sort || '-created_at');
     
     const response = await MakeApiCall(
       `categories?${params.toString()}`,
@@ -161,56 +160,44 @@ function Categories({ userData }) {
   const handleCreateCategory = async (values) => {
     console.log("Creating category with values:", values);
     
-    try {
-      const response = await MakeApiCall(
-        "categories",
-        "post",
-        values,
-        true,
-        {},
-        userData?.token
-      );
+    const response = await MakeApiCall(
+      "categories",
+      "post",
+      values,
+      true,
+      {},
+      userData?.token
+    );
 
-      if (response?.status === true) {
-        message.success(t("categories.createSuccess", "Category created successfully!"));
-        handleModalCancel();
-        // Refresh categories list
-        await fetchCategories();
-      } else {
-        message.error(response?.message || t("categories.createError", "Failed to create category"));
-      }
-    } catch (error) {
-      console.error("Error creating category:", error);
-      message.error(t("categories.createError", "Failed to create category"));
-    } finally {
-      // Reset loading state in modal
+    if (response?.status === true) {
+      message.success(t("categories.createSuccess", "Category created successfully!"));
+      handleModalCancel();
+      // Refresh categories list
+      await fetchCategories();
+    } else {
+      message.error(response?.message || t("categories.createError", "Failed to create category"));
     }
   };
 
   const handleUpdateCategory = async (values) => {
     console.log("Updating category:", editingCategory.id, "with values:", values);
     
-    try {
-      const response = await MakeApiCall(
-        `categories/${editingCategory.id}`,
-        "put",
-        values,
-        true,
-        {},
-        userData?.token
-      );
+    const response = await MakeApiCall(
+      `categories/${editingCategory.id}`,
+      "put",
+      values,
+      true,
+      {},
+      userData?.token
+    );
 
-      if (response?.status === true) {
-        message.success(t("categories.updateSuccess", "Category updated successfully!"));
-        handleModalCancel();
-        // Refresh categories list
-        await fetchCategories();
-      } else {
-        message.error(response?.message || t("categories.updateError", "Failed to update category"));
-      }
-    } catch (error) {
-      console.error("Error updating category:", error);
-      message.error(t("categories.updateError", "Failed to update category"));
+    if (response?.status === true) {
+      message.success(t("categories.updateSuccess", "Category updated successfully!"));
+      handleModalCancel();
+      // Refresh categories list
+      await fetchCategories();
+    } else {
+      message.error(response?.message || t("categories.updateError", "Failed to update category"));
     }
   };
 
@@ -228,7 +215,15 @@ function Categories({ userData }) {
         sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
       setFilterData({ ...filterData, sort: orderKey });
     } else {
-      setFilterData({ ...filterData, sort: null });
+      // When user clears sort on a non-default column, revert to default
+      // When clearing the default column (created_at), keep reverting to default
+      const clearedColumn = sorter.field || sorter.columnKey;
+      if (clearedColumn && clearedColumn !== "created_at") {
+        setFilterData({ ...filterData, sort: "-created_at" });
+      } else {
+        // Still maintain default sort even when created_at is toggled
+        setFilterData({ ...filterData, sort: "-created_at" });
+      }
     }
   };
 
