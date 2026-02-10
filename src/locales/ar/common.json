@@ -468,7 +468,21 @@
     "restoreDraft": "هل تريد استعادة عملك السابق؟",
     "draftRestored": "تم استعادة المسودة بنجاح!",
     "discardConfirm": "تجاهل التغييرات؟",
-    "discardMessage": "سيتم فقدان جميع التغييرات غير المحفوظة. لا يمكن التراجع عن هذا الإجراء."
+    "discardMessage": "سيتم فقدان جميع التغييرات غير المحفوظة. لا يمكن التراجع عن هذا الإجراء.",
+    "publishSuccess": "تم نشر المنتج بنجاح!",
+    "publishError": "فشل في نشر المنتج",
+    "publishMarketplaceProduct": "نشر منتج السوق الإلكتروني",
+    "publishProductDescription": "نشر المنتج",
+    "publish": "نشر",
+    "marketplace": "اختر السوق الإلكتروني",
+    "selectMarketplace": "اختر السوق الإلكتروني",
+    "amazon": "أمازون",
+    "noon": "نون",
+    "zid": "زد",
+    "salla": "سلة",
+    "sellerAccount": "حساب البائع",
+    "selectSellerAccount": "اختر حساب البائع",
+    "platformDataNotFound": "بيانات المنصة غير موجودة"
   },
   "common": {
     "select": "اختر",
@@ -1177,7 +1191,10 @@
     "priceGreaterThanZero": "يجب أن يكون السعر أكبر من 0",
     "maxGreaterThanMin": "يجب أن تكون الكمية القصوى أكبر من أو تساوي الكمية الدنيا",
     "imageTypeError": "يُسمح فقط بصور JPG و PNG",
-    "imageSizeError": "يجب أن يكون حجم الصورة أقل من 1 ميجابايت"
+    "imageSizeError": "يجب أن يكون حجم الصورة أقل من 1 ميجابايت",
+    "sellerAccountRequired": "يرجى اختيار حساب البائع",
+    "skuRequired": "رمز المنتج (SKU) مطلوب",
+    "productIdRequired": "معرف المنتج مفقود"
   },
   "auth": {
     "tokenMissing": "رمز المصادقة غير موجود. يرجى تسجيل الدخول مرة أخرى."

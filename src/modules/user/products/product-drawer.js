@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography, Button, Tooltip, Modal, message } from "antd";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { MakeApiCall } from "../../../apis";
@@ -8,6 +9,7 @@ const { Title, Text, Paragraph } = Typography;
 
 function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   
   if (!product) return null;
 
@@ -168,7 +170,12 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                 }}>
                   <Button
                     size="small"
-                    onClick={() => console.log("Edit platform:", platform.id)}
+                    onClick={() => {
+                      onClose(); // Close the drawer
+                      navigate(`/products/publish?id=${product.product_id}`, { 
+                        state: { platformData: platform } 
+                      });
+                    }}
                     style={{ 
                       borderColor: "#263e47",
                       color: "#263e47",
@@ -183,7 +190,18 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                   </Button>
                   <Button
                     size="small"
-                    onClick={() => console.log("Delete platform:", platform.id)}
+                    onClick={() => {
+                      Modal.confirm({
+                        title: t("products.deletePlatformConfirm", "Delete Platform Listing"),
+                        content: t("products.deletePlatformMessage", "Are you sure you want to remove this product from the platform?"),
+                        okText: t("buttons.delete", "Delete"),
+                        okType: "danger",
+                        cancelText: t("buttons.cancel", "Cancel"),
+                        onOk: async () => {
+                          message.info(t("products.platformDeleteNotImplemented", "Platform deletion coming soon"));
+                        },
+                      });
+                    }}
                     style={{ 
                       borderColor: "#d9534f",
                       color: "#d9534f",
@@ -198,10 +216,15 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                     {t("buttons.delete")}
                   </Button>
                 </div>
-                <Descriptions bordered size="small" column={1}>
+                <Descriptions 
+                  bordered 
+                  size="small" 
+                  column={1}
+                  labelStyle={{ width: '200px', fontWeight: 500 }}
+                >
                   <Descriptions.Item label={t("products.platform")}>
                   <Tag>
-                    {platform.display_name || platform.name}
+                    {platform.platform_name}
                   </Tag>
                 </Descriptions.Item>
                 {platform.platform_product_id && (
@@ -228,7 +251,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {t("products.viewOnStore")} {platform.display_name || platform.name}
+                      {t("products.viewOnStore")} {platform.platform_name}
                       <Icon
                         icon="solar:arrow-right-up-linear"
                         style={{ marginLeft: 4 }}
@@ -442,7 +465,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       }}>
         <Button
           size="middle"
-          onClick={() => console.log("Edit product:", product.product_id)}
+          onClick={() => {
+            onClose();
+            navigate(`/products/add?id=${product.product_id}`);
+          }}
           style={{
             borderColor: "#263e47",
             color: "#263e47",
@@ -483,7 +509,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
         <Button
           type="primary"
           size="middle"
-          onClick={() => console.log("Publish product:", product.product_id)}
+          onClick={() => {
+            onClose();
+            navigate(`/products/publish?id=${product.product_id}`);
+          }}
           style={{
             fontSize: "14px",
             borderRadius: "8px",
@@ -492,7 +521,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
             fontWeight: "500"
           }}
         >
-          Publish
+          {t("buttons.publish", "Publish")}
         </Button>
       </div>
     </Drawer>
