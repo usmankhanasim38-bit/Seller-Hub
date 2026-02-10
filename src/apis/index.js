@@ -50,10 +50,10 @@ export const MakeApiCall = async (
       localStorage.clear();
       return window.location.assign("/sign-in");
     }
-    // Return the actual API error response if available, otherwise return generic error
+    // Handle errors here - return API error response if available
     if (error?.response?.data) {
-      return error.response.data; // Return the full API error response
+      return error.response.data;
     }
-    return { message: error?.message };
+    return { message: error?.message, status: false };
   }
 };

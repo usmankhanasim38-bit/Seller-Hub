@@ -187,7 +187,7 @@ const CategoryModal = ({
           <Col span={24}>
             <Form.Item
               name="slug"
-              label={t("categoryModal.slug", "Slug (Auto-generated)")}
+              label={t("categoryModal.slug", "Slug")}
               rules={[
                 {
                   pattern: /^[a-z0-9-]+$/,
@@ -201,10 +201,9 @@ const CategoryModal = ({
               <Input
                 placeholder={t(
                   "categoryModal.slugPlaceholder",
-                  "Auto-generated from name"
+                  "Enter slug or leave empty to generate from name"
                 )}
                 size="large"
-                disabled
               />
             </Form.Item>
           </Col>
@@ -275,36 +274,9 @@ const CategoryModal = ({
           </Col>
         </Row>
 
-        {/* Additional Fields */}
+        {/* Active Status */}
         <Row gutter={16}>
-          <Col span={8}>
-            <Form.Item
-              name="parent_id"
-              label={t("categoryModal.parentId", "Parent Category")}
-            >
-              <InputNumber
-                placeholder={t("categoryModal.parentIdPlaceholder", "Enter parent ID (optional)")}
-                style={{ width: '100%' }}
-                size="large"
-                min={0}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={8}>
-            <Form.Item
-              name="position"
-              label={t("categoryModal.position", "Position")}
-              initialValue={0}
-            >
-              <InputNumber
-                placeholder={t("categoryModal.positionPlaceholder", "0")}
-                style={{ width: '100%' }}
-                size="large"
-                min={0}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={8}>
+          <Col span={24}>
             <Form.Item
               name="is_active"
               label={t("categoryModal.isActive", "Active Status")}
@@ -314,45 +286,6 @@ const CategoryModal = ({
               <Switch 
                 checkedChildren={t("categoryModal.active", "Active")}
                 unCheckedChildren={t("categoryModal.inactive", "Inactive")}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-
-        {/* Marketplace Fields */}
-        <Row gutter={16}>
-          <Col span={12}>
-            <Form.Item
-              name="marketplace"
-              label={t("categoryModal.marketplace", "Marketplace")}
-            >
-              <Select
-                placeholder={t(
-                  "categoryModal.marketplacePlaceholder",
-                  "Select marketplace (optional)"
-                )}
-                size="large"
-                allowClear
-              >
-                {marketplaceOptions.map((marketplace) => (
-                  <Option key={marketplace.id} value={marketplace.name}>
-                    {marketplace.name}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              name="marketplace_id"
-              label={t("categoryModal.marketplaceId", "Marketplace ID")}
-            >
-              <Input
-                placeholder={t(
-                  "categoryModal.marketplaceIdPlaceholder",
-                  "e.g., A1XXXXX"
-                )}
-                size="large"
               />
             </Form.Item>
           </Col>

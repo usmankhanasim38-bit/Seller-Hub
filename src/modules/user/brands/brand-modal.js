@@ -46,16 +46,16 @@ const BrandModal = ({
     }
   }, [visible, form, data]);
 
-  const handleOk = () => {
-    form
-      .validateFields()
-      .then((values) => {
-        setLoading(true);
-        onSubmit(values);
-      })
-      .catch((info) => {
-        console.log("Validation Failed:", info);
-      });
+  const handleOk = async () => {
+    try {
+      const values = await form.validateFields();
+      setLoading(true);
+      await onSubmit(values);
+    } catch (info) {
+      console.log("Validation Failed:", info);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Auto-generate slug from name
@@ -184,7 +184,7 @@ const BrandModal = ({
           <Col span={24}>
             <Form.Item
               name="slug"
-              label={t("brandModal.slug", "Slug (Auto-generated)")}
+              label={t("brandModal.slug", "Slug")}
               rules={[
                 {
                   pattern: /^[a-z0-9-]+$/,
@@ -198,10 +198,9 @@ const BrandModal = ({
               <Input
                 placeholder={t(
                   "brandModal.slugPlaceholder",
-                  "Auto-generated from name"
+                  "Enter slug or leave empty to generate from name"
                 )}
                 size="large"
-                disabled
               />
             </Form.Item>
           </Col>
@@ -307,83 +306,6 @@ const BrandModal = ({
                 size="large"
                 dir="ltr"
                 style={{ textAlign: 'left' }}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-
-        {/* Optional Fields - Platform & Marketplace */}
-        <Row gutter={16}>
-          <Col span={12}>
-            <Form.Item
-              name="platform"
-              label={t("brandModal.platform", "Platform")}
-            >
-              <Select
-                placeholder={t(
-                  "brandModal.platformPlaceholder",
-                  "Select platform (optional)"
-                )}
-                size="large"
-                allowClear
-              >
-                {platformOptions.map((platform) => (
-                  <Option key={platform.id || platform.name} value={platform.name}>
-                    {platform.name}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              name="platform_brand_id"
-              label={t("brandModal.platformBrandId", "Platform Brand ID")}
-            >
-              <Input
-                placeholder={t(
-                  "brandModal.platformBrandIdPlaceholder",
-                  "e.g., B0XXXXX"
-                )}
-                size="large"
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-
-        <Row gutter={16}>
-          <Col span={12}>
-            <Form.Item
-              name="marketplace"
-              label={t("brandModal.marketplace", "Marketplace")}
-            >
-              <Select
-                placeholder={t(
-                  "brandModal.marketplacePlaceholder",
-                  "Select marketplace (optional)"
-                )}
-                size="large"
-                allowClear
-              >
-                {marketplaceOptions.map((marketplace) => (
-                  <Option key={marketplace.id} value={marketplace.name}>
-                    {marketplace.name}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              name="marketplace_id"
-              label={t("brandModal.marketplaceId", "Marketplace ID")}
-            >
-              <Input
-                placeholder={t(
-                  "brandModal.marketplaceIdPlaceholder",
-                  "e.g., A1XXXXX"
-                )}
-                size="large"
               />
             </Form.Item>
           </Col>
