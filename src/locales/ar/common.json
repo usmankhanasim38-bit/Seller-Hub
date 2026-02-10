@@ -481,7 +481,8 @@
     "zid": "زد",
     "salla": "سلة",
     "sellerAccount": "حساب البائع",
-    "selectSellerAccount": "اختر حساب البائع"
+    "selectSellerAccount": "اختر حساب البائع",
+    "platformDataNotFound": "بيانات المنصة غير موجودة"
   },
   "common": {
     "select": "اختر",

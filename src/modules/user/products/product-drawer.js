@@ -171,7 +171,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                   <Button
                     size="small"
                     onClick={() => {
-                      message.info(t("products.platformEditNotImplemented", "Platform-specific editing coming soon"));
+                      onClose(); // Close the drawer
+                      navigate(`/products/publish?id=${product.product_id}`, { 
+                        state: { platformData: platform } 
+                      });
                     }}
                     style={{ 
                       borderColor: "#263e47",
@@ -213,10 +216,15 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                     {t("buttons.delete")}
                   </Button>
                 </div>
-                <Descriptions bordered size="small" column={1}>
+                <Descriptions 
+                  bordered 
+                  size="small" 
+                  column={1}
+                  labelStyle={{ width: '200px', fontWeight: 500 }}
+                >
                   <Descriptions.Item label={t("products.platform")}>
                   <Tag>
-                    {platform.display_name || platform.name}
+                    {platform.platform_name}
                   </Tag>
                 </Descriptions.Item>
                 {platform.platform_product_id && (
@@ -243,7 +251,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {t("products.viewOnStore")} {platform.display_name || platform.name}
+                      {t("products.viewOnStore")} {platform.platform_name}
                       <Icon
                         icon="solar:arrow-right-up-linear"
                         style={{ marginLeft: 4 }}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { MakeApiCall } from "../../../apis";
 import RootLoading from "../../../components/root-loading";
@@ -103,10 +103,18 @@ const VALIDATION_PATTERNS = {
 function PublishProduct({ userData }) {
    const { t, i18n } = useTranslation();
    const navigate = useNavigate();
+   const location = useLocation();
    const [searchParams] = useSearchParams();
    const productId = searchParams.get('id'); // Get product ID from URL
    const isEditMode = Boolean(productId);
    const currentLanguage = i18n.language; // Get current language ('en' or 'ar')
+   
+   // Log platform data if passed from drawer
+   useEffect(() => {
+     if (location.state?.platformData) {
+       console.log("Platform data received in publish-product:", location.state.platformData);
+     }
+   }, [location.state]);
    
    const user = useSelector((state) => state.user.data);
    const [form] = Form.useForm();
@@ -173,6 +181,17 @@ function PublishProduct({ userData }) {
  
          if (response?.status && response?.data?.list) {
            setSellerAccounts(response.data.list);
+           
+           // If coming from drawer with platform data, pre-select the matching seller account
+           if (location.state?.platformData?.platform_id) {
+             const platformId = location.state.platformData.platform_id;
+             const matchingAccount = response.data.list.find(account => account.id === platformId);
+             
+             if (matchingAccount) {
+               console.log("Matched seller account:", matchingAccount);
+               form.setFieldsValue({ seller_account: matchingAccount.id });
+             }
+           }
          }
        } catch (error) {
          console.error('Failed to fetch seller accounts:', error);
@@ -180,7 +199,7 @@ function PublishProduct({ userData }) {
      };
  
      fetchSellerAccounts();
-   }, [user, userData]);
+   }, [user, userData, location.state, form]);
  
    // Fetch product data if in edit mode
    useEffect(() => {
@@ -191,90 +210,91 @@ function PublishProduct({ userData }) {
        setLoading(true);
        try {
          const token = user?.token || userData?.token;
-         const response = await MakeApiCall(
-           `products/${productId}`,
-           'get',
-           null,
-           true,
-           {},
-           token
-         );
- 
-         if (response?.status && response?.data) {
-           const product = response.data;
-           setOriginalData(product); // Store for change detection
-           productLoadedRef.current = true; // Mark as loaded
+         
+         // If coming from drawer with platform data, fetch platform-specific data
+         if (location.state?.platformData?.platform_id) {
+           const platformDataResponse = await MakeApiCall(
+             `products/${productId}/platform-data`,
+             'get',
+             null,
+             true,
+             {},
+             token
+           );
            
-           // Map product data to form fields
-           const formData = {
-             name_en: product.name || '',
-             name_ar: product.name_ar || '',
-             sku: product.sku || '',
-             upc: product.upc_ean || '',
-             product_type: product.product_type || 'physical',
-             status: product.status || 'active',
-             short_description_en: product.short_description || '',
-             short_description_ar: product.short_description_ar || '',
-             description_en: product.description || '',
-             description_ar: product.description_ar || '',
-             brand: product.brands?.[0]?.id?.toString() || null,
-             category: product.categories?.find(c => c.is_primary)?.id?.toString() || product.categories?.[0]?.id?.toString() || null,
-             price: product.price?.price || product.variants?.[0]?.price || product.product_prices?.[0]?.price || 0,
-             cost: product.price?.cost_price || product.variants?.[0]?.cost_price || product.product_prices?.[0]?.cost_price || 0,
-             compare_price: product.price?.compare_at_price || product.variants?.[0]?.compare_at_price || product.product_prices?.[0]?.compare_at_price || 0,
-             currency: product.price?.currency || product.product_prices?.[0]?.currency || 'USD',
-             price_status: product.price?.is_active !== undefined ? String(product.price.is_active) : (product.product_prices?.[0]?.is_active !== undefined ? String(product.product_prices[0].is_active) : "true"),
-             quantity: product.product_inventory?.[0]?.quantity || product.inventory?.quantity || 0,
-             reserved_qty: product.product_inventory?.[0]?.reserved_quantity || product.inventory?.reserved_quantity || 0,
-             low_stock: product.product_inventory?.[0]?.low_stock_threshold || product.inventory?.low_stock_threshold || 0,
-             allow_backorder: (product.product_inventory?.[0]?.allow_backorders || product.inventory?.allow_backorders) ? "true" : "false",
-             location: product.product_inventory?.[0]?.location_id || '',
-             weight: product.weight || null,
-             weight_unit: product.weight_unit || 'kg',
-             length: product.dimensions?.length || null,
-             width: product.dimensions?.width || null,
-             height: product.dimensions?.height || null,
-             dim_unit: product.dimensions?.unit || 'cm',
-             meta_title: product.meta_title || '',
-             meta_desc: product.meta_description || '',
-             meta_keywords: product.meta_keywords || '',
-             min_order_qty: product.min_order_quantity || 1,
-             max_order_qty: product.max_order_quantity || 0,
-             downloadable: product.is_downloadable ? "true" : "false",
-             virtual: product.is_virtual ? "true" : "false",
-             taxable: product.is_taxable ? "true" : "false",
-             req_shipping: product.requires_shipping ? "true" : "false",
-           };
- 
-           // Handle variants
-           if (product.variants && product.variants.length > 0) {
-             formData.variants = product.variants.map(variant => ({
-               sku: variant.sku || '',
-               price: variant.price || 0,
-               name: variant.name || '',
-               barcode: variant.barcode || '',
-               inventory: {
-                 quantity: variant.inventory?.[0]?.quantity || 0
+           if (platformDataResponse?.status && platformDataResponse?.data?.platform_mappings) {
+             const platformId = location.state.platformData.platform_id;
+             const matchingMapping = platformDataResponse.data.platform_mappings.find(
+               mapping => mapping.platform_id === platformId
+             );
+             
+             if (matchingMapping) {
+               console.log("Found matching platform mapping:", matchingMapping);
+               setOriginalData(matchingMapping); // Store for change detection
+               productLoadedRef.current = true;
+               
+               // Map platform-specific data to form fields
+               const formData = {
+                 name_en: matchingMapping.platform_name || '',
+                 name_ar: matchingMapping.platform_name || '',
+                 sku: matchingMapping.platform_sku || '',
+                 product_id: matchingMapping.platform_product_id || '',
+                 short_description_en: matchingMapping.platform_short_description || '',
+                 short_description_ar: matchingMapping.platform_short_description || '',
+                 description_en: matchingMapping.platform_description || '',
+                 description_ar: matchingMapping.platform_description || '',
+                 meta_title: matchingMapping.platform_meta_title || '',
+                 meta_desc: matchingMapping.platform_meta_description || '',
+                 meta_keywords: matchingMapping.platform_meta_keywords || '',
+                 status: matchingMapping.platform_status || 'active',
+                 price: matchingMapping.platform_price || matchingMapping.prices?.[0]?.productPrice?.price || 0,
+                 cost: matchingMapping.prices?.[0]?.productPrice?.cost_price || 0,
+                 compare_price: matchingMapping.prices?.[0]?.productPrice?.compare_at_price || 0,
+                 currency: matchingMapping.platform_currency || matchingMapping.prices?.[0]?.productPrice?.currency || 'USD',
+                 price_status: matchingMapping.prices?.[0]?.productPrice?.is_active !== undefined ? String(matchingMapping.prices[0].productPrice.is_active) : "true",
+                 quantity: matchingMapping.inventory?.[0]?.productInventory?.quantity || 0,
+                 reserved_qty: matchingMapping.inventory?.[0]?.productInventory?.reserved_quantity || 0,
+                 low_stock: matchingMapping.inventory?.[0]?.productInventory?.low_stock_threshold || 0,
+                 allow_backorder: (matchingMapping.inventory?.[0]?.productInventory?.allow_backorders) ? "true" : "false",
+                 location: matchingMapping.inventory?.[0]?.productInventory?.location_id || '',
+                 brand: matchingMapping.brands?.[0]?.brand_id?.toString() || null,
+                 category: matchingMapping.categories?.find(c => c.is_primary)?.category_id?.toString() || matchingMapping.categories?.[0]?.category_id?.toString() || null,
+               };
+               
+               // Handle variants
+               if (matchingMapping.variants && matchingMapping.variants.length > 0) {
+                 formData.variants = matchingMapping.variants.map(variantMapping => ({
+                   sku: variantMapping.variant?.sku || '',
+                   price: variantMapping.variant?.price || 0,
+                   name: variantMapping.variant?.name || '',
+                   barcode: variantMapping.variant?.barcode || '',
+                   inventory: {
+                     quantity: variantMapping.variantInventoryPlatformMappings?.[0]?.variantInventory?.quantity || 0
+                   }
+                 }));
                }
-             }));
+               
+               // Handle images
+               if (matchingMapping.images && matchingMapping.images.length > 0) {
+                 const imagesList = matchingMapping.images.map((img, index) => ({
+                   uid: img.id?.toString() || `-${index}`,
+                   name: img.title || `image-${index}`,
+                   status: 'done',
+                   url: img.url,
+                   thumbUrl: img.thumbnail_url || img.url
+                 }));
+                 formData.raw_images = imagesList;
+               }
+               
+               form.setFieldsValue(formData);
+             } else {
+               message.error(t("products.platformDataNotFound", "Platform data not found"));
+               navigate("/products");
+             }
+           } else {
+             message.error(t("products.loadError", "Failed to load product"));
+             navigate("/products");
            }
- 
-           // Handle images
-           if (product.images && product.images.length > 0) {
-             const imagesList = product.images.map((img, index) => ({
-               uid: img.id?.toString() || `-${index}`,
-               name: img.title || `image-${index}`,
-               status: 'done',
-               url: img.url,
-               thumbUrl: img.thumbnail_url || img.url
-             }));
-             formData.raw_images = imagesList;
-           }
- 
-           form.setFieldsValue(formData);
-         } else {
-           message.error(t("products.loadError", "Failed to load product"));
-           navigate("/products");
          }
        } catch (error) {
          console.error("Failed to fetch product:", error);
@@ -715,19 +735,256 @@ function PublishProduct({ userData }) {
        }
 
        // ============================================================
-       // Publish Product to Platform
+       // Build Platform Mapping Payload (following add-product structure)
        // ============================================================
+       
+       // Helper functions (same as add-product)
+       const toFloat = (val) => val ? parseFloat(val) : 0;
+       const toInteger = (val) => val ? parseInt(val, 10) : 0;
+       const toBoolean = (val) => val === true || val === "true" || val === 1;
+
+       const platformMapping = {
+         // Platform-specific name fields
+         platform_name: values.name_en || '',
+         platform_name_en: values.name_en || '',
+         platform_name_ar: values.name_ar || '',
+         
+         // Platform SKU and product ID
+         platform_sku: values.sku || '',
+         platform_product_id: values.product_id || values.sku || '',
+         
+         // Status
+         platform_status: values.status || 'active',
+         
+         // Descriptions
+         platform_description: values.description_en || '',
+         platform_description_en: values.description_en || '',
+         platform_description_ar: values.description_ar || '',
+         platform_short_description: values.short_description_en || '',
+         platform_short_description_en: values.short_description_en || '',
+         platform_short_description_ar: values.short_description_ar || '',
+         
+         // Meta fields
+         platform_meta_title: values.meta_title || '',
+         platform_meta_description: values.meta_desc || '',
+         platform_meta_keywords: values.meta_keywords || '',
+         
+         // Pricing
+         platform_price: toFloat(values.price),
+         platform_currency: values.currency || 'USD',
+         
+         // Product type and attributes
+         product_type: values.product_type || 'physical',
+         
+         // Boolean fields
+         is_downloadable: toBoolean(values.downloadable),
+         is_virtual: toBoolean(values.virtual),
+         requires_shipping: toBoolean(values.req_shipping),
+         is_taxable: toBoolean(values.taxable),
+         
+         // Quantity constraints
+         min_order_quantity: toInteger(values.min_order_qty) || 1,
+         max_order_quantity: toInteger(values.max_order_qty) || 0,
+       };
+
+       // Weight & Dimensions (if provided)
+       if (values.weight) {
+         platformMapping.weight = toFloat(values.weight);
+         platformMapping.weight_unit = values.weight_unit || 'kg';
+       }
+       if (values.length || values.width || values.height) {
+         if (values.length) platformMapping.length = toFloat(values.length);
+         if (values.width) platformMapping.width = toFloat(values.width);
+         if (values.height) platformMapping.height = toFloat(values.height);
+         platformMapping.dimension_unit = values.dim_unit || 'cm';
+       }
+
+       // If editing existing platform mapping, include the ID
+       if (originalData?.id) {
+         platformMapping.id = originalData.id;
+       }
+
+       // Add brands if selected
+       if (values.brand) {
+         platformMapping.brands = [];
+         if (originalData?.brands && originalData.brands.length > 0) {
+           // Use existing brand mapping
+           platformMapping.brands = originalData.brands.map(b => ({
+             id: b.id,
+             brand_id: parseInt(values.brand)
+           }));
+         } else {
+           // Create new brand mapping
+           platformMapping.brands = [{
+             brand_id: parseInt(values.brand)
+           }];
+         }
+       }
+
+       // Add categories if selected
+       if (values.category) {
+         platformMapping.categories = [];
+         if (originalData?.categories && originalData.categories.length > 0) {
+           // Use existing category mapping
+           platformMapping.categories = originalData.categories.map(c => ({
+             id: c.id,
+             category_id: parseInt(values.category),
+             is_primary: c.is_primary || true
+           }));
+         } else {
+           // Create new category mapping
+           platformMapping.categories = [{
+             category_id: parseInt(values.category),
+             is_primary: true
+           }];
+         }
+       }
+
+       // Add prices - include all price fields
+       if (originalData?.prices && originalData.prices.length > 0) {
+         platformMapping.prices = originalData.prices.map(p => ({
+           id: p.id,
+           product_price_id: p.product_price_id,
+           price: toFloat(values.price),
+           cost_price: toFloat(values.cost),
+           compare_at_price: toFloat(values.compare_price),
+           currency: values.currency || 'USD',
+           is_active: toBoolean(values.price_status)
+         }));
+       } else {
+         // Create new price entry if no existing prices
+         platformMapping.prices = [{
+           price: toFloat(values.price),
+           cost_price: toFloat(values.cost),
+           compare_at_price: toFloat(values.compare_price),
+           currency: values.currency || 'USD',
+           is_active: toBoolean(values.price_status)
+         }];
+       }
+
+       // Add inventory - include all inventory fields
+       if (originalData?.inventory && originalData.inventory.length > 0) {
+         platformMapping.inventory = originalData.inventory.map(inv => ({
+           id: inv.id,
+           product_inventory_id: inv.product_inventory_id,
+           quantity: toInteger(values.quantity),
+           reserved_quantity: toInteger(values.reserved_qty),
+           low_stock_threshold: toInteger(values.low_stock),
+           allow_backorders: toBoolean(values.allow_backorder),
+           location_id: values.location || null
+         }));
+       } else {
+         // Create new inventory entry if no existing inventory
+         platformMapping.inventory = [{
+           quantity: toInteger(values.quantity),
+           reserved_quantity: toInteger(values.reserved_qty),
+           low_stock_threshold: toInteger(values.low_stock),
+           allow_backorders: toBoolean(values.allow_backorder),
+           location_id: values.location || null
+         }];
+       }
+
+       // Add media/images
+       if (values.raw_images && values.raw_images.length > 0) {
+         platformMapping.media = values.raw_images.map((img, index) => {
+           const mediaObj = {
+             position: index,
+             url: img.url || img.thumbUrl,
+             type: 'image',
+             alt_text: values.name_en || ''
+           };
+           // If image has an ID (existing image), include product_media_id
+           if (img.uid && !img.uid.toString().startsWith('-')) {
+             mediaObj.product_media_id = parseInt(img.uid);
+           }
+           return mediaObj;
+         });
+       }
+
+       // Add attributes if they exist in originalData
+       if (originalData?.attributes && originalData.attributes.length > 0) {
+         platformMapping.attributes = originalData.attributes.map(attr => ({
+           id: attr.id,
+           product_attribute_id: attr.product_attribute_id,
+           position: attr.position || 0
+         }));
+       }
+
+       // Add variants - include full variant data like add-product
+       if (values.variants && values.variants.length > 0) {
+         platformMapping.variants = values.variants.map((variant, index) => {
+           const variantObj = {
+             sku: variant.sku || '',
+             price: toFloat(variant.price),
+             name: variant.name || '',
+             barcode: variant.barcode || '',
+             inventory: {
+               quantity: toInteger(variant.inventory?.quantity),
+               stock_status: 'in_stock'
+             }
+           };
+
+           // If editing and originalData has variants, include IDs
+           if (originalData?.variants && originalData.variants[index]) {
+             const origVariant = originalData.variants[index];
+             variantObj.id = origVariant.id;
+             variantObj.variant_id = origVariant.variant_id;
+
+             // Add variant prices with IDs
+             if (origVariant.variantPricePlatformMappings && origVariant.variantPricePlatformMappings.length > 0) {
+               variantObj.prices = origVariant.variantPricePlatformMappings.map(vp => ({
+                 product_variant_price_id: vp.product_variant_price_id,
+                 price: toFloat(variant.price),
+                 currency: values.currency || 'USD'
+               }));
+             }
+
+             // Add variant inventory with IDs
+             if (origVariant.variantInventoryPlatformMappings && origVariant.variantInventoryPlatformMappings.length > 0) {
+               variantObj.inventory = origVariant.variantInventoryPlatformMappings.map(vi => ({
+                 product_variant_inventory_id: vi.product_variant_inventory_id,
+                 quantity: toInteger(variant.inventory?.quantity)
+               }))[0]; // Take first one
+             }
+           }
+
+           return variantObj;
+         });
+       } else if (originalData?.variants && originalData.variants.length > 0) {
+         // Keep existing variants structure if no form variants but originalData has them
+         platformMapping.variants = originalData.variants.map(variant => {
+           const variantObj = {
+             id: variant.id,
+             variant_id: variant.variant_id
+           };
+
+           // Add variant prices
+           if (variant.variantPricePlatformMappings && variant.variantPricePlatformMappings.length > 0) {
+             variantObj.prices = variant.variantPricePlatformMappings.map(vp => ({
+               product_variant_price_id: vp.product_variant_price_id
+             }));
+           }
+
+           // Add variant inventory
+           if (variant.variantInventoryPlatformMappings && variant.variantInventoryPlatformMappings.length > 0) {
+             variantObj.inventory = variant.variantInventoryPlatformMappings.map(vi => ({
+               product_variant_inventory_id: vi.product_variant_inventory_id
+             }));
+           }
+
+           return variantObj;
+         });
+       }
+
        const publishPayload = {
-         user_credential_id: values.seller_account,
-         platform_product_id: values.sku,
-         ...changedFields // Include any changed product fields
+         platform_mappings: [platformMapping]
        };
 
        console.log("Publishing to platform with payload:", publishPayload);
 
        const response = await MakeApiCall(
          `products/${productId}/platform-data`,
-         'post',
+         'put',
          publishPayload,
          true,
          {},
@@ -856,6 +1113,7 @@ function PublishProduct({ userData }) {
                     <Select 
                       style={{...selectStyle, width: '50%'}} 
                       placeholder={t("products.selectSellerAccount", "Select Seller Account")}
+                      disabled={Boolean(location.state?.platformData)}
                     >
                       {sellerAccounts.map((account) => (
                         <Option key={account.id} value={account.id}>

@@ -469,7 +469,8 @@
     "noon": "Noon",
     "zid": "Zid",
     "salla": "Salla",
-    "selectSellerAccount": "Select Seller Account"
+    "selectSellerAccount": "Select Seller Account",
+    "platformDataNotFound": "Platform data not found"
   },
   "common": {
     "select": "Select",
