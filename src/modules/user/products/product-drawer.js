@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography, Button, Tooltip, Modal, message } from "antd";
@@ -10,8 +10,14 @@ const { Title, Text, Paragraph } = Typography;
 function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [localProduct, setLocalProduct] = useState(product);
   
-  if (!product) return null;
+  // Update local product when product prop changes
+  useEffect(() => {
+    setLocalProduct(product);
+  }, [product]);
+  
+  if (!localProduct) return null;
 
   // Helper function to get localized field value
   const getLocalizedValue = (enField, arField, fallbackField) => {
@@ -35,7 +41,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       onOk: async () => {
         try {
           const response = await MakeApiCall(
-            `products/${product.product_id}`,
+            `products/${localProduct.product_id}`,
             "delete",
             null,
             true,
@@ -72,7 +78,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
             {t("products.productDetails")}
           </Title>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            {t("products.productID")}: {product.product_id}
+            {t("products.productID")}: {localProduct.product_id}
           </Text>
         </Space>
       }
@@ -82,17 +88,17 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       open={visible}
     >
       {/* Product Image Gallery */}
-      {product.images && product.images.length > 0 && (
+      {localProduct.images && localProduct.images.length > 0 && (
         <>
           <Title level={5}>{t("products.productImages")}</Title>
           <Space size="middle" wrap style={{}}>
-            {product.images.map((img) => (
+            {localProduct.images.map((img) => (
               <Image
                 key={img.id}
                 width={100}
                 height={100}
                 src={img.url}
-                alt={img.alt_text || product.name}
+                alt={img.alt_text || localProduct.name}
                 style={{ objectFit: "cover", borderRadius: 8 }}
                 fallback="data:image/png;base64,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"
               />
@@ -105,17 +111,17 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       {/* Basic Information */}
       <Descriptions title={t("products.basicInformation")} column={1} bordered>
         <Descriptions.Item label={t("products.productName")}>
-          {getLocalizedValue(product.name_en, product.name_ar, product.name) || "-"}
+          {getLocalizedValue(localProduct.name_en, localProduct.name_ar, localProduct.name) || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.sku")}>
-          {product.sku || "-"}
+          {localProduct.sku || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.price")}>
-          {product.price.price ? (
+          {localProduct.price.price ? (
             <Text strong style={{ fontSize: 16 }}>
               <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
-                {product.price.price.toFixed(2)}
+                {localProduct.price.price.toFixed(2)}
               </span>
             </Text>
           ) : (
@@ -124,12 +130,12 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
         </Descriptions.Item>
         <Descriptions.Item label={t("products.status")}>
           <Tag color="default">
-            {product.status ? t(`products.${product.status.toLowerCase()}`, product.status.toUpperCase()) : "-"}
+            {localProduct.status ? t(`products.${localProduct.status.toLowerCase()}`, localProduct.status.toUpperCase()) : "-"}
           </Tag>
         </Descriptions.Item>
         <Descriptions.Item label={t("products.description")}>
           {(() => {
-            const description = getLocalizedValue(product.description_en, product.description_ar, product.description);
+            const description = getLocalizedValue(localProduct.description_en, localProduct.description_ar, localProduct.description);
             return description ? (
               <Paragraph
                 ellipsis={{ rows: 3, expandable: true, symbol: t("products.more") }}
@@ -144,20 +150,20 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       <Divider />
 
       {/* Price Information */}
-      {product.price && (
+      {localProduct.price && (
         <>
           <Descriptions title={t("products.pricing")} column={2} bordered>
             <Descriptions.Item label={t("products.price")}>
               <Text strong style={{ fontSize: 16 }}>
-                {product.price.currency} {product.price.price?.toFixed(2)}
+                {localProduct.price.currency} {localProduct.price.price?.toFixed(2)}
               </Text>
             </Descriptions.Item>
            
             <Descriptions.Item label={t("products.comparePrice")}>
-              {product.price.compare_at_price && product.price.compare_at_price > 0 ? (
+              {localProduct.price.compare_at_price && localProduct.price.compare_at_price > 0 ? (
                 <Text delete type="secondary">
-                  {product.price.currency}{" "}
-                  {product.price.compare_at_price.toFixed(2)}
+                  {localProduct.price.currency}{" "}
+                  {localProduct.price.compare_at_price.toFixed(2)}
                 </Text>
               ) : "-"}
             </Descriptions.Item>
@@ -168,11 +174,11 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       )}
 
       {/* Marketplaces Information */}
-      {product.platforms && product.platforms.length > 0 && (
+      {localProduct.platforms && localProduct.platforms.length > 0 && (
         <>
           <Title level={5}>{t("products.marketplaces")}</Title>
           <Space direction="vertical" style={{ width: "100%"}}>
-            {product.platforms.map((platform) => (
+            {localProduct.platforms.map((platform) => (
               <div key={platform.id}>
                 <div style={{ 
                   display: "flex",
@@ -184,7 +190,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                     size="small"
                     onClick={() => {
                       onClose(); // Close the drawer
-                      navigate(`/products/publish?id=${product.product_id}`, { 
+                      navigate(`/products/publish?id=${localProduct.product_id}`, { 
                         state: { platformData: platform } 
                       });
                     }}
@@ -209,8 +215,41 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                         okText: t("buttons.delete", "Delete"),
                         okType: "danger",
                         cancelText: t("buttons.cancel", "Cancel"),
+                        centered: true,
                         onOk: async () => {
-                          message.info(t("products.platformDeleteNotImplemented", "Platform deletion coming soon"));
+                          try {
+                            const response = await MakeApiCall(
+                              `products/${localProduct.product_id}/platform-data/${platform.id}`,
+                              "delete",
+                              null,
+                              true,
+                              {},
+                              userData?.token
+                            );
+
+                            if (response?.status === true) {
+                              message.success(
+                                t("products.platformDeleteSuccess", "Platform listing removed successfully!")
+                              );
+                              // Optimistic update: Remove deleted platform from local state
+                              setLocalProduct(prev => ({
+                                ...prev,
+                                platforms: prev.platforms.filter(p => p.id !== platform.id)
+                              }));
+                              // Trigger parent list refresh
+                              if (onDelete) onDelete();
+                            } else {
+                              message.error(
+                                response?.message ||
+                                  t("products.platformDeleteError", "Failed to remove platform listing")
+                              );
+                            }
+                          } catch (error) {
+                            console.error("Error deleting platform listing:", error);
+                            message.error(
+                              t("products.platformDeleteError", "Failed to remove platform listing")
+                            );
+                          }
                         },
                       });
                     }}
@@ -280,11 +319,11 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       )}
 
       {/* Categories */}
-      {product.categories && product.categories.length > 0 && (
+      {localProduct.categories && localProduct.categories.length > 0 && (
         <>
           <Title level={5}>{t("products.categories")}</Title>
           <Space size={[0, 8]} wrap style={{}}>
-            {product.categories.map((category) => (
+            {localProduct.categories.map((category) => (
               <Tag
                 key={category.id}
                 color={category.is_primary ? "blue" : "default"}
@@ -303,11 +342,11 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       )}
 
       {/* Brands */}
-      {product.brands && product.brands.length > 0 && (
+      {localProduct.brands && localProduct.brands.length > 0 && (
         <>
           <Title level={5}>{t("products.brands")}</Title>
           <Space direction="vertical" style={{ width: "100%", marginBottom: 24 }}>
-            {product.brands.map((brand) => (
+            {localProduct.brands.map((brand) => (
               <Descriptions key={brand.id} bordered size="small" column={1}>
                 <Descriptions.Item label={t("products.brandName")}>
                   <Space>
@@ -351,11 +390,11 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       )}
 
       {/* Variants */}
-      {product.variants && product.variants.length > 0 && (
+      {localProduct.variants && localProduct.variants.length > 0 && (
         <>
           <Title level={5}>{t("products.variantPrices")}</Title>
           <Space direction="vertical" style={{ width: "100%" }}>
-            {product.variants.map((variant) => (
+            {localProduct.variants.map((variant) => (
               <Descriptions key={variant.id} bordered size="small" column={2}>
                 <Descriptions.Item label={t("products.variant")} span={2}>
                   <Text >{variant.name || "-"}</Text>
@@ -391,34 +430,34 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       {/* Additional Details */}
       <Descriptions title={t("products.additionalDetails")} column={2} bordered>
         <Descriptions.Item label={t("products.productType")}>
-          {product.product_type || "-"}
+          {localProduct.product_type || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.weight")}>
-          {product.weight ? `${product.weight} ${product.weight_unit || "kg"}` : "-"}
+          {localProduct.weight ? `${localProduct.weight} ${localProduct.weight_unit || "kg"}` : "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.requiresShipping")}>
-          {product.requires_shipping !== undefined && product.requires_shipping !== null ? (
-            <Tag>{product.requires_shipping ? t("yes") : t("no")}</Tag>
+          {localProduct.requires_shipping !== undefined && localProduct.requires_shipping !== null ? (
+            <Tag>{localProduct.requires_shipping ? t("yes") : t("no")}</Tag>
           ) : "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.taxable")}>
-          {product.is_taxable !== undefined && product.is_taxable !== null ? (
-            <Tag>{product.is_taxable ? t("yes") : t("no")}</Tag>
+          {localProduct.is_taxable !== undefined && localProduct.is_taxable !== null ? (
+            <Tag>{localProduct.is_taxable ? t("yes") : t("no")}</Tag>
           ) : "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.minOrderQty")}>
-          {product.min_order_quantity && product.min_order_quantity > 0 ? product.min_order_quantity : "-"}
+          {localProduct.min_order_quantity && localProduct.min_order_quantity > 0 ? localProduct.min_order_quantity : "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.maxOrderQty")}>
-          {product.max_order_quantity && product.max_order_quantity > 0 ? product.max_order_quantity : "-"}
+          {localProduct.max_order_quantity && localProduct.max_order_quantity > 0 ? localProduct.max_order_quantity : "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.rating")}>
-          {product.rating && parseFloat(product.rating) > 0 ? (
+          {localProduct.rating && parseFloat(localProduct.rating) > 0 ? (
             <Space>
               <Icon icon="solar:star-bold" style={{ color: "#faad14" }} />
-              <Text>{parseFloat(product.rating).toFixed(2)}</Text>
-              {product.review_count && product.review_count > 0 && (
-                <Text type="secondary">({product.review_count} {t("products.reviews")})</Text>
+              <Text>{parseFloat(localProduct.rating).toFixed(2)}</Text>
+              {localProduct.review_count && localProduct.review_count > 0 && (
+                <Text type="secondary">({localProduct.review_count} {t("products.reviews")})</Text>
               )}
             </Space>
           ) : "-"}
@@ -429,10 +468,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       <Divider />
       <Descriptions title={t("products.seo")} column={1} bordered>
         <Descriptions.Item label={t("products.metaTitle")}>
-          {product.meta_title || "-"}
+          {localProduct.meta_title || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.metaDescription")}>
-          {product.meta_description || "-"}
+          {localProduct.meta_description || "-"}
         </Descriptions.Item>
       </Descriptions>
 
@@ -450,7 +489,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           size="middle"
           onClick={() => {
             onClose();
-            navigate(`/products/add?id=${product.product_id}`);
+            navigate(`/products/add?id=${localProduct.product_id}`);
           }}
           style={{
             borderColor: "#263e47",
@@ -465,14 +504,14 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           {t("buttons.edit")}
         </Button>
         <Tooltip 
-          title={product.platforms && product.platforms.length > 0 
+          title={localProduct.platforms && localProduct.platforms.length > 0 
             ? t("products.deleteDisabledTooltip", "Delete is not allowed because product is listed on the marketplace")
             : ""}
         >
           <Button
             size="middle"
             onClick={handleDelete}
-            disabled={product.platforms && product.platforms.length > 0}
+            disabled={localProduct.platforms && localProduct.platforms.length > 0}
             style={{
               borderColor: "#d9534f",
               color: "#d9534f",
@@ -482,8 +521,8 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
               padding: "0 20px",
               fontWeight: "500",
               backgroundColor: "transparent",
-              opacity: product.platforms && product.platforms.length > 0 ? 0.5 : 1,
-              cursor: product.platforms && product.platforms.length > 0 ? "not-allowed" : "pointer"
+              opacity: localProduct.platforms && localProduct.platforms.length > 0 ? 0.5 : 1,
+              cursor: localProduct.platforms && localProduct.platforms.length > 0 ? "not-allowed" : "pointer"
             }}
           >
             {t("buttons.delete")}
@@ -494,7 +533,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           size="middle"
           onClick={() => {
             onClose();
-            navigate(`/products/publish?id=${product.product_id}`);
+            navigate(`/products/publish?id=${localProduct.product_id}`);
           }}
           style={{
             fontSize: "14px",
