@@ -1760,11 +1760,7 @@ function AddProduct({ userData }) {
           <Col xs={24} lg={8}>
             <Card
               title={<span style={titleStyle}>
-                <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M4.33594 7.16492C4.33594 7.80992 4.83094 8.32992 5.44594 8.32992H6.70094C7.23594 8.32992 7.67094 7.87492 7.67094 7.31492C7.67094 6.70492 7.40594 6.48992 7.01094 6.34992L4.99594 5.64992C4.60094 5.50992 4.33594 5.29492 4.33594 4.68492C4.33594 4.12492 4.77094 3.66992 5.30594 3.66992H6.56094C7.17594 3.66992 7.67094 4.18992 7.67094 4.83492" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M6 3V9" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M7.5 11H4.5C2 11 1 10 1 7.5V4.5C1 2 2 1 4.5 1H7.5C10 1 11 2 11 4.5V7.5C11 10 10 11 7.5 11Z" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <img src="/assets/SAR.png" alt="SAR" style={{ width: "16px", height: "16px" }} />
                 {" "}{t("products.price", "Price")}
               </span>}
               bordered={false}
