@@ -1363,7 +1363,6 @@ function AddProduct({ userData }) {
                        { required: true, message: t("validation.required", "This field is required") },
                        { max: 100, message: t("validation.maxLength100", "Maximum 100 characters allowed") }
                      ]} 
-                     initialValue="physical"
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.producttype", "Product Type")}>
@@ -1385,7 +1384,6 @@ function AddProduct({ userData }) {
                      rules={[
                        { required: true, message: t("validation.required", "This field is required") }
                      ]} 
-                     initialValue="active"
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.status", "Status")}>
@@ -1638,16 +1636,15 @@ function AddProduct({ userData }) {
                       { max: 50, message: t("validation.maxLength50", "Maximum 50 characters allowed") }
                     ]}
                   >
-                    <Input style={inputStyle} placeholder={t("products.upc", "UPC")} />
+                    <Input style={inputStyle} placeholder={t("products.upcPlaceholder", "Enter UPC")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item 
                     label={t("products.downloadable", "Downloadable")} 
                     name="downloadable"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.downloadable", "Downloadable")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1657,9 +1654,8 @@ function AddProduct({ userData }) {
                   <Form.Item 
                     label={t("products.virtual", "Virtual")} 
                     name="virtual"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.virtual", "Virtual")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1734,9 +1730,8 @@ function AddProduct({ userData }) {
                   <Form.Item 
                     label={t("products.allowBackOrder", "Allow BackOrder")} 
                     name="allow_backorder"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.allowBackOrder", "Allow BackOrder")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1835,9 +1830,8 @@ function AddProduct({ userData }) {
                     rules={[
                       { max: 10, message: t("validation.maxLength10", "Maximum 10 characters allowed") }
                     ]}
-                    initialValue="USD"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.currency", "Currency")} style={selectStyle}>
                       <Option value="SAR">{t("products.sar", "SAR")}</Option>
                       <Option value="USD">{t("products.usd", "USD")}</Option>
                     </Select>
@@ -1847,9 +1841,8 @@ function AddProduct({ userData }) {
                   <Form.Item 
                     label={t("products.taxable", "Taxable")} 
                     name="taxable"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.taxable", "Taxable")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1859,7 +1852,6 @@ function AddProduct({ userData }) {
                   <Form.Item 
                     label={t("products.status", "Status")} 
                     name="price_status"
-                    initialValue="true"
                   >
                     <Select placeholder={t("products.status", "Status")} style={selectStyle}>
                       <Option value="true">{t("products.active", "Active")}</Option>
@@ -1908,7 +1900,7 @@ function AddProduct({ userData }) {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label={t("products.unit", "Unit")}
+                    label={t("products.weightUnit", "Weight Unit")}
                     name="weight_unit"
                     rules={[
                       {
@@ -1920,11 +1912,11 @@ function AddProduct({ userData }) {
                       },
                     ]}
                   >
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="kg">{t("products.kilograms", "Kilograms")}</Option>
-                      <Option value="g">{t("products.grams", "Grams")}</Option>
-                      <Option value="lb">{t("products.pound", "Pound")}</Option>
-                      <Option value="oz">{t("products.ounce", "Ounce")}</Option>
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="kg">{t("products.kg", "kg")}</Option>
+                      <Option value="g">{t("products.g", "g")}</Option>
+                      <Option value="lb">{t("products.lb", "lb")}</Option>
+                      <Option value="oz">{t("products.oz", "oz")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1932,7 +1924,6 @@ function AddProduct({ userData }) {
                   <Form.Item
                     label={t("products.requiresShipping", "Requires Shipping")}
                     name="req_shipping"
-                    initialValue="true"
                   >
                     <Select placeholder={t("common.select", "Select")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
@@ -1978,7 +1969,7 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col span={5}>
                   <Form.Item
                     label={t("products.height", "Height")}
                     name="height"
@@ -1995,9 +1986,9 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col span={7}>
                   <Form.Item
-                    label={t("products.unit", "Unit")}
+                    label={t("products.dimensionUnit", "Dimension Unit")}
                     name="dim_unit"
                     rules={[
                       {
@@ -2009,9 +2000,9 @@ function AddProduct({ userData }) {
                       },
                     ]}
                   >
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="in">{t("products.inches", "Inches")}</Option>
-                      <Option value="cm">{t("products.centimeters", "Centimeters")}</Option>
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="in">{t("products.in", "in")}</Option>
+                      <Option value="cm">{t("products.cm", "cm")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>

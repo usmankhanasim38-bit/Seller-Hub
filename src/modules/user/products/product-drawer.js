@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { Drawer, Descriptions, Image, Tag, Space, Divider, Typography, Button, Tooltip, Modal, message } from "antd";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { MakeApiCall } from "../../../apis";
@@ -7,9 +8,19 @@ import { MakeApiCall } from "../../../apis";
 const { Title, Text, Paragraph } = Typography;
 
 function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   
   if (!product) return null;
+
+  // Helper function to get localized field value
+  const getLocalizedValue = (enField, arField, fallbackField) => {
+    const isArabic = i18n.language === 'ar';
+    if (isArabic) {
+      return arField || enField || fallbackField || "";
+    }
+    return enField || arField || fallbackField || "";
+  };
 
   const handleDelete = () => {
     Modal.confirm({
@@ -94,17 +105,17 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       {/* Basic Information */}
       <Descriptions title={t("products.basicInformation")} column={1} bordered>
         <Descriptions.Item label={t("products.productName")}>
-          {product.name || "-"}
+          {getLocalizedValue(product.name_en, product.name_ar, product.name) || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.sku")}>
           {product.sku || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.price")}>
-          {product.product_prices.price ? (
+          {product.price.price ? (
             <Text strong style={{ fontSize: 16 }}>
               <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
-                {product.product_prices.price.toFixed(2)}
+                {product.price.price.toFixed(2)}
               </span>
             </Text>
           ) : (
@@ -117,15 +128,16 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           </Tag>
         </Descriptions.Item>
         <Descriptions.Item label={t("products.description")}>
-          {product.description ? (
-            <Paragraph
-              ellipsis={{ rows: 3, expandable: true, symbol: t("products.more") }}
-            >
-              {product.description}
-            </Paragraph>
-          ) : (
-            "-"
-          )}
+          {(() => {
+            const description = getLocalizedValue(product.description_en, product.description_ar, product.description);
+            return description ? (
+              <Paragraph
+                ellipsis={{ rows: 3, expandable: true, symbol: t("products.more") }}
+              >
+                {description}
+              </Paragraph>
+            ) : "-";
+          })()}
         </Descriptions.Item>
       </Descriptions>
 
@@ -137,17 +149,19 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           <Descriptions title={t("products.pricing")} column={2} bordered>
             <Descriptions.Item label={t("products.price")}>
               <Text strong style={{ fontSize: 16 }}>
-                {product.price.currency} {product.price.amount?.toFixed(2)}
+                {product.price.currency} {product.price.price?.toFixed(2)}
               </Text>
             </Descriptions.Item>
-            {product.price.compare_at_price && (
-              <Descriptions.Item label={t("products.comparePrice")}>
+           
+            <Descriptions.Item label={t("products.comparePrice")}>
+              {product.price.compare_at_price && product.price.compare_at_price > 0 ? (
                 <Text delete type="secondary">
                   {product.price.currency}{" "}
-                  {product.price.compare_at_price?.toFixed(2)}
+                  {product.price.compare_at_price.toFixed(2)}
                 </Text>
-              </Descriptions.Item>
-            )}
+              ) : "-"}
+            </Descriptions.Item>
+           
           </Descriptions>
           <Divider />
         </>
@@ -168,7 +182,12 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                 }}>
                   <Button
                     size="small"
-                    onClick={() => console.log("Edit platform:", platform.id)}
+                    onClick={() => {
+                      onClose(); // Close the drawer
+                      navigate(`/products/publish?id=${product.product_id}`, { 
+                        state: { platformData: platform } 
+                      });
+                    }}
                     style={{ 
                       borderColor: "#263e47",
                       color: "#263e47",
@@ -183,7 +202,18 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                   </Button>
                   <Button
                     size="small"
-                    onClick={() => console.log("Delete platform:", platform.id)}
+                    onClick={() => {
+                      Modal.confirm({
+                        title: t("products.deletePlatformConfirm", "Delete Platform Listing"),
+                        content: t("products.deletePlatformMessage", "Are you sure you want to remove this product from the platform?"),
+                        okText: t("buttons.delete", "Delete"),
+                        okType: "danger",
+                        cancelText: t("buttons.cancel", "Cancel"),
+                        onOk: async () => {
+                          message.info(t("products.platformDeleteNotImplemented", "Platform deletion coming soon"));
+                        },
+                      });
+                    }}
                     style={{ 
                       borderColor: "#d9534f",
                       color: "#d9534f",
@@ -198,10 +228,15 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                     {t("buttons.delete")}
                   </Button>
                 </div>
-                <Descriptions bordered size="small" column={1}>
+                <Descriptions 
+                  bordered 
+                  size="small" 
+                  column={1}
+                  labelStyle={{ width: '200px', fontWeight: 500 }}
+                >
                   <Descriptions.Item label={t("products.platform")}>
                   <Tag>
-                    {platform.display_name || platform.name}
+                    {platform.platform_name}
                   </Tag>
                 </Descriptions.Item>
                 {platform.platform_product_id && (
@@ -228,7 +263,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {t("products.viewOnStore")} {platform.display_name || platform.name}
+                      {t("products.viewOnStore")} {platform.platform_name}
                       <Icon
                         icon="solar:arrow-right-up-linear"
                         style={{ marginLeft: 4 }}
@@ -332,16 +367,16 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                   <Text strong>
                     <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
-                      {variant.price?.toFixed(2) || "0.00"}
+                      {variant.price?.toFixed(2) || "-"}
                     </span>
                   </Text>
                 </Descriptions.Item>
-                {variant.compare_at_price && (
+                {variant.compare_at_price && variant.compare_at_price > 0 && (
                   <Descriptions.Item label={t("products.comparePrice")}>
                     <Text delete type="secondary">
                       <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                         <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
-                        {variant.compare_at_price?.toFixed(2)}
+                        {variant.compare_at_price.toFixed(2)}
                       </span>
                     </Text>
                   </Descriptions.Item>
@@ -354,81 +389,52 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       )}
 
       {/* Additional Details */}
-      {(product.product_type ||
-        product.weight ||
-        product.requires_shipping !== undefined ||
-        product.is_taxable !== undefined ||
-        product.rating ||
-        product.review_count) && (
-        <>
-          <Descriptions title={t("products.additionalDetails")} column={2} bordered>
-            {product.product_type && (
-              <Descriptions.Item label={t("products.productType")}>
-                {product.product_type}
-              </Descriptions.Item>
-            )}
-            {product.weight && (
-              <Descriptions.Item label={t("products.weight")}>
-                {product.weight} {product.weight_unit || "kg"}
-              </Descriptions.Item>
-            )}
-            {product.requires_shipping !== undefined && (
-              <Descriptions.Item label={t("products.requiresShipping")}>
-                <Tag>
-                  {product.requires_shipping ? t("yes") : t("no")}
-                </Tag>
-              </Descriptions.Item>
-            )}
-            {product.is_taxable !== undefined && (
-              <Descriptions.Item label={t("products.taxable")}>
-                <Tag>
-                  {product.is_taxable ? t("yes") : t("no")}
-                </Tag>
-              </Descriptions.Item>
-            )}
-            {product.min_order_quantity && (
-              <Descriptions.Item label={t("products.minOrderQty")}>
-                {product.min_order_quantity}
-              </Descriptions.Item>
-            )}
-            {product.max_order_quantity && (
-              <Descriptions.Item label={t("products.maxOrderQty")}>
-                {product.max_order_quantity}
-              </Descriptions.Item>
-            )}
-            {product.rating && (
-              <Descriptions.Item label={t("products.rating")}>
-                <Space>
-                  <Icon icon="solar:star-bold" style={{ color: "#faad14" }} />
-                  <Text>{product.rating}</Text>
-                  {product.review_count && (
-                    <Text type="secondary">({product.review_count} {t("products.reviews")})</Text>
-                  )}
-                </Space>
-              </Descriptions.Item>
-            )}
-          </Descriptions>
-        </>
-      )}
+      <Descriptions title={t("products.additionalDetails")} column={2} bordered>
+        <Descriptions.Item label={t("products.productType")}>
+          {product.product_type || "-"}
+        </Descriptions.Item>
+        <Descriptions.Item label={t("products.weight")}>
+          {product.weight ? `${product.weight} ${product.weight_unit || "kg"}` : "-"}
+        </Descriptions.Item>
+        <Descriptions.Item label={t("products.requiresShipping")}>
+          {product.requires_shipping !== undefined && product.requires_shipping !== null ? (
+            <Tag>{product.requires_shipping ? t("yes") : t("no")}</Tag>
+          ) : "-"}
+        </Descriptions.Item>
+        <Descriptions.Item label={t("products.taxable")}>
+          {product.is_taxable !== undefined && product.is_taxable !== null ? (
+            <Tag>{product.is_taxable ? t("yes") : t("no")}</Tag>
+          ) : "-"}
+        </Descriptions.Item>
+        <Descriptions.Item label={t("products.minOrderQty")}>
+          {product.min_order_quantity && product.min_order_quantity > 0 ? product.min_order_quantity : "-"}
+        </Descriptions.Item>
+        <Descriptions.Item label={t("products.maxOrderQty")}>
+          {product.max_order_quantity && product.max_order_quantity > 0 ? product.max_order_quantity : "-"}
+        </Descriptions.Item>
+        <Descriptions.Item label={t("products.rating")}>
+          {product.rating && parseFloat(product.rating) > 0 ? (
+            <Space>
+              <Icon icon="solar:star-bold" style={{ color: "#faad14" }} />
+              <Text>{parseFloat(product.rating).toFixed(2)}</Text>
+              {product.review_count && product.review_count > 0 && (
+                <Text type="secondary">({product.review_count} {t("products.reviews")})</Text>
+              )}
+            </Space>
+          ) : "-"}
+        </Descriptions.Item>
+      </Descriptions>
 
       {/* SEO Information */}
-      {(product.meta_title || product.meta_description) && (
-        <>
-          <Divider />
-          <Descriptions title={t("products.seo")} column={1} bordered>
-            {product.meta_title && (
-              <Descriptions.Item label={t("products.metaTitle")}>
-                {product.meta_title}
-              </Descriptions.Item>
-            )}
-            {product.meta_description && (
-              <Descriptions.Item label={t("products.metaDescription")}>
-                {product.meta_description}
-              </Descriptions.Item>
-            )}
-          </Descriptions>
-        </>
-      )}
+      <Divider />
+      <Descriptions title={t("products.seo")} column={1} bordered>
+        <Descriptions.Item label={t("products.metaTitle")}>
+          {product.meta_title || "-"}
+        </Descriptions.Item>
+        <Descriptions.Item label={t("products.metaDescription")}>
+          {product.meta_description || "-"}
+        </Descriptions.Item>
+      </Descriptions>
 
       {/* Footer Buttons */}
       <div style={{
@@ -442,7 +448,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       }}>
         <Button
           size="middle"
-          onClick={() => console.log("Edit product:", product.product_id)}
+          onClick={() => {
+            onClose();
+            navigate(`/products/add?id=${product.product_id}`);
+          }}
           style={{
             borderColor: "#263e47",
             color: "#263e47",
@@ -483,7 +492,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
         <Button
           type="primary"
           size="middle"
-          onClick={() => console.log("Publish product:", product.product_id)}
+          onClick={() => {
+            onClose();
+            navigate(`/products/publish?id=${product.product_id}`);
+          }}
           style={{
             fontSize: "14px",
             borderRadius: "8px",
@@ -492,7 +504,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
             fontWeight: "500"
           }}
         >
-          Publish
+          {t("buttons.publish", "Publish")}
         </Button>
       </div>
     </Drawer>
