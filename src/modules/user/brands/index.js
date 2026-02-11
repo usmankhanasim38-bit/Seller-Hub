@@ -174,7 +174,8 @@ function Brands({ userData }) {
       // Refresh brands list
       await fetchBrands();
     } else {
-      message.error(response?.message || t("brands.createError", "Failed to create brand"));
+      const errorMsg = response?.error_data?.error || response?.message || t("brands.createError", "Failed to create brand");
+      message.error(errorMsg);
     }
   };
 
@@ -196,7 +197,8 @@ function Brands({ userData }) {
       // Refresh brands list
       await fetchBrands();
     } else {
-      message.error(response?.message || t("brands.updateError", "Failed to update brand"));
+      const errorMsg = response?.error_data?.error || response?.message || t("brands.updateError", "Failed to update brand");
+      message.error(errorMsg);
     }
   };
 

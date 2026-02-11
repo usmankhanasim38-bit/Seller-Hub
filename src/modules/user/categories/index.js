@@ -175,7 +175,8 @@ function Categories({ userData }) {
       // Refresh categories list
       await fetchCategories();
     } else {
-      message.error(response?.message || t("categories.createError", "Failed to create category"));
+      const errorMsg = response?.error_data?.error || response?.message || t("categories.createError", "Failed to create category");
+      message.error(errorMsg);
     }
   };
 
@@ -197,7 +198,8 @@ function Categories({ userData }) {
       // Refresh categories list
       await fetchCategories();
     } else {
-      message.error(response?.message || t("categories.updateError", "Failed to update category"));
+      const errorMsg = response?.error_data?.error || response?.message || t("categories.updateError", "Failed to update category");
+      message.error(errorMsg);
     }
   };
 
