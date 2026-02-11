@@ -1381,7 +1381,6 @@ function PublishProduct({ userData }) {
                        { required: true, message: t("validation.required", "This field is required") },
                        { max: 100, message: t("validation.maxLength100", "Maximum 100 characters allowed") }
                      ]} 
-                     initialValue="physical"
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.producttype", "Product Type")}>
@@ -1403,7 +1402,6 @@ function PublishProduct({ userData }) {
                      rules={[
                        { required: true, message: t("validation.required", "This field is required") }
                      ]} 
-                     initialValue="active"
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.status", "Status")}>
@@ -1640,16 +1638,15 @@ function PublishProduct({ userData }) {
                       { max: 50, message: t("validation.maxLength50", "Maximum 50 characters allowed") }
                     ]}
                   >
-                    <Input style={inputStyle} placeholder={t("products.upc", "UPC")} />
+                    <Input style={inputStyle} placeholder={t("products.upcPlaceholder", "Enter UPC")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item 
                     label={t("products.downloadable", "Downloadable")} 
                     name="downloadable"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.downloadable", "Downloadable")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1659,9 +1656,8 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.virtual", "Virtual")} 
                     name="virtual"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.virtual", "Virtual")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1736,9 +1732,8 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.allowBackOrder", "Allow BackOrder")} 
                     name="allow_backorder"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.allowBackOrder", "Allow BackOrder")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1767,11 +1762,7 @@ function PublishProduct({ userData }) {
           <Col xs={24} lg={8}>
             <Card
               title={<span style={titleStyle}>
-                <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M4.33594 7.16492C4.33594 7.80992 4.83094 8.32992 5.44594 8.32992H6.70094C7.23594 8.32992 7.67094 7.87492 7.67094 7.31492C7.67094 6.70492 7.40594 6.48992 7.01094 6.34992L4.99594 5.64992C4.60094 5.50992 4.33594 5.29492 4.33594 4.68492C4.33594 4.12492 4.77094 3.66992 5.30594 3.66992H6.56094C7.17594 3.66992 7.67094 4.18992 7.67094 4.83492" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M6 3V9" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M7.5 11H4.5C2 11 1 10 1 7.5V4.5C1 2 2 1 4.5 1H7.5C10 1 11 2 11 4.5V7.5C11 10 10 11 7.5 11Z" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <img src="/assets/SAR.png" alt="SAR" style={{ width: "16px", height: "16px" }} />
                 {" "}{t("products.price", "Price")}
               </span>}
               bordered={false}
@@ -1837,9 +1828,8 @@ function PublishProduct({ userData }) {
                     rules={[
                       { max: 10, message: t("validation.maxLength10", "Maximum 10 characters allowed") }
                     ]}
-                    initialValue="USD"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.currency", "Currency")} style={selectStyle}>
                       <Option value="SAR">{t("products.sar", "SAR")}</Option>
                       <Option value="USD">{t("products.usd", "USD")}</Option>
                     </Select>
@@ -1849,9 +1839,8 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.taxable", "Taxable")} 
                     name="taxable"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.taxable", "Taxable")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1861,7 +1850,6 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.status", "Status")} 
                     name="price_status"
-                    initialValue="true"
                   >
                     <Select placeholder={t("products.status", "Status")} style={selectStyle}>
                       <Option value="true">{t("products.active", "Active")}</Option>
@@ -1910,7 +1898,7 @@ function PublishProduct({ userData }) {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label={t("products.unit", "Unit")}
+                    label={t("products.weightUnit", "Weight Unit")}
                     name="weight_unit"
                     rules={[
                       {
@@ -1922,11 +1910,11 @@ function PublishProduct({ userData }) {
                       },
                     ]}
                   >
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="kg">{t("products.kilograms", "Kilograms")}</Option>
-                      <Option value="g">{t("products.grams", "Grams")}</Option>
-                      <Option value="lb">{t("products.pound", "Pound")}</Option>
-                      <Option value="oz">{t("products.ounce", "Ounce")}</Option>
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="kg">{t("products.kg", "kg")}</Option>
+                      <Option value="g">{t("products.g", "g")}</Option>
+                      <Option value="lb">{t("products.lb", "lb")}</Option>
+                      <Option value="oz">{t("products.oz", "oz")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1934,7 +1922,6 @@ function PublishProduct({ userData }) {
                   <Form.Item
                     label={t("products.requiresShipping", "Requires Shipping")}
                     name="req_shipping"
-                    initialValue="true"
                   >
                     <Select placeholder={t("common.select", "Select")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
@@ -1980,7 +1967,7 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col span={5}>
                   <Form.Item
                     label={t("products.height", "Height")}
                     name="height"
@@ -1997,9 +1984,9 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col span={7}>
                   <Form.Item
-                    label={t("products.unit", "Unit")}
+                    label={t("products.dimensionUnit", "Dimension Unit")}
                     name="dim_unit"
                     rules={[
                       {
@@ -2011,9 +1998,9 @@ function PublishProduct({ userData }) {
                       },
                     ]}
                   >
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="in">{t("products.inches", "Inches")}</Option>
-                      <Option value="cm">{t("products.centimeters", "Centimeters")}</Option>
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="in">{t("products.in", "in")}</Option>
+                      <Option value="cm">{t("products.cm", "cm")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
