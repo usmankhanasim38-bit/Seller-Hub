@@ -403,6 +403,7 @@
     "producttype": "نوع المنتج",
     "productImage": "صورة المنتج",
     "dragAndDrop": "اسحب وأفلت هنا",
+    "or": "أو",
     "browse": "استعراض",
     "uploadNow": "رفع الآن",
     "identifiers": "المعرفات",
@@ -486,6 +487,8 @@
     "salla": "سلة",
     "sellerAccount": "حساب البائع",
     "selectSellerAccount": "اختر حساب البائع",
+    "noAvailableAccounts": "لا توجد حسابات بائع متاحة",
+    "allAccountsPublished": "المنتج منشور بالفعل على جميع حسابات البائع المرتبطة",
     "platformDataNotFound": "بيانات المنصة غير موجودة"
   },
   "common": {

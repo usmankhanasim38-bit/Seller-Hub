@@ -14,7 +14,8 @@ import {
   Upload,
   message,
   Form,
-  Modal
+  Modal,
+  Tooltip
 } from "antd";
 import { Wrapper } from "./style";
 import { createGlobalStyle } from 'styled-components';
@@ -46,6 +47,17 @@ const GlobalSelectStyle = createGlobalStyle`
 
   .ant-btn-primary span {
     font-size: 16px !important;
+  }
+
+  .ant-btn-primary[disabled],
+  .ant-btn-primary[disabled]:hover,
+  .ant-btn-primary[disabled]:focus,
+  .ant-btn-primary[disabled]:active {
+    background-color: #11263C !important;
+    border-color: #11263C !important;
+    color: white !important;
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 `;
 
@@ -126,6 +138,8 @@ function PublishProduct({ userData }) {
    const [brands, setBrands] = useState([]);
    const [categories, setCategories] = useState([]);
    const [sellerAccounts, setSellerAccounts] = useState([]);
+   const [platformMappings, setPlatformMappings] = useState([]);
+   const [availableSellerAccounts, setAvailableSellerAccounts] = useState([]); // Filtered seller accounts
  
    /**
     * Helper function: Get display name based on current language
@@ -199,6 +213,24 @@ function PublishProduct({ userData }) {
  
      fetchSellerAccounts();
    }, [user, userData, location.state, form]);
+
+   // Filter seller accounts based on platform mappings
+   useEffect(() => {
+     if (productId && platformMappings.length > 0 && sellerAccounts.length > 0) {
+       // Extract user_credential_ids from platform mappings
+       const usedCredentialIds = platformMappings.map(mapping => mapping.user_credential_id);
+       
+       // Filter out accounts that are already published
+       const filtered = sellerAccounts.filter(
+         account => !usedCredentialIds.includes(account.id)
+       );
+       
+       setAvailableSellerAccounts(filtered);
+     } else {
+       // No platform mappings or no product ID, all accounts are available
+       setAvailableSellerAccounts(sellerAccounts);
+     }
+   }, [productId, platformMappings, sellerAccounts]);
  
    // Fetch product data if in edit mode
    useEffect(() => {
@@ -308,6 +340,11 @@ function PublishProduct({ userData }) {
              const product = response.data;
              setOriginalData(product); // Store for change detection
              productLoadedRef.current = true; // Mark as loaded
+             
+             // Store platform mappings for filtering seller accounts
+             if (product.platforms) {
+               setPlatformMappings(product.platforms);
+             }
              
              // Map product data to form fields
              const formData = {
@@ -1164,19 +1201,28 @@ function PublishProduct({ userData }) {
                 >
                   {t("buttons.cancel", "Cancel")}
                 </Button>
-                <Button
-                  type="primary"
-                  icon={
-                    <svg width="18" height="18" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M5 2V5M5 8V5M5 5H8M5 5H2" stroke="white" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
+                <Tooltip 
+                  title={
+                    availableSellerAccounts.length === 0 
+                      ? t("products.allAccountsPublished", "Product is already published on all associated seller accounts")
+                      : ""
                   }
-                  onClick={() => form.submit()}
-                  loading={loading}
-                  style={{ backgroundColor: "#11263C", borderColor: "#11263C", height: "40px", padding: "0 24px" }}
                 >
-                  {t("products.publish", "Publish")}
-                </Button>
+                  <Button
+                    type="primary"
+                    icon={
+                      <svg width="18" height="18" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 2V5M5 8V5M5 5H8M5 5H2" stroke="white" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    }
+                    onClick={() => form.submit()}
+                    loading={loading}
+                    disabled={availableSellerAccounts.length === 0}
+                    style={{ backgroundColor: "#11263C", borderColor: "#11263C", height: "40px", padding: "0 24px" }}
+                  >
+                    {t("products.publish", "Publish")}
+                  </Button>
+                </Tooltip>
               </div>
           </Col>
         </Row>
@@ -1205,16 +1251,21 @@ function PublishProduct({ userData }) {
                     label={t("products.sellerAccount", "Seller Account")} 
                     name="seller_account" 
                     rules={[
-                      { required: true, message: t("validation.required", "Please select a seller account") }
+                      { required: true, message: t("validation.required") }
                     ]} 
                     style={{marginBottom: '8px'}}
                   >
                     <Select 
-                      style={{...selectStyle, width: '50%'}} 
-                      placeholder={t("products.selectSellerAccount", "Select Seller Account")}
-                      disabled={Boolean(location.state?.platformData)}
+                      style={{...selectStyle, width: '49.3%'}} 
+                      placeholder={
+                        availableSellerAccounts.length === 0 
+                          ? t("products.noAvailableAccounts", "No available seller accounts")
+                          : t("products.selectSellerAccount", "Select Seller Account")
+                      }
+                      disabled={Boolean(location.state?.platformData) || availableSellerAccounts.length === 0}
+                      notFoundContent={t("products.noAvailableAccounts", "No available seller accounts")}
                     >
-                      {sellerAccounts.map((account) => (
+                      {availableSellerAccounts.map((account) => (
                         <Option key={account.id} value={account.id}>
                           {account.source} - {account.seller_name}
                         </Option>
@@ -1227,7 +1278,7 @@ function PublishProduct({ userData }) {
                     label={t("products.englishName", "English Name")} 
                     name="name_en" 
                     rules={[
-                      { required: true, message: t("validation.required", "This field is required") },
+                      { required: true, message: t("validation.required") },
                       { max: 255, message: t("validation.maxLength", "Maximum 255 characters allowed") },
                       { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") },
                       { 
@@ -1327,7 +1378,7 @@ function PublishProduct({ userData }) {
                      label={t("products.brand", "Brand")} 
                      name="brand" 
                      rules={[
-                       { required: true, message: t("validation.required", "This field is required") }
+                       { required: true, message: t("validation.required") }
                      ]} 
                      style={{marginBottom: '8px'}}
                    >
@@ -1352,7 +1403,7 @@ function PublishProduct({ userData }) {
                      label={t("products.category", "Category")} 
                      name="category" 
                      rules={[
-                       { required: true, message: t("validation.required", "This field is required") }
+                       { required: true, message: t("validation.required") }
                      ]} 
                      style={{marginBottom: '8px'}}
                    >
@@ -1378,10 +1429,9 @@ function PublishProduct({ userData }) {
                      label={t("products.producttype", "Product Type")} 
                      name="product_type" 
                      rules={[
-                       { required: true, message: t("validation.required", "This field is required") },
+                       { required: true, message: t("validation.required") },
                        { max: 100, message: t("validation.maxLength100", "Maximum 100 characters allowed") }
                      ]} 
-                     initialValue="physical"
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.producttype", "Product Type")}>
@@ -1401,9 +1451,8 @@ function PublishProduct({ userData }) {
                      label={t("products.status", "Status")} 
                      name="status" 
                      rules={[
-                       { required: true, message: t("validation.required", "This field is required") }
+                       { required: true, message: t("validation.required") }
                      ]} 
-                     initialValue="active"
                      style={{marginBottom: '8px'}}
                    >
                      <Select style={selectStyle} placeholder={t("products.status", "Status")}>
@@ -1457,7 +1506,7 @@ function PublishProduct({ userData }) {
                     const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
                     if (!isJpgOrPng) {
                       message.error(
-                        t("validation.imageTypeError", "Only JPG and PNG images are allowed")
+                        t("validation.imageTypeError")
                       );
                       return Upload.LIST_IGNORE;
                     }
@@ -1466,7 +1515,7 @@ function PublishProduct({ userData }) {
                     const isLt1M = file.size / 1024 / 1024 < 1;
                     if (!isLt1M) {
                       message.error(
-                        t("validation.imageSizeError", "Image must be smaller than 1MB")
+                        t("validation.imageSizeError")
                       );
                       return Upload.LIST_IGNORE;
                     }
@@ -1478,7 +1527,7 @@ function PublishProduct({ userData }) {
                   <p style={{ fontSize: '16px', color: '#666', margin: '0 0 8px' }}>
                     {t("products.dragAndDrop", "Drag and Drop here")}
                   </p>
-                  <p style={{ margin: "4px 0", color: "#999" }}>Or</p>
+                  <p style={{ margin: "4px 0", color: "#999" }}>{t("products.or", "Or")}</p>
                   <p style={{ color: '#11263C', fontWeight: 600, marginTop: '8px', cursor: 'pointer', textDecoration: 'underline', fontSize: '16px', color: '#118AB2' }}>
                     {t("products.browse", "Browse")}
                   </p>
@@ -1624,7 +1673,7 @@ function PublishProduct({ userData }) {
                     label={t("products.sku", "SKU")} 
                     name="sku"
                     rules={[
-                      { required: true, message: t("validation.required", "This field is required") },
+                      { required: true, message: t("validation.required") },
                       { max: 100, message: t("validation.maxLength100", "Maximum 100 characters allowed") },
                       { whitespace: true, message: t("validation.noWhitespace", "Cannot contain only whitespace") }
                     ]}
@@ -1640,16 +1689,15 @@ function PublishProduct({ userData }) {
                       { max: 50, message: t("validation.maxLength50", "Maximum 50 characters allowed") }
                     ]}
                   >
-                    <Input style={inputStyle} placeholder={t("products.upc", "UPC")} />
+                    <Input style={inputStyle} placeholder={t("products.upcPlaceholder", "Enter UPC")} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item 
                     label={t("products.downloadable", "Downloadable")} 
                     name="downloadable"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.downloadable", "Downloadable")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1659,9 +1707,8 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.virtual", "Virtual")} 
                     name="virtual"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.virtual", "Virtual")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1736,9 +1783,8 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.allowBackOrder", "Allow BackOrder")} 
                     name="allow_backorder"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.allowBackOrder", "Allow BackOrder")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1767,11 +1813,7 @@ function PublishProduct({ userData }) {
           <Col xs={24} lg={8}>
             <Card
               title={<span style={titleStyle}>
-                <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M4.33594 7.16492C4.33594 7.80992 4.83094 8.32992 5.44594 8.32992H6.70094C7.23594 8.32992 7.67094 7.87492 7.67094 7.31492C7.67094 6.70492 7.40594 6.48992 7.01094 6.34992L4.99594 5.64992C4.60094 5.50992 4.33594 5.29492 4.33594 4.68492C4.33594 4.12492 4.77094 3.66992 5.30594 3.66992H6.56094C7.17594 3.66992 7.67094 4.18992 7.67094 4.83492" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M6 3V9" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M7.5 11H4.5C2 11 1 10 1 7.5V4.5C1 2 2 1 4.5 1H7.5C10 1 11 2 11 4.5V7.5C11 10 10 11 7.5 11Z" stroke="#030F1B" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <img src="/assets/SAR.png" alt="SAR" style={{ width: "16px", height: "16px" }} />
                 {" "}{t("products.price", "Price")}
               </span>}
               bordered={false}
@@ -1784,7 +1826,7 @@ function PublishProduct({ userData }) {
                     label={t("products.price", "Price")} 
                     name="price"
                     rules={[
-                      { required: true, message: t("validation.required", "This field is required") },
+                      { required: true, message: t("validation.required") },
                       { 
                         pattern: VALIDATION_PATTERNS.decimal, 
                         message: t("validation.invalidPrice", "Enter a valid price (e.g., 10.99)") 
@@ -1837,9 +1879,8 @@ function PublishProduct({ userData }) {
                     rules={[
                       { max: 10, message: t("validation.maxLength10", "Maximum 10 characters allowed") }
                     ]}
-                    initialValue="USD"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.currency", "Currency")} style={selectStyle}>
                       <Option value="SAR">{t("products.sar", "SAR")}</Option>
                       <Option value="USD">{t("products.usd", "USD")}</Option>
                     </Select>
@@ -1849,9 +1890,8 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.taxable", "Taxable")} 
                     name="taxable"
-                    initialValue="false"
                   >
-                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                    <Select placeholder={t("products.taxable", "Taxable")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
                       <Option value="false">{t("common.no", "No")}</Option>
                     </Select>
@@ -1861,7 +1901,6 @@ function PublishProduct({ userData }) {
                   <Form.Item 
                     label={t("products.status", "Status")} 
                     name="price_status"
-                    initialValue="true"
                   >
                     <Select placeholder={t("products.status", "Status")} style={selectStyle}>
                       <Option value="true">{t("products.active", "Active")}</Option>
@@ -1910,7 +1949,7 @@ function PublishProduct({ userData }) {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label={t("products.unit", "Unit")}
+                    label={t("products.weightUnit", "Weight Unit")}
                     name="weight_unit"
                     rules={[
                       {
@@ -1922,11 +1961,11 @@ function PublishProduct({ userData }) {
                       },
                     ]}
                   >
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="kg">{t("products.kilograms", "Kilograms")}</Option>
-                      <Option value="g">{t("products.grams", "Grams")}</Option>
-                      <Option value="lb">{t("products.pound", "Pound")}</Option>
-                      <Option value="oz">{t("products.ounce", "Ounce")}</Option>
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="kg">{t("products.kg", "kg")}</Option>
+                      <Option value="g">{t("products.g", "g")}</Option>
+                      <Option value="lb">{t("products.lb", "lb")}</Option>
+                      <Option value="oz">{t("products.oz", "oz")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -1934,7 +1973,6 @@ function PublishProduct({ userData }) {
                   <Form.Item
                     label={t("products.requiresShipping", "Requires Shipping")}
                     name="req_shipping"
-                    initialValue="true"
                   >
                     <Select placeholder={t("common.select", "Select")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
@@ -1980,7 +2018,7 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col span={5}>
                   <Form.Item
                     label={t("products.height", "Height")}
                     name="height"
@@ -1997,9 +2035,9 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col span={7}>
                   <Form.Item
-                    label={t("products.unit", "Unit")}
+                    label={t("products.dimensionUnit", "Dimension Unit")}
                     name="dim_unit"
                     rules={[
                       {
@@ -2011,9 +2049,9 @@ function PublishProduct({ userData }) {
                       },
                     ]}
                   >
-                    <Select placeholder={t("products.unit", "Unit")} style={selectStyle}>
-                      <Option value="in">{t("products.inches", "Inches")}</Option>
-                      <Option value="cm">{t("products.centimeters", "Centimeters")}</Option>
+                    <Select placeholder={t("common.select", "Select")} style={selectStyle}>
+                      <Option value="in">{t("products.in", "in")}</Option>
+                      <Option value="cm">{t("products.cm", "cm")}</Option>
                     </Select>
                   </Form.Item>
                 </Col>
@@ -2137,7 +2175,7 @@ function PublishProduct({ userData }) {
                               rules={[
                                 {
                                   required: true,
-                                  message: t("validation.required", "This field is required"),
+                                  message: t("validation.required"),
                                 },
                                 {
                                   max: 100,
@@ -2160,7 +2198,7 @@ function PublishProduct({ userData }) {
                               rules={[
                                 {
                                   required: true,
-                                  message: t("validation.required", "This field is required"),
+                                  message: t("validation.required"),
                                 },
                                 {
                                   pattern: VALIDATION_PATTERNS.decimal,
