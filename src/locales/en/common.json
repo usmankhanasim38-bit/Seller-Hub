@@ -392,6 +392,7 @@
     "producttype": "Product Type",
     "productImage": "Product Image",
     "dragAndDrop": "Drag and Drop here",
+    "or": "Or",
     "browse": "Browse",
     "uploadNow": "Upload Now",
     "identifiers": "Identifiers",
@@ -470,6 +471,8 @@
     "zid": "Zid",
     "salla": "Salla",
     "selectSellerAccount": "Select Seller Account",
+    "noAvailableAccounts": "No available seller accounts",
+    "allAccountsPublished": "Product is already published on all associated seller accounts",
     "platformDataNotFound": "Platform data not found"
   },
   "common": {
