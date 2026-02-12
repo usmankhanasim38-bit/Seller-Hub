@@ -452,10 +452,13 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           {localProduct.max_order_quantity && localProduct.max_order_quantity > 0 ? localProduct.max_order_quantity : "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.rating")}>
-          {product.rating && parseFloat(product.rating) >= 0 ? (
+          {localProduct.rating && parseFloat(localProduct.rating) > 0 ? (
             <Space>
               <Icon icon="solar:star-bold" style={{ color: "#faad14" }} />
-              <Text>{parseFloat(product.rating).toFixed(2)}</Text>
+              <Text>{parseFloat(localProduct.rating).toFixed(2)}</Text>
+              {localProduct.review_count && localProduct.review_count > 0 && (
+                <Text type="secondary">({localProduct.review_count} {t("products.reviews")})</Text>
+              )}
             </Space>
           ) : "-"}
         </Descriptions.Item>
