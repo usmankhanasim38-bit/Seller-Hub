@@ -150,6 +150,21 @@ function PublishProduct({ userData }) {
      }
      return item.name_en || item.name;
    };
+
+   // Re-validate form fields when language changes to update validation messages
+   useEffect(() => {
+     // Get all fields with errors
+     const fieldsWithErrors = form.getFieldsError()
+       .filter(({ errors }) => errors.length > 0)
+       .map(({ name }) => name);
+     
+     // Re-validate only fields that have errors to update their messages
+     if (fieldsWithErrors.length > 0) {
+       form.validateFields(fieldsWithErrors).catch(() => {
+         // Errors will be shown with updated translations
+       });
+     }
+   }, [currentLanguage, form]);
  
    // Fetch dropdowns (brands, categories) on component mount
    useEffect(() => {
