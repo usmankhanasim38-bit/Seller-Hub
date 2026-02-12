@@ -2,6 +2,10 @@ import styled from "styled-components";
 import { Button } from "antd";
 
 export const Wrapper = styled.div`
+  .ant-select .ant-select-selection-placeholder {
+    color: #737373 !important;
+  }
+
   .analytics-card {
     .icon {
       display: flex;
@@ -31,12 +35,53 @@ export const Wrapper = styled.div`
     .ant-table-wrapper .ant-table-tbody > tr > td {
       border-bottom: 10px solid #eff3f6;
     }
+    .ant-table-wrapper .ant-table-tbody > tr:last-child > th,
+    .ant-table-wrapper .ant-table-tbody > tr:last-child > td {
+      border-bottom: none !important;
+    }
   }
 
   .ant-card .ant-card-body {
-    padding: 12px !important;
+    padding: 0px !important;
   }
-`;
+
+  .ant-table-bordered .ant-table-container {
+    border-radius: 0 !important;
+  }
+
+  .ant-table-bordered .ant-table-container table > thead > tr > th,
+  .ant-table-bordered .ant-table-container table > tbody > tr > td {
+    border-radius: 0 !important;
+  }
+
+  .ant-table-wrapper:not(.ant-table-bordered) .ant-table {
+    border-radius: 0 0 8px 8px !important;
+  }
+
+  .ant-table-tbody > tr:last-child > th:first-child,
+  .ant-table-tbody > tr:last-child > td:first-child {
+    border-bottom-left-radius: 8px !important;
+  }
+
+  .ant-table-tbody > tr:last-child > th:last-child,
+  .ant-table-tbody > tr:last-child > td:last-child {
+    border-bottom-right-radius: 8px !important;
+  }
+
+  .ant-table-tbody > tr:last-child > th,
+  .ant-table-tbody > tr:last-child > td {
+    border-bottom: none !important;
+  }
+
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    padding: 18.5px !important;
+  }
+  
+  .ant-table-thead > tr > th.product-name-column,
+  .ant-table-tbody > tr > td.product-name-column {
+    padding-bottom: 0px !important;
+  }`;
 
 export const FilterContainer = styled.div`
   margin-block-end: 24px;

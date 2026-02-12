@@ -27,12 +27,12 @@ function NewDashboard() {
       <StatsSection stats={dummyStats} />
 
       {/* 3. Middle Row: Charts & Small Table */}
-      <Row gutter={[16, 16]} className="mb-4">
-        <Col xs={24} lg={9}>
+      <Row gutter={[10, 10]} className="" style={{marginBottom: '12px'}}>
+        <Col xs={24} lg={8}>
           <TrendingSalesChart />
         </Col>
         
-        <Col xs={24} lg={7}>
+        <Col xs={24} lg={8}>
           <PlatformsStatusChart />
         </Col>
 

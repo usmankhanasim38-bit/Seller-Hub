@@ -10,36 +10,46 @@ function TopSellingCategoryTable({ dataSource }) {
       title: "Category", 
       dataIndex: "name", 
       key: "name", 
-      render: (text) => <Text style={{ fontSize: '13px'}}>{text}</Text> 
+      render: (text) => <Text style={{ fontSize: '14px', color: '#262626' }}>{text}</Text> 
     },
     { 
       title: "Revenue", 
       dataIndex: "revenue", 
       key: "revenue",
+      sorter: (a, b) => a.revenue - b.revenue, // Added basic sorter function
       render: (val) => (
-        <span style={{ fontSize: '13px'}}>
-          <img src={saudiCurrencyBase64} style={{ width: 9, marginRight: 4 }} alt="" />
-          {val}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          {/* Using flex ensures the icon and text are perfectly centered */}
+          <img 
+            src={saudiCurrencyBase64} 
+            style={{ width: 10, marginRight: 6, display: 'block' }} 
+            alt="SAR" 
+          />
+          <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>
+        </div>
       ),
-      sorter: true 
     },
     { 
       title: "Orders", 
       dataIndex: "orders", 
       key: "orders", 
-      sorter: true, 
-      render: (val) => <span style={{ fontSize: '13px'}}>{val}</span> 
+      sorter: (a, b) => a.orders - b.orders,
+      render: (val) => <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span> 
     },
   ];
 
   return (
-    <Card title="Top Selling Category" bordered={false} bodyStyle={{ padding: 0 }}>
+    <Card  
+      bordered={false} 
+      style={{height: '100%'}}
+    >
+      <p style={{marginBottom: 11, marginTop: 24, marginLeft: 12, color: "#757575", fontSize: '14px'}}>Top Selling Category</p>
       <Table 
         dataSource={dataSource} 
         columns={categoryColumns} 
         pagination={false} 
-        size="small"
+        bordered // <--- This adds the vertical grid lines seen in the screenshot
+        rowKey="name" // Ensure you have a unique key, "name" works if unique
       />
     </Card>
   );
