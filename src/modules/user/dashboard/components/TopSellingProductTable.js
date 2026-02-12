@@ -8,19 +8,19 @@ function TopSellingProductTable({ dataSource }) {
   const productColumns = [
     {
       title: "Product image",
-      dataIndex: "image",
-      key: "image",
-      width: 120, // Adds some breathing room for the image column
+      dataIndex: "image_url",
+      key: "image_url",
+      width: 120,
       align: "center",
       render: (src) => (
         <img 
-          src={src} 
+          src={src || "https://via.placeholder.com/48"} 
           alt="product" 
           style={{ 
             width: 48, 
             height: 48, 
             objectFit: 'cover', 
-            borderRadius: 2, // Slight rounding as seen in screenshot
+            borderRadius: 2,
             display: 'block',
             margin: '0 auto'
           }} 
@@ -43,9 +43,8 @@ function TopSellingProductTable({ dataSource }) {
           <Text style={{ fontSize: '14px', color: '#262626', fontWeight: 500 }}>
             {text}
           </Text>
-          {/* Matches the lighter gray SKU text below the name */}
           <Text style={{ fontSize: '13px', color: '#9CA3AF' }}>
-            {record.sku || "test_grouped_product_code"}
+            {record.sku || "-"}
           </Text>
         </div>
       )
@@ -54,13 +53,9 @@ function TopSellingProductTable({ dataSource }) {
       title: "Revenue",
       dataIndex: "revenue",
       key: "revenue",
-      render: (val) => (
+      render: (val, record) => (
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          <img 
-            src={saudiCurrencyBase64} 
-            style={{ width: 10, marginRight: 6 }} 
-            alt="SAR" 
-          />
+          {record.currency && <span style={{ marginRight: 4 }}>{record.currency}</span>}
           <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>
         </div>
       ),
@@ -76,9 +71,7 @@ function TopSellingProductTable({ dataSource }) {
   ];
 
   return (
-    // CHANGE 2: Added padding to body to prevent table from touching edges if desired, 
-    // or keep 0 if you want it flush.
-    <Card bordered={false} bodyStyle={{ padding: "0 0 20px 0" }}>
+    <Card bordered={false} bodyStyle={{ padding: "0 0 20px 0" }} style={{ minHeight: '100%' }}>
       <h3 style={{ 
         padding: "20px 24px 10px 24px", 
         margin: 0, 
@@ -93,8 +86,9 @@ function TopSellingProductTable({ dataSource }) {
         dataSource={dataSource} 
         columns={productColumns} 
         pagination={false} 
-        bordered // <--- CHANGE 3: This enables the vertical/horizontal grid lines
-        rowKey="id"
+        bordered
+        rowKey="product_id"
+        locale={{ emptyText: 'No data available' }}
       />
     </Card>
   );

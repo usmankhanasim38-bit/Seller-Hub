@@ -1,7 +1,14 @@
 import React from "react";
 import { Card } from "antd";
 import Chart from "react-apexcharts";
-function TrendingSalesChart() {
+
+function TrendingSalesChart({ data }) {
+  // Extract data from API response
+  const chartData = data?.data || [];
+  const categories = chartData.map(item => item.month);
+  const salesData = chartData.map(item => item.sales);
+  const ordersData = chartData.map(item => item.orders);
+  
   const trendingOptions = {
     chart: {
       type: "line",
@@ -35,7 +42,7 @@ function TrendingSalesChart() {
     },
 
     xaxis: {
-      categories: ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul"],
+      categories: categories,
       tooltip: { enabled: false },
       axisBorder: { show: false },
       axisTicks: { show: false }
@@ -67,13 +74,13 @@ function TrendingSalesChart() {
   };
 
   const trendingSeries = [
-    { name: "Sales", data: [900, 850, 900, 1100, 1400, 1300, 1000] },
-    { name: "Orders", data: [500, 600, 700, 750, 800, 900, 1000] },
+    { name: "Sales", data: salesData },
+    { name: "Orders", data: ordersData },
   ];
 
   return (
     <Card bordered={false} style={{paddingTop: "24px", paddingBottom: "15px", paddingLeft: "24px", paddingRight: "24px"}}>
-      <p style={{marginBottom: 10,color: "#757575", fontSize: '14px'}}>Trending Sales</p>
+      <p style={{marginBottom: 10,color: "#757575", fontSize: '14px'}}>{data?.title || "Trending Sales"}</p>
       <Chart options={trendingOptions} series={trendingSeries} type="line" height={336} />
     </Card>
   );

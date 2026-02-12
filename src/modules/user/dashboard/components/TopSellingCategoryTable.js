@@ -8,23 +8,18 @@ function TopSellingCategoryTable({ dataSource }) {
   const categoryColumns = [
     { 
       title: "Category", 
-      dataIndex: "name", 
-      key: "name", 
+      dataIndex: "category", 
+      key: "category", 
       render: (text) => <Text style={{ fontSize: '14px', color: '#262626' }}>{text}</Text> 
     },
     { 
       title: "Revenue", 
       dataIndex: "revenue", 
       key: "revenue",
-      sorter: (a, b) => a.revenue - b.revenue, // Added basic sorter function
-      render: (val) => (
+      sorter: (a, b) => a.revenue - b.revenue,
+      render: (val, record) => (
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          {/* Using flex ensures the icon and text are perfectly centered */}
-          <img 
-            src={saudiCurrencyBase64} 
-            style={{ width: 10, marginRight: 6, display: 'block' }} 
-            alt="SAR" 
-          />
+          {record.currency && <span style={{ marginRight: 4 }}>{record.currency}</span>}
           <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>
         </div>
       ),
@@ -48,8 +43,8 @@ function TopSellingCategoryTable({ dataSource }) {
         dataSource={dataSource} 
         columns={categoryColumns} 
         pagination={false} 
-        bordered // <--- This adds the vertical grid lines seen in the screenshot
-        rowKey="name" // Ensure you have a unique key, "name" works if unique
+        bordered
+        rowKey="category_id"
       />
     </Card>
   );

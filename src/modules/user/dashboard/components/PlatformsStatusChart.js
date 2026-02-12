@@ -2,7 +2,12 @@ import React from "react";
 import { Card } from "antd";
 import Chart from "react-apexcharts";
 
-function PlatformsStatusChart() {
+function PlatformsStatusChart({ data }) {
+  // Extract data from API response
+  const platforms = data?.platforms || [];
+  const categories = platforms.map(p => p.name);
+  const salesData = platforms.map(p => p.sales);
+  
   const platformOptions = {
     chart: {
       type: "bar",
@@ -33,7 +38,7 @@ function PlatformsStatusChart() {
 
     // X-Axis (The numbers at the bottom: 0, 100, 200...)
     xaxis: {
-      categories: ["Amazon", "Salla", "Zid"], // Note: In horizontal mode, these become Y-axis labels
+      categories: categories,
       max: 600, // Fixed scale end point
       tickAmount: 6, // 0, 100, 200, 300, 400, 500, 600
       labels: {
@@ -68,14 +73,14 @@ function PlatformsStatusChart() {
   const platformSeries = [
     {
       name: "Sales",
-      data: [380, 250, 120] // Approximate values based on screenshot
+      data: salesData
     }
   ];
 
   return (
     <Card bordered={false} style={{ padding: "24px", height: "100%" }}>
       <p style={{  color: "#757575", fontSize: '14px', fontWeight: 400}}>
-        Platforms status
+        {data?.title || "Platforms status"}
       </p>
       <Chart options={platformOptions} series={platformSeries} type="bar" height={280} />
     </Card>

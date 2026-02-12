@@ -2,7 +2,13 @@ import React from "react";
 import { Card } from "antd";
 import Chart from "react-apexcharts";
 
-function SalesByCategoryChart() {
+function SalesByCategoryChart({ data }) {
+  // Extract data from API response
+  const categories = data?.categories || [];
+  const categoryNames = categories.map(cat => cat.name);
+  const categoryValues = categories.map(cat => cat.value);
+  const categoryColors = categories.map(cat => cat.color || "#083B4C");
+  
   const categoryChartOptions = {
     chart: {
       type: "bar",
@@ -17,7 +23,7 @@ function SalesByCategoryChart() {
       }
     },
     // Colors: Dark Blue for all, except Light Grey (#9AAab5) for Accessories (3rd item)
-    colors: ["#083B4C", "#083B4C", "#9cb1b7", "#083B4C", "#083B4C", "#083B4C"],
+    colors: categoryColors,
 
     // Grid: Show horizontal lines only
     grid: {
@@ -28,7 +34,7 @@ function SalesByCategoryChart() {
     },
 
     xaxis: {
-      categories: ["Dresses", "Skirt", "Accessories", "Shoes", "Jeans", "Blouse"],
+      categories: categoryNames,
       axisBorder: { show: false },
       axisTicks: { show: false },
       labels: {
@@ -58,7 +64,7 @@ function SalesByCategoryChart() {
   const categoryChartSeries = [
     { 
       name: "Sales", 
-      data: [320, 180, 360, 290, 250, 380] // Values approximated from screenshot height
+      data: categoryValues
     }
   ];
 
@@ -72,7 +78,7 @@ function SalesByCategoryChart() {
         fontSize: '16px', 
         fontWeight: 400 
       }}>
-        Top Selling Product
+        {data?.title || "Sales by Category"}
       </h3>
       <Chart options={categoryChartOptions} series={categoryChartSeries} type="bar"  />
     </Card>

@@ -14,35 +14,74 @@ import TopSellingCategoryTable from "./components/TopSellingCategoryTable";
 import TopSellingProductTable from "./components/TopSellingProductTable";
 import SalesByCategoryChart from "./components/SalesByCategoryChart";
 
-// Import data
-import { dummyStats, topSellingProducts, topCategories } from "./data/dashboardData";
 
 function NewDashboard({ userData }) {
   const { t } = useTranslation();
   
   // State for filters
   const [filters, setFilters] = useState({
-    platforms: "salla,zid",
-    marketplaces: "1,2",
-    start_date: dayjs().subtract(30, 'days').format('YYYY-MM-DD'),
-    end_date: dayjs().format('YYYY-MM-DD')
+    marketplaces: "",
+    sellers: "",
+    start_date: null,
+    end_date: null
   });
+  
+  // State for dropdown options
+  const [dropdownData, setDropdownData] = useState({
+    platforms: [],
+    marketplaces: [],
+    sellers: [],
+  });
+  const [loadingDropdowns, setLoadingDropdowns] = useState(false);
   
   // State for data
   const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [initialLoad, setInitialLoad] = useState(true);
 
-  // Fetch dashboard data
+  // Fetch dropdown options on mount
+  useEffect(() => {
+    const fetchDropdowns = async () => {
+      if (!userData?.token) {
+        return;
+      }
+      
+      setLoadingDropdowns(true);
+      try {
+        const response = await MakeApiCall(
+          "dropdowns/all",
+          "get",
+          null,
+          true,
+          {},
+          userData?.token
+        );
+
+        if (response) {
+          const data = {
+            platforms: response.platforms || [],
+            marketplaces: response.marketplaces || [],
+            sellers: response.sellers || [],
+          };
+          setDropdownData(data);
+        }
+      } catch (error) {
+        // Error fetching dropdowns
+      } finally {
+        setLoadingDropdowns(false);
+      }
+    };
+
+    fetchDropdowns();
+  }, [userData?.token]);
+
+  // Fetch dashboard data whenever filters change
   useEffect(() => {
     fetchDashboardData();
   }, [filters]);
 
   const fetchDashboardData = async () => {
-    console.log('fetchDashboardData called');
-    console.log('userData from Redux:', userData);
-    
     if (!userData?.token) {
-      console.error('No token found in Redux userData');
       setLoading(false);
       return;
     }
@@ -50,12 +89,16 @@ function NewDashboard({ userData }) {
     setLoading(true);
     try {
       const token = userData.token;
-      console.log('token:', token);
       
-      // Build query string from filters
-      const queryParams = new URLSearchParams(filters).toString();
-      const url = `seller-hub/dashboard?${queryParams}`;
-      console.log('Calling API:', url);
+      // Build query string from filters - only include non-empty values
+      const params = new URLSearchParams();
+      if (filters.marketplaces) params.append('marketplaces', filters.marketplaces);
+      if (filters.sellers) params.append('sellers', filters.sellers);
+      if (filters.start_date) params.append('start_date', filters.start_date);
+      if (filters.end_date) params.append('end_date', filters.end_date);
+      
+      const queryString = params.toString();
+      const url = queryString ? `seller-hub/dashboard?${queryString}` : 'seller-hub/dashboard';
       
       const response = await MakeApiCall(
         url,
@@ -66,21 +109,18 @@ function NewDashboard({ userData }) {
         token
       );
       
-      console.log('API Response:', response);
-      
       if (response?.status && response?.data?.dashboard) {
         setDashboardData(response.data.dashboard);
-      } else {
-        console.error('Invalid response:', response);
       }
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
+      // Error fetching dashboard data
     } finally {
       setLoading(false);
+      setInitialLoad(false);
     }
   };
 
-  if (loading) {
+  if (initialLoad) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
         <Spin size="large" />
@@ -89,32 +129,43 @@ function NewDashboard({ userData }) {
   }
 
   return (
-    <Wrapper>
+    <Wrapper style={{ position: 'relative', opacity: loading ? 0.6 : 1, pointerEvents: loading ? 'none' : 'auto', transition: 'opacity 0.2s' }}>
+      {loading && (
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 999 }}>
+          <Spin size="large" />
+        </div>
+      )}
+      
       {/* 1. Filters Section */}
-      <FilterSection />
+      <FilterSection 
+        filters={filters}
+        setFilters={setFilters}
+        dropdownData={dropdownData}
+        loading={loadingDropdowns}
+      />
 
       {/* 2. Stats Section */}
-      <StatsSection stats={dummyStats} />
+      <StatsSection stats={dashboardData?.summary_cards || []} />
 
       {/* 3. Middle Row: Charts & Small Table */}
       <Row gutter={[10, 10]} className="" style={{marginBottom: '12px'}}>
         <Col xs={24} lg={8}>
-          <TrendingSalesChart />
+          <TrendingSalesChart data={dashboardData?.charts?.trending_sales} />
         </Col>
         
         <Col xs={24} lg={8}>
-          <PlatformsStatusChart />
+          <PlatformsStatusChart data={dashboardData?.charts?.platforms_status} />
         </Col>
 
         <Col xs={24} lg={8}>
-          <TopSellingCategoryTable dataSource={topCategories} />
+          <TopSellingCategoryTable dataSource={dashboardData?.tables?.top_selling_categories?.data || []} />
         </Col>
       </Row>
 
       {/* 4. Bottom Row: Products & Category Breakdown */}
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
-          <TopSellingProductTable dataSource={topSellingProducts} />
+          <TopSellingProductTable dataSource={dashboardData?.tables?.top_selling_products?.data || []} />
         </Col>
 
         <Col xs={24} lg={12}>
