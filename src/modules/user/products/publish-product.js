@@ -150,6 +150,21 @@ function PublishProduct({ userData }) {
      }
      return item.name_en || item.name;
    };
+
+   // Re-validate form fields when language changes to update validation messages
+   useEffect(() => {
+     // Get all fields with errors
+     const fieldsWithErrors = form.getFieldsError()
+       .filter(({ errors }) => errors.length > 0)
+       .map(({ name }) => name);
+     
+     // Re-validate only fields that have errors to update their messages
+     if (fieldsWithErrors.length > 0) {
+       form.validateFields(fieldsWithErrors).catch(() => {
+         // Errors will be shown with updated translations
+       });
+     }
+   }, [currentLanguage, form]);
  
    // Fetch dropdowns (brands, categories) on component mount
    useEffect(() => {
@@ -1197,7 +1212,13 @@ function PublishProduct({ userData }) {
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                 <Button 
                   onClick={handleDiscard}
-                  style={{ color: "#ff4d4f", borderColor: "#ff4d4f", height: "40px", padding: "0 24px" }}
+                  style={{ 
+                    color: "#ff4d4f", 
+                    borderColor: "#ff4d4f",
+                     backgroundColor: "#F5F5F5",  
+                    height: "40px", 
+                    padding: "0 24px" 
+                  }}
                 >
                   {t("buttons.cancel", "Cancel")}
                 </Button>
