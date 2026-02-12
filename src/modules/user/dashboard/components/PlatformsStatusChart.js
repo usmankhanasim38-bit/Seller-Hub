@@ -1,0 +1,90 @@
+import React from "react";
+import { Card } from "antd";
+import Chart from "react-apexcharts";
+
+function PlatformsStatusChart({ data }) {
+  // Extract data from API response
+  const platforms = data?.platforms || [];
+  const categories = platforms.map(p => p.name);
+  const salesData = platforms.map(p => p.sales);
+  
+  const platformOptions = {
+    chart: {
+      type: "bar",
+      toolbar: { show: false },
+      fontFamily: 'inherit'
+    },
+    plotOptions: {
+      bar: {
+        horizontal: true,       // Makes the bars go sideways
+        barHeight: "45%",       // Adjusts thickness of the bars
+        borderRadius: 4,        // Rounded corners on the end
+      }
+    },
+    colors: ["#083B4C"],        // Dark blue color from screenshot
+    
+    // Grid Setup: Solid lines creating the table-like effect
+    grid: {
+      show: true,
+      borderColor: '#e0e0e0',
+      strokeDashArray: 0,
+      xaxis: { lines: { show: true } }, 
+      yaxis: { lines: { show: true } },
+      padding: { top: 0, right: 0, bottom: 0, left: 10 }
+    },
+
+    // Data Labels (The numbers inside the chart? Screenshot shows none, only tooltip)
+    dataLabels: { enabled: false },
+
+    // X-Axis (The numbers at the bottom: 0, 100, 200...)
+    xaxis: {
+      categories: categories,
+      max: 600, // Fixed scale end point
+      tickAmount: 6, // 0, 100, 200, 300, 400, 500, 600
+      labels: {
+        style: { colors: "#000", fontSize: "12px" }
+      },
+      axisBorder: { show: false },
+      axisTicks: { show: false }
+    },
+
+    // Y-Axis (The names: Amazon, Salla, Zid)
+    yaxis: {
+      labels: {
+        style: { colors: "#000", fontSize: "13px" },
+        maxWidth: 100 // Ensures text has space
+      }
+    },
+
+    // Tooltip: Replicates the "Sales: 6258" tag
+    tooltip: {
+      theme: "dark", // Dark gray background
+      y: {
+        formatter: function (val) {
+          return "﷼ " + val;
+        },
+        title: {
+            formatter: () => "Sales : " // Custom text before the value
+        }
+      }
+    }
+  };
+
+  const platformSeries = [
+    {
+      name: "Sales",
+      data: salesData
+    }
+  ];
+
+  return (
+    <Card bordered={false} style={{ padding: "24px", height: "100%" }}>
+      <p style={{  color: "#757575", fontSize: '14px', fontWeight: 400}}>
+        {data?.title || "Platforms status"}
+      </p>
+      <Chart options={platformOptions} series={platformSeries} type="bar" height={280} />
+    </Card>
+  );
+}
+
+export default PlatformsStatusChart;
