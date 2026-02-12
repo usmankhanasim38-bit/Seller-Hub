@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Wrapper } from "./style";
-import { Row, Col } from "antd";
+import { Row, Col, Spin } from "antd";
 import { useTranslation } from "react-i18next";
+import { MakeApiCall } from "../../../apis";
+import dayjs from "dayjs";
 
 // Import modular components
 import FilterSection from "./components/FilterSection";
@@ -15,8 +17,76 @@ import SalesByCategoryChart from "./components/SalesByCategoryChart";
 // Import data
 import { dummyStats, topSellingProducts, topCategories } from "./data/dashboardData";
 
-function NewDashboard() {
+function NewDashboard({ userData }) {
   const { t } = useTranslation();
+  
+  // State for filters
+  const [filters, setFilters] = useState({
+    platforms: "salla,zid",
+    marketplaces: "1,2",
+    start_date: dayjs().subtract(30, 'days').format('YYYY-MM-DD'),
+    end_date: dayjs().format('YYYY-MM-DD')
+  });
+  
+  // State for data
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch dashboard data
+  useEffect(() => {
+    fetchDashboardData();
+  }, [filters]);
+
+  const fetchDashboardData = async () => {
+    console.log('fetchDashboardData called');
+    console.log('userData from Redux:', userData);
+    
+    if (!userData?.token) {
+      console.error('No token found in Redux userData');
+      setLoading(false);
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      const token = userData.token;
+      console.log('token:', token);
+      
+      // Build query string from filters
+      const queryParams = new URLSearchParams(filters).toString();
+      const url = `seller-hub/dashboard?${queryParams}`;
+      console.log('Calling API:', url);
+      
+      const response = await MakeApiCall(
+        url,
+        'GET',
+        null,
+        true, // withBearer
+        {},
+        token
+      );
+      
+      console.log('API Response:', response);
+      
+      if (response?.status && response?.data?.dashboard) {
+        setDashboardData(response.data.dashboard);
+      } else {
+        console.error('Invalid response:', response);
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
     <Wrapper>
@@ -48,7 +118,7 @@ function NewDashboard() {
         </Col>
 
         <Col xs={24} lg={12}>
-          <SalesByCategoryChart />
+          <SalesByCategoryChart data={dashboardData?.charts?.sales_by_category} />
         </Col>
       </Row>
     </Wrapper>
