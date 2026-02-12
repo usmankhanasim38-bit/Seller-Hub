@@ -1212,7 +1212,13 @@ function PublishProduct({ userData }) {
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                 <Button 
                   onClick={handleDiscard}
-                  style={{ color: "#ff4d4f", borderColor: "#ff4d4f", height: "40px", padding: "0 24px" }}
+                  style={{ 
+                    color: "#ff4d4f", 
+                    borderColor: "#ff4d4f",
+                     backgroundColor: "#F5F5F5",  
+                    height: "40px", 
+                    padding: "0 24px" 
+                  }}
                 >
                   {t("buttons.cancel", "Cancel")}
                 </Button>
