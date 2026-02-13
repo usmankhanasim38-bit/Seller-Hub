@@ -315,6 +315,7 @@
     "refunded": "تم الاسترداد"
   },
   "products": {
+    "products": "المنتجات",
     "allProducts": "جميع المنتجات",
     "productList": "قائمة المنتجات",
     "searchPlaceholder": "ابحث بالاسم أو كود المنتج...",

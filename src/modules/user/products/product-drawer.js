@@ -117,10 +117,14 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
           {localProduct.sku || "-"}
         </Descriptions.Item>
         <Descriptions.Item label={t("products.price")}>
-          {localProduct.price.price ? (
+          {localProduct.price?.price ? (
             <Text strong style={{ fontSize: 16 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+              <span style={{ display: "flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
+                {localProduct.price.currency?.toUpperCase() === "USD" ? (
+                  <span>$</span>
+                ) : (
+                  <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                )}
                 {localProduct.price.price.toFixed(2)}
               </span>
             </Text>
@@ -150,20 +154,33 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       <Divider />
 
       {/* Price Information */}
-      {localProduct.price && (
+      {localProduct?.price && (
         <>
           <Descriptions title={t("products.pricing")} column={2} bordered>
             <Descriptions.Item label={t("products.price")}>
               <Text strong style={{ fontSize: 16 }}>
-                {localProduct.price.currency} {localProduct.price.price?.toFixed(2)}
+                <span style={{ display: "flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
+                  {localProduct.price.currency?.toUpperCase() === "USD" ? (
+                    <span>$</span>
+                  ) : (
+                    <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                  )}
+                  {localProduct.price.price?.toFixed(2)}
+                </span>
               </Text>
             </Descriptions.Item>
            
             <Descriptions.Item label={t("products.comparePrice")}>
               {localProduct.price.compare_at_price && localProduct.price.compare_at_price > 0 ? (
                 <Text delete type="secondary">
-                  {localProduct.price.currency}{" "}
-                  {localProduct.price.compare_at_price.toFixed(2)}
+                  <span style={{ display: "flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
+                    {localProduct.price.currency?.toUpperCase() === "USD" ? (
+                      <span>$</span>
+                    ) : (
+                      <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                    )}
+                    {localProduct.price.compare_at_price.toFixed(2)}
+                  </span>
                 </Text>
               ) : "-"}
             </Descriptions.Item>
@@ -404,8 +421,12 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                 </Descriptions.Item>
                 <Descriptions.Item label={t("products.price")}>
                   <Text strong>
-                    <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                    <span style={{ display: "flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
+                      {variant.currency?.toUpperCase() === "USD" ? (
+                        <span>$</span>
+                      ) : (
+                        <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                      )}
                       {variant.price?.toFixed(2) || "-"}
                     </span>
                   </Text>
@@ -413,8 +434,12 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                 {variant.compare_at_price && variant.compare_at_price > 0 && (
                   <Descriptions.Item label={t("products.comparePrice")}>
                     <Text delete type="secondary">
-                      <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                      <span style={{ display: "flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
+                        {variant.currency?.toUpperCase() === "USD" ? (
+                          <span>$</span>
+                        ) : (
+                          <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+                        )}
                         {variant.compare_at_price.toFixed(2)}
                       </span>
                     </Text>

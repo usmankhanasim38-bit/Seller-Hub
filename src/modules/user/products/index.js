@@ -440,11 +440,18 @@ function Products({ userData }) {
       },
       width: 120,
       render: (price) => {
-        if (price) {
+        if (price?.price) {
+          const currency = price.currency?.toUpperCase();
+          const priceValue = price.price?.toFixed(2);
+          
           return (
-            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontSize  : "14px" }}>
-              <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
-              {price.price?.toFixed(2)}
+            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", direction: "ltr" }}>
+              {currency === "USD" ? (
+                <span style={{ fontWeight: "bold" }}>$</span>
+              ) : (
+                <img src="/assets/SAR.png" alt="SAR" style={{ width: "12px", height: "12px" }} />
+              )}
+              {priceValue}
             </span>
           );
         }
@@ -619,7 +626,7 @@ function Products({ userData }) {
       <Row>
         <Col span={24}>
           <Card
-            title={t("products.categoryName", "Category Name")}
+            title={t("products.products", "Products")}
             bordered={false}
             extra={
               <Button 
