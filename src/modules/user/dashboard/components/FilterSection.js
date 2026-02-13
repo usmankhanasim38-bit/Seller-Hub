@@ -131,6 +131,7 @@ function FilterSection({ filters, setFilters, dropdownData, loading, userData })
             presets={rangePresets}
             value={startDate && endDate ? [dayjs(startDate), dayjs(endDate)] : null}
             onChange={handleDateChange}
+            popupStyle={{ zIndex: 8 }}
           />
         </Col>
         <Col xs={24} sm={5}>
@@ -143,12 +144,13 @@ function FilterSection({ filters, setFilters, dropdownData, loading, userData })
             onChange={handleMarketplaceChange}
             value={marketplaces}
             allowClear
+            dropdownStyle={{ zIndex: 8 }}
           >
             {dropdownData.marketplaces.map((marketplace) => {
               const marketplaceName = getLocalizedName(marketplace);
               const iconSrc = getMarketplaceIcon(marketplace.name || marketplace.display_name);
               return (
-                <Option key={marketplace.id} value={marketplace.id}>
+                <Option key={marketplace.id} value={marketplace.name || marketplace.display_name}>
                   <Space align="center">
                     {iconSrc && <img src={iconSrc} alt={marketplaceName} style={{ width: 25, height: 20, display: 'block' }} />}
                     <span style={{ lineHeight: '20px' }}>{marketplaceName}</span>
@@ -168,6 +170,7 @@ function FilterSection({ filters, setFilters, dropdownData, loading, userData })
             onChange={handleSellerChange}
             value={sellers}
             allowClear
+            dropdownStyle={{ zIndex: 8 }}
           >
             {dropdownData.sellers.map((seller) => (
               <Option key={seller.id} value={seller.id}>

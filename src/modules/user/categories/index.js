@@ -441,6 +441,7 @@ function Categories({ userData }) {
                   style={{ width: "100%" }}
                   onChange={handlePlatformChange}
                   value={filterData.platform || []}
+                  dropdownStyle={{ zIndex: 8 }}
                 >
                   {dropdownData.platforms.map((platform) => {
                     const iconSrc = getMarketplaceIcon(platform.name);
@@ -465,6 +466,7 @@ function Categories({ userData }) {
                   style={{ width: "100%" }}
                   onChange={handleSellerChange}
                   value={filterData.seller || undefined}
+                  dropdownStyle={{ zIndex: 8 }}
                 >
                   {dropdownData.sellers.map((seller) => (
                     <Option key={seller.id} value={seller.id}>
