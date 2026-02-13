@@ -64,6 +64,7 @@ function TopSellingCategoryTable({ dataSource }) {
         pagination={false} 
         bordered
         rowKey="category_id"
+        locale={{ emptyText: t('dashboard.charts.noDataAvailable') }}
       />
     </Card>
   );

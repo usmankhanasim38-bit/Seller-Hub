@@ -107,7 +107,7 @@ function TopSellingProductTable({ dataSource }) {
         pagination={false} 
         bordered
         rowKey="product_id"
-        locale={{ emptyText: 'No data available' }}
+        locale={{ emptyText: t('dashboard.charts.noDataAvailable') }}
       />
     </Card>
   );
