@@ -15,13 +15,13 @@ const AmazonLoginModal = ({
 
   //const callback_ads_url = "https://sellerhub.loops.sa/callback-ads";
   const callback_ads_url = "https://sellerhub.staging.loops.sa/callback-ads";
+  const callback_sp_url = "https://sellerhub.staging.loops.sa/callback-sp";
   // const callback_ads_url_dummy = "https://app.aalacart.com/callback-ads";
 
   // const advertising_client_id =
   //   "amzn1.application-oa2-client.8691e74bc9eb43959a9f53a2b3198542";
 
-  //const app_id = "amzn1.sp.solution.595ae910-48c6-47e5-ba07-c07e0b14584f";
-  const app_id = "amzn1.sp.solution.4d067ca9-7c43-436c-8e11-4684ae09c3e2";
+  const app_id = process.env.REACT_APP_LWA_APPLICATION_ID || "amzn1.sp.solution.abbd64b1-c1d8-4969-a186-74050859d29e";
 
   const handleAmazonSpFormSubmit = () => {
     form
@@ -52,7 +52,7 @@ const AmazonLoginModal = ({
         const dynamicUrl = `${marketplaceUrl}/apps/authorize/consent?application_id=${app_id}&state=${userEmail}!!${values.seller_name.replace(
           /\s/g,
           ""
-        )}!!${values.marketplace_id}&version=beta`;
+        )}!!${values.marketplace_id}&version=beta&redirect_uri=${callback_sp_url}`;
 
         // Open the URL in a new tab
         window.open(dynamicUrl, "_blank");
