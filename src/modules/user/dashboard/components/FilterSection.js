@@ -138,7 +138,7 @@ function FilterSection({ filters, setFilters, dropdownData, loading, userData })
           <div style={{ marginBottom: 12, fontWeight: 700, fontSize: 13 }}>{t('dashboard.filters.marketplace')}</div>
           <Select
             mode="multiple"
-            placeholder={t('dashboard.filters.marketplace')}
+            placeholder={t('dashboard.filters.allMarketplaces')}
             style={{ width: "100%" }}
             loading={loading}
             onChange={handleMarketplaceChange}

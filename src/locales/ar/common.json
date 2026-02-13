@@ -206,6 +206,7 @@
     "marketplace": "السوق",
     "seller": "البائع",
     "sellerAccount": "حساب البائع",
+    "allSellerAccounts": "جميع حسابات البائعين",
     "createdAt": "تاريخ الإنشاء",
     "brandName": "اسم العلامة التجارية",
     "brandCode": "رمز العلامة التجارية",
@@ -921,6 +922,7 @@
     "filters": {
       "dateRange": "نطاق التاريخ",
       "marketplace": "السوق",
+      "allMarketplaces": "جميع الأسواق",
       "selectMarketplaces": "اختر الأسواق",
       "sellerAccount": "حساب البائع",
       "allSellerAccounts": "جميع حسابات البائعين"
