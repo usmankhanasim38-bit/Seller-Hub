@@ -297,7 +297,7 @@
     "selectStatus": "Select Status",
     "active": "Active",
     "pending": "Pending",
-    "selectMarketplace": "Select Marketplace",
+    "allMarketplaces": "All Marketplaces",
     "sku": "SKU",
     "asin": "ASIN",
     "orderId": "Order ID",
@@ -477,8 +477,8 @@
     "publishMarketplaceProduct": "Publish Marketplace Product",
     "publishProductDescription": "Publish Product",
     "publish": "Publish",
-    "marketplace": "Select Marketplace",
-    "selectMarketplace": "Select Marketplace",
+    "marketplace": "Marketplace",
+    "allMarketplaces": "All Marketplaces",
     "amazon": "Amazon",
     "noon": "Noon",
     "zid": "Zid",
@@ -908,7 +908,7 @@
     "title": "Dashboard",
     "filters": {
       "dateRange": "Date Range",
-      "marketplace": "All Marketplaces",
+      "marketplace": "Marketplace",
       "selectMarketplaces": "Select Marketplaces",
       "sellerAccount": "Seller Account",
       "allSellerAccounts": "All Seller Accounts"

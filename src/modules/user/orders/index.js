@@ -357,7 +357,7 @@ function Orders() {
                 </Select>
                 <Select
                   style={{ width: 200 }}
-                  placeholder={t('orders.selectMarketplace', 'Select Marketplace')}
+                  placeholder={t('orders.allMarketplaces', 'All Marketplaces')}
                   size="large"
                   onChange={(value) => handleFilterChange(value, "US")}
                 >
