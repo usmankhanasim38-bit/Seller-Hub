@@ -315,6 +315,7 @@
     "refunded": "Refunded"
   },
   "products": {
+    "products": "Products",
     "allProducts": "All Products",
     "productList": "Product List",
     "searchPlaceholder": "Search by name or SKU...",
