@@ -65,6 +65,25 @@ export default function HeaderView({
   const navigate = useNavigate();
   const { email, name } = user?.user?.user_data;
 
+  // Pages where marketplace dropdown should be hidden
+  const hideMarketplaceDropdownPages = [
+    '/dashboard',
+    '/categories',
+    '/brands',
+    '/products',
+    '/products/add',
+    '/products/publish',
+    '/settings',
+    '/callback-sp',
+    '/callback-ads',
+    '/callback-salla',
+    '/callback-zid',
+  ];
+
+  const shouldHideMarketplaceDropdown = hideMarketplaceDropdownPages.some(
+    (path) => location?.pathname?.includes(path)
+  );
+
   const [selectedMarketPlaceId, setSelectedMarketPlaceId] = useState(
     user?.marketplace_id || null
   );
@@ -346,7 +365,7 @@ export default function HeaderView({
       </div>
 
       <div className="d-flex align-items-center">
-        {user?.loginType === "user" && (
+        {user?.loginType === "user" && !shouldHideMarketplaceDropdown && (
           <div
             className="d-flex align-items-center"
             style={{

@@ -60,7 +60,7 @@ function NewDashboard({ userData }) {
         if (response) {
           const data = {
             platforms: response.platforms || [],
-            marketplaces: response.marketplaces || [],
+            marketplaces: response.platforms || [],
             sellers: response.sellers || [],
           };
           setDropdownData(data);
@@ -142,6 +142,7 @@ function NewDashboard({ userData }) {
         setFilters={setFilters}
         dropdownData={dropdownData}
         loading={loadingDropdowns}
+        userData={userData}
       />
 
       {/* 2. Stats Section */}

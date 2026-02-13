@@ -24,6 +24,11 @@ import { MakeApiCall } from "../../../apis";
 import { ConvertParams, PaginationConfig } from "../../../config";
 import ProductDrawer from "./product-drawer";
 import DebouncedSearch from "../../../components/debounced-search";
+import amazonIcon from "../../../components/icons/amazon.svg";
+import noonIcon from "../../../components/icons/noon.svg";
+import sallaIcon from "../../../components/icons/salla.svg";
+import zidIcon from "../../../components/icons/zid.svg";
+import trendyolIcon from "../../../components/icons/trendyol.svg";
 
 const { Option } = Select;
 
@@ -48,6 +53,37 @@ function Products({ userData }) {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [categories, setCategories] = useState([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [platformLogos, setPlatformLogos] = useState({});
+  const [dropdownData, setDropdownData] = useState({
+    platforms: [],
+  });
+
+  // Fallback local icon mapping
+  const localIconMap = {
+    'amazon': amazonIcon,
+    'noon': noonIcon,
+    'salla': sallaIcon,
+    'zid': zidIcon,
+    'trendyol': trendyolIcon,
+  };
+
+  // Marketplace icon mapping function with API + fallback
+  const getMarketplaceIcon = (platformName) => {
+    // Ensure platformName is a string
+    if (!platformName || typeof platformName !== 'string') {
+      return null;
+    }
+    
+    const normalizedName = platformName.toLowerCase();
+    
+    // First try API logo
+    if (platformLogos[normalizedName]) {
+      return platformLogos[normalizedName];
+    }
+    
+    // Fallback to local SVG
+    return localIconMap[normalizedName] || null;
+  };
 
   // Fetch products when filters or pagination changes
   useEffect(() => {
@@ -64,6 +100,62 @@ function Products({ userData }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, pageSize, filterData, userData?.source]);
+
+  // Fetch platform logos and dropdown data
+  useEffect(() => {
+    const fetchDropdowns = async () => {
+      if (!userData?.token) return;
+      
+      const response = await MakeApiCall(
+        "dropdowns/all",
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response) {
+        const data = {
+          platforms: response.platforms || [],
+        };
+        setDropdownData(data);
+      }
+    };
+
+    const fetchPlatformLogos = async () => {
+      if (!userData?.token) return;
+      
+      try {
+        const response = await MakeApiCall(
+          "marketplaces/get-source-list",
+          "get",
+          null,
+          true,
+          {},
+          userData?.token
+        );
+
+        if (response?.status === true && response?.data?.source_list) {
+          const logos = {};
+          response.data.source_list.forEach((item) => {
+            if (item.logo) {
+              const normalizedName = item.source?.toLowerCase();
+              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+            }
+          });
+          setPlatformLogos(logos);
+        }
+      } catch (error) {
+        console.log("Failed to fetch platform logos, using fallbacks");
+      }
+    };
+
+    if (userData?.token) {
+      fetchDropdowns();
+      fetchPlatformLogos();
+    }
+  }, [userData?.token]);
 
   const fetchProducts = async (params) => {
     setLoading(true);
@@ -88,18 +180,19 @@ function Products({ userData }) {
     if (response?.status === true) {
       let filteredData = response.data.records || [];
       
-      // Filter by platform on frontend only if user explicitly selected a platform
-      if (filterData.platform) {
+      // Filter by platform on frontend only if user explicitly selected platforms
+      if (filterData.platform && filterData.platform.length > 0) {
+        const selectedPlatforms = filterData.platform.map(p => p.toLowerCase());
         filteredData = filteredData.filter(product => {
           if (!product.platforms || product.platforms.length === 0) return false;
           return product.platforms.some(p => 
-            p.name && p.name.toLowerCase() === filterData.platform.toLowerCase()
+            p.name && selectedPlatforms.includes(p.name.toLowerCase())
           );
         });
       }
       
       setData(filteredData);
-      setTotalCount(filterData.platform ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
+      setTotalCount(filterData.platform && filterData.platform.length > 0 ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
 
       // Extract unique categories for filter - only update when no category filter is active
       // This prevents the category list from being reduced when a category is selected
@@ -314,6 +407,21 @@ function Products({ userData }) {
       ),
     },
     {
+      title: t("products.categoryAndBrand", "Category & Brand"),
+      key: "category_brand",
+      width: 200,
+      render: (_, record) => (
+        <div style={{ fontSize: "14px", lineHeight: "1.6" }}>
+          <div>
+            <span style={{ fontWeight: 600 }}>{t("products.categoryLabel", "Category:")}</span> {record.categories?.[0]?.name || "-"}
+          </div>
+          <div>
+            <span style={{ fontWeight: 600 }}>{t("products.brandLabel", "Brand:")}</span> {record.brands?.[0]?.name || "-"}
+          </div>
+        </div>
+      ),
+    },
+    {
       title: t("products.quantity", "Quantity"),
       dataIndex: "quantity",
       key: "quantity",
@@ -444,17 +552,27 @@ function Products({ userData }) {
               </Col>
               <Col xs={24} sm={12} md={5}>
                 <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
-                  {t("products.platform", "Platform")}
+                  {t("products.marketplace", "Marketplace")}
                 </div>
                 <Select
+                  mode="multiple"
                   allowClear
-                  placeholder={t("products.allPlatforms", "All Platform")}
+                  placeholder={t("products.allMarketplaces", "All Marketplaces")}
                   style={{ width: "100%" }}
                   onChange={handlePlatformChange}
-                  value={filterData.platform || undefined}
+                  value={filterData.platform || []}
                 >
-                  <Option value="salla">{t("platforms.salla", "Salla")}</Option>
-                  <Option value="zid">{t("platforms.zid", "Zid")}</Option>
+                  {dropdownData.platforms.map((platform) => {
+                    const iconSrc = getMarketplaceIcon(platform.name);
+                    return (
+                      <Option key={platform.id} value={platform.name}>
+                        <Space align="center">
+                          {iconSrc && <img src={iconSrc} alt={platform.name} style={{ width: 25, height: 20, display: 'block' }} />}
+                          <span style={{ lineHeight: '20px' }}>{platform.name}</span>
+                        </Space>
+                      </Option>
+                    );
+                  })}
                 </Select>
               </Col>
               <Col xs={24} sm={12} md={5}>
