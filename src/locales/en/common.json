@@ -206,6 +206,7 @@
     "marketplace": "Marketplace",
     "seller": "Seller",
     "sellerAccount": "Seller Account",
+    "allSellerAccounts": "All Seller Accounts",
     "createdAt": "Created At",
     "brandName": "Brand Name",
     "brandCode": "Brand Code",
@@ -911,6 +912,7 @@
       "dateRange": "Date Range",
       "marketplace": "Marketplace",
       "selectMarketplaces": "Select Marketplaces",
+      "allMarketplaces": "All Marketplaces",
       "sellerAccount": "Seller Account",
       "allSellerAccounts": "All Seller Accounts"
     },
