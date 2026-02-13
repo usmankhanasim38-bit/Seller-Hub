@@ -18,6 +18,11 @@ import { MakeApiCall } from "../../../apis";
 import { PaginationConfig } from "../../../config";
 import DebouncedSearch from "../../../components/debounced-search";
 import CategoryModal from "./category-modal";
+import amazonIcon from "../../../components/icons/amazon.svg";
+import noonIcon from "../../../components/icons/noon.svg";
+import sallaIcon from "../../../components/icons/salla.svg";
+import zidIcon from "../../../components/icons/zid.svg";
+import trendyolIcon from "../../../components/icons/trendyol.svg";
 
 const { Option } = Select;
 
@@ -44,6 +49,34 @@ function Categories({ userData }) {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
+  const [platformLogos, setPlatformLogos] = useState({});
+
+  // Fallback local icon mapping
+  const localIconMap = {
+    'amazon': amazonIcon,
+    'noon': noonIcon,
+    'salla': sallaIcon,
+    'zid': zidIcon,
+    'trendyol': trendyolIcon,
+  };
+
+  // Marketplace icon mapping function with API + fallback
+  const getMarketplaceIcon = (platformName) => {
+    // Ensure platformName is a string
+    if (!platformName || typeof platformName !== 'string') {
+      return null;
+    }
+    
+    const normalizedName = platformName.toLowerCase();
+    
+    // First try API logo
+    if (platformLogos[normalizedName]) {
+      return platformLogos[normalizedName];
+    }
+    
+    // Fallback to local SVG
+    return localIconMap[normalizedName] || null;
+  };
 
   // Fetch categories from API
   const fetchCategories = async () => {
@@ -123,7 +156,36 @@ function Categories({ userData }) {
       }
     };
 
+    const fetchPlatformLogos = async () => {
+      if (!userData?.token) return;
+      
+      try {
+        const response = await MakeApiCall(
+          "marketplaces/get-source-list",
+          "get",
+          null,
+          true,
+          {},
+          userData?.token
+        );
+
+        if (response?.status === true && response?.data?.source_list) {
+          const logos = {};
+          response.data.source_list.forEach((item) => {
+            if (item.logo) {
+              const normalizedName = item.source?.toLowerCase();
+              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+            }
+          });
+          setPlatformLogos(logos);
+        }
+      } catch (error) {
+        console.log("Failed to fetch platform logos, using fallbacks");
+      }
+    };
+
     fetchDropdowns();
+    fetchPlatformLogos();
   }, [userData?.token]);
 
   const handlePlatformChange = (value) => {
@@ -250,7 +312,7 @@ function Categories({ userData }) {
       render: (slug) => <span style={{ fontSize: "14px" }}>{slug || "-"}</span>,
     },
     {
-      title: t("categories.platform", "Platform"),
+      title: t("categories.marketplace", "Marketplace"),
       dataIndex: "platform",
       key: "platform",
       width: 150,
@@ -267,13 +329,18 @@ function Categories({ userData }) {
       title: t("categories.sellerAccount", "Seller Account"),
       dataIndex: "seller_account",
       key: "seller_account",
-      width: 200,
+      width: 250,
       render: (sellerAccount, record) => {
+        const platformName = record.platform?.display_name || record.platform?.name || "";
+        const iconSrc = getMarketplaceIcon(platformName);
         const sellerId = record.platform_mappings?.[0]?.seller_id || sellerAccount || "-";
+        const sellerName = record.platform_mappings?.[0]?.seller_name || sellerAccount || "";
+        
         return (
-          <span style={{ fontSize: "14px" }}>
-            {sellerId}
-          </span>
+          <Space align="center" style={{ fontSize: "14px" }}>
+            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 30, display: 'block' }} />}
+            <span>{sellerName} {sellerId && `(${sellerId})`}</span>
+          </Space>
         );
       },
     },
@@ -365,55 +432,43 @@ function Categories({ userData }) {
               </Col>
               <Col xs={24} sm={12} md={6}>
                 <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
-                  {t("categories.platform", "Platform")}
+                  {t("categories.marketplace", "Marketplace")}
                 </div>
                 <Select
                   mode="multiple"
                   allowClear
-                  placeholder={t("categories.allPlatforms", "All Platforms")}
+                  placeholder={t("categories.allMarketplaces", "All Marketplaces")}
                   style={{ width: "100%" }}
                   onChange={handlePlatformChange}
                   value={filterData.platform || []}
                 >
-                  {dropdownData.platforms.map((platform) => (
-                    <Option key={platform.id} value={platform.name}>
-                      {platform.name}
-                    </Option>
-                  ))}
+                  {dropdownData.platforms.map((platform) => {
+                    const iconSrc = getMarketplaceIcon(platform.name);
+                    return (
+                      <Option key={platform.id} value={platform.name}>
+                        <Space align="center">
+                          {iconSrc && <img src={iconSrc} alt={platform.name} style={{ width: 25, height: 20, display: 'block' }} />}
+                          <span style={{ lineHeight: '20px' }}>{platform.name}</span>
+                        </Space>
+                      </Option>
+                    );
+                  })}
                 </Select>
               </Col>
               <Col xs={24} sm={12} md={6}>
                 <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
-                  {t("categories.marketplace", "Marketplace")}
+                  {t("categories.sellerAccount", "Seller Account")}
                 </div>
                 <Select
                   allowClear
-                  placeholder={t("categories.allMarketplaces", "All Marketplaces")}
-                  style={{ width: "100%" }}
-                  onChange={handleMarketplaceChange}
-                  value={filterData.marketplace || undefined}
-                >
-                  {dropdownData.marketplaces.map((marketplace, index) => (
-                    <Option key={`${marketplace.id}-${index}`} value={marketplace.id}>
-                      {marketplace.name}
-                    </Option>
-                  ))}
-                </Select>
-              </Col>
-              <Col xs={24} sm={12} md={6}>
-                <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
-                  {t("categories.seller", "Seller")}
-                </div>
-                <Select
-                  allowClear
-                  placeholder={t("categories.allSellers", "All Sellers")}
+                  placeholder={t("categories.allSellerAccounts", "All Seller Accounts")}
                   style={{ width: "100%" }}
                   onChange={handleSellerChange}
                   value={filterData.seller || undefined}
                 >
                   {dropdownData.sellers.map((seller) => (
                     <Option key={seller.id} value={seller.id}>
-                      {seller.name}
+                      {seller.name} {seller.id && `(${seller.id})`}
                     </Option>
                   ))}
                 </Select>
