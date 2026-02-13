@@ -901,6 +901,31 @@
   },
   "dashboard": {
     "title": "Dashboard",
+    "filters": {
+      "dateRange": "Date Range",
+      "marketplace": "Marketplace",
+      "selectMarketplaces": "Select Marketplaces",
+      "sellerAccount": "Seller Account",
+      "allSellerAccounts": "All Seller Accounts"
+    },
+    "stats": {
+      "totalRevenue": "Total Revenue",
+      "grossSales": "Gross Sales",
+      "totalOrders": "Total Orders",
+      "cancelledOrders": "Cancelled Orders",
+      "unitsSold": "Units Sold",
+      "profit": "Profit"
+    },
+    "tables": {
+      "category": "Category",
+      "revenue": "Revenue",
+      "orders": "Orders",
+      "productImage": "Product Image",
+      "productName": "Product Name",
+      "skuCode": "SKU Code",
+      "topSellingCategory": "Top Selling Category",
+      "topSellingProduct": "Top Selling Product"
+    },
     "timeFilters": {
       "weekly": "Weekly",
       "monthly": "Monthly",
@@ -936,6 +961,11 @@
       "title": "Sales Breakdown"
     },
     "charts": {
+      "sales": "Sales",
+      "orders": "Orders",
+      "trendingSales": "Trending Sales",
+      "platformsStatus": "Platforms Status",
+      "salesByCategory": "Sales by Category",
       "itemPrice": "Item Price",
       "itemPriceAxis": "Item Price ",
       "totalOrders": "Total Orders",

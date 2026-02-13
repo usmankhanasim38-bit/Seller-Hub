@@ -1,13 +1,33 @@
 import React from "react";
 import { Card } from "antd";
 import Chart from "react-apexcharts";
+import { useTranslation } from "react-i18next";
+import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 
 function TrendingSalesChart({ data }) {
+  const { t, i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
+  
+  // Map common backend titles to translation keys
+  const titleMap = {
+    'Trending Sales': t('dashboard.charts.trendingSales'),
+    'trending sales': t('dashboard.charts.trendingSales'),
+    'TRENDING SALES': t('dashboard.charts.trendingSales'),
+  };
+  
+  const chartTitle = data?.title ? (titleMap[data.title] || data.title) : t('dashboard.charts.trendingSales');
+  
   // Extract data from API response
   const chartData = data?.data || [];
   const categories = chartData.map(item => item.month);
   const salesData = chartData.map(item => item.sales);
   const ordersData = chartData.map(item => item.orders);
+  
+  // Get currency from first data point or default to SAR
+  const currency = chartData[0]?.currency;
+  const normalizedCurrency = currency?.toLowerCase().trim();
+  const isSAR = normalizedCurrency === 'sar' || normalizedCurrency === 'riyal';
+  const currencySymbol = isSAR ? '﷼' : (currency || '﷼');
   
   const trendingOptions = {
     chart: {
@@ -71,16 +91,25 @@ function TrendingSalesChart({ data }) {
       itemMargin: { horizontal: 10, vertical: 20 }
     },
     dataLabels: { enabled: false },
+    tooltip: {
+      theme: "dark",
+      y: {
+        formatter: (val, { seriesIndex }) => {
+          // Show currency only for Sales series (index 0), not for Orders
+          return seriesIndex === 0 ? currencySymbol + " " + val : val;
+        }
+      }
+    }
   };
 
   const trendingSeries = [
-    { name: "Sales", data: salesData },
-    { name: "Orders", data: ordersData },
+    { name: t('dashboard.charts.sales'), data: salesData },
+    { name: t('dashboard.charts.orders'), data: ordersData },
   ];
 
   return (
-    <Card bordered={false} style={{paddingTop: "24px", paddingBottom: "15px", paddingLeft: "24px", paddingRight: "24px"}}>
-      <p style={{marginBottom: 10,color: "#757575", fontSize: '14px'}}>{data?.title || "Trending Sales"}</p>
+    <Card bordered={false} style={{paddingTop: "24px", paddingBottom: "15px", paddingLeft: "24px", paddingRight: "24px", fontFamily: 'Inter, sans-serif'}}>
+      <p style={{marginBottom: 10, color: "#757575", fontSize: '14px', textAlign: isRTL ? 'right' : 'left'}}>{chartTitle}</p>
       <Chart options={trendingOptions} series={trendingSeries} type="line" height={336} />
     </Card>
   );
