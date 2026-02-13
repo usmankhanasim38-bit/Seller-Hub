@@ -1,13 +1,17 @@
 import React from "react";
 import { Card, Table, Typography } from "antd";
+import { useTranslation } from "react-i18next";
 import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 
 const { Text } = Typography;
 
 function TopSellingProductTable({ dataSource }) {
+  const { t, i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
+  
   const productColumns = [
     {
-      title: "Product image",
+      title: t('dashboard.tables.productImage'),
       dataIndex: "image_url",
       key: "image_url",
       width: 120,
@@ -31,8 +35,8 @@ function TopSellingProductTable({ dataSource }) {
       // CHANGE 1: Multi-line Header (Product Name + SKU Code)
       title: (
         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.3' }}>
-          <span style={{ color: '#262626', fontWeight: 700, fontSize: '12.5px',}}>Product Name</span>
-          <span style={{ fontSize: '12px', color: '#9CA3AF', fontWeight: 'normal', marginTop: 2 }}>SKU Code</span>
+          <span style={{ color: '#262626', fontWeight: 700, fontSize: '12.5px',}}>{t('dashboard.tables.productName')}</span>
+          <span style={{ fontSize: '12px', color: '#9CA3AF', fontWeight: 'normal', marginTop: 2 }}>{t('dashboard.tables.skuCode')}</span>
         </div>
       ),
       dataIndex: "name",
@@ -50,19 +54,34 @@ function TopSellingProductTable({ dataSource }) {
       )
     },
     {
-      title: "Revenue",
+      title: t('dashboard.tables.revenue'),
       dataIndex: "revenue",
       key: "revenue",
-      render: (val, record) => (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          {record.currency && <span style={{ marginRight: 4 }}>{record.currency}</span>}
-          <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>
-        </div>
-      ),
+      render: (val, record) => {
+        const normalizedCurrency = record.currency?.toLowerCase().trim();
+        const isSAR = normalizedCurrency === 'sar' || normalizedCurrency === 'riyal';
+        
+        return (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {record.currency && (
+              isSAR ? (
+                <img 
+                  src={saudiCurrencyBase64} 
+                  style={{ width: 10, [isRTL ? 'marginLeft' : 'marginRight']: 6 }} 
+                  alt="SAR" 
+                />
+              ) : (
+                <span style={{ [isRTL ? 'marginLeft' : 'marginRight']: 4 }}>{record.currency}</span>
+              )
+            )}
+            <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>
+          </div>
+        );
+      },
       sorter: (a, b) => a.revenue - b.revenue,
     },
     {
-      title: "Orders",
+      title: t('dashboard.tables.orders'),
       dataIndex: "orders",
       key: "orders",
       render: (val) => <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>,
@@ -71,15 +90,15 @@ function TopSellingProductTable({ dataSource }) {
   ];
 
   return (
-    <Card bordered={false} bodyStyle={{ padding: "0 0 20px 0" }} style={{ minHeight: '100%' }}>
+    <Card bordered={false} bodyStyle={{ padding: "0 0 20px 0" }} style={{ minHeight: '100%', fontFamily: 'Inter, sans-serif' }}>
       <h3 style={{ 
         padding: "20px 24px 10px 24px", 
         margin: 0, 
         color: "#757575", 
-        fontSize: '16px', 
+        fontSize: '14px', 
         fontWeight: 400 
       }}>
-        Top Selling Product
+        {t('dashboard.tables.topSellingProduct')}
       </h3>
       
       <Table 

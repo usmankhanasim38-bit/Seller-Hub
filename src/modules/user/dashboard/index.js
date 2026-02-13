@@ -129,7 +129,7 @@ function NewDashboard({ userData }) {
   }
 
   return (
-    <Wrapper style={{ position: 'relative', opacity: loading ? 0.6 : 1, pointerEvents: loading ? 'none' : 'auto', transition: 'opacity 0.2s' }}>
+    <Wrapper style={{ position: 'relative', opacity: loading ? 0.6 : 1, pointerEvents: loading ? 'none' : 'auto', transition: 'opacity 0.2s', fontFamily: 'Inter, sans-serif' }}>
       {loading && (
         <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 999 }}>
           <Spin size="large" />

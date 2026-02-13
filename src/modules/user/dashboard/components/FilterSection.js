@@ -8,7 +8,7 @@ const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 function FilterSection({ filters, setFilters, dropdownData, loading }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const currentLang = i18n.language;
   
   // Helper function to get localized name
@@ -55,10 +55,10 @@ function FilterSection({ filters, setFilters, dropdownData, loading }) {
   const sellers = filters?.sellers ? filters.sellers.split(',').filter(Boolean) : [];
 
   return (
-    <Card bordered={false} style={{ padding: "14px 16px 14px 16px", marginBottom: 12 }}>
+    <Card bordered={false} style={{ padding: "14px 16px 14px 16px", marginBottom: 12, fontFamily: 'Inter, sans-serif' }}>
       <Row gutter={[10, 10]}>
         <Col xs={24} sm={5}>
-          <div style={{ marginBottom: 12, fontWeight: 700, fontSize: 13 }}>Date Range</div>
+          <div style={{ marginBottom: 12, fontWeight: 700, fontSize: 13 }}>{t('dashboard.filters.dateRange')}</div>
           <RangePicker
             style={{ width: "100%" }}
             presets={rangePresets}
@@ -67,10 +67,10 @@ function FilterSection({ filters, setFilters, dropdownData, loading }) {
           />
         </Col>
         <Col xs={24} sm={5}>
-          <div style={{ marginBottom: 12, fontWeight: 700, fontSize: 13 }}>Marketplace</div>
+          <div style={{ marginBottom: 12, fontWeight: 700, fontSize: 13 }}>{t('dashboard.filters.marketplace')}</div>
           <Select
             mode="multiple"
-            placeholder="Select Marketplaces"
+            placeholder={t('dashboard.filters.selectMarketplaces')}
             style={{ width: "100%" }}
             loading={loading}
             onChange={handleMarketplaceChange}
@@ -85,10 +85,10 @@ function FilterSection({ filters, setFilters, dropdownData, loading }) {
           </Select>
         </Col>
          <Col xs={24} sm={5}>
-          <div style={{ marginBottom: 12, fontWeight: 700, fontSize: 13 }}>Seller Account</div>
+          <div style={{ marginBottom: 12, fontWeight: 700, fontSize: 13 }}>{t('dashboard.filters.sellerAccount')}</div>
           <Select
             mode="multiple"
-            placeholder="All Seller Accounts"
+            placeholder={t('dashboard.filters.allSellerAccounts')}
             style={{ width: "100%" }}
             loading={loading}
             onChange={handleSellerChange}

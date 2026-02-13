@@ -1,12 +1,33 @@
 import React from "react";
 import { Card } from "antd";
 import Chart from "react-apexcharts";
+import { useTranslation } from "react-i18next";
+import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 
 function PlatformsStatusChart({ data }) {
+  const { t, i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
+  
+  // Map common backend titles to translation keys
+  const titleMap = {
+    'Platforms status': t('dashboard.charts.platformsStatus'),
+    'platforms status': t('dashboard.charts.platformsStatus'),
+    'Platforms Status': t('dashboard.charts.platformsStatus'),
+    'PLATFORMS STATUS': t('dashboard.charts.platformsStatus'),
+  };
+  
+  const chartTitle = data?.title ? (titleMap[data.title] || data.title) : t('dashboard.charts.platformsStatus');
+  
   // Extract data from API response
   const platforms = data?.platforms || [];
   const categories = platforms.map(p => p.name);
   const salesData = platforms.map(p => p.sales);
+  
+  // Get currency from first platform or default to SAR
+  const currency = platforms[0]?.currency;
+  const normalizedCurrency = currency?.toLowerCase().trim();
+  const isSAR = normalizedCurrency === 'sar' || normalizedCurrency === 'riyal';
+  const currencySymbol = isSAR ? '﷼' : (currency || '﷼');
   
   const platformOptions = {
     chart: {
@@ -61,10 +82,10 @@ function PlatformsStatusChart({ data }) {
       theme: "dark", // Dark gray background
       y: {
         formatter: function (val) {
-          return "﷼ " + val;
+          return currencySymbol + " " + val;
         },
         title: {
-            formatter: () => "Sales : " // Custom text before the value
+            formatter: () => t('dashboard.charts.sales') + " : " // Custom text before the value
         }
       }
     }
@@ -72,15 +93,15 @@ function PlatformsStatusChart({ data }) {
 
   const platformSeries = [
     {
-      name: "Sales",
+      name: t('dashboard.charts.sales'),
       data: salesData
     }
   ];
 
   return (
-    <Card bordered={false} style={{ padding: "24px", height: "100%" }}>
-      <p style={{  color: "#757575", fontSize: '14px', fontWeight: 400}}>
-        {data?.title || "Platforms status"}
+    <Card bordered={false} style={{ padding: "24px", height: "100%", fontFamily: 'Inter, sans-serif' }}>
+      <p style={{ color: "#757575", fontSize: '14px', fontWeight: 400, textAlign: isRTL ? 'right' : 'left' }}>
+        {chartTitle}
       </p>
       <Chart options={platformOptions} series={platformSeries} type="bar" height={280} />
     </Card>
