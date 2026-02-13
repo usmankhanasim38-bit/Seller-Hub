@@ -561,6 +561,7 @@ function Products({ userData }) {
                   style={{ width: "100%" }}
                   onChange={handlePlatformChange}
                   value={filterData.platform || []}
+                  dropdownStyle={{ zIndex: 8 }}
                 >
                   {dropdownData.platforms.map((platform) => {
                     const iconSrc = getMarketplaceIcon(platform.name);
@@ -585,6 +586,7 @@ function Products({ userData }) {
                   style={{ width: "100%" }}
                   onChange={handleStatusChange}
                   value={filterData.status || undefined}
+                  dropdownStyle={{ zIndex: 8 }}
                 >
                   <Option value="active">{t("products.active", "Active")}</Option>
                   <Option value="inactive">{t("products.inactive", "Inactive")}</Option>
@@ -602,6 +604,7 @@ function Products({ userData }) {
                   style={{ width: "100%" }}
                   onChange={handleCategoryChange}
                   value={filterData.category_id || undefined}
+                  dropdownStyle={{ zIndex: 8 }}
                 >
                   {categories.map((category) => (
                     <Option key={category.id} value={category.id}>
