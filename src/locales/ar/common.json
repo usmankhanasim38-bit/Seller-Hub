@@ -141,6 +141,7 @@
     "delivered": "تم التسليم",
     "allOrders": "جميع الطلبات",   
     "reports": "التقارير",   
+    "orderReports": "تقارير الطلبات",
     "orderAnalysis": "تحليل الطلبات",
     "products": "المنتجات",
     "categories": "الفئات",
@@ -1247,5 +1248,38 @@
   },
   "auth": {
     "tokenMissing": "رمز المصادقة غير موجود. يرجى تسجيل الدخول مرة أخرى."
+  },
+  "orderReports": {
+    "filters": {
+      "search": "بحث",
+      "searchPlaceholder": "بحث...",
+      "store": "المتجر",
+      "allStores": "كل المتاجر",
+      "status": "الحالة",
+      "allStatus": "كل الحالات",
+      "category": "الفئة",
+      "allCategories": "كل الفئات",
+      "marketplace": "السوق",
+      "allMarketplaces": "كل الأسواق",
+      "sellerAccount": "حساب البائع"
+    },
+    "stats": {
+      "totalOrders": "إجمالي الطلبات",
+      "completedOrders": "الطلبات المكتملة",
+      "cancelledOrders": "الطلبات الملغاة",
+      "rejectedOrders": "الطلبات المرفوضة",
+      "timeoutOrders": "الطلبات منتهية الصلاحية"
+    },
+    "table": {
+      "title": "أداء المنتج",
+      "marketplace": "السوق",
+      "brand": "العلامة التجارية",
+      "orderId": "رقم الطلب",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "amount": "المبلغ",
+      "tax": "الضريبة",
+      "export": "تصدير"
+    }
   }
 }

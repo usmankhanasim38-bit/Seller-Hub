@@ -63,6 +63,10 @@ export const UserMenus = [
     icon: "solar:document-linear",
     children: [
       {
+        key: "order-reports",
+        label: () => i18n.t('sidebar.orderReports', 'Order Reports'),
+      },
+      {
         key: "order-analysis",
         label: () => i18n.t('sidebar.orderAnalysis', 'Order Analysis'),
       },
