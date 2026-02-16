@@ -181,7 +181,7 @@ const Page = (props) => {
                     gap: "4px",
                     // marginBottom: "1rem",
                     // padding: "10px 10px",
-                    margin: location.pathname === '/dashboard' ? "40px 20px 0px 20px" : "14px 15px 10px 15px",
+                    margin: location.pathname === '/dashboard' || location.pathname === '/order-reports' ? "40px 20px 0px 20px" : "14px 15px 10px 15px",
                   }}
                 >
                   <h1
