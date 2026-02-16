@@ -97,7 +97,7 @@ function Products({ userData }) {
   useEffect(() => {
     if (userData?.token) {
       fetchProducts({
-        platform: filterData.platform || userData?.source,
+        platform: filterData.platform,
         page: currentPage,
         "per-page": pageSize,
         search: filterData.search,
