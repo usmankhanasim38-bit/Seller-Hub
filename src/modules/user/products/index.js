@@ -85,6 +85,14 @@ function Products({ userData }) {
     return localIconMap[normalizedName] || null;
   };
 
+  // Helper function to get localized name
+  const getLocalizedName = (item) => {
+    if (t && t('common.language') === 'ar') {
+      return item.name_ar || item.display_name || item.name;
+    }
+    return item.display_name || item.name;
+  };
+
   // Fetch products when filters or pagination changes
   useEffect(() => {
     if (userData?.token) {
@@ -564,12 +572,13 @@ function Products({ userData }) {
                   dropdownStyle={{ zIndex: 8 }}
                 >
                   {dropdownData.platforms.map((platform) => {
-                    const iconSrc = getMarketplaceIcon(platform.name);
+                    const platformName = getLocalizedName(platform);
+                    const iconSrc = getMarketplaceIcon(platform.name || platform.display_name);
                     return (
-                      <Option key={platform.id} value={platform.name}>
+                      <Option key={platform.id} value={platform.name || platform.display_name}>
                         <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={platform.name} style={{ width: 25, height: 20, display: 'block' }} />}
-                          <span style={{ lineHeight: '20px' }}>{platform.name}</span>
+                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                          <span style={{ lineHeight: '20px' }}>{platformName}</span>
                         </Space>
                       </Option>
                     );
