@@ -220,6 +220,13 @@ const BrandModal = ({
                     "Please input description in English!"
                   ),
                 },
+                {
+                  pattern: /^[A-Za-z0-9\-_.'()&\s,!?@#$%*+=/\n]+$/,
+                  message: t(
+                    "brandModal.descriptionPattern",
+                    "Description should contain English characters only!"
+                  ),
+                },
               ]}
             >
               <TextArea
@@ -241,6 +248,13 @@ const BrandModal = ({
                   message: t(
                     "brandModal.descriptionArRequired",
                     "Please input description in Arabic!"
+                  ),
+                },
+                {
+                  pattern: /^[\u0600-\u06FF0-9\-_.'()&\s,!?@#$%*+=/\n]+$/,
+                  message: t(
+                    "brandModal.descriptionArPattern",
+                    "Description should contain Arabic characters only!"
                   ),
                 },
               ]}
