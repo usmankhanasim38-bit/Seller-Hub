@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Card, Table, Button, Tag } from "antd";
 import { useTranslation } from "react-i18next";
-import { DownloadOutlined } from "@ant-design/icons";
 import { saudiCurrencyBase64 } from "../../../../../config/fakeData";
 import { PaginationConfig } from "../../../../../config";
+import exportIcon from "../../../../../components/icons/export.svg";
 
 function OrdersTable({ dataSource, loading }) {
   const { t, i18n } = useTranslation();
@@ -173,11 +173,11 @@ function OrdersTable({ dataSource, loading }) {
   return (
     <Card 
       bordered={false}
-      title={t('orderReports.table.title', 'Order Reports')}
+      title={t('orderReports.table.title', 'Product Performance')}
       extra={
         <Button 
           type="primary" 
-          icon={<DownloadOutlined />}
+          icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
           onClick={handleExport}
         >
           {t('orderReports.table.export', 'Export')}

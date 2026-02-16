@@ -15,7 +15,7 @@ function FilterSection({ filters, setFilters }) {
   };
 
   return (
-    <Card bordered={false} style={{ padding: "14px 16px 14px 16px", marginBottom: 12, fontFamily: 'Inter, sans-serif' }}>
+    <Card bordered={false} style={{ padding: "14px 16px 14px 16px", fontFamily: 'Inter, sans-serif' }}>
       <Row gutter={[10, 10]}>
         <Col xs={24} sm={4}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.search', 'Search')}</div>

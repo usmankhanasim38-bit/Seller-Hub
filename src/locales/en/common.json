@@ -1236,5 +1236,38 @@
   },
   "auth": {
     "tokenMissing": "Authentication token not found. Please login again."
+  },
+  "orderReports": {
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Search...",
+      "store": "Store",
+      "allStores": "All Stores",
+      "status": "Status",
+      "allStatus": "All Status",
+      "category": "Category",
+      "allCategories": "All Categories",
+      "marketplace": "Marketplace",
+      "allMarketplaces": "All Marketplaces",
+      "sellerAccount": "Seller Account"
+    },
+    "stats": {
+      "totalOrders": "Total Orders",
+      "completedOrders": "Completed Orders",
+      "cancelledOrders": "Cancelled Orders",
+      "rejectedOrders": "Rejected Orders",
+      "timeoutOrders": "Timeout Orders"
+    },
+    "table": {
+      "title": "Product Performance",
+      "marketplace": "Marketplace",
+      "brand": "Brand",
+      "orderId": "Order ID",
+      "date": "Date",
+      "status": "Status",
+      "amount": "Amount",
+      "tax": "Tax",
+      "export": "Export"
+    }
   }
 }

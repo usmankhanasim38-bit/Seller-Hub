@@ -2,6 +2,8 @@ import styled from "styled-components";
 
 
 export const Wrapper = styled.div`
+  direction: ${props => props.isRTL ? 'rtl' : 'ltr'};
+  
   .ant-select .ant-select-selection-placeholder {
     color: #737373 !important;
   }
@@ -36,5 +38,10 @@ export const Wrapper = styled.div`
   /* Remove padding from card body for table card */
   .ant-card .ant-card-body {
     padding: 0 !important;
+  }
+
+  /* Pagination margin - RTL aware */
+  .ant-pagination {
+    margin-inline-end: 20px !important;
   }
 `;

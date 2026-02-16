@@ -26,7 +26,8 @@ const dummyOrders = [
 ];
 
 function OrderReports({ userData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
   
   // State for filters
   const [filters, setFilters] = useState({
@@ -41,9 +42,9 @@ function OrderReports({ userData }) {
   const [loading, setLoading] = useState(false);
 
   return (
-    <Wrapper>
+    <Wrapper isRTL={isRTL}>
       {/* Filters Section */}
-      <Row className="mt-7">
+      <Row className="">
         <Col span={24}>
           <FilterSection 
             filters={filters}
@@ -53,14 +54,14 @@ function OrderReports({ userData }) {
       </Row>
 
       {/* Stats Section */}
-      <Row style={{ marginTop: '16px' }}>
+      <Row style={{ marginTop: '18px' }}>
         <Col span={24}>
           <StatsSection stats={dummyStats} />
         </Col>
       </Row>
 
       {/* Table Section */}
-      <Row style={{ marginTop: '16px' }}>
+      <Row style={{ marginTop: '18px' }}>
         <Col span={24}>
           <OrdersTable 
             dataSource={dummyOrders}

@@ -60,7 +60,7 @@ function StatCard({ stat }) {
           <Text style={{ fontSize: '12px', fontWeight: 500, color: '#757575', display: 'block', lineHeight: '22px', marginBottom: '14px' }}>
             {statTitle}
           </Text>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
             <span style={{ fontSize: '18px', fontWeight: 600, color: '#101828', lineHeight: '25.2px' }}>
               {stat.value}
             </span>
