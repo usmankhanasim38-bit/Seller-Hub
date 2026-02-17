@@ -1,17 +1,13 @@
 import React, { useState } from "react";
-import { Card, Table, Button, Tag } from "antd";
+import { Card, Table, Button, Tag, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 import { saudiCurrencyBase64 } from "../../../../../config/fakeData";
 import { PaginationConfig } from "../../../../../config";
 import exportIcon from "../../../../../components/icons/export.svg";
 
-function OrdersTable({ dataSource, loading }) {
+function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, setCurrentPage, setPageSize, sortField, sortOrder, setSortField, setSortOrder }) {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === 'ar';
-  
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const totalCount = dataSource?.length || 0;
 
   // Status color mapping
   const getStatusColor = (status) => {
@@ -54,7 +50,7 @@ function OrdersTable({ dataSource, loading }) {
       dataIndex: 'marketplace',
       key: 'marketplace',
       width: 150,
-      render: (text) => <span style={{ fontSize: '14px' }}>{text}</span>,
+      render: (text) => <span style={{ fontSize: '14px', textTransform: 'capitalize' }}>{text}</span>,
     },
     {
       title: t('orderReports.table.brand', 'Brand'),
@@ -77,30 +73,37 @@ function OrdersTable({ dataSource, loading }) {
     },
     {
       title: t('orderReports.table.date', 'Date'),
-      dataIndex: 'date',
-      key: 'date',
+      dataIndex: 'created_at',
+      key: 'created_at',
       width: 200,
       sorter: true,
-      render: (text) => <span style={{ fontSize: '14px' }}>{text}</span>,
+      render: (text) => {
+        if (!text) return '-';
+        const date = new Date(text);
+        return <span style={{ fontSize: '14px' }}>{date.toLocaleString()}</span>;
+      },
     },
     {
       title: t('orderReports.table.status', 'Status'),
-      dataIndex: 'status',
-      key: 'status',
+      dataIndex: 'status_label',
+      key: 'status_label',
       width: 150,
-      render: (status) => (
-        <Tag 
-          color={getStatusColor(status)} 
-          style={{ 
-            fontSize: '13px', 
-            padding: '4px 12px',
-            borderRadius: '4px',
-            border: 'none'
-          }}
-        >
-          {status}
-        </Tag>
-      ),
+      render: (statusLabel, record) => {
+        if (!statusLabel) return '-';
+        return (
+          <Tag 
+            color={getStatusColor(record.status)} 
+            style={{ 
+              fontSize: '13px', 
+              padding: '4px 12px',
+              borderRadius: '4px',
+              border: 'none'
+            }}
+          >
+            {statusLabel}
+          </Tag>
+        );
+      },
     },
     {
       title: t('orderReports.table.amount', 'Amount'),
@@ -109,21 +112,21 @@ function OrdersTable({ dataSource, loading }) {
       width: 150,
       sorter: true,
       render: (val, record) => {
-        const normalizedCurrency = record.currency?.toLowerCase().trim();
+        const normalizedCurrency = record.currency?.toLowerCase().trim() || 'sar';
         const isSAR = normalizedCurrency === 'sar' || normalizedCurrency === 'riyal';
         
         return (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', direction: 'ltr' }}>
             {isSAR ? (
               <img 
                 src={saudiCurrencyBase64} 
-                style={{ width: 12, [isRTL ? 'marginLeft' : 'marginRight']: 6 }} 
+                style={{ width: 12, marginRight: 6 }} 
                 alt="SAR" 
               />
             ) : record.currency ? (
-              <span style={{ [isRTL ? 'marginLeft' : 'marginRight']: 4 }}>{record.currency}</span>
+              <span style={{ marginRight: 4 }}>{record.currency}</span>
             ) : null}
-            <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>
+            <span style={{ fontSize: '14px', color: '#262626' }}>{val || '0.00'}</span>
           </div>
         );
       },
@@ -135,21 +138,21 @@ function OrdersTable({ dataSource, loading }) {
       width: 150,
       sorter: true,
       render: (val, record) => {
-        const normalizedCurrency = record.currency?.toLowerCase().trim();
+        const normalizedCurrency = record.currency?.toLowerCase().trim() || 'sar';
         const isSAR = normalizedCurrency === 'sar' || normalizedCurrency === 'riyal';
         
         return (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', direction: 'ltr' }}>
             {isSAR ? (
               <img 
                 src={saudiCurrencyBase64} 
-                style={{ width: 12, [isRTL ? 'marginLeft' : 'marginRight']: 6 }} 
+                style={{ width: 12, marginRight: 6 }} 
                 alt="SAR" 
               />
             ) : record.currency ? (
-              <span style={{ [isRTL ? 'marginLeft' : 'marginRight']: 4 }}>{record.currency}</span>
+              <span style={{ marginRight: 4 }}>{record.currency}</span>
             ) : null}
-            <span style={{ fontSize: '14px' }}>{val}</span>
+            <span style={{ fontSize: '14px' }}>{val || '0.00'}</span>
           </div>
         );
       },
@@ -157,17 +160,20 @@ function OrdersTable({ dataSource, loading }) {
   ];
 
   const handleTableChange = (pagination, filters, sorter) => {
-    // Handle sorting like categories does
-    if (sorter.order) {
-      const orderKey = sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
-      console.log('Sorting:', orderKey);
-      // In real implementation, this would update filterData and trigger API call
+    // Handle sorting
+    if (sorter.field) {
+      setSortField(sorter.field);
+      setSortOrder(sorter.order || null);
+      setCurrentPage(1); // Reset to first page when sorting changes
+    } else {
+      // Clear sorting
+      setSortField(null);
+      setSortOrder(null);
     }
   };
 
   const handleExport = () => {
-    // TODO: Implement export functionality
-    console.log('Export data');
+    // Export feature coming soon - do nothing for now
   };
 
   return (
@@ -175,13 +181,16 @@ function OrdersTable({ dataSource, loading }) {
       bordered={false}
       title={t('orderReports.table.title', 'Product Performance')}
       extra={
-        <Button 
-          type="primary" 
-          icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
-          onClick={handleExport}
-        >
-          {t('orderReports.table.export', 'Export')}
-        </Button>
+        <Tooltip title={t('orderReports.comingSoon', 'Coming soon')}>
+          <Button 
+            type="primary" 
+            icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
+            onClick={handleExport}
+            style={{ opacity: 0.6, cursor: 'not-allowed' }}
+          >
+            {t('orderReports.table.export', 'Export')}
+          </Button>
+        </Tooltip>
       }
     >
       <Table 

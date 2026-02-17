@@ -1238,6 +1238,7 @@
     "tokenMissing": "Authentication token not found. Please login again."
   },
   "orderReports": {
+    "comingSoon": "Coming soon",
     "filters": {
       "search": "Search",
       "searchPlaceholder": "Search...",
@@ -1250,6 +1251,13 @@
       "marketplace": "Marketplace",
       "allMarketplaces": "All Marketplaces",
       "sellerAccount": "Seller Account"
+    },
+    "status": {
+      "delivering": "Delivering",
+      "canceled": "Canceled",
+      "underReview": "Under Review",
+      "paymentPending": "Payment Pending",
+      "inProgress": "In Progress"
     },
     "stats": {
       "totalOrders": "Total Orders",
