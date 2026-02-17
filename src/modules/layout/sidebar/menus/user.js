@@ -67,6 +67,10 @@ export const UserMenus = [
         label: () => i18n.t('sidebar.orderReports', 'Order Reports'),
       },
       {
+        key: "sales-reports",
+        label: () => i18n.t('sidebar.salesReports', 'Sales Reports'),
+      },
+      {
         key: "order-analysis",
         label: () => i18n.t('sidebar.orderAnalysis', 'Order Analysis'),
       },

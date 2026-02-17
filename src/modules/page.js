@@ -181,7 +181,7 @@ const Page = (props) => {
                     gap: "4px",
                     // marginBottom: "1rem",
                     // padding: "10px 10px",
-                    margin: location.pathname === '/dashboard' || location.pathname.startsWith('/order-reports') ? "34px 20px 0px 20px" : "14px 15px 10px 15px",
+                    margin: location.pathname === '/dashboard' ? "34px 20px 0px 20px" : location.pathname.startsWith('/order-reports') ? "34px 20px 0px 20px" : location.pathname.startsWith('/sales-reports') ? "34px 20px 0px 20px" : "14px 15px 10px 15px",
                   }}
                 >
                   <h1
@@ -247,7 +247,7 @@ const Page = (props) => {
                 )}
                 <Content
                   style={{
-                    margin: location.pathname === '/dashboard' ? "20px" : (location.pathname === '/products/add' || location.pathname.startsWith('/order-reports') ? "18px 20px 0px 20px" : "14px 15px 10px 15px"),
+                    margin: location.pathname === '/dashboard' ? "20px" : location.pathname === '/products/add' || location.pathname.startsWith('/order-reports') ? "18px 20px 0px 20px" : location.pathname.startsWith('/sales-reports') ? "20px 20px 0px 20px" : "14px 15px 10px 15px",
                     minHeight: 580,
                     background: "transparent",
                     borderRadius: borderRadiusLG,
