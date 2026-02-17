@@ -39,6 +39,8 @@ function OrderReports({ userData }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
+  const [sortField, setSortField] = useState(null);
+  const [sortOrder, setSortOrder] = useState(null);
 
   // Fallback local icon mapping
   const localIconMap = {
@@ -147,6 +149,12 @@ function OrderReports({ userData }) {
         params.append('store_ids', storeIds.join(','));
       }
 
+      // Add sorting parameter
+      if (sortField && sortOrder) {
+        const sortParam = sortOrder === 'ascend' ? sortField : `-${sortField}`;
+        params.append('sort', sortParam);
+      }
+
       const response = await MakeApiCall(
         `reports/orders?${params.toString()}`,
         "get",
@@ -247,7 +255,7 @@ function OrderReports({ userData }) {
       fetchOrderReports();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userData?.token, currentPage, pageSize, filters]);
+  }, [userData?.token, currentPage, pageSize, filters, sortField, sortOrder]);
 
   return (
     <Wrapper>
@@ -284,6 +292,10 @@ function OrderReports({ userData }) {
             totalCount={totalCount}
             setCurrentPage={setCurrentPage}
             setPageSize={setPageSize}
+            sortField={sortField}
+            sortOrder={sortOrder}
+            setSortField={setSortField}
+            setSortOrder={setSortOrder}
           />
         </Col>
       </Row>

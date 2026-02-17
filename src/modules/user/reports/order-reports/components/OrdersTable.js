@@ -5,7 +5,7 @@ import { saudiCurrencyBase64 } from "../../../../../config/fakeData";
 import { PaginationConfig } from "../../../../../config";
 import exportIcon from "../../../../../components/icons/export.svg";
 
-function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, setCurrentPage, setPageSize }) {
+function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, setCurrentPage, setPageSize, sortField, sortOrder, setSortField, setSortOrder }) {
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === 'ar';
 
@@ -160,11 +160,15 @@ function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, s
   ];
 
   const handleTableChange = (pagination, filters, sorter) => {
-    // Handle sorting like categories does
-    if (sorter.order) {
-      const orderKey = sorter.order === "ascend" ? sorter.field : `-${sorter.field}`;
-      console.log('Sorting:', orderKey);
-      // In real implementation, this would update filterData and trigger API call
+    // Handle sorting
+    if (sorter.field) {
+      setSortField(sorter.field);
+      setSortOrder(sorter.order || null);
+      setCurrentPage(1); // Reset to first page when sorting changes
+    } else {
+      // Clear sorting
+      setSortField(null);
+      setSortOrder(null);
     }
   };
 
