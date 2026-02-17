@@ -1,10 +1,11 @@
 import React from "react";
-import { Card, Row, Col, Select, Input } from "antd";
+import { Card, Row, Col, Select, Space } from "antd";
 import { useTranslation } from "react-i18next";
+import DebouncedSearch from "../../../../../components/debounced-search";
 
 const { Option } = Select;
 
-function FilterSection({ filters, setFilters }) {
+function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMarketplaceIcon, getLocalizedName, getCategoryName }) {
   const { t } = useTranslation();
 
   const handleFilterChange = (key, value) => {
@@ -19,24 +20,28 @@ function FilterSection({ filters, setFilters }) {
       <Row gutter={[10, 10]}>
         <Col xs={24} sm={4}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.search', 'Search')}</div>
-          <Input
+          <DebouncedSearch
+            onDebouncedChange={(value) => handleFilterChange('search', value)}
             placeholder={t('orderReports.filters.searchPlaceholder', 'Search...')}
             style={{ width: "100%" }}
-            value={filters.search}
-            onChange={(e) => handleFilterChange('search', e.target.value)}
           />
         </Col>
         <Col xs={24} sm={4}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.store', 'Store')}</div>
           <Select
+            mode="multiple"
             placeholder={t('orderReports.filters.allStores', 'All Stores')}
             style={{ width: "100%" }}
-            value={filters.store || undefined}
+            value={filters.store || []}
             onChange={(value) => handleFilterChange('store', value)}
             allowClear
+            dropdownStyle={{ zIndex: 8 }}
           >
-            <Option value="store1">Store 1</Option>
-            <Option value="store2">Store 2</Option>
+            {dropdownData?.sellers?.map((seller) => (
+              <Option key={seller.id} value={seller.id}>
+                {seller.name} {seller.id && `(${seller.id})`}
+              </Option>
+            ))}
           </Select>
         </Col>
         <Col xs={24} sm={4}>
@@ -48,52 +53,75 @@ function FilterSection({ filters, setFilters }) {
             onChange={(value) => handleFilterChange('status', value)}
             allowClear
           >
-            <Option value="delivering">Delivering</Option>
-            <Option value="canceled">Canceled</Option>
-            <Option value="under_review">Under Review</Option>
-            <Option value="payment_pending">Payment Pending</Option>
-            <Option value="in_progress">In Progress</Option>
+            <Option value="delivering">{t("orderReports.status.delivering", "Delivering")}</Option>
+            <Option value="canceled">{t("orderReports.status.canceled", "Canceled")}</Option>
+            <Option value="under_review">{t("orderReports.status.underReview", "Under Review")}</Option>
+            <Option value="payment_pending">{t("orderReports.status.paymentPending", "Payment Pending")}</Option>
+            <Option value="in_progress">{t("orderReports.status.inProgress", "In Progress")}</Option>
           </Select>
         </Col>
         <Col xs={24} sm={4}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.category', 'Category')}</div>
           <Select
+            mode="multiple"
             placeholder={t('orderReports.filters.allCategories', 'All Categories')}
             style={{ width: "100%" }}
-            value={filters.category || undefined}
+            value={filters.category || []}
             onChange={(value) => handleFilterChange('category', value)}
             allowClear
+            dropdownStyle={{ zIndex: 8 }}
           >
-            <Option value="electronics">Electronics</Option>
-            <Option value="fashion">Fashion</Option>
+            {dropdownData?.categories?.map((category) => {
+              const categoryName = getCategoryName ? getCategoryName(category) : category.name;
+              return (
+                <Option key={category.id} value={category.id}>
+                  {categoryName}
+                </Option>
+              );
+            })}
           </Select>
         </Col>
         <Col xs={24} sm={4}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.marketplace', 'Marketplace')}</div>
           <Select
+            mode="multiple"
             placeholder={t('orderReports.filters.allMarketplaces', 'All Marketplaces')}
             style={{ width: "100%" }}
-            value={filters.marketplace || undefined}
+            value={filters.marketplace || []}
             onChange={(value) => handleFilterChange('marketplace', value)}
             allowClear
+            dropdownStyle={{ zIndex: 8 }}
           >
-            <Option value="amazon">Amazon</Option>
-            <Option value="salla">Salla</Option>
-            <Option value="zid">Zid</Option>
-            <Option value="trendyol">Trendyol</Option>
+            {dropdownData?.platforms?.map((platform) => {
+              const platformName = getLocalizedName ? getLocalizedName(platform) : (platform.display_name || platform.name);
+              const iconSrc = getMarketplaceIcon ? getMarketplaceIcon(platform.name || platform.display_name) : null;
+              return (
+                <Option key={platform.id} value={platform.name || platform.display_name}>
+                  <Space align="center">
+                    {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                    <span style={{ lineHeight: '20px' }}>{platformName}</span>
+                  </Space>
+                </Option>
+              );
+            })}
           </Select>
         </Col>
         <Col xs={24} sm={4}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.sellerAccount', 'Seller Account')}</div>
           <Select
+            mode="multiple"
             placeholder={t('orderReports.filters.sellerAccount', 'Seller Account')}
             style={{ width: "100%" }}
-            value={filters.sellerAccount || undefined}
+            value={filters.sellerAccount || []}
             onChange={(value) => handleFilterChange('sellerAccount', value)}
             allowClear
+            dropdownStyle={{ zIndex: 8 }}
           >
-            <Option value="seller1">Seller 1</Option>
-            <Option value="seller2">Seller 2</Option>
+            {dropdownData?.sellers?.map((seller) => (
+              <Option key={seller.id} value={seller.id}>
+                {seller.name} {seller.id && `(${seller.id})`}
+              </Option>
+            ))}
           </Select>
         </Col>
       </Row>

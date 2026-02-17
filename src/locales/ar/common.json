@@ -1250,6 +1250,7 @@
     "tokenMissing": "رمز المصادقة غير موجود. يرجى تسجيل الدخول مرة أخرى."
   },
   "orderReports": {
+    "comingSoon": "قريباً",
     "filters": {
       "search": "بحث",
       "searchPlaceholder": "بحث...",
@@ -1262,6 +1263,13 @@
       "marketplace": "السوق",
       "allMarketplaces": "كل الأسواق",
       "sellerAccount": "حساب البائع"
+    },
+    "status": {
+      "delivering": "قيد التوصيل",
+      "canceled": "ملغى",
+      "underReview": "قيد المراجعة",
+      "paymentPending": "في انتظار الدفع",
+      "inProgress": "قيد التنفيذ"
     },
     "stats": {
       "totalOrders": "إجمالي الطلبات",
