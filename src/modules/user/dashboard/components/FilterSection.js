@@ -1,8 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Card, Row, Col, Select, DatePicker } from "antd";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
-import { rangePresets } from "../../../../config";
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -18,6 +17,41 @@ function FilterSection({ filters, setFilters, dropdownData, loading }) {
     }
     return item.display_name || item.name;
   };
+
+  // Dynamic range presets that update with language changes
+  const rangePresets = useMemo(() => [
+    {
+      label: t('config.today'),
+      value: [dayjs().add(0, "d"), dayjs()],
+    },
+    {
+      label: t('config.yesterday'),
+      value: [dayjs().add(-1, "d"), dayjs()],
+    },
+    {
+      label: t('config.last7Days'),
+      value: [dayjs().add(-7, "d"), dayjs()],
+    },
+    {
+      label: t('config.last30Days'),
+      value: [dayjs().add(-30, "d"), dayjs()],
+    },
+    {
+      label: t('config.last60Days'),
+      value: [dayjs().add(-60, "d"), dayjs()],
+    },
+    {
+      label: t('config.thisMonth'),
+      value: [dayjs().startOf("month"), dayjs().endOf("month")],
+    },
+    {
+      label: t('config.lastMonth'),
+      value: [
+        dayjs().subtract(1, "month").startOf("month"),
+        dayjs().subtract(1, "month").endOf("month"),
+      ],
+    },
+  ], [t]);
   const handleDateChange = (dates, dateStrings) => {
     if (dates) {
       setFilters({
