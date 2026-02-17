@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Card, Row, Col, Select, DatePicker, Space } from "antd";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
@@ -9,6 +9,7 @@ import noonIcon from "../../../../components/icons/noon.svg";
 import sallaIcon from "../../../../components/icons/salla.svg";
 import zidIcon from "../../../../components/icons/zid.svg";
 import trendyolIcon from "../../../../components/icons/trendyol.svg";
+
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -85,6 +86,41 @@ function FilterSection({ filters, setFilters, dropdownData, loading, userData })
     }
     return item.display_name || item.name;
   };
+
+  // Dynamic range presets that update with language changes
+  const rangePresets = useMemo(() => [
+    {
+      label: t('config.today'),
+      value: [dayjs().add(0, "d"), dayjs()],
+    },
+    {
+      label: t('config.yesterday'),
+      value: [dayjs().add(-1, "d"), dayjs()],
+    },
+    {
+      label: t('config.last7Days'),
+      value: [dayjs().add(-7, "d"), dayjs()],
+    },
+    {
+      label: t('config.last30Days'),
+      value: [dayjs().add(-30, "d"), dayjs()],
+    },
+    {
+      label: t('config.last60Days'),
+      value: [dayjs().add(-60, "d"), dayjs()],
+    },
+    {
+      label: t('config.thisMonth'),
+      value: [dayjs().startOf("month"), dayjs().endOf("month")],
+    },
+    {
+      label: t('config.lastMonth'),
+      value: [
+        dayjs().subtract(1, "month").startOf("month"),
+        dayjs().subtract(1, "month").endOf("month"),
+      ],
+    },
+  ], [t]);
   const handleDateChange = (dates, dateStrings) => {
     if (dates) {
       setFilters({
