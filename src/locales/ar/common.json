@@ -142,6 +142,7 @@
     "allOrders": "جميع الطلبات",   
     "reports": "التقارير",   
     "orderReports": "تقارير الطلبات",
+    "salesReports": "تقارير المبيعات",
     "orderAnalysis": "تحليل الطلبات",
     "products": "المنتجات",
     "categories": "الفئات",
@@ -289,6 +290,12 @@
   },
   "ranking": {
     "title": "التصنيف"
+  },
+  "salesReports": {
+    "title": "تقارير المبيعات",
+    "description": "عرض وتحليل بيانات مبيعاتك من خلال تقارير شاملة.",
+    "comingSoon": "قريباً",
+    "placeholder": "ستتوفر تقارير المبيعات التفصيلية والتحليلات هنا قريباً."
   },
   "orders": {
     "allOrders": "جميع الطلبات",
@@ -1287,6 +1294,74 @@
       "status": "الحالة",
       "amount": "المبلغ",
       "tax": "الضريبة",
+      "export": "تصدير"
+    }
+  },
+  "salesReports": {
+    "comingSoon": "قريباً",
+    "tabs": {
+      "product": "المنتج",
+      "category": "الفئة",
+      "brand": "العلامة التجارية"
+    },
+    "filters": {
+      "search": "بحث",
+      "searchPlaceholder": "بحث...",
+      "searchProduct": "بحت عن المنتجات...",
+      "searchCategory": "بحث عن الفئات...",
+      "searchBrand": "بحث عن العلامات التجارية...",
+      "store": "المتجر",
+      "allStores": "كل المتاجر",
+      "status": "الحالة",
+      "allStatus": "كل الحالات",
+      "category": "الفئة",
+      "allCategories": "كل الفئات",
+      "brand": "العلامة التجارية",
+      "allBrands": "كل العلامات التجارية",
+      "marketplace": "السوق",
+      "allMarketplaces": "كل الأسواق",
+      "sellerAccount": "حساب البائع"
+    },
+    "status": {
+      "delivering": "قيد التوصيل",
+      "canceled": "ملغى",
+      "underReview": "قيد المراجعة",
+      "paymentPending": "في انتظار الدفع",
+      "inProgress": "قيد التنفيذ"
+    },
+    "stats": {
+      "top_performer": "الأكثر مبيعاً",
+      "topProduct": "أفضل منتج",
+      "topCategory": "أفضل فئة",
+      "topBrand": "أفضل علامة تجارية",
+      "total_revenue": "إجمالي الإيرادات",
+      "total_net_sale": "إجمالي صافي المبيعات",
+      "total_units_sold": "الوحدات المباعة"
+    },
+    "table": {
+      "title": "أداء المبيعات",
+      "productPerformance": "أداء المنتج",
+      "categoryPerformance": "أداء الفئة",
+      "brandPerformance": "أداء العلامة التجارية",
+      "productImage": "صورة المنتج",
+      "productName": "اسم المنتج",
+      "categoryName": "اسم الفئة",
+      "brandName": "اسم العلامة التجارية",
+      "name": "الاسم",
+      "price": "السعر",
+      "soldUnits": "الوحدات المباعة",
+      "totalSales": "إجمالي المبيعات",
+      "discounts": "الخصومات",
+      "netSales": "صافي المبيعات",
+      "marketplace": "السوق",
+      "brand": "العلامة التجارية",
+      "orderId": "رقم الطلب",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "amount": "المبلغ",
+      "tax": "الضريبة",
+      "profit": "الربح",
+      "grossSale": "إجمالي المبيع",
       "export": "تصدير"
     }
   }

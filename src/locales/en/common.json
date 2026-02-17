@@ -142,6 +142,7 @@
     "allOrders": "All Orders",
     "reports": "Reports",
     "orderReports": "Order Reports",
+    "salesReports": "Sales Reports",
     "orderAnalysis": "Order Analysis",
     "products": "Products",
     "categories": "Categories",
@@ -289,6 +290,12 @@
   },
   "ranking": {
     "title": "Ranking"
+  },
+  "salesReports": {
+    "title": "Sales Reports",
+    "description": "View and analyze your sales data with comprehensive reports.",
+    "comingSoon": "Coming Soon",
+    "placeholder": "Detailed sales reports and analytics will be available here soon."
   },
   "orders": {
     "allOrders": "All Orders",
@@ -1275,6 +1282,74 @@
       "status": "Status",
       "amount": "Amount",
       "tax": "Tax",
+      "export": "Export"
+    }
+  },
+  "salesReports": {
+    "comingSoon": "Coming soon",
+    "tabs": {
+      "product": "Product",
+      "category": "Category",
+      "brand": "Brand"
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Search...",
+      "searchProduct": "Search products...",
+      "searchCategory": "Search categories...",
+      "searchBrand": "Search brands...",
+      "store": "Store",
+      "allStores": "All Stores",
+      "status": "Status",
+      "allStatus": "All Status",
+      "category": "Category",
+      "allCategories": "All Categories",
+      "brand": "Brand",
+      "allBrands": "All Brands",
+      "marketplace": "Marketplace",
+      "allMarketplaces": "All Marketplaces",
+      "sellerAccount": "Seller Account"
+    },
+    "status": {
+      "delivering": "Delivering",
+      "canceled": "Canceled",
+      "underReview": "Under Review",
+      "paymentPending": "Payment Pending",
+      "inProgress": "In Progress"
+    },
+    "stats": {
+      "top_performer": "Top Performer",
+      "topProduct": "Top Product",
+      "topCategory": "Top Category",
+      "topBrand": "Top Brand",
+      "total_revenue": "Total Revenue",
+      "total_net_sale": "Total Net Sale",
+      "total_units_sold": "Units Sold"
+    },
+    "table": {
+      "title": "Sales Performance",
+      "productPerformance": "Product Performance",
+      "categoryPerformance": "Category Performance",
+      "brandPerformance": "Brand Performance",
+      "productImage": "Product Image",
+      "productName": "Product Name",
+      "categoryName": "Category Name",
+      "brandName": "Brand Name",
+      "name": "Name",
+      "price": "Price",
+      "soldUnits": "Sold Units",
+      "totalSales": "Total Sales",
+      "discounts": "Discounts",
+      "netSales": "Net Sales",
+      "marketplace": "Marketplace",
+      "brand": "Brand",
+      "orderId": "Order ID",
+      "date": "Date",
+      "status": "Status",
+      "amount": "Amount",
+      "tax": "Tax",
+      "profit": "Profit",
+      "grossSale": "Gross Sale",
       "export": "Export"
     }
   }

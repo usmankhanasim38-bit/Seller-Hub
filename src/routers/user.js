@@ -17,6 +17,7 @@ const Top10 = lazy(() => import("../modules/user/reports/top-10"));
 const TopLoosers = lazy(() => import("../modules/user/reports/top-loosers"));
 const TopWinners = lazy(() => import("../modules/user/reports/top-winners"));
 const OrderReports = lazy(() => import("../modules/user/reports/order-reports"));
+const SalesReports = lazy(() => import("../modules/user/reports/sales-reports"));
 
 const SkuPerfomance = lazy(() => import("../modules/user/sku-perfomance"));
 const Products = lazy(() => import("../modules/user/products"));
@@ -93,6 +94,10 @@ export const Users = [
   {
     path: "order-reports",
     element: <OrderReports />,
+  },
+  {
+    path: "sales-reports",
+    element: <SalesReports />,
   },
   {
     path: "order-analysis",
