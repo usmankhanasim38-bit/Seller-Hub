@@ -20,7 +20,16 @@ function PlatformsStatusChart({ data }) {
   
   // Extract data from API response
   const platforms = data?.platforms || [];
-  const categories = platforms.map(p => p.name);
+  
+  // Get localized platform names with proper fallback
+  const getPlatformName = (platform) => {
+    if (isRTL) {
+      return platform.name_ar || platform.name;
+    }
+    return platform.name || platform.name_ar;
+  };
+  
+  const categories = platforms.map(p => getPlatformName(p));
   const salesData = platforms.map(p => p.sales);
   
   // Get currency from first platform or default to SAR
