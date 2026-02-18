@@ -5,7 +5,7 @@ import DebouncedSearch from "../../../../../components/debounced-search";
 
 const { Option } = Select;
 
-function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMarketplaceIcon, getLocalizedName, getCategoryName, activeTab }) {
+function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMarketplaceIcon, getLocalizedName, getCategoryName, getBrandName, activeTab }) {
   const { t } = useTranslation();
 
   const handleFilterChange = (key, value) => {
@@ -113,11 +113,14 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
           allowClear
           dropdownStyle={{ zIndex: 8 }}
         >
-          {dropdownData?.brands?.map((brand) => (
-            <Option key={brand.id} value={brand.id}>
-              {brand.name}
-            </Option>
-          ))}
+          {dropdownData?.brands?.map((brand) => {
+            const brandName = getBrandName ? getBrandName(brand) : brand.name;
+            return (
+              <Option key={brand.id} value={brand.id}>
+                {brandName}
+              </Option>
+            );
+          })}
         </Select>
       </Col>
     );

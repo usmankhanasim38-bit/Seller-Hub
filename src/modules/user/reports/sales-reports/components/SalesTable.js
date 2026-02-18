@@ -28,9 +28,9 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
       case 'product':
         return t('salesReports.table.productName', 'Product Name');
       case 'category':
-        return t('salesReports.table.categoryName', 'Category Name');
+        return <div style={{ textTransform: 'capitalize' }}>{t('salesReports.table.category', 'Category')}</div>;
       case 'brand':
-        return t('salesReports.table.brandName', 'Brand Name');
+        return <div style={{ textTransform: 'capitalize' }}>{t('salesReports.table.brand', 'Brand')}</div>;
       default:
         return t('salesReports.table.name', 'Name');
     }
@@ -42,36 +42,77 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
       key: 'index',
       width: 60,
       align: 'center',
-      render: (text, record, index) => (
-        <span style={{ fontSize: '14px' }}>
-          {(currentPage - 1) * pageSize + index + 1}
-        </span>
-      ),
+      render: (text, record, index) => {
+        if (record.isTotalRow) {
+          return (
+            <span style={{ fontSize: '14px', fontWeight: 600 }}>
+              {t('salesReports.table.total', 'Total')}
+            </span>
+          );
+        }
+        return (
+          <span style={{ fontSize: '14px' }}>
+            {(currentPage - 1) * pageSize + index + 1}
+          </span>
+        );
+      },
     },
     ...(activeTab === 'product' ? [
       {
         title: t('salesReports.table.productImage', 'Product Image'),
         dataIndex: 'product_image',
         key: 'product_image',
-        width: 100,
-        render: (text) => (
-          <img src={text || 'https://via.placeholder.com/50'} alt="Product" style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: '4px' }} />
-        ),
+        width: 120,
+        align: 'center',
+        render: (text, record) => {
+          if (record.isTotalRow) return null;
+          return <img src={text || 'https://via.placeholder.com/50'} alt="Product" style={{ width: 50, height: 50, objectFit: 'cover', borderRadius: '4px' }} />;
+        },
       },
     ] : []),
     {
-      title: getFirstColumnTitle(),
-      dataIndex: activeTab === 'product' ? 'product_name' : activeTab === 'category' ? 'category_name' : 'brand_name',
-      key: 'name',
-      width: 200,
-      render: (text, record) => (
+      title: (
         <div>
-          <span style={{ fontSize: '14px', fontWeight: 500 }}>{text || '-'}</span>
-          {activeTab === 'product' && record.sku_code && (
-            <div style={{ fontSize: '12px', color: '#8c8c8c' }}>{record.sku_code}</div>
+          <div>{getFirstColumnTitle()}</div>
+          {activeTab === 'product' && (
+            <div style={{ fontSize: '12px', fontWeight: 400, color: '#8c8c8c' }}>
+              {t('salesReports.table.skuCode', 'SKU Code')}
+            </div>
           )}
         </div>
       ),
+      dataIndex: activeTab === 'product' ? 'product_name' : activeTab === 'category' ? 'category_name' : 'brand_name',
+      key: 'name',
+      width: 200,
+      render: (text, record) => {
+        if (record.isTotalRow) return null;
+        
+        // Category tab: render with badge style
+        if (activeTab === 'category') {
+          return (
+            <span style={{ 
+              fontSize: '14px', 
+              padding: '4px 12px',
+              border: '1px solid #d9d9d9',
+              borderRadius: '4px',
+              backgroundColor: '#fafafa',
+              display: 'inline-block'
+            }}>
+              {text || '-'}
+            </span>
+          );
+        }
+        
+        // Product and Brand tabs: regular display
+        return (
+          <div>
+            <span style={{ fontSize: '14px', fontWeight: 500 }}>{text || '-'}</span>
+            {activeTab === 'product' && record.sku_code && (
+              <div style={{ fontSize: '12px', color: '#8c8c8c' }}>{record.sku_code}</div>
+            )}
+          </div>
+        );
+      },
     },
     ...(activeTab === 'product' ? [
       {
@@ -81,6 +122,8 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
         width: 120,
         sorter: true,
         render: (val, record) => {
+          if (record.isTotalRow) return null;
+          
           const normalizedCurrency = record.currency?.toLowerCase().trim() || 'sar';
           const isSAR = normalizedCurrency === 'sar' || normalizedCurrency === 'riyal';
           
@@ -151,11 +194,15 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
             {isSAR ? (
               <img 
                 src={saudiCurrencyBase64} 
-                style={{ width: 12, marginRight: 6 }} 
+                style={{ 
+                  width: 12, 
+                  marginRight: 6,
+                  filter: isNegative ? 'invert(36%) sepia(89%) saturate(2566%) hue-rotate(337deg) brightness(99%) contrast(101%)' : 'none'
+                }} 
                 alt="SAR" 
               />
             ) : record.currency ? (
-              <span style={{ marginRight: 4 }}>{record.currency}</span>
+              <span style={{ marginRight: 4, color: isNegative ? '#ff4d4f' : '#262626' }}>{record.currency}</span>
             ) : null}
             <span style={{ fontSize: '14px', color: isNegative ? '#ff4d4f' : '#262626' }}>
               {val || '0.00'}
@@ -244,8 +291,8 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
     },
     {
       title: t('salesReports.table.grossSale', 'Gross Sale'),
-      dataIndex: 'gross_sale',
-      key: 'gross_sale',
+      dataIndex: 'gross_sales',
+      key: activeTab === 'product' ? 'gross_sale' : 'gross_sales',
       width: 150,
       sorter: true,
       render: (val, record) => {
@@ -263,7 +310,7 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
             ) : record.currency ? (
               <span style={{ marginRight: 4 }}>{record.currency}</span>
             ) : null}
-            <span style={{ fontSize: '14px', fontWeight: 500 }}>{val || '0.00'}</span>
+            <span style={{ fontSize: '14px', fontWeight: 500 }}>{record.gross_sales || '0.00'}</span>
           </div>
         );
       },
@@ -287,6 +334,67 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
     // Export feature coming soon - do nothing for now
   };
 
+  // Calculate totals for summary row
+  const calculateTotals = () => {
+    if (!dataSource || dataSource.length === 0) return null;
+
+    const totals = {
+      sold_units: 0,
+      total_sales: 0,
+      discounts: 0,
+      net_sales: 0,
+      tax: 0,
+      profit: 0,
+      gross_sales: 0,
+      price: 0,
+    };
+
+    dataSource.forEach(record => {
+      // Skip if this is already a totals row
+      if (record.isTotalRow) return;
+      
+      totals.sold_units += parseFloat(record.sold_units) || 0;
+      totals.total_sales += parseFloat(record.total_sales) || 0;
+      totals.discounts += parseFloat(record.discounts) || 0;
+      totals.net_sales += parseFloat(record.net_sales) || 0;
+      totals.tax += parseFloat(record.tax) || 0;
+      totals.profit += parseFloat(record.profit) || 0;
+      totals.gross_sales += parseFloat(record.gross_sales) || 0;
+      if (activeTab === 'product') {
+        totals.price += parseFloat(record.price) || 0;
+      }
+    });
+
+    return totals;
+  };
+
+  // Add totals row to dataSource
+  const dataWithTotals = () => {
+    if (!dataSource || dataSource.length === 0) return dataSource;
+    
+    const totals = calculateTotals();
+    if (!totals) return dataSource;
+
+    const totalsRow = {
+      id: 'totals-row',
+      isTotalRow: true,
+      product_name: t('salesReports.table.total', 'Total'),
+      category_name: t('salesReports.table.total', 'Total'),
+      brand_name: t('salesReports.table.total', 'Total'),
+      sold_units: Math.round(totals.sold_units),
+      total_sales: parseFloat(totals.total_sales.toFixed(2)),
+      discounts: parseFloat(totals.discounts.toFixed(2)),
+      net_sales: parseFloat(totals.net_sales.toFixed(2)),
+      tax: parseFloat(totals.tax.toFixed(2)),
+      profit: parseFloat(totals.profit.toFixed(2)),
+      gross_sales: parseFloat(totals.gross_sales.toFixed(2)),
+      price: parseFloat(totals.price.toFixed(2)),
+      currency: 'SAR',
+    };
+
+    return [...dataSource, totalsRow];
+  };
+
   return (
     <Card 
       bordered={false}
@@ -305,7 +413,7 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
       }
     >
       <Table 
-        dataSource={dataSource} 
+        dataSource={dataWithTotals()} 
         columns={columns} 
         loading={loading}
         onChange={handleTableChange}
@@ -322,7 +430,41 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
         sticky={true}
         scroll={{ x: "max-content" }}
         rowKey={(record, index) => `${activeTab}-${record.id || index}`}
+        rowClassName={(record) => record.isTotalRow ? `totals-row totals-row-${activeTab}` : ''}
       />
+      <style>{`
+        .totals-row {
+          background-color: #FAFAFA !important;
+        }
+        .totals-row td {
+          background-color: #FAFAFA !important;
+        }
+        .totals-row td:first-child {
+          font-weight: 600 !important;
+        }
+        
+        /* Product tab: remove borders between columns 1-4 (Index, Image, Name, Price) */
+        .totals-row-product td:first-child,
+        .totals-row-product td:nth-child(2),
+        .totals-row-product td:nth-child(3) {
+          border-inline-end: 0 !important;
+        }
+        .totals-row-product td:nth-child(2),
+        .totals-row-product td:nth-child(3),
+        .totals-row-product td:nth-child(4) {
+          border-inline-start: 0 !important;
+        }
+        
+        /* Category/Brand tabs: remove borders between columns 1-2 (Index, Name) */
+        .totals-row-category td:first-child,
+        .totals-row-brand td:first-child {
+          border-inline-end: 0 !important;
+        }
+        .totals-row-category td:nth-child(2),
+        .totals-row-brand td:nth-child(2) {
+          border-inline-start: 0 !important;
+        }
+      `}</style>
     </Card>
   );
 }
