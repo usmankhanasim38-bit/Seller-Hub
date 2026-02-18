@@ -36,6 +36,7 @@ function SalesReports({ userData }) {
     platforms: [],
     categories: [],
     sellers: [],
+    brands: [],
   });
   const [stats, setStats] = useState([]);
   const [sales, setSales] = useState([]);
@@ -85,6 +86,14 @@ function SalesReports({ userData }) {
       return category.name_ar || category.name || category.name_en;
     }
     return category.name_en || category.name || category.name_ar;
+  };
+
+  // Helper function to get localized brand name
+  const getBrandName = (brand) => {
+    if (i18n.language === 'ar') {
+      return brand.name_ar || brand.name || brand.name_en;
+    }
+    return brand.name_en || brand.name || brand.name_ar;
   };
 
   // Transform API summary to stats format
@@ -219,6 +228,7 @@ function SalesReports({ userData }) {
           platforms: response.platforms || [],
           categories: response.categories || [],
           sellers: response.sellers || [],
+          brands: response.brands || [],
         };
         setDropdownData(data);
       }
@@ -313,6 +323,7 @@ function SalesReports({ userData }) {
             getMarketplaceIcon={getMarketplaceIcon}
             getLocalizedName={getLocalizedName}
             getCategoryName={getCategoryName}
+            getBrandName={getBrandName}
             activeTab={activeTab}
           />
         </Col>
