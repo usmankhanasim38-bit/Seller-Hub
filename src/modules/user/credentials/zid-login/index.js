@@ -159,28 +159,16 @@ const ZidLogin = ({ userData }) => {
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: t('credentials.common.credentialType', 'Credential Type'),
-      dataIndex: "credential_type",
-      key: "credential_type",
-      render: (text) => <span>{text || "-"}</span>,
-    },
-    {
-      title: t('credentials.common.marketplace', 'Marketplace'),
-      dataIndex: "marketplace",
-      key: "marketplace",
-      render: (text) => <span>{text || "-"}</span>,
-    },
-    {
-      title: t('credentials.common.marketplaceId', 'Marketplace ID'),
-      dataIndex: "marketplace_id",
-      key: "marketplace_id",
+      title: t('credentials.common.sellerId', 'Seller ID'),
+      dataIndex: "seller_id",
+      key: "seller_id",
       render: (text) => <span>{text || "-"}</span>,
     },
     {
       title: t('credentials.common.region', 'Region'),
       dataIndex: "region",
       key: "region",
-      render: (text) => <span>{text || "-"}</span>,
+      render: () => <span>{t('credentials.common.saudiArabia', 'Saudi Arabia')}</span>,
     },
     {
       title: t('credentials.common.createdAt', 'Created At'),
@@ -193,6 +181,23 @@ const ZidLogin = ({ userData }) => {
       dataIndex: "updated_at",
       key: "updated_at",
       render: (text) => dayjs.unix(text).format("D MMM YYYY hh:mm A"),
+    },
+    {
+      title: t('credentials.common.actions', 'Actions'),
+      key: "actions",
+      render: (_, record) => (
+        <Button
+          type="default"
+          danger
+          size="small"
+          onClick={() => {
+            const zidAppId = process.env.REACT_APP_ZID_APP_ID || '4685';
+            window.open(`https://web.zid.sa/market/app/${zidAppId}`, "_blank");
+          }}
+        >
+          {t('credentials.common.uninstall', 'Uninstall')}
+        </Button>
+      ),
     },
   ];
 

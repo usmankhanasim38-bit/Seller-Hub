@@ -231,28 +231,10 @@ const SallaLogin = ({ userData }) => {
       render: (text) => <span>{text || "-"}</span>,
     },
     {
-      title: t('credentials.common.credentialType', 'Credential Type'),
-      dataIndex: "credential_type",
-      key: "credential_type",
-      render: (text) => <span>{text || "-"}</span>,
-    },
-    {
-      title: t('credentials.common.marketplace', 'Marketplace'),
-      dataIndex: "marketplace",
-      key: "marketplace",
-      render: (text) => <span>{text || "-"}</span>,
-    },
-    {
-      title: t('credentials.common.marketplaceId', 'Marketplace ID'),
-      dataIndex: "marketplace_id",
-      key: "marketplace_id",
-      render: (text) => <span>{text || "-"}</span>,
-    },
-    {
       title: t('credentials.common.region', 'Region'),
       dataIndex: "region",
       key: "region",
-      render: (text) => <span>{text || "-"}</span>,
+      render: () => <span>{t('credentials.common.saudiArabia', 'Saudi Arabia')}</span>,
     },
     {
       title: t('credentials.common.createdAt', 'Created At'),
