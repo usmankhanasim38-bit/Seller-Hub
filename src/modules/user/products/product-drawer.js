@@ -312,6 +312,13 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
                     </Tag>
                   </Descriptions.Item>
                 )}
+                {platform.sync_status && (
+                  <Descriptions.Item label={t("products.syncStatus")}>
+                    <Tag>
+                      {platform.sync_status}
+                    </Tag>
+                  </Descriptions.Item>
+                )}
                 {platform.platform_url && (
                   <Descriptions.Item label={t("products.productURL")}>
                     <a
