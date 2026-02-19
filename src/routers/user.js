@@ -25,6 +25,7 @@ const AddProduct = lazy(() => import("../modules/user/products/add-product"));
 const PublishProduct = lazy(() => import("../modules/user/products/publish-product"));
 const Categories = lazy(() => import("../modules/user/categories"));
 const Brands = lazy(() => import("../modules/user/brands"));
+const Catalog = lazy(() => import("../modules/user/catalog"));
 const AddCredentials = lazy(() => import("../modules/user/credentials"));
 const CentralLogs = lazy(() =>
   import("../modules/user/application-logs/central-log")
@@ -126,6 +127,10 @@ export const Users = [
   {
     path: "brands",
     element: <Brands />,
+  },
+  {
+    path: "catalog",
+    element: <Catalog />,
   },
   {
     path: "kpi-overview",
