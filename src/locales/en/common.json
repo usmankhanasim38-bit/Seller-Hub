@@ -147,6 +147,7 @@
     "products": "Products",
     "categories": "Categories",
     "brands": "Brands",
+    "catalog": "Catalog",
     "skuPerformance": "SKU Performance",
     "kpiOverview": "KPI Overview",
     "myProfile": "My Profile",
@@ -160,6 +161,16 @@
     "callbackSalla": "Callback Salla",
     "callbackZid": "Callback Zid",
     "skuPerfomance": "SKU Performance"
+  },
+  "catalog": {
+    "title": "Catalog",
+    "description": "Manage your product catalog and inventory.",
+    "products": "Products",
+    "productsDesc": "View and manage all your products in the catalog.",
+    "categories": "Categories",
+    "categoriesDesc": "Organize products by categories.",
+    "inventory": "Inventory",
+    "inventoryDesc": "Track stock levels and inventory status."
   },
   "categories": {
     "title": "Categories",

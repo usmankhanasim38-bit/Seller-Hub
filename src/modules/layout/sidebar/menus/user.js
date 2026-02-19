@@ -100,6 +100,11 @@ export const UserMenus = [
     icon: "solar:tag-linear",
   },
   {
+    label: () => i18n.t('sidebar.catalog', 'Catalog'),
+    key: "catalog",
+    icon: "solar:database-linear",
+  },
+  {
     label: () => i18n.t('sidebar.addCredentials', 'Add Credentials'),
     key: "callback-sp",
     icon: "lsicon:marketplace-outline",
