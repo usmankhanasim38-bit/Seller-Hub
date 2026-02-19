@@ -13,6 +13,7 @@ import {
   Flex,
   Input,
   Tooltip,
+  Modal,
 } from "antd";
 import { EyeOutlined, EditOutlined, DeleteOutlined, CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import styled from "styled-components";
@@ -68,6 +69,14 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
 
   const [search, setSearch] = useState("");
 
+  const [confirmModal, setConfirmModal] = useState({
+    visible: false,
+    orderId: null,
+    statusSlug: null,
+    statusId: null,
+    statusName: null,
+  });
+
   const [orderStatus, setOrderStatus] = useState([]);
 
   useEffect(() => {
@@ -101,7 +110,6 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     );
 
     if (response?.status === true) {
-      console.log("response", response);
       setOrderStatus(
         response?.data?.map((item) => ({
           label: item,
@@ -192,6 +200,58 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       });
     } else {
       message.warning(response?.message);
+    }
+    setLoading(false);
+  };
+
+  const showStatusConfirmation = (orderId, statusSlug, statusId, statusName) => {
+    setConfirmModal({
+      visible: true,
+      orderId,
+      statusSlug,
+      statusId,
+      statusName,
+    });
+  };
+
+  const handleStatusChange = async (orderId, statusSlug, statusId, statusName) => {
+    setConfirmModal({ visible: false, orderId: null, statusSlug: null, statusId: null, statusName: null });
+    setLoading(true);
+
+    const data = {
+      status: statusName,
+      slug: statusSlug,
+      status_id: statusId,
+      note: "",
+      restore_items: false,
+    };
+    
+    const response = await MakeApiCall(
+      `update-order-status/${orderId}`,
+      "put",
+      data,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      message.success(response?.message || t('orderList.statusUpdatedSuccess', 'Order status updated successfully!'));
+      getAllOrderList({
+        page: page,
+        "per-page": perPage,
+        start_date: filterData?.start_date,
+        end_date: filterData?.end_date,
+        source: userData?.source,
+        seller_type: userData?.seller_type,
+        order_status: filterData?.order_status,
+        sort: filterData?.sort,
+        search_data: search,
+      });
+    } else {
+      // Show marketplace error if available, otherwise show main message
+      const errorMessage = response?.data?.marketplace_error?.message || response?.message;
+      message.error(errorMessage);
     }
     setLoading(false);
   };
@@ -335,32 +395,56 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       dataIndex: "order_status",
       key: "order_status",
       // sorter: true,
-      render: (text) => {
-        // Format status to human-readable form
-        const formatStatus = (status) => {
-          if (!status) return "-";
-          // Convert snake_case to Title Case
-          return status
-            .split('_')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
-        };
-
+      render: (text, record) => {
         const colorMap = {
           canceled: "red",
           delivering: "blue",
           in_progress: "processing",
           payment_pending: "warning",
           under_review: "orange",
+          completed: "success",
+          delivered: "green",
+          shipped: "cyan",
+          request_quote: "purple",
+          restoring: "gold",
+          restored: "lime",
+          deleted: "default",
           // Legacy statuses
           Shipped: "green",
           Cancelled: "red",
           Pending: "warning",
         };
         
-        const formattedStatus = formatStatus(text);
-        return <Tag color={colorMap[text?.toLowerCase()] || "default"}>{formattedStatus}</Tag>;
+        // If order_statuses array is available, show dropdown
+        if (record.order_statuses && Array.isArray(record.order_statuses) && record.order_statuses.length > 0) {
+          return (
+            <Select
+              value={text}
+              style={{ width: '100%', minWidth: 150 }}
+              onChange={(value) => {
+                const selectedStatus = record.order_statuses.find(s => s.slug === value);
+                if (selectedStatus) {
+                  showStatusConfirmation(record.id, selectedStatus.slug, selectedStatus.status_id, selectedStatus.name);
+                }
+              }}
+              size="small"
+              getPopupContainer={(trigger) => trigger.parentElement}
+              disabled={loading}
+            >
+              {record.order_statuses.map((status) => (
+                <Option key={status.slug} value={status.slug}>
+                  {status.name || status.slug}
+                </Option>
+              ))}
+            </Select>
+          );
+        }
+        
+        // Fallback: show status name with tag if available
+        const displayText = record.order_status_name || text;
+        return <Tag color={colorMap[text?.toLowerCase()] || "default"}>{displayText}</Tag>;
       },
+      width: 180,
     },
     {
       title: t('shipping.action', 'Action'),
@@ -487,6 +571,23 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         orderId={selectedOrderId}
         userData={userData}
       />
+
+      <Modal
+        title={t('orderList.confirmStatusChange', 'Confirm Status Change')}
+        open={confirmModal.visible}
+        onOk={() => handleStatusChange(confirmModal.orderId, confirmModal.statusSlug, confirmModal.statusId, confirmModal.statusName)}
+        onCancel={() => setConfirmModal({ visible: false, orderId: null, statusSlug: null, statusId: null, statusName: null })}
+        okText={t('orderList.confirm', 'Confirm')}
+        cancelText={t('orderList.cancel', 'Cancel')}
+        centered
+        direction="rtl"
+        confirmLoading={loading}
+      >
+        <p>
+          {t('orderList.confirmStatusChangeMessage', 'Are you sure you want to change the order status to')}{' '}
+          <strong>{confirmModal.statusName}</strong>?
+        </p>
+      </Modal>
     </Card>
   );
 };

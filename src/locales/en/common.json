@@ -738,7 +738,12 @@
     "title": "All Orders",
     "enterSearchTerm": "Enter search term",
     "orderStatus": "Order Status",
-    "reason": "Reason"
+    "reason": "Reason",
+    "confirmStatusChange": "Confirm Status Change",
+    "confirmStatusChangeMessage": "Are you sure you want to change the order status to",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "statusUpdatedSuccess": "Order status updated successfully!"
   },
   "components": {
     "routingDebugger": {
