@@ -15,7 +15,7 @@ import {
   message,
   Form,
   Modal,
-  Tooltip
+  Tooltip,
 } from "antd";
 import { Wrapper } from "./style";
 import { createGlobalStyle } from 'styled-components';
@@ -121,10 +121,20 @@ function PublishProduct({ userData }) {
    const isEditMode = Boolean(productId);
    const currentLanguage = i18n.language; // Get current language ('en' or 'ar')
    
-   // Log platform data if passed from drawer
+   // Detect if coming from catalog edit (has platformData with marketplace_name, but no platform_id)
+   const isFromCatalog = Boolean(
+     location.state?.platformData?.marketplace_name && 
+     !location.state?.platformData?.platform_id
+   );
+   
+   // Log platform data if passed from drawer and set marketplace name
    useEffect(() => {
      if (location.state?.platformData) {
        console.log("Platform data received in publish-product:", location.state.platformData);
+       // Set marketplace name for display
+       if (location.state.platformData.marketplace_name) {
+         setMarketplaceName(location.state.platformData.marketplace_name);
+       }
      }
    }, [location.state]);
    
@@ -133,6 +143,7 @@ function PublishProduct({ userData }) {
    const [loading, setLoading] = useState(false);
    const productLoadedRef = useRef(false); // Prevent multiple product fetch calls
    const [originalData, setOriginalData] = useState(null); // Store original product data for comparison
+   const [marketplaceName, setMarketplaceName] = useState(''); // Store marketplace name for catalog edit
 
    // Dropdown options state
    const [brands, setBrands] = useState([]);
@@ -257,8 +268,68 @@ function PublishProduct({ userData }) {
        try {
          const token = user?.token || userData?.token;
          
-         // If coming from drawer with platform data, fetch platform-specific data
-         if (location.state?.platformData?.platform_id) {
+         // If coming from catalog with platform data already fetched
+         if (isFromCatalog && location.state?.platformData) {
+           const matchingMapping = location.state.platformData;
+           setOriginalData(matchingMapping); // Store for change detection
+           productLoadedRef.current = true;
+           
+           // Map platform-specific data to form fields
+           const formData = {
+             name_en: matchingMapping.platform_name || matchingMapping.platform_name_en || '',
+             name_ar: matchingMapping.platform_name_ar || matchingMapping.platform_name || '',
+             sku: matchingMapping.platform_sku || '',
+             product_id: matchingMapping.platform_product_id || '',
+             short_description_en: matchingMapping.platform_short_description || matchingMapping.platform_short_description_en || '',
+             short_description_ar: matchingMapping.platform_short_description_ar || matchingMapping.platform_short_description || '',
+             description_en: matchingMapping.platform_description || matchingMapping.platform_description_en || '',
+             description_ar: matchingMapping.platform_description_ar || matchingMapping.platform_description || '',
+             meta_title: matchingMapping.platform_meta_title || '',
+             meta_desc: matchingMapping.platform_meta_description || '',
+             meta_keywords: matchingMapping.platform_meta_keywords || '',
+             status: matchingMapping.platform_status || 'active',
+             price: matchingMapping.platform_price || matchingMapping.prices?.[0]?.productPrice?.price || 0,
+             cost: matchingMapping.prices?.[0]?.productPrice?.cost_price || 0,
+             compare_price: matchingMapping.prices?.[0]?.productPrice?.compare_at_price || 0,
+             currency: matchingMapping.platform_currency || matchingMapping.prices?.[0]?.productPrice?.currency || 'USD',
+             price_status: matchingMapping.prices?.[0]?.productPrice?.is_active !== undefined ? String(matchingMapping.prices[0].productPrice.is_active) : "true",
+             quantity: matchingMapping.inventory?.[0]?.productInventory?.quantity || 0,
+             reserved_qty: matchingMapping.inventory?.[0]?.productInventory?.reserved_quantity || 0,
+             low_stock: matchingMapping.inventory?.[0]?.productInventory?.low_stock_threshold || 0,
+             allow_backorder: (matchingMapping.inventory?.[0]?.productInventory?.allow_backorders) ? "true" : "false",
+             location: matchingMapping.inventory?.[0]?.productInventory?.location_id || '',
+             brand: matchingMapping.brands?.[0]?.brand_id?.toString() || null,
+             category: matchingMapping.categories?.find(c => c.is_primary)?.category_id?.toString() || matchingMapping.categories?.[0]?.category_id?.toString() || null,
+           };
+           
+           // Handle variants
+           if (matchingMapping.variants && matchingMapping.variants.length > 0) {
+             formData.variants = matchingMapping.variants.map(variantMapping => ({
+               sku: variantMapping.variant?.sku || '',
+               price: variantMapping.variant?.price || 0,
+               name: variantMapping.variant?.name || '',
+               barcode: variantMapping.variant?.barcode || '',
+               inventory: {
+                 quantity: variantMapping.variantInventoryPlatformMappings?.[0]?.variantInventory?.quantity || 0
+               }
+             }));
+           }
+           
+           // Handle images
+           if (matchingMapping.images && matchingMapping.images.length > 0) {
+             const imagesList = matchingMapping.images.map((img, index) => ({
+               uid: img.id?.toString() || `-${index}`,
+               name: img.title || `image-${index}`,
+               status: 'done',
+               url: img.url,
+               thumbUrl: img.thumbnail_url || img.url
+             }));
+             formData.raw_images = imagesList;
+           }
+           
+           form.setFieldsValue(formData);
+         } else if (location.state?.platformData?.platform_id) {
+           // If coming from drawer with platform_id, fetch platform-specific data
            const platformDataResponse = await MakeApiCall(
              `products/${productId}/platform-data`,
              'get',
@@ -1126,10 +1197,17 @@ function PublishProduct({ userData }) {
        } else {
          // POST - Use simple structure with changed fields for creating new
          publishPayload = {
-           user_credential_id: values.seller_account,
            platform_product_id: values.sku,
            ...changedFields // Include any changed product fields
          };
+         
+         // Add user_credential_id only when not from catalog (catalog uses product_catalog_id)
+         if (isFromCatalog && location.state?.platformData?.id) {
+           publishPayload.product_catalog_id = location.state.platformData.id;
+         } else {
+           publishPayload.user_credential_id = values.seller_account;
+         }
+         
          console.log("Creating new platform mapping with POST:", publishPayload);
        }
 
@@ -1145,8 +1223,13 @@ function PublishProduct({ userData }) {
        console.log("API response:", response);
        
        if (response.status || response.success) {
-         message.success(t("products.publishSuccess", "Product published successfully!"));
-         navigate("/products");
+         // Show appropriate success message based on context
+         const successMessage = isFromCatalog 
+           ? t("products.updateSuccess", "Product updated successfully!")
+           : t("products.publishSuccess", "Product published successfully!");
+         message.success(successMessage);
+         // Navigate back to catalog if coming from catalog, otherwise to products
+         navigate(isFromCatalog ? "/catalog" : "/products");
        } else {
          // API Error
          const errorMessage = t("products.publishError", "Failed to publish product");
@@ -1203,10 +1286,16 @@ function PublishProduct({ userData }) {
           <Col span={24}>
                 <div>
                 <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 700, color: "#1a1a1a" }}>
-                  {t("products.publishMarketplaceProduct", "Publish Marketplace Product")}
+                  {isFromCatalog 
+                    ? t("products.editProduct", "Edit Product")
+                    : t("products.publishMarketplaceProduct", "Publish Marketplace Product")
+                  }
                 </h2>
                 <p style={{ margin: "4px 0 0", color: "#999", fontSize: "14px" }}>
-                  {t("products.publishProductDescription", "Publish Product")}
+                  {isFromCatalog 
+                    ? t("products.updateProduct", "Update Product")
+                    : t("products.publishProductDescription", "Publish Product")
+                  }
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
@@ -1241,7 +1330,10 @@ function PublishProduct({ userData }) {
                     disabled={availableSellerAccounts.length === 0}
                     style={{ backgroundColor: "#11263C", borderColor: "#11263C", height: "40px", padding: "0 24px" }}
                   >
-                    {t("products.publish", "Publish")}
+                    {isFromCatalog 
+                      ? t("products.updateProduct", "Update Product")
+                      : t("products.publish", "Publish")
+                    }
                   </Button>
                 </Tooltip>
               </div>
@@ -1268,31 +1360,53 @@ function PublishProduct({ userData }) {
             >
               <Row gutter={10}>
                 <Col span={24}>
-                  <Form.Item 
-                    label={t("products.sellerAccount", "Seller Account")} 
-                    name="seller_account" 
-                    rules={[
-                      { required: true, message: t("validation.required") }
-                    ]} 
-                    style={{marginBottom: '8px'}}
-                  >
-                    <Select 
-                      style={{...selectStyle, width: '49.3%'}} 
-                      placeholder={
-                        availableSellerAccounts.length === 0 
-                          ? t("products.noAvailableAccounts", "No available seller accounts")
-                          : t("products.selectSellerAccount", "Select Seller Account")
-                      }
-                      disabled={Boolean(location.state?.platformData) || availableSellerAccounts.length === 0}
-                      notFoundContent={t("products.noAvailableAccounts", "No available seller accounts")}
+                  {isFromCatalog ? (
+                    // When coming from catalog, show Marketplace as display field
+                    <>
+                      <Form.Item 
+                        label={t("products.marketplace", "Marketplace")} 
+                        style={{marginBottom: '8px'}}
+                      >
+                        <Input 
+                          style={{...inputStyle, width: '49.3%'}} 
+                          value={marketplaceName || "-"}
+                          disabled
+                          readOnly
+                        />
+                      </Form.Item>
+                      {/* Hidden field to bypass seller_account validation when from catalog */}
+                      <Form.Item name="seller_account" hidden initialValue="catalog">
+                        <Input />
+                      </Form.Item>
+                    </>
+                  ) : (
+                    // Normal publish flow, show Seller Account dropdown
+                    <Form.Item 
+                      label={t("products.sellerAccount", "Seller Account")} 
+                      name="seller_account" 
+                      rules={[
+                        { required: true, message: t("validation.required") }
+                      ]} 
+                      style={{marginBottom: '8px'}}
                     >
-                      {availableSellerAccounts.map((account) => (
-                        <Option key={account.id} value={account.id}>
-                          {account.source} - {account.seller_name}
-                        </Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
+                      <Select 
+                        style={{...selectStyle, width: '49.3%'}} 
+                        placeholder={
+                          availableSellerAccounts.length === 0 
+                            ? t("products.noAvailableAccounts", "No available seller accounts")
+                            : t("products.selectSellerAccount", "Select Seller Account")
+                        }
+                        disabled={Boolean(location.state?.platformData) || availableSellerAccounts.length === 0}
+                        notFoundContent={t("products.noAvailableAccounts", "No available seller accounts")}
+                      >
+                        {availableSellerAccounts.map((account) => (
+                          <Option key={account.id} value={account.id}>
+                            {account.source} - {account.seller_name}
+                          </Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  )}
                 </Col>
                 <Col span={12}>
                   <Form.Item 

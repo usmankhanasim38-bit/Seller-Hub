@@ -245,9 +245,45 @@ function Catalog({ userData }) {
     setCurrentPage(1);
   };
   
-  const handleEdit = (record) => {
-    console.log("Editing product:", record);
-    navigate(`/products/add?id=${record.product_id}`);
+  const handleEdit = async (record) => {
+    setLoading(true);
+    try {
+      // Fetch platform data from catalog API
+      const response = await MakeApiCall(
+        `products/${record.product_id}/platform-data?product_catalog_id=${record.product_catalog_id}&mapping_type=catalog`,
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true && response.data) {
+        const platformMapping = response.data.platform_mappings?.[0];
+        
+        if (platformMapping) {
+          // Construct platformData from the API response
+          const platformData = {
+            id: record.product_catalog_id,
+            marketplace_name: record.catalogs?.[0]?.display_name || record.catalogs?.[0]?.name,
+            ...platformMapping
+          };
+          
+          navigate(`/products/publish?id=${record.product_id}`, {
+            state: { platformData }
+          });
+        } else {
+          message.error(t("products.platformDataNotFound", "Platform data not found"));
+        }
+      } else {
+        message.error(t("products.failedToFetchPlatformData", "Failed to fetch platform data"));
+      }
+    } catch (error) {
+      console.error("Error fetching platform data:", error);
+      message.error(t("products.failedToFetchPlatformData", "Failed to fetch platform data"));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDelete = async (record) => {
@@ -522,6 +558,7 @@ function Catalog({ userData }) {
             <Button
               type="primary"
               size="small"
+              onClick={() => handleEdit(record)}
               style={{ padding: "12px" }}
             >
               {t("buttons.edit", "Edit")}
