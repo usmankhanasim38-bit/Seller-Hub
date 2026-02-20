@@ -202,19 +202,27 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatal
   };
 
   const handleDelete = () => {
+    // Use different modal messages and API endpoint for catalog context
+    const isFromCatalog = useCatalogApi && productCatalogId;
+    
     Modal.confirm({
-      title: t("products.deleteConfirmTitle", "Delete Product"),
-      content: t(
-        "products.deleteConfirmMessage",
-        "Are you sure you want to delete this product? This action cannot be undone."
-      ),
+      title: isFromCatalog 
+        ? t("products.deletePlatformConfirm", "Delete Platform Listing")
+        : t("products.deleteConfirmTitle", "Delete Product"),
+      content: isFromCatalog
+        ? t("products.deletePlatformMessage", "Are you sure you want to remove this product from the platform?")
+        : t("products.deleteConfirmMessage", "Are you sure you want to delete this product? This action cannot be undone."),
       okText: t("buttons.delete", "Delete"),
       okType: "danger",
       cancelText: t("buttons.cancel", "Cancel"),
       onOk: async () => {
         try {
+          const endpoint = isFromCatalog
+            ? `products/${localProduct.product_id}/platform-data/${productCatalogId}`
+            : `products/${localProduct.product_id}`;
+            
           const response = await MakeApiCall(
-            `products/${localProduct.product_id}`,
+            endpoint,
             "delete",
             null,
             true,
@@ -224,19 +232,27 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatal
 
           if (response?.status === true) {
             message.success(
-              t("products.deleteSuccess", "Product deleted successfully!")
+              isFromCatalog
+                ? t("products.platformDeleteSuccess", "Platform listing removed successfully!")
+                : t("products.deleteSuccess", "Product deleted successfully!")
             );
             onClose();
             if (onDelete) onDelete();
           } else {
             message.error(
               response?.message ||
-                t("products.deleteError", "Failed to delete product")
+                (isFromCatalog
+                  ? t("products.platformDeleteError", "Failed to remove platform listing")
+                  : t("products.deleteError", "Failed to delete product"))
             );
           }
         } catch (error) {
-          console.error("Error deleting product:", error);
-          message.error(t("products.deleteError", "Failed to delete product"));
+          console.error("Error deleting:", error);
+          message.error(
+            isFromCatalog
+              ? t("products.platformDeleteError", "Failed to remove platform listing")
+              : t("products.deleteError", "Failed to delete product")
+          );
         }
       },
     });

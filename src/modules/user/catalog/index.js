@@ -252,11 +252,8 @@ function Catalog({ userData }) {
 
   const handleDelete = async (record) => {
     Modal.confirm({
-      title: t("products.deleteConfirmTitle", "Delete Product"),
-      content: t(
-        "products.deleteConfirmMessage",
-        "Are you sure you want to delete this product? This action cannot be undone."
-      ),
+      title: t("products.deletePlatformConfirm", "Delete Platform Listing"),
+      content: t("products.deletePlatformMessage", "Are you sure you want to remove this product from the platform?"),
       okText: t("buttons.delete", "Delete"),
       okType: "danger",
       cancelText: t("buttons.cancel", "Cancel"),
@@ -264,7 +261,7 @@ function Catalog({ userData }) {
       onOk: async () => {
         try {
           const response = await MakeApiCall(
-            `catalogs/products/${record.product_id}`,
+            `products/${record.product_id}/platform-data/${record.product_catalog_id}`,
             "delete",
             null,
             true,
@@ -274,7 +271,7 @@ function Catalog({ userData }) {
 
           if (response?.status === true) {
             message.success(
-              t("products.deleteSuccess", "Product deleted successfully!")
+              t("products.platformDeleteSuccess", "Platform listing removed successfully!")
             );
             // Refresh products list
             fetchProducts({
@@ -289,12 +286,14 @@ function Catalog({ userData }) {
           } else {
             message.error(
               response?.message ||
-                t("products.deleteError", "Failed to delete product")
+                t("products.platformDeleteError", "Failed to remove platform listing")
             );
           }
         } catch (error) {
-          console.error("Error deleting product:", error);
-          message.error(t("products.deleteError", "Failed to delete product"));
+          console.error("Error deleting platform listing:", error);
+          message.error(
+            t("products.platformDeleteError", "Failed to remove platform listing")
+          );
         }
       },
     });
@@ -511,6 +510,7 @@ function Catalog({ userData }) {
           <Space size="small">
             <Button
               size="small"
+              onClick={() => handleSKUClick(record.product_id, record.product_catalog_id, record.catalogs?.[0])}
               style={{
                 borderColor: "#073b4c",
                 color: "#073b4c",
@@ -529,6 +529,7 @@ function Catalog({ userData }) {
             <Button
               danger
               size="small"
+              onClick={() => handleDelete(record)}
               style={{ padding: "12px" }}
             >
               {t("buttons.delete", "Delete")}
