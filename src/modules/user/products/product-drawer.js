@@ -7,15 +7,188 @@ import { MakeApiCall } from "../../../apis";
 
 const { Title, Text, Paragraph } = Typography;
 
-function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
+function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatalogApi, productCatalogId, catalogInfo }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [localProduct, setLocalProduct] = useState(product);
+  const [loading, setLoading] = useState(false);
   
-  // Update local product when product prop changes
+  // Fetch product data when drawer opens
   useEffect(() => {
-    setLocalProduct(product);
-  }, [product]);
+    const fetchProductData = async () => {
+      if (!visible || !product?.product_id) return;
+      
+      // If useCatalogApi is true, fetch from catalog API
+      if (useCatalogApi && productCatalogId) {
+        setLoading(true);
+        try {
+          const response = await MakeApiCall(
+            `products/${product.product_id}/platform-data?product_catalog_id=${productCatalogId}&mapping_type=catalog`,
+            "get",
+            null,
+            true,
+            {},
+            userData?.token
+          );
+          
+          if (response?.status === true && response.data) {
+            // Transform catalog API response to match product structure
+            const catalogData = response.data;
+            const platformMapping = catalogData.platform_mappings?.[0];
+            
+            if (platformMapping) {
+              const transformedProduct = {
+                product_id: catalogData.product_id,
+                name: platformMapping.platform_name,
+                name_en: platformMapping.platform_name_en,
+                name_ar: platformMapping.platform_name_ar,
+                sku: platformMapping.platform_sku,
+                status: platformMapping.platform_status,
+                upc_ean: platformMapping.platform_upc_ean,
+                product_type: platformMapping.platform_product_type,
+                
+                // Descriptions
+                description: platformMapping.platform_description,
+                description_en: platformMapping.platform_description_en,
+                description_ar: platformMapping.platform_description_ar,
+                short_description: platformMapping.platform_short_description,
+                short_description_en: platformMapping.platform_short_description_en,
+                short_description_ar: platformMapping.platform_short_description_ar,
+                
+                // Price from platform_price or nested prices array
+                price: {
+                  price: parseFloat(platformMapping.platform_price || platformMapping.prices?.[0]?.productPrice?.price || 0),
+                  compare_at_price: parseFloat(platformMapping.prices?.[0]?.productPrice?.compare_at_price || 0),
+                  cost_price: parseFloat(platformMapping.prices?.[0]?.productPrice?.cost_price || 0),
+                  currency: platformMapping.platform_currency || platformMapping.prices?.[0]?.productPrice?.currency || 'USD',
+                  is_active: platformMapping.prices?.[0]?.productPrice?.is_active
+                },
+                
+                // Inventory
+                inventory: platformMapping.inventory?.[0]?.productInventory ? {
+                  quantity: platformMapping.inventory[0].productInventory.quantity,
+                  reserved_quantity: platformMapping.inventory[0].productInventory.reserved_quantity,
+                  low_stock_threshold: platformMapping.inventory[0].productInventory.low_stock_threshold,
+                  stock_status: platformMapping.inventory[0].productInventory.stock_status,
+                  allow_backorders: platformMapping.inventory[0].productInventory.allow_backorders,
+                  location_id: platformMapping.inventory[0].productInventory.location_id
+                } : null,
+                
+                // Weight & Dimensions
+                weight: platformMapping.platform_weight ? parseFloat(platformMapping.platform_weight) : null,
+                weight_unit: platformMapping.platform_weight_unit,
+                dimensions: {
+                  length: platformMapping.platform_length ? parseFloat(platformMapping.platform_length) : null,
+                  width: platformMapping.platform_width ? parseFloat(platformMapping.platform_width) : null,
+                  height: platformMapping.platform_height ? parseFloat(platformMapping.platform_height) : null,
+                  unit: platformMapping.platform_dimension_unit
+                },
+                
+                // Product flags
+                requires_shipping: platformMapping.platform_requires_shipping,
+                is_taxable: platformMapping.platform_is_taxable,
+                is_virtual: platformMapping.platform_is_virtual,
+                is_downloadable: platformMapping.platform_is_downloadable,
+                
+                // Quantities
+                min_order_quantity: platformMapping.platform_min_order_quantity,
+                max_order_quantity: platformMapping.platform_max_order_quantity,
+                
+                // Rating
+                rating: platformMapping.platform_rating,
+                review_count: platformMapping.platform_review_count,
+                
+                // SEO
+                meta_title: platformMapping.platform_meta_title,
+                meta_description: platformMapping.platform_meta_description,
+                meta_keywords: platformMapping.platform_meta_keywords,
+                
+                // Images
+                images: platformMapping.images || [],
+                
+                // Attributes - transform to match expected structure
+                attributes: platformMapping.attributes?.map(attr => ({
+                  id: attr.product_attribute_id,
+                  name: attr.productAttribute?.name,
+                  slug: attr.productAttribute?.slug,
+                  type: attr.productAttribute?.type,
+                  is_filterable: attr.productAttribute?.is_filterable,
+                  is_visible: attr.productAttribute?.is_visible,
+                  is_variant_attribute: attr.productAttribute?.is_variant_attribute,
+                  position: attr.position,
+                  values: attr.productAttribute?.values || []
+                })) || [],
+                
+                // Categories - transform to match expected structure
+                categories: platformMapping.categories?.map(cat => ({
+                  id: cat.category_id,
+                  name: cat.category?.name,
+                  name_en: cat.category?.name_en,
+                  name_ar: cat.category?.name_ar,
+                  is_primary: cat.is_primary
+                })) || [],
+                
+                // Brands - transform to match expected structure
+                brands: platformMapping.brands?.map(br => ({
+                  id: br.brand_id,
+                  name: br.brand?.name,
+                  name_en: br.brand?.name_en,
+                  name_ar: br.brand?.name_ar,
+                  logo_url: br.brand?.logo_url,
+                  website_url: br.brand?.website_url,
+                  description: br.brand?.description,
+                  description_en: br.brand?.description_en,
+                  description_ar: br.brand?.description_ar,
+                  platform: br.brand?.platform
+                })) || [],
+                
+                // Variants - transform to match expected structure
+                variants: platformMapping.variants?.map(varMapping => ({
+                  id: varMapping.variant_id,
+                  name: varMapping.variant?.name,
+                  sku: varMapping.variant?.sku,
+                  barcode: varMapping.variant?.barcode,
+                  price: parseFloat(varMapping.variant?.price || varMapping.variantPricePlatformMappings?.[0]?.variantPrice?.price || 0),
+                  compare_at_price: parseFloat(varMapping.variant?.compare_at_price || varMapping.variantPricePlatformMappings?.[0]?.variantPrice?.compare_at_price || 0),
+                  cost_price: parseFloat(varMapping.variant?.cost_price || varMapping.variantPricePlatformMappings?.[0]?.variantPrice?.cost_price || 0),
+                  currency: varMapping.variantPricePlatformMappings?.[0]?.variantPrice?.currency || 'USD',
+                  weight: varMapping.variant?.weight,
+                  image_url: varMapping.variant?.image_url
+                })) || [],
+                
+                // Catalog info
+                catalog: platformMapping.catalog,
+                product_catalog_id: platformMapping.id,
+                
+                // Platform identifiers & sync info
+                platform_product_id: platformMapping.platform_product_id,
+                platform_variant_id: platformMapping.platform_variant_id,
+                platform_url: platformMapping.platform_url,
+                sync_status: platformMapping.sync_status,
+                sync_error: platformMapping.sync_error,
+                synced_at: platformMapping.synced_at
+              };
+              setLocalProduct(transformedProduct);
+            } else {
+              message.error(t("products.errorFetchingDetails", "Error fetching product details"));
+            }
+          } else {
+            message.error(response?.message || t("products.errorFetchingDetails", "Error fetching product details"));
+          }
+        } catch (error) {
+          console.error("Error fetching product data:", error);
+          message.error(t("products.errorFetchingDetails", "Error fetching product details"));
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        // Use the product data passed as prop
+        setLocalProduct(product);
+      }
+    };
+    
+    fetchProductData();
+  }, [visible, product, useCatalogApi, productCatalogId, userData?.token, t]);
   
   if (!localProduct) return null;
 
@@ -78,7 +251,7 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
             {t("products.productDetails")}
           </Title>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            {t("products.productID")}: {localProduct.product_id}
+            {t("products.productID")}: {localProduct?.product_id || "-"}
           </Text>
         </Space>
       }
@@ -86,9 +259,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
       width={720}
       onClose={onClose}
       open={visible}
+      loading={loading}
     >
       {/* Product Image Gallery */}
-      {localProduct.images && localProduct.images.length > 0 && (
+      {localProduct?.images && localProduct.images.length > 0 && (
         <>
           <Title level={5}>{t("products.productImages")}</Title>
           <Space size="middle" wrap style={{}}>
@@ -116,10 +290,17 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
         <Descriptions.Item label={t("products.sku")}>
           {localProduct.sku || "-"}
         </Descriptions.Item>
+        {useCatalogApi && catalogInfo && (
+          <Descriptions.Item label={t("products.marketplace", "Marketplace")}>
+            <Tag>
+              {catalogInfo.display_name || catalogInfo.name || "-"}
+            </Tag>
+          </Descriptions.Item>
+        )}
         <Descriptions.Item label={t("products.price")}>
           {localProduct.price?.price ? (
             <Text strong style={{ fontSize: 16 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
                 {localProduct.price.currency?.toUpperCase() === "USD" ? (
                   <span>$</span>
                 ) : (
@@ -532,15 +713,10 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
         >
           {t("buttons.edit")}
         </Button>
-        <Tooltip 
-          title={localProduct.platforms && localProduct.platforms.length > 0 
-            ? t("products.deleteDisabledTooltip", "Delete is not allowed because product is listed on the marketplace")
-            : ""}
-        >
+        {useCatalogApi ? (
           <Button
             size="middle"
             onClick={handleDelete}
-            disabled={localProduct.platforms && localProduct.platforms.length > 0}
             style={{
               borderColor: "#d9534f",
               color: "#d9534f",
@@ -549,31 +725,57 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete }) {
               height: "36px",
               padding: "0 20px",
               fontWeight: "500",
-              backgroundColor: "transparent",
-              opacity: localProduct.platforms && localProduct.platforms.length > 0 ? 0.5 : 1,
-              cursor: localProduct.platforms && localProduct.platforms.length > 0 ? "not-allowed" : "pointer"
+              backgroundColor: "transparent"
             }}
           >
             {t("buttons.delete")}
           </Button>
-        </Tooltip>
-        <Button
-          type="primary"
-          size="middle"
-          onClick={() => {
-            onClose();
-            navigate(`/products/publish?id=${localProduct.product_id}`);
-          }}
-          style={{
-            fontSize: "14px",
-            borderRadius: "8px",
-            height: "36px",
-            padding: "0 20px",
-            fontWeight: "500"
-          }}
-        >
-          {t("buttons.publish", "Publish")}
-        </Button>
+        ) : (
+          <>
+            <Tooltip 
+              title={localProduct.platforms && localProduct.platforms.length > 0 
+                ? t("products.deleteDisabledTooltip", "Delete is not allowed because product is listed on the marketplace")
+                : ""}
+            >
+              <Button
+                size="middle"
+                onClick={handleDelete}
+                disabled={localProduct.platforms && localProduct.platforms.length > 0}
+                style={{
+                  borderColor: "#d9534f",
+                  color: "#d9534f",
+                  fontSize: "14px",
+                  borderRadius: "8px",
+                  height: "36px",
+                  padding: "0 20px",
+                  fontWeight: "500",
+                  backgroundColor: "transparent",
+                  opacity: localProduct.platforms && localProduct.platforms.length > 0 ? 0.5 : 1,
+                  cursor: localProduct.platforms && localProduct.platforms.length > 0 ? "not-allowed" : "pointer"
+                }}
+              >
+                {t("buttons.delete")}
+              </Button>
+            </Tooltip>
+            <Button
+              type="primary"
+              size="middle"
+              onClick={() => {
+                onClose();
+                navigate(`/products/publish?id=${localProduct.product_id}`);
+              }}
+              style={{
+                fontSize: "14px",
+                borderRadius: "8px",
+                height: "36px",
+                padding: "0 20px",
+                fontWeight: "500"
+              }}
+            >
+              {t("buttons.publish", "Publish")}
+            </Button>
+          </>
+        )}
       </div>
     </Drawer>
   );
