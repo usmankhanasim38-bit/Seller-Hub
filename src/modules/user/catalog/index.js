@@ -22,7 +22,7 @@ import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { MakeApiCall } from "../../../apis";
 import { ConvertParams, PaginationConfig } from "../../../config";
-// import ProductDrawer from "./product-drawer";
+import ProductDrawer from "../products/product-drawer";
 import DebouncedSearch from "../../../components/debounced-search";
 import exportIcon from "../../../components/icons/export.svg";
 import amazonIcon from "../../../components/icons/amazon.svg";
@@ -58,6 +58,8 @@ function Catalog({ userData }) {
   const [dropdownData, setDropdownData] = useState({
     platforms: [],
   });
+  const [selectedProductCatalogId, setSelectedProductCatalogId] = useState(null);
+  const [selectedCatalogInfo, setSelectedCatalogInfo] = useState(null);
 
   // Fallback local icon mapping
   const localIconMap = {
@@ -308,31 +310,18 @@ function Catalog({ userData }) {
     }
   };
 
-  const handleSKUClick = async (productId) => {
-    setLoading(true);
-
-    const response = await MakeApiCall(
-      `catalogs/products/${productId}`,
-      "get",
-      null,
-      true,
-      {},
-      userData?.token
-    );
-
-    if (response?.status === true && response.data) {
-      setSelectedProduct(response.data);
-      setDrawerVisible(true);
-    } else {
-      message.error(response?.message || t("products.errorFetchingDetails", "Error fetching product details"));
-    }
-    
-    setLoading(false);
+  const handleSKUClick = (productId, productCatalogId, catalogInfo) => {
+    setSelectedProduct({ product_id: productId });
+    setSelectedProductCatalogId(productCatalogId);
+    setSelectedCatalogInfo(catalogInfo);
+    setDrawerVisible(true);
   };
 
   const handleDrawerClose = () => {
     setDrawerVisible(false);
     setSelectedProduct(null);
+    setSelectedProductCatalogId(null);
+    setSelectedCatalogInfo(null);
   };
 
   // Handle row selection
@@ -407,7 +396,7 @@ function Catalog({ userData }) {
         <div>
           <div style={{ fontWeight: 500, marginBottom: "4px" }}>{name || "-"}</div>
           <Typography.Link
-            onClick={() => handleSKUClick(record.product_id)}
+            onClick={() => handleSKUClick(record.product_id, record.product_catalog_id, record.catalogs?.[0])}
             style={{ fontSize: "12px", fontWeight: "700", cursor: "pointer", textDecoration: "underline" }}
           >
             {record.sku || "N/A"}
@@ -679,12 +668,15 @@ function Catalog({ userData }) {
           </Card>
         </Col>
       </Row>
-{/* 
+
       <ProductDrawer
         visible={drawerVisible}
         onClose={handleDrawerClose}
         product={selectedProduct}
         userData={userData}
+        useCatalogApi={true}
+        productCatalogId={selectedProductCatalogId}
+        catalogInfo={selectedCatalogInfo}
         onDelete={() => {
           // Refresh products list after delete
           fetchProducts({
@@ -697,7 +689,7 @@ function Catalog({ userData }) {
             sort: filterData.sort,
           });
         }}
-      /> */}
+      />
     </Wrapper>
   );
 }
