@@ -33,7 +33,7 @@ import trendyolIcon from "../../../components/icons/trendyol.svg";
 const { Option } = Select;
 
 function Products({ userData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState([]);
@@ -57,6 +57,13 @@ function Products({ userData }) {
   const [dropdownData, setDropdownData] = useState({
     platforms: [],
   });
+  
+  // Catalog modal states
+  const [catalogModalVisible, setCatalogModalVisible] = useState(false);
+  const [selectedCatalog, setSelectedCatalog] = useState(null);
+  const [catalogs, setCatalogs] = useState([]);
+  const [pendingProducts, setPendingProducts] = useState([]);
+  const [isBulkAdd, setIsBulkAdd] = useState(false);
 
   // Fallback local icon mapping
   const localIconMap = {
@@ -131,6 +138,23 @@ function Products({ userData }) {
       }
     };
 
+    const fetchCatalogs = async () => {
+      if (!userData?.token) return;
+      
+      const response = await MakeApiCall(
+        "dropdowns/catalogs",
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true && response?.data) {
+        setCatalogs(response.data);
+      }
+    };
+
     const fetchPlatformLogos = async () => {
       if (!userData?.token) return;
       
@@ -161,6 +185,7 @@ function Products({ userData }) {
 
     if (userData?.token) {
       fetchDropdowns();
+      fetchCatalogs();
       fetchPlatformLogos();
     }
   }, [userData?.token]);
@@ -295,6 +320,100 @@ function Products({ userData }) {
         }
       },
     });
+  };
+
+  const handleAddToCatalog = async (record) => {
+    setPendingProducts([record.product_id]);
+    setIsBulkAdd(false);
+    setCatalogModalVisible(true);
+  };
+
+  const handleBulkAddToCatalog = async () => {
+    if (selectedRowKeys.length === 0) {
+      message.warning(t("products.noProductsSelected", "Please select products to add to catalog"));
+      return;
+    }
+    setPendingProducts(selectedRowKeys);
+    setIsBulkAdd(true);
+    setCatalogModalVisible(true);
+  };
+
+  const handleCatalogModalOk = async () => {
+    if (!selectedCatalog) {
+      message.warning(t("products.selectCatalog", "Please select a catalog"));
+      return;
+    }
+
+    try {
+      setLoading(true);
+      
+      // Prepare payload with single catalog_id
+      const payload = isBulkAdd
+        ? { catalog_id: selectedCatalog, product_ids: pendingProducts }
+        : { catalog_id: selectedCatalog, product_id: pendingProducts[0] };
+
+      const response = await MakeApiCall(
+        "catalogs/products",
+        "post",
+        payload,
+        true,
+        {},
+        userData?.token
+      );
+      
+      if (response?.status === true) {
+        const successMessage = isBulkAdd
+          ? t("products.bulkAddToCatalogSuccess", `${pendingProducts.length} products added to catalog successfully!`)
+          : t("products.addToCatalogSuccess", "Product added to catalog successfully!");
+        
+        message.success(successMessage);
+        
+        if (isBulkAdd) {
+          setSelectedRowKeys([]);
+        }
+        
+        // Refresh products list
+        fetchProducts({
+          platform: filterData.platform || userData?.source,
+          page: currentPage,
+          "per-page": pageSize,
+          search: filterData.search,
+          status: filterData.status,
+          category_id: filterData.category_id,
+          sort: filterData.sort,
+        });
+        
+        setCatalogModalVisible(false);
+        setSelectedCatalog(null);
+        setPendingProducts([]);
+      } else {
+        message.error(
+          response?.message ||
+            t("products.addToCatalogError", "Failed to add product to catalog")
+        );
+      }
+    } catch (error) {
+      console.error("Error adding product(s) to catalog:", error);
+      message.error(t("products.addToCatalogError", "Failed to add product to catalog"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCatalogModalCancel = () => {
+    setCatalogModalVisible(false);
+    setSelectedCatalog(null);
+    setPendingProducts([]);
+    setIsBulkAdd(false);
+  };
+
+  // Helper function to get catalog name based on language
+  const getCatalogName = (catalog) => {
+    const isArabic = i18n.language === 'ar';
+    if (isArabic) {
+      return catalog.name_ar || catalog.name || catalog.name_en;
+    }
+    return catalog.name_en || catalog.name || catalog.name_ar;
   };
 
   const handleTableChange = (pagination, filters, sorter) => {
@@ -496,7 +615,7 @@ function Products({ userData }) {
     {
       title: t("products.action", "Action"),
       key: "actions",
-      width: 230,
+      width: 450,
        align: "center",
       render: (_, record) => {
         const hasActivePlatforms = record.platforms && record.platforms.length > 0;
@@ -538,6 +657,17 @@ function Products({ userData }) {
               style={{ padding: "12px" }}
             >
               {t("buttons.publish", "Publish")}
+            </Button>
+            <Button
+              onClick={() => handleAddToCatalog(record)}
+              size="small"
+              style={{
+                borderColor: "#073b4c",
+                color: "#073b4c",
+                padding: "12px",
+              }}
+            >
+              {t("buttons.add", "Add")}
             </Button>
           </Space>
         );
@@ -641,14 +771,25 @@ function Products({ userData }) {
             title={t("products.products", "Products")}
             bordered={false}
             extra={
-              <Button 
-              className="p-5"
-                type="primary" 
-                icon={<Icon icon="solar:add-circle-outline" width={18} />}
-                onClick={() => navigate("/products/add")}
-              >
-                {t("products.addProduct", "Add Product")}
-              </Button>
+              <Space>
+                {selectedRowKeys.length > 0 && (
+                  <Button
+                    className="p-5"
+                    type="primary"
+                    onClick={handleBulkAddToCatalog}
+                  >
+                    {t("buttons.addToCatalog", "Add to Catalog")} ({selectedRowKeys.length})
+                  </Button>
+                )}
+                <Button
+                  className="p-5"
+                  type="primary"
+                  icon={<Icon icon="solar:add-circle-outline" width={18} />}
+                  onClick={() => navigate("/products/add")}
+                >
+                  {t("products.addProduct", "Add Product")}
+                </Button>
+              </Space>
             }
           >
             <Table
@@ -692,6 +833,60 @@ function Products({ userData }) {
           });
         }}
       />
+
+      {/* Catalog Selection Modal */}
+      <Modal
+        title={t("products.addToCatalog", "Add to Catalog")}
+        open={catalogModalVisible}
+        onOk={handleCatalogModalOk}
+        onCancel={handleCatalogModalCancel}
+        confirmLoading={loading}
+        okText={t("buttons.add", "Add")}
+        cancelText={t("buttons.cancel", "Cancel")}
+        centered
+        styles={{
+          header: { 
+            borderBottom: "1px solid #f0f0f0", 
+            paddingBottom: "16px",
+            marginLeft: "-24px",
+            marginRight: "-24px",
+            paddingLeft: "24px",
+            paddingRight: "24px"
+          }
+        }}
+        cancelButtonProps={{
+          style: {
+            borderColor: "#073b4c",
+            color: "#073b4c"
+          }
+        }}
+      >
+        <div style={{ marginTop: "30px" }}>
+          <div style={{ marginBottom: "8px", fontWeight: 700 }}>
+            {t("products.marketplace", "Marketplace")}
+          </div>
+          <Select
+            style={{ width: "100%" }}
+            placeholder={t("products.allMarketplaces", "All Marketplaces")}
+            value={selectedCatalog}
+            onChange={setSelectedCatalog}
+            size="large"
+          >
+            {catalogs.map((catalog) => {
+              const catalogName = getCatalogName(catalog);
+              const iconSrc = getMarketplaceIcon(catalog.platform);
+              return (
+                <Option key={catalog.id} value={catalog.id}>
+                  <Space align="center">
+                    {iconSrc && <img src={iconSrc} alt={catalogName} style={{ width: 25, height: 20, display: 'block' }} />}
+                    <span style={{ lineHeight: '20px' }}>{catalogName}</span>
+                  </Space>
+                </Option>
+              );
+            })}
+          </Select>
+        </div>
+      </Modal>
     </Wrapper>
   );
 }
