@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Wrapper } from "./style";
 import {
   Col,
@@ -34,13 +34,15 @@ import trendyolIcon from "../../../components/icons/trendyol.svg";
 const { Option } = Select;
 
 function Catalog({ userData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [catalogInfo, setCatalogInfo] = useState(null);
   
   const [filterData, setFilterData] = useState({
     search: "",
@@ -52,11 +54,11 @@ function Catalog({ userData }) {
   
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [categories, setCategories] = useState([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [platformLogos, setPlatformLogos] = useState({});
   const [dropdownData, setDropdownData] = useState({
     platforms: [],
+    categories: [],
   });
   const [selectedProductCatalogId, setSelectedProductCatalogId] = useState(null);
   const [selectedCatalogInfo, setSelectedCatalogInfo] = useState(null);
@@ -129,6 +131,7 @@ function Catalog({ userData }) {
       if (response) {
         const data = {
           platforms: response.platforms || [],
+          categories: response.categories || [],
         };
         setDropdownData(data);
       }
@@ -171,6 +174,16 @@ function Catalog({ userData }) {
   const fetchProducts = async (params) => {
     setLoading(true);
     
+    // Get catalog_id from URL params
+    const searchParams = new URLSearchParams(location.search);
+    const catalogId = searchParams.get('catalog_id');
+    
+    if (!catalogId) {
+      message.error("Catalog ID is required");
+      setLoading(false);
+      return;
+    }
+    
     // Build clean params object
     const cleanParams = {};
     Object.keys(params).forEach(key => {
@@ -180,7 +193,7 @@ function Catalog({ userData }) {
     });
 
     const response = await MakeApiCall(
-      `catalogs/products${ConvertParams(cleanParams)}`,
+      `catalogs/${catalogId}${ConvertParams(cleanParams)}`,
       "get",
       null,
       true,
@@ -189,6 +202,11 @@ function Catalog({ userData }) {
     );
 
     if (response?.status === true) {
+      // Extract catalog info from response
+      if (response.data?.catalog) {
+        setCatalogInfo(response.data.catalog);
+      }
+      
       let filteredData = response.data.records || [];
       
       // Filter by platform on frontend only if user explicitly selected platforms
@@ -204,18 +222,6 @@ function Catalog({ userData }) {
       
       setData(filteredData);
       setTotalCount(filterData.platform && filterData.platform.length > 0 ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
-
-      // Extract unique categories for filter - only update when no category filter is active
-      // This prevents the category list from being reduced when a category is selected
-      if (response.data.records && response.data.records.length > 0 && !filterData.category_id) {
-        const allCategories = response.data.records.flatMap(
-          (product) => product.categories || []
-        );
-        const uniqueCategories = Array.from(
-          new Map(allCategories.map((cat) => [cat.id, cat])).values()
-        );
-        setCategories(uniqueCategories);
-      }
     } else {
       setData([]);
       setTotalCount(0);
@@ -455,24 +461,6 @@ function Catalog({ userData }) {
       ),
     },
     {
-      title: t("products.marketplace", "Marketplace"),
-      key: "marketplace",
-      width: 200,
-      render: (_, record) => (
-        <Space size={[0, 4]} wrap>
-          {record.catalogs && record.catalogs.length > 0 ? (
-            record.catalogs.map((catalog, index) => (
-              <Tag key={index} style={{ fontSize: "12px" }}>
-                {catalog.display_name || catalog.name}
-              </Tag>
-            ))
-          ) : (
-            <span style={{ fontSize: "14px" }}>-</span>
-          )}
-        </Space>
-      ),
-    },
-    {
       title: t("products.quantity", "Quantity"),
       dataIndex: "quantity",
       key: "quantity",
@@ -507,22 +495,6 @@ function Catalog({ userData }) {
           );
         }
         return "-";
-      },
-    },
-    {
-      title: t("products.status", "Status"),
-      dataIndex: "status",
-      key: "status",
-      sorter: true,
-      width: 120,
-      render: (status) => {
-        if (!status) return <Tag style={{ fontSize: "14px" }}>N/A</Tag>;
-        const statusKey = status.toLowerCase();
-        return (
-          <Tag style={{ fontSize: "14px" }}>
-            {t(`products.${statusKey}`, status.toUpperCase())}
-          </Tag>
-        );
       },
     },
     {
@@ -579,8 +551,99 @@ function Catalog({ userData }) {
 
   return (
     <Wrapper>
+      {/* Custom Breadcrumb for Catalog Page */}
+      {catalogInfo && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: "4px",
+          }}
+        >
+        <h1
+          style={{
+            color: "#181C32",
+            fontWeight: "700",
+            fontSize: "1.2rem",
+            margin: 0,
+          }}
+        >
+          {i18n.language === 'ar' 
+            ? (catalogInfo.name_ar || catalogInfo.name_en || catalogInfo.name) 
+            : (catalogInfo.name_en || catalogInfo.name)
+          }
+          {catalogInfo.platformRef && (
+            <span>
+              {' '}({i18n.language === 'ar' 
+                ? (catalogInfo.platformRef.name_ar || catalogInfo.platformRef.display_name || catalogInfo.platformRef.name)
+                : (catalogInfo.platformRef.display_name || catalogInfo.platformRef.name)
+              })
+            </span>
+          )}
+        </h1>
+
+        <ul
+          style={{
+            listStyle: "none",
+            padding: 0,
+            margin: "0",
+            display: "flex",
+            alignItems: "center",
+            fontSize: "0.875rem",
+            fontWeight: "600",
+          }}
+        >
+          <li style={{ color: "#A1A5B7" }}>
+            <a
+              href="/"
+              style={{
+                color: "#A1A5B7",
+                textDecoration: "none",
+              }}
+            >
+              {t('page.home', 'Home')}
+            </a>
+          </li>
+
+          <li
+            style={{
+              margin: "0 0.5rem",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{
+                backgroundColor: "#B5B5C3",
+                width: "5px",
+                height: "2px",
+                display: "inline-block",
+              }}
+            ></span>
+          </li>
+
+          <li style={{ color: "#A1A5B7" }}>
+            <a
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/catalogs');
+              }}
+              style={{
+                color: "#A1A5B7",
+                textDecoration: "none",
+                cursor: "pointer",
+              }}
+            >
+              {t('sidebar.catalog', 'Catalog')}
+            </a>
+          </li>
+        </ul>
+      </div>
+      )}
+
       {/* Filters Section */}
-      <Row className="mt-7">
+      <Row style={{marginTop: '55px'}}>
         <Col span={24}>
           <Card bordered={false} style={{ marginBottom: "16px" }}>
             <Row gutter={[16, 16]}>
@@ -599,51 +662,6 @@ function Catalog({ userData }) {
               </Col>
               <Col xs={24} sm={12} md={5}>
                 <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
-                  {t("products.marketplace", "Marketplace")}
-                </div>
-                <Select
-                  mode="multiple"
-                  allowClear
-                  placeholder={t("products.allMarketplaces", "All Marketplaces")}
-                  style={{ width: "100%" }}
-                  onChange={handlePlatformChange}
-                  value={filterData.platform || []}
-                  dropdownStyle={{ zIndex: 8 }}
-                >
-                  {dropdownData.platforms.map((platform) => {
-                    const platformName = getLocalizedName(platform);
-                    const iconSrc = getMarketplaceIcon(platform.name || platform.display_name);
-                    return (
-                      <Option key={platform.id} value={platform.name || platform.display_name}>
-                        <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
-                          <span style={{ lineHeight: '20px' }}>{platformName}</span>
-                        </Space>
-                      </Option>
-                    );
-                  })}
-                </Select>
-              </Col>
-              <Col xs={24} sm={12} md={5}>
-                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
-                  {t("products.status", "Status")}
-                </div>
-                <Select
-                  allowClear
-                  placeholder={t("products.all", "All")}
-                  style={{ width: "100%" }}
-                  onChange={handleStatusChange}
-                  value={filterData.status || undefined}
-                  dropdownStyle={{ zIndex: 8 }}
-                >
-                  <Option value="active">{t("products.active", "Active")}</Option>
-                  <Option value="inactive">{t("products.inactive", "Inactive")}</Option>
-                  <Option value="draft">{t("products.draft", "Draft")}</Option>
-                  <Option value="archived">{t("products.archived", "Archived")}</Option>
-                </Select>
-              </Col>
-              <Col xs={24} sm={12} md={5}>
-                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
                   {t("products.category", "Category")}
                 </div>
                 <Select
@@ -654,9 +672,9 @@ function Catalog({ userData }) {
                   value={filterData.category_id || undefined}
                   dropdownStyle={{ zIndex: 8 }}
                 >
-                  {categories.map((category) => (
+                  {dropdownData.categories.map((category) => (
                     <Option key={category.id} value={category.id}>
-                      {category.name}
+                      {i18n.language === 'ar' ? (category.name_ar || category.name) : (category.name_en || category.name)}
                     </Option>
                   ))}
                 </Select>
@@ -673,15 +691,12 @@ function Catalog({ userData }) {
             title={t("products.products", "Products")}
             bordered={false}
             extra={(
-              selectedRowKeys.length > 0 ? (
-                <Button 
-                  type="primary" 
-                  icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
-                  style={{ opacity: 0.6, cursor: 'not-allowed' }}
-                >
-                  {t('products.export', 'Export')} ({selectedRowKeys.length})
-                </Button>
-              ) : null
+              <Button 
+                type="primary" 
+                icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
+              >
+                {t('products.export', 'Export')} {selectedRowKeys.length > 0 && `(${selectedRowKeys.length})`}
+              </Button>
             )}
           >
             <Table

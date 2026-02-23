@@ -188,6 +188,8 @@
     "name": "Name",
     "description": "Description",
     "marketplace": "Marketplace",
+    "allMarketplaces": "All Marketplaces",
+    "allCatalogs": "All Catalogs",
     "numberOfItems": "Number of Items",
     "createdAt": "Created At",
     "updatedAt": "Updated At",

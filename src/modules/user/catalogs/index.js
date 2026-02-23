@@ -19,6 +19,11 @@ import { ConvertParams, PaginationConfig } from "../../../config";
 import DebouncedSearch from "../../../components/debounced-search";
 import CatalogModal from "./catalog-modal";
 import dayjs from "dayjs";
+import amazonIcon from "../../../components/icons/amazon.svg";
+import noonIcon from "../../../components/icons/noon.svg";
+import sallaIcon from "../../../components/icons/salla.svg";
+import zidIcon from "../../../components/icons/zid.svg";
+import trendyolIcon from "../../../components/icons/trendyol.svg";
 
 const { Option } = Select;
 
@@ -31,11 +36,46 @@ function Catalogs({ userData }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState("");
+  const [platformFilter, setPlatformFilter] = useState([]);
   const [sort, setSort] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingCatalog, setEditingCatalog] = useState(null);
   const [platforms, setPlatforms] = useState([]);
   const [platformLogos, setPlatformLogos] = useState({});
+
+  // Fallback local icon mapping
+  const localIconMap = {
+    'amazon': amazonIcon,
+    'noon': noonIcon,
+    'salla': sallaIcon,
+    'zid': zidIcon,
+    'trendyol': trendyolIcon,
+  };
+
+  // Marketplace icon mapping function with API + fallback
+  const getMarketplaceIcon = (platformName) => {
+    if (!platformName || typeof platformName !== 'string') {
+      return null;
+    }
+    
+    const normalizedName = platformName.toLowerCase();
+    
+    // First try API logo
+    if (platformLogos[normalizedName]) {
+      return platformLogos[normalizedName];
+    }
+    
+    // Fallback to local SVG
+    return localIconMap[normalizedName] || null;
+  };
+
+  // Helper function to get localized name
+  const getLocalizedName = (item) => {
+    if (i18n.language === 'ar') {
+      return item.name_ar || item.display_name || item.name;
+    }
+    return item.display_name || item.name;
+  };
 
   // Fetch catalogs when pagination changes
   useEffect(() => {
@@ -44,10 +84,11 @@ function Catalogs({ userData }) {
         page: currentPage,
         "per-page": pageSize,
         search: search,
+        platform: platformFilter.length > 0 ? platformFilter : undefined,
         sort: sort,
       });
     }
-  }, [currentPage, pageSize, search, sort, userData?.token]);
+  }, [currentPage, pageSize, search, platformFilter, sort, userData?.token]);
 
   // Fetch dropdown data and platform logos
   useEffect(() => {
@@ -99,6 +140,11 @@ function Catalogs({ userData }) {
     fetchDropdowns();
     fetchPlatformLogos();
   }, [userData?.token]);
+
+  const handlePlatformChange = (value) => {
+    setPlatformFilter(value || []);
+    setCurrentPage(1);
+  };
 
   const fetchCatalogs = async (params) => {
     setLoading(true);
@@ -385,6 +431,33 @@ function Catalogs({ userData }) {
                   placeholder={t("catalogs.searchPlaceholder", "Search catalogs...")}
                   style={{ width: "100%" }}
                 />
+              </Col>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700, fontSize: "15px" }}>
+                  {t("catalogs.marketplace", "Marketplace")}
+                </div>
+                <Select
+                  mode="multiple"
+                  allowClear
+                  placeholder={t("catalogs.allMarketplaces", "All Marketplaces")}
+                  style={{ width: "100%" }}
+                  onChange={handlePlatformChange}
+                  value={platformFilter || []}
+                  dropdownStyle={{ zIndex: 8 }}
+                >
+                  {platforms.map((platform) => {
+                    const platformName = getLocalizedName(platform);
+                    const iconSrc = getMarketplaceIcon(platform.name || platform.display_name);
+                    return (
+                      <Option key={platform.id} value={platform.name || platform.display_name}>
+                        <Space align="center">
+                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                          <span style={{ lineHeight: '20px' }}>{platformName}</span>
+                        </Space>
+                      </Option>
+                    );
+                  })}
+                </Select>
               </Col>
             </Row>
           </Card>
