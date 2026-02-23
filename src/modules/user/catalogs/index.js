@@ -11,11 +11,16 @@ import {
   Modal,
   Row,
   Col,
+  Select,
 } from "antd";
+import { Icon } from "@iconify/react/dist/iconify.js";
 import { MakeApiCall } from "../../../apis";
-import { ConvertParams, PaginationConfig, formatNumber } from "../../../config";
+import { ConvertParams, PaginationConfig } from "../../../config";
 import DebouncedSearch from "../../../components/debounced-search";
+import CatalogModal from "./catalog-modal";
 import dayjs from "dayjs";
+
+const { Option } = Select;
 
 function Catalogs({ userData }) {
   const { t, i18n } = useTranslation();
@@ -27,6 +32,10 @@ function Catalogs({ userData }) {
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingCatalog, setEditingCatalog] = useState(null);
+  const [platforms, setPlatforms] = useState([]);
+  const [platformLogos, setPlatformLogos] = useState({});
 
   // Fetch catalogs when pagination changes
   useEffect(() => {
@@ -39,6 +48,57 @@ function Catalogs({ userData }) {
       });
     }
   }, [currentPage, pageSize, search, sort, userData?.token]);
+
+  // Fetch dropdown data and platform logos
+  useEffect(() => {
+    const fetchDropdowns = async () => {
+      if (!userData?.token) return;
+      
+      const response = await MakeApiCall(
+        "dropdowns/all",
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response) {
+        setPlatforms(response.platforms || []);
+      }
+    };
+
+    const fetchPlatformLogos = async () => {
+      if (!userData?.token) return;
+      
+      try {
+        const response = await MakeApiCall(
+          "marketplaces/get-source-list",
+          "get",
+          null,
+          true,
+          {},
+          userData?.token
+        );
+
+        if (response?.status === true && response?.data?.source_list) {
+          const logos = {};
+          response.data.source_list.forEach((item) => {
+            if (item.logo) {
+              const normalizedName = item.source?.toLowerCase();
+              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+            }
+          });
+          setPlatformLogos(logos);
+        }
+      } catch (error) {
+        console.log("Failed to fetch platform logos, using fallbacks");
+      }
+    };
+
+    fetchDropdowns();
+    fetchPlatformLogos();
+  }, [userData?.token]);
 
   const fetchCatalogs = async (params) => {
     setLoading(true);
@@ -69,8 +129,74 @@ function Catalogs({ userData }) {
   };
 
   const handleEdit = (record) => {
-    // TODO: Implement edit catalog functionality
-    message.info(t("catalogs.editComingSoon", "Edit catalog functionality coming soon!"));
+    setEditingCatalog(record);
+    setModalVisible(true);
+  };
+
+  const handleModalCancel = () => {
+    setModalVisible(false);
+    setEditingCatalog(null);
+  };
+
+  const handleCreateCatalog = async (values) => {
+    
+    const response = await MakeApiCall(
+      "catalogs",
+      "post",
+      values,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      message.success(t("catalogs.createSuccess", "Catalog created successfully!"));
+      handleModalCancel();
+      // Refresh catalogs list
+      await fetchCatalogs({
+        page: currentPage,
+        "per-page": pageSize,
+        search: search,
+        sort: sort,
+      });
+    } else {
+      const errorMsg = response?.error_data?.error || response?.message || t("catalogs.createError", "Failed to create catalog");
+      message.error(errorMsg);
+    }
+  };
+
+  const handleUpdateCatalog = async (values) => { 
+    const response = await MakeApiCall(
+      `catalogs/${editingCatalog.id}`,
+      "put",
+      values,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response?.status === true) {
+      message.success(t("catalogs.updateSuccess", "Catalog updated successfully!"));
+      handleModalCancel();
+      // Refresh catalogs list
+      await fetchCatalogs({
+        page: currentPage,
+        "per-page": pageSize,
+        search: search,
+        sort: sort,
+      });
+    } else {
+      const errorMsg = response?.error_data?.error || response?.message || t("catalogs.updateError", "Failed to update catalog");
+      message.error(errorMsg);
+    }
+  };
+
+  const handleModalSubmit = async (values) => {
+    if (editingCatalog) {
+      await handleUpdateCatalog(values);
+    } else {
+      await handleCreateCatalog(values);
+    }
   };
 
   const handleDelete = (record) => {
@@ -273,11 +399,10 @@ function Catalogs({ userData }) {
             bordered={false}
             extra={
               <Button
+                className="p-5"
                 type="primary"
-                onClick={() => {
-                  // TODO: Implement add catalog functionality
-                  message.info(t("catalogs.addComingSoon", "Add catalog functionality coming soon!"));
-                }}
+                icon={<Icon icon="solar:add-circle-outline" width={18} />}
+                onClick={() => setModalVisible(true)}
               >
                 {t("catalogs.addCatalog", "Add Catalog")}
               </Button>
@@ -305,6 +430,15 @@ function Catalogs({ userData }) {
           </Card>
         </Col>
       </Row>
+
+      <CatalogModal
+        visible={modalVisible}
+        onCancel={handleModalCancel}
+        onSubmit={handleModalSubmit}
+        data={editingCatalog}
+        marketplaceOptions={platforms}
+        platformLogos={platformLogos}
+      />
     </Wrapper>
   );
 }
