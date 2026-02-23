@@ -100,8 +100,8 @@ export const UserMenus = [
     icon: "solar:tag-linear",
   },
   {
-    label: () => i18n.t('sidebar.catalog', 'Catalog'),
-    key: "catalog",
+    label: () => i18n.t('sidebar.catalogs', 'Catalogs'),
+    key: "catalogs",
     icon: "solar:database-linear",
   },
   {

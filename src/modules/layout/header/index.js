@@ -73,6 +73,8 @@ export default function HeaderView({
     '/products',
     '/products/add',
     '/products/publish',
+    '/catalog',
+    '/catalogs',
     '/settings',
     '/callback-sp',
     '/callback-ads',

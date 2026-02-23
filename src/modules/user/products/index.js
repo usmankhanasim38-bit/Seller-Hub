@@ -863,24 +863,20 @@ function Products({ userData }) {
       >
         <div style={{ marginTop: "30px" }}>
           <div style={{ marginBottom: "8px", fontWeight: 700 }}>
-            {t("products.marketplace", "Marketplace")}
+            {t("sidebar.catalog", "Catalog")}
           </div>
           <Select
             style={{ width: "100%" }}
-            placeholder={t("products.allMarketplaces", "All Marketplaces")}
+            placeholder={t("catalogs.allCatalogs", "All Catalogs")}
             value={selectedCatalog}
             onChange={setSelectedCatalog}
             size="large"
           >
             {catalogs.map((catalog) => {
               const catalogName = getCatalogName(catalog);
-              const iconSrc = getMarketplaceIcon(catalog.platform);
               return (
                 <Option key={catalog.id} value={catalog.id}>
-                  <Space align="center">
-                    {iconSrc && <img src={iconSrc} alt={catalogName} style={{ width: 25, height: 20, display: 'block' }} />}
-                    <span style={{ lineHeight: '20px' }}>{catalogName}</span>
-                  </Space>
+                  {catalogName}
                 </Option>
               );
             })}
