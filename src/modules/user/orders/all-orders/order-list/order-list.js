@@ -50,7 +50,7 @@ const FilterContainer = styled.div`
 `;
 
 const OrderDetail = ({ setSkuSelectedPage, userData }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -433,7 +433,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             >
               {record.order_statuses.map((status) => (
                 <Option key={status.slug} value={status.slug}>
-                  {status.name || status.slug}
+                  {i18n.language === 'ar' ? (status.name || status.slug) : (status.slug || status.name)}
                 </Option>
               ))}
             </Select>
