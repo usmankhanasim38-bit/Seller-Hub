@@ -71,16 +71,18 @@ function StatCard({ stat, activeTab }) {
             {statTitle}
           </Text>
           <div style={{ display: 'flex', gap: '8px', marginTop: '4px', alignItems: 'center' }}>
-            {isSAR && (
-              <img 
-                src={saudiCurrencyBase64} 
-                style={{ width: 12, height: 'auto' }} 
-                alt="SAR" 
-              />
-            )}
-            <span style={{ fontSize: '18px', fontWeight: 600, color: '#101828', lineHeight: '25.2px' }}>
-              {stat.value}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', direction: 'ltr' }}>
+              {isSAR && (
+                <img 
+                  src={saudiCurrencyBase64} 
+                  style={{ width: 12, height: 'auto' }} 
+                  alt="SAR" 
+                />
+              )}
+              <span style={{ fontSize: '18px', fontWeight: 600, color: '#101828', lineHeight: '25.2px' }}>
+                {stat.value}
+              </span>
+            </div>
             {stat.change && (
               <span style={{ 
                 fontSize: '10px', 
