@@ -177,7 +177,7 @@
     "categoriesDesc": "تنظيم المنتجات حسب الفئات.",
     "inventory": "المخزون",
     "inventoryDesc": "تتبع مستويات المخزون وحالة المخزون.",
-    "exportCatalogTitle": "تصدير الكتالوج",
+    "exportCatalogTitle": "تصدير كتالوج {{catalogName}}",
     "exportWholeConfirm": "هل أنت متأكد من أنك تريد تصدير الكتالوج بالكامل؟",
     "exportSelectedConfirm": "هل أنت متأكد من أنك تريد تصدير {{count}} منتجات؟",
     "exportSuccess": "تم تصدير الكتالوج بنجاح!",

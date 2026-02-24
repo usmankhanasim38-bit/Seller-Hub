@@ -405,7 +405,7 @@ function Catalog({ userData }) {
       : (catalogInfo?.name_en || catalogInfo?.name || 'Catalog');
 
     const isExportingAll = selectedRowKeys.length === 0;
-    const modalTitle = t('catalog.exportCatalogTitle', `Export ${catalogName} Catalog`);
+    const modalTitle = t('catalog.exportCatalogTitle', { catalogName });
     const modalContent = isExportingAll
       ? t('catalog.exportWholeConfirm', 'Are you sure you want to export the whole Catalog?')
       : t('catalog.exportSelectedConfirm', { count: selectedRowKeys.length });
@@ -414,6 +414,12 @@ function Catalog({ userData }) {
       title: modalTitle,
       content: modalContent,
       okText: t('buttons.export', 'Export'),
+      okButtonProps: {
+        style: {
+          backgroundColor: '#073b4c',
+          borderColor: '#073b4c'
+        }
+      },
       cancelText: t('buttons.cancel', 'Cancel'),
       centered: true,
       onOk: async () => {
