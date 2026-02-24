@@ -7,7 +7,7 @@ import { MakeApiCall } from "../../../apis";
 
 const { Title, Text, Paragraph } = Typography;
 
-function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatalogApi, productCatalogId, catalogInfo }) {
+function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatalogApi, productCatalogId, catalogInfo, catalogId }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [localProduct, setLocalProduct] = useState(product);
@@ -199,6 +199,54 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatal
       return arField || enField || fallbackField || "";
     }
     return enField || arField || fallbackField || "";
+  };
+
+  const handleEdit = async () => {
+    // If opened from catalog, fetch platform data and navigate to publish page
+    if (useCatalogApi && productCatalogId) {
+      setLoading(true);
+      try {
+        const response = await MakeApiCall(
+          `products/${localProduct.product_id}/platform-data?product_catalog_id=${productCatalogId}&mapping_type=catalog`,
+          "get",
+          null,
+          true,
+          {},
+          userData?.token
+        );
+
+        if (response?.status === true && response.data) {
+          const platformMapping = response.data.platform_mappings?.[0];
+          
+          if (platformMapping) {
+            const platformData = {
+              id: productCatalogId,
+              marketplace_name: catalogInfo?.display_name || catalogInfo?.name,
+              catalog_id: catalogId, // Include catalog_id for navigation back
+              ...platformMapping
+            };
+            
+            onClose();
+            navigate(`/products/publish?id=${localProduct.product_id}`, {
+              state: { platformData }
+            });
+          } else {
+            message.error(t("products.platformDataNotFound", "Platform data not found"));
+          }
+        } else {
+          message.error(t("products.failedToFetchPlatformData", "Failed to fetch platform data"));
+        }
+      } catch (error) {
+        console.error("Error fetching platform data:", error);
+        message.error(t("products.failedToFetchPlatformData", "Failed to fetch platform data"));
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      // Default behavior: navigate to add page
+      onClose();
+      navigate(`/products/add?id=${localProduct.product_id}`);
+    }
   };
 
   const handleDelete = () => {
@@ -713,10 +761,8 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatal
       }}>
         <Button
           size="middle"
-          onClick={() => {
-            onClose();
-            navigate(`/products/add?id=${localProduct.product_id}`);
-          }}
+          onClick={handleEdit}
+          loading={loading}
           style={{
             borderColor: "#263e47",
             color: "#263e47",

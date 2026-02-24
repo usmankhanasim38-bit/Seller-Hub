@@ -135,6 +135,10 @@ function PublishProduct({ userData }) {
        if (location.state.platformData.marketplace_name) {
          setMarketplaceName(location.state.platformData.marketplace_name);
        }
+       // Store catalog_id from platform data for navigation
+       if (location.state.platformData.catalog_id) {
+         setCatalogId(location.state.platformData.catalog_id);
+       }
      }
    }, [location.state]);
    
@@ -144,6 +148,7 @@ function PublishProduct({ userData }) {
    const productLoadedRef = useRef(false); // Prevent multiple product fetch calls
    const [originalData, setOriginalData] = useState(null); // Store original product data for comparison
    const [marketplaceName, setMarketplaceName] = useState(''); // Store marketplace name for catalog edit
+   const [catalogId, setCatalogId] = useState(null); // Store catalog_id for navigation back
 
    // Dropdown options state
    const [brands, setBrands] = useState([]);
@@ -526,11 +531,21 @@ function PublishProduct({ userData }) {
          okType: 'danger',
          centered: true,
          onOk: () => {
-           navigate("/products");
+           // Navigate back to catalog if coming from catalog with catalog_id, otherwise to products
+           if (isFromCatalog && catalogId) {
+             navigate(`/catalog?catalog_id=${catalogId}`);
+           } else {
+             navigate("/products");
+           }
          }
        });
      } else {
-       navigate("/products");
+       // Navigate back to catalog if coming from catalog with catalog_id, otherwise to products
+       if (isFromCatalog && catalogId) {
+         navigate(`/catalog?catalog_id=${catalogId}`);
+       } else {
+         navigate("/products");
+       }
      }
    };
 
@@ -1229,7 +1244,11 @@ function PublishProduct({ userData }) {
            : t("products.publishSuccess", "Product published successfully!");
          message.success(successMessage);
          // Navigate back to catalog if coming from catalog, otherwise to products
-         navigate(isFromCatalog ? "/catalog" : "/products");
+         if (isFromCatalog && catalogId) {
+           navigate(`/catalog?catalog_id=${catalogId}`);
+         } else {
+           navigate("/products");
+         }
        } else {
          // API Error
          const errorMessage = t("products.publishError", "Failed to publish product");

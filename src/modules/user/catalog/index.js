@@ -254,6 +254,10 @@ function Catalog({ userData }) {
   const handleEdit = async (record) => {
     setLoading(true);
     try {
+      // Get catalog_id from URL params
+      const searchParams = new URLSearchParams(location.search);
+      const catalogId = searchParams.get('catalog_id');
+      
       // Fetch platform data from catalog API
       const response = await MakeApiCall(
         `products/${record.product_id}/platform-data?product_catalog_id=${record.product_catalog_id}&mapping_type=catalog`,
@@ -272,6 +276,7 @@ function Catalog({ userData }) {
           const platformData = {
             id: record.product_catalog_id,
             marketplace_name: record.catalogs?.[0]?.display_name || record.catalogs?.[0]?.name,
+            catalog_id: catalogId, // Include catalog_id for navigation back
             ...platformMapping
           };
           
@@ -735,6 +740,7 @@ function Catalog({ userData }) {
         useCatalogApi={true}
         productCatalogId={selectedProductCatalogId}
         catalogInfo={selectedCatalogInfo}
+        catalogId={new URLSearchParams(location.search).get('catalog_id')}
         onDelete={() => {
           // Refresh products list after delete
           fetchProducts({
