@@ -285,6 +285,7 @@ function PublishProduct({ userData }) {
              name_ar: matchingMapping.platform_name_ar || matchingMapping.platform_name || '',
              sku: matchingMapping.platform_sku || '',
              product_id: matchingMapping.platform_product_id || '',
+             product_type: matchingMapping.platform_product_type || 'physical',
              short_description_en: matchingMapping.platform_short_description || matchingMapping.platform_short_description_en || '',
              short_description_ar: matchingMapping.platform_short_description_ar || matchingMapping.platform_short_description || '',
              description_en: matchingMapping.platform_description || matchingMapping.platform_description_en || '',
