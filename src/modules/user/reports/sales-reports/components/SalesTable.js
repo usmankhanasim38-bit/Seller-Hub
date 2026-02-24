@@ -5,7 +5,7 @@ import { saudiCurrencyBase64 } from "../../../../../config/fakeData";
 import { PaginationConfig } from "../../../../../config";
 import exportIcon from "../../../../../components/icons/export.svg";
 
-function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, setCurrentPage, setPageSize, sortField, sortOrder, setSortField, setSortOrder, activeTab }) {
+function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, setCurrentPage, setPageSize, sortField, sortOrder, setSortField, setSortOrder, activeTab, metaTotals }) {
   const { t } = useTranslation();
 
   // Get table title based on active tab
@@ -334,61 +334,25 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
     // Export feature coming soon - do nothing for now
   };
 
-  // Calculate totals for summary row
-  const calculateTotals = () => {
-    if (!dataSource || dataSource.length === 0) return null;
-
-    const totals = {
-      sold_units: 0,
-      total_sales: 0,
-      discounts: 0,
-      net_sales: 0,
-      tax: 0,
-      profit: 0,
-      gross_sales: 0,
-      price: 0,
-    };
-
-    dataSource.forEach(record => {
-      // Skip if this is already a totals row
-      if (record.isTotalRow) return;
-      
-      totals.sold_units += parseFloat(record.sold_units) || 0;
-      totals.total_sales += parseFloat(record.total_sales) || 0;
-      totals.discounts += parseFloat(record.discounts) || 0;
-      totals.net_sales += parseFloat(record.net_sales) || 0;
-      totals.tax += parseFloat(record.tax) || 0;
-      totals.profit += parseFloat(record.profit) || 0;
-      totals.gross_sales += parseFloat(record.gross_sales) || 0;
-      if (activeTab === 'product') {
-        totals.price += parseFloat(record.price) || 0;
-      }
-    });
-
-    return totals;
-  };
-
-  // Add totals row to dataSource
+  // Add totals row to dataSource using backend-provided totals
   const dataWithTotals = () => {
     if (!dataSource || dataSource.length === 0) return dataSource;
+    if (!metaTotals) { return dataSource; }
     
-    const totals = calculateTotals();
-    if (!totals) return dataSource;
-
     const totalsRow = {
       id: 'totals-row',
       isTotalRow: true,
       product_name: t('salesReports.table.total', 'Total'),
       category_name: t('salesReports.table.total', 'Total'),
       brand_name: t('salesReports.table.total', 'Total'),
-      sold_units: Math.round(totals.sold_units),
-      total_sales: parseFloat(totals.total_sales.toFixed(2)),
-      discounts: parseFloat(totals.discounts.toFixed(2)),
-      net_sales: parseFloat(totals.net_sales.toFixed(2)),
-      tax: parseFloat(totals.tax.toFixed(2)),
-      profit: parseFloat(totals.profit.toFixed(2)),
-      gross_sales: parseFloat(totals.gross_sales.toFixed(2)),
-      price: parseFloat(totals.price.toFixed(2)),
+      sold_units: metaTotals.sold_units || 0,
+      total_sales: metaTotals.total_sales || 0,
+      discounts: metaTotals.discounts || 0,
+      net_sales: metaTotals.net_sales || 0,
+      tax: metaTotals.tax || 0,
+      profit: metaTotals.profit || 0,
+      gross_sales: metaTotals.gross_sales || 0,
+      price: metaTotals.price || 0,
       currency: 'SAR',
     };
 
@@ -417,15 +381,18 @@ function SalesTable({ dataSource, loading, currentPage, pageSize, totalCount, se
         columns={columns} 
         loading={loading}
         onChange={handleTableChange}
-        pagination={PaginationConfig({
-          perPage: pageSize,
-          page: currentPage,
-          totalPage: totalCount,
-          onChange: (page, pageSize) => {
-            setCurrentPage(page);
-            setPageSize(pageSize);
-          },
-        })}
+        pagination={{
+          ...PaginationConfig({
+            perPage: pageSize,
+            page: currentPage,
+            totalPage: totalCount,
+            onChange: (page, pageSize) => {
+              setCurrentPage(page);
+              setPageSize(pageSize);
+            },
+          }),
+          pageSize: pageSize + 1, // Add 1 to account for totals row
+        }}
         bordered
         sticky={true}
         scroll={{ x: "max-content" }}

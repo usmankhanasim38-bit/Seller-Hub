@@ -40,6 +40,7 @@ function SalesReports({ userData }) {
   });
   const [stats, setStats] = useState([]);
   const [sales, setSales] = useState([]);
+  const [metaTotals, setMetaTotals] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
@@ -190,6 +191,11 @@ function SalesReports({ userData }) {
         // Set sales data
         setSales(response.data.data || []);
 
+        // Set meta totals
+        if (response.data.meta?.totals) {
+          setMetaTotals(response.data.meta.totals);
+        }
+
         // Set pagination
         if (response.data.pagination) {
           setTotalCount(response.data.pagination.total || 0);
@@ -197,12 +203,14 @@ function SalesReports({ userData }) {
       } else {
         setStats([]);
         setSales([]);
+        setMetaTotals(null);
         setTotalCount(0);
       }
     } catch (error) {
       console.error('Error fetching sales reports:', error);
       setStats([]);
       setSales([]);
+      setMetaTotals(null);
       setTotalCount(0);
     } finally {
       setLoading(false);
@@ -354,6 +362,7 @@ function SalesReports({ userData }) {
             setSortField={setSortField}
             setSortOrder={setSortOrder}
             activeTab={activeTab}
+            metaTotals={metaTotals}
           />
         </Col>
       </Row>
