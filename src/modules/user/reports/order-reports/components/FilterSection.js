@@ -27,61 +27,6 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
           />
         </Col>
         <Col xs={24} sm={4}>
-          <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.store', 'Store')}</div>
-          <Select
-            mode="multiple"
-            placeholder={t('orderReports.filters.allStores', 'All Stores')}
-            style={{ width: "100%" }}
-            value={filters.store || []}
-            onChange={(value) => handleFilterChange('store', value)}
-            allowClear
-            dropdownStyle={{ zIndex: 8 }}
-          >
-            {dropdownData?.sellers?.map((seller) => (
-              <Option key={seller.id} value={seller.id}>
-                {seller.name} {seller.id && `(${seller.id})`}
-              </Option>
-            ))}
-          </Select>
-        </Col>
-        <Col xs={24} sm={4}>
-          <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.status', 'Status')}</div>
-          <Select
-            placeholder={t('orderReports.filters.allStatus', 'All Status')}
-            style={{ width: "100%" }}
-            value={filters.status || undefined}
-            onChange={(value) => handleFilterChange('status', value)}
-            allowClear
-          >
-            <Option value="delivering">{t("orderReports.status.delivering", "Delivering")}</Option>
-            <Option value="canceled">{t("orderReports.status.canceled", "Canceled")}</Option>
-            <Option value="under_review">{t("orderReports.status.underReview", "Under Review")}</Option>
-            <Option value="payment_pending">{t("orderReports.status.paymentPending", "Payment Pending")}</Option>
-            <Option value="in_progress">{t("orderReports.status.inProgress", "In Progress")}</Option>
-          </Select>
-        </Col>
-        <Col xs={24} sm={4}>
-          <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.category', 'Category')}</div>
-          <Select
-            mode="multiple"
-            placeholder={t('orderReports.filters.allCategories', 'All Categories')}
-            style={{ width: "100%" }}
-            value={filters.category || []}
-            onChange={(value) => handleFilterChange('category', value)}
-            allowClear
-            dropdownStyle={{ zIndex: 8 }}
-          >
-            {dropdownData?.categories?.map((category) => {
-              const categoryName = getCategoryName ? getCategoryName(category) : category.name;
-              return (
-                <Option key={category.id} value={category.id}>
-                  {categoryName}
-                </Option>
-              );
-            })}
-          </Select>
-        </Col>
-        <Col xs={24} sm={4}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.marketplace', 'Marketplace')}</div>
           <Select
             mode="multiple"
@@ -122,6 +67,43 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
                 {seller.name} {seller.id && `(${seller.id})`}
               </Option>
             ))}
+          </Select>
+        </Col>
+        <Col xs={24} sm={4}>
+          <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.category', 'Category')}</div>
+          <Select
+            mode="multiple"
+            placeholder={t('orderReports.filters.allCategories', 'All Categories')}
+            style={{ width: "100%" }}
+            value={filters.category || []}
+            onChange={(value) => handleFilterChange('category', value)}
+            allowClear
+            dropdownStyle={{ zIndex: 8 }}
+          >
+            {dropdownData?.categories?.map((category) => {
+              const categoryName = getCategoryName ? getCategoryName(category) : category.name;
+              return (
+                <Option key={category.id} value={category.id}>
+                  {categoryName}
+                </Option>
+              );
+            })}
+          </Select>
+        </Col>
+        <Col xs={24} sm={4}>
+          <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{t('orderReports.filters.status', 'Status')}</div>
+          <Select
+            placeholder={t('orderReports.filters.allStatus', 'All Status')}
+            style={{ width: "100%" }}
+            value={filters.status || undefined}
+            onChange={(value) => handleFilterChange('status', value)}
+            allowClear
+          >
+            <Option value="delivering">{t("orderReports.status.delivering", "Delivering")}</Option>
+            <Option value="canceled">{t("orderReports.status.canceled", "Canceled")}</Option>
+            <Option value="under_review">{t("orderReports.status.underReview", "Under Review")}</Option>
+            <Option value="payment_pending">{t("orderReports.status.paymentPending", "Payment Pending")}</Option>
+            <Option value="in_progress">{t("orderReports.status.inProgress", "In Progress")}</Option>
           </Select>
         </Col>
       </Row>
