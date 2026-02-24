@@ -390,6 +390,115 @@ function Catalog({ userData }) {
   const isAllSelected = data.length > 0 && selectedRowKeys.length === data.length;
   const isIndeterminate = selectedRowKeys.length > 0 && selectedRowKeys.length < data.length;
 
+  // Handle export functionality
+  const handleExport = () => {
+    const searchParams = new URLSearchParams(location.search);
+    const catalogId = searchParams.get('catalog_id');
+    
+    if (!catalogId) {
+      message.error("Catalog ID is required");
+      return;
+    }
+
+    const catalogName = i18n.language === 'ar' 
+      ? (catalogInfo?.name_ar || catalogInfo?.name_en || catalogInfo?.name || 'Catalog')
+      : (catalogInfo?.name_en || catalogInfo?.name || 'Catalog');
+
+    const isExportingAll = selectedRowKeys.length === 0;
+    const modalTitle = t('catalog.exportCatalogTitle', { catalogName });
+    const modalContent = isExportingAll
+      ? t('catalog.exportWholeConfirm', 'Are you sure you want to export the whole Catalog?')
+      : t('catalog.exportSelectedConfirm', { count: selectedRowKeys.length });
+
+    Modal.confirm({
+      title: modalTitle,
+      content: modalContent,
+      okText: t('buttons.export', 'Export'),
+      okButtonProps: {
+        style: {
+          backgroundColor: '#073b4c',
+          borderColor: '#073b4c'
+        }
+      },
+      cancelText: t('buttons.cancel', 'Cancel'),
+      centered: true,
+      onOk: async () => {
+        try {
+          setLoading(true);
+          
+          // Build query params
+          const params = new URLSearchParams();
+          params.append('catalog_id', catalogId);
+          
+          if (!isExportingAll && selectedRowKeys.length > 0) {
+            params.append('product_ids', selectedRowKeys.join(','));
+          }
+
+          // Use axios directly for file download with blob response type
+          const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://api.sellerhub.staging.loops.sa'}/api/v1/catalogs/export?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${userData?.token}`,
+            },
+          });
+
+          if (response.ok) {
+            // Get the blob data
+            const blob = await response.blob();
+            
+            // Create download link
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            
+            // Try to get filename from Content-Disposition header
+            const contentDisposition = response.headers.get('Content-Disposition');
+            let filename = `${catalogName}_export.xlsx`;
+            
+            if (contentDisposition) {
+              const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+              if (filenameMatch && filenameMatch[1]) {
+                filename = filenameMatch[1].replace(/['"]/g, '');
+              }
+            }
+            
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            
+            message.success(
+              t('catalog.exportSuccess', 'Catalog exported successfully!')
+            );
+            
+            // Clear selection after successful export
+            setSelectedRowKeys([]);
+          } else {
+            // Try to parse error message
+            let errorMessage = t('catalog.exportError', 'Failed to export catalog');
+            try {
+              const errorData = await response.json();
+              if (errorData?.message) {
+                errorMessage = errorData.message;
+              }
+            } catch (e) {
+              // If response is not JSON, use default error message
+            }
+            
+            message.error(errorMessage);
+          }
+        } catch (error) {
+          console.error('Error exporting catalog:', error);
+          message.error(
+            t('catalog.exportError', 'Failed to export catalog')
+          );
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
+  };
 
   const columns = [
     {
@@ -699,6 +808,7 @@ function Catalog({ userData }) {
               <Button 
                 type="primary" 
                 icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
+                onClick={handleExport}
                 style={{ 
                   display: 'flex', 
                   alignItems: 'center',

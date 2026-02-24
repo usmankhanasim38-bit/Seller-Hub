@@ -176,7 +176,12 @@
     "categories": "Categories",
     "categoriesDesc": "Organize products by categories.",
     "inventory": "Inventory",
-    "inventoryDesc": "Track stock levels and inventory status."
+    "inventoryDesc": "Track stock levels and inventory status.",
+    "exportCatalogTitle": "Export {{catalogName}} Catalog",
+    "exportWholeConfirm": "Are you sure you want to export the whole Catalog?",
+    "exportSelectedConfirm": "Are you sure you want to export {{count}} products?",
+    "exportSuccess": "Catalog exported successfully!",
+    "exportError": "Failed to export catalog"
   },
   "catalogs": {
     "title": "Catalogs",
