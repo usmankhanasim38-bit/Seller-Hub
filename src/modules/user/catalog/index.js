@@ -390,6 +390,108 @@ function Catalog({ userData }) {
   const isAllSelected = data.length > 0 && selectedRowKeys.length === data.length;
   const isIndeterminate = selectedRowKeys.length > 0 && selectedRowKeys.length < data.length;
 
+  // Handle export functionality
+  const handleExport = () => {
+    const searchParams = new URLSearchParams(location.search);
+    const catalogId = searchParams.get('catalog_id');
+    
+    if (!catalogId) {
+      message.error("Catalog ID is required");
+      return;
+    }
+
+    const catalogName = i18n.language === 'ar' 
+      ? (catalogInfo?.name_ar || catalogInfo?.name_en || catalogInfo?.name || 'Catalog')
+      : (catalogInfo?.name_en || catalogInfo?.name || 'Catalog');
+
+    const isExportingAll = selectedRowKeys.length === 0;
+    const modalTitle = t('catalog.exportCatalogTitle', `Export ${catalogName} Catalog`);
+    const modalContent = isExportingAll
+      ? t('catalog.exportWholeConfirm', 'Are you sure you want to export the whole Catalog?')
+      : t('catalog.exportSelectedConfirm', `Are you sure you want to export ${selectedRowKeys.length} products?`);
+
+    Modal.confirm({
+      title: modalTitle,
+      content: modalContent,
+      okText: t('buttons.export', 'Export'),
+      cancelText: t('buttons.cancel', 'Cancel'),
+      centered: true,
+      onOk: async () => {
+        try {
+          setLoading(true);
+          
+          // Build query params
+          const params = new URLSearchParams();
+          params.append('catalog_id', catalogId);
+          
+          if (!isExportingAll && selectedRowKeys.length > 0) {
+            params.append('product_ids', selectedRowKeys.join(','));
+          }
+
+          const response = await MakeApiCall(
+            `catalogs/export?${params.toString()}`,
+            "get",
+            null,
+            true,
+            {},
+            userData?.token
+          );
+
+          if (response?.status === true) {
+            // Handle file download
+            if (response.data?.file_url) {
+              // Download file from URL
+              const link = document.createElement('a');
+              link.href = response.data.file_url;
+              link.download = response.data.file_name || `${catalogName}_export.xlsx`;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              
+              message.success(
+                t('catalog.exportSuccess', 'Catalog exported successfully!')
+              );
+            } else if (response.data) {
+              // If response contains the file data directly
+              const blob = new Blob([response.data], { 
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+              });
+              const url = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = `${catalogName}_export.xlsx`;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              window.URL.revokeObjectURL(url);
+              
+              message.success(
+                t('catalog.exportSuccess', 'Catalog exported successfully!')
+              );
+            } else {
+              message.success(
+                response?.message || t('catalog.exportSuccess', 'Catalog exported successfully!')
+              );
+            }
+            
+            // Clear selection after successful export
+            setSelectedRowKeys([]);
+          } else {
+            message.error(
+              response?.message || t('catalog.exportError', 'Failed to export catalog')
+            );
+          }
+        } catch (error) {
+          console.error('Error exporting catalog:', error);
+          message.error(
+            t('catalog.exportError', 'Failed to export catalog')
+          );
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
+  };
 
   const columns = [
     {
@@ -699,6 +801,7 @@ function Catalog({ userData }) {
               <Button 
                 type="primary" 
                 icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
+                onClick={handleExport}
                 style={{ 
                   display: 'flex', 
                   alignItems: 'center',
