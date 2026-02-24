@@ -94,7 +94,7 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
         >
           {dropdownData?.sellers?.map((seller) => (
             <Option key={seller.id} value={seller.id}>
-              {seller.name} {seller.id && `(${seller.id})`}
+              {seller.name} {seller.seller_id && `(${seller.seller_id})`}
             </Option>
           ))}
         </Select>
