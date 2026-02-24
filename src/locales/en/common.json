@@ -179,7 +179,7 @@
     "inventoryDesc": "Track stock levels and inventory status.",
     "exportCatalogTitle": "Export Catalog",
     "exportWholeConfirm": "Are you sure you want to export the whole Catalog?",
-    "exportSelectedConfirm": "Are you sure you want to export products?",
+    "exportSelectedConfirm": "Are you sure you want to export {{count}} products?",
     "exportSuccess": "Catalog exported successfully!",
     "exportError": "Failed to export catalog"
   },

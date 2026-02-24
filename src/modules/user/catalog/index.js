@@ -408,7 +408,7 @@ function Catalog({ userData }) {
     const modalTitle = t('catalog.exportCatalogTitle', `Export ${catalogName} Catalog`);
     const modalContent = isExportingAll
       ? t('catalog.exportWholeConfirm', 'Are you sure you want to export the whole Catalog?')
-      : t('catalog.exportSelectedConfirm', `Are you sure you want to export ${selectedRowKeys.length} products?`);
+      : t('catalog.exportSelectedConfirm', { count: selectedRowKeys.length });
 
     Modal.confirm({
       title: modalTitle,
@@ -428,58 +428,59 @@ function Catalog({ userData }) {
             params.append('product_ids', selectedRowKeys.join(','));
           }
 
-          const response = await MakeApiCall(
-            `catalogs/export?${params.toString()}`,
-            "get",
-            null,
-            true,
-            {},
-            userData?.token
-          );
+          // Use axios directly for file download with blob response type
+          const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://api.sellerhub.staging.loops.sa'}/api/v1/catalogs/export?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${userData?.token}`,
+            },
+          });
 
-          if (response?.status === true) {
-            // Handle file download
-            if (response.data?.file_url) {
-              // Download file from URL
-              const link = document.createElement('a');
-              link.href = response.data.file_url;
-              link.download = response.data.file_name || `${catalogName}_export.xlsx`;
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-              
-              message.success(
-                t('catalog.exportSuccess', 'Catalog exported successfully!')
-              );
-            } else if (response.data) {
-              // If response contains the file data directly
-              const blob = new Blob([response.data], { 
-                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
-              });
-              const url = window.URL.createObjectURL(blob);
-              const link = document.createElement('a');
-              link.href = url;
-              link.download = `${catalogName}_export.xlsx`;
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-              window.URL.revokeObjectURL(url);
-              
-              message.success(
-                t('catalog.exportSuccess', 'Catalog exported successfully!')
-              );
-            } else {
-              message.success(
-                response?.message || t('catalog.exportSuccess', 'Catalog exported successfully!')
-              );
+          if (response.ok) {
+            // Get the blob data
+            const blob = await response.blob();
+            
+            // Create download link
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            
+            // Try to get filename from Content-Disposition header
+            const contentDisposition = response.headers.get('Content-Disposition');
+            let filename = `${catalogName}_export.xlsx`;
+            
+            if (contentDisposition) {
+              const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+              if (filenameMatch && filenameMatch[1]) {
+                filename = filenameMatch[1].replace(/['"]/g, '');
+              }
             }
+            
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            
+            message.success(
+              t('catalog.exportSuccess', 'Catalog exported successfully!')
+            );
             
             // Clear selection after successful export
             setSelectedRowKeys([]);
           } else {
-            message.error(
-              response?.message || t('catalog.exportError', 'Failed to export catalog')
-            );
+            // Try to parse error message
+            let errorMessage = t('catalog.exportError', 'Failed to export catalog');
+            try {
+              const errorData = await response.json();
+              if (errorData?.message) {
+                errorMessage = errorData.message;
+              }
+            } catch (e) {
+              // If response is not JSON, use default error message
+            }
+            
+            message.error(errorMessage);
           }
         } catch (error) {
           console.error('Error exporting catalog:', error);
