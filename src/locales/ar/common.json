@@ -590,7 +590,8 @@
     "selectSellerAccount": "اختر حساب البائع",
     "noAvailableAccounts": "لا توجد حسابات بائع متاحة",
     "allAccountsPublished": "المنتج منشور بالفعل على جميع حسابات البائع المرتبطة",
-    "platformDataNotFound": "بيانات المنصة غير موجودة"
+    "platformDataNotFound": "بيانات المنصة غير موجودة",
+    "export": "تصدير"
   },
   "common": {
     "select": "اختر",

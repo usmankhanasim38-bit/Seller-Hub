@@ -300,7 +300,7 @@ function Products({ userData }) {
             );
             // Refresh products list
             fetchProducts({
-              platform: filterData.platform || userData?.source,
+              platform: filterData.platform,
               page: currentPage,
               "per-page": pageSize,
               search: filterData.search,
@@ -374,7 +374,7 @@ function Products({ userData }) {
         
         // Refresh products list
         fetchProducts({
-          platform: filterData.platform || userData?.source,
+          platform: filterData.platform,
           page: currentPage,
           "per-page": pageSize,
           search: filterData.search,
@@ -823,7 +823,7 @@ function Products({ userData }) {
         onDelete={() => {
           // Refresh products list after delete
           fetchProducts({
-            platform: filterData.platform || userData?.source,
+            platform: filterData.platform,
             page: currentPage,
             "per-page": pageSize,
             search: filterData.search,

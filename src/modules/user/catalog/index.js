@@ -694,6 +694,11 @@ function Catalog({ userData }) {
               <Button 
                 type="primary" 
                 icon={<img src={exportIcon} alt="export" style={{ width: 8, height: 8 }} />}
+                style={{ 
+                  display: 'flex', 
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
               >
                 {t('products.export', 'Export')} {selectedRowKeys.length > 0 && `(${selectedRowKeys.length})`}
               </Button>
