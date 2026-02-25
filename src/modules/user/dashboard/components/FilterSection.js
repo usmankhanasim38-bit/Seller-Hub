@@ -155,7 +155,45 @@ function FilterSection({ filters, setFilters, dropdownData, loading, userData })
   const startDate = filters?.start_date;
   const endDate = filters?.end_date;
   const marketplaces = filters?.marketplaces ? filters.marketplaces.split(',').filter(Boolean) : [];
-  const sellers = filters?.sellers ? filters.sellers.split(',').filter(Boolean) : [];
+  const sellers = filters?.sellers ? filters.sellers.split(',').filter(Boolean).map(Number) : [];
+
+  // Filter sellers based on selected marketplaces
+  const filteredSellers = useMemo(() => {
+    if (marketplaces.length === 0) {
+      return dropdownData.sellers;
+    }
+    
+    // Get IDs of selected marketplaces
+    const selectedMarketplaceIds = dropdownData.marketplaces
+      .filter(mp => marketplaces.includes(mp.name || mp.display_name))
+      .map(mp => mp.id);
+    
+    // Filter sellers whose platform_id matches any selected marketplace id
+    return dropdownData.sellers.filter(seller => 
+      selectedMarketplaceIds.includes(seller.platform_id)
+    );
+  }, [marketplaces, dropdownData.marketplaces, dropdownData.sellers]);
+
+  // Reset seller accounts when marketplace changes if they don't belong to selected marketplaces
+  useEffect(() => {
+    if (marketplaces.length > 0 && sellers.length > 0) {
+      // Get IDs of sellers that belong to currently selected marketplaces
+      const validSellerIds = filteredSellers.map(s => s.id.toString());
+      
+      // Filter out sellers that don't belong to the selected marketplace(s)
+      const updatedSellers = sellers.filter(sellerId => 
+        validSellerIds.includes(sellerId.toString())
+      );
+      
+      // Only update if there's a change
+      if (updatedSellers.length !== sellers.length) {
+        setFilters({
+          ...filters,
+          sellers: updatedSellers.join(','),
+        });
+      }
+    }
+  }, [marketplaces, filteredSellers]);
 
   return (
     <Card bordered={false} style={{ padding: "14px 16px 14px 16px", marginBottom: 12, fontFamily: 'Inter, sans-serif' }}>
@@ -207,12 +245,16 @@ function FilterSection({ filters, setFilters, dropdownData, loading, userData })
             value={sellers}
             allowClear
             dropdownStyle={{ zIndex: 8 }}
+            optionLabelProp="label"
           >
-            {dropdownData.sellers.map((seller) => (
-              <Option key={seller.id} value={seller.id}>
-                {seller.name}
-              </Option>
-            ))}
+            {filteredSellers.map((seller) => {
+              const displayLabel = seller.seller_id ? `${seller.name} (${seller.seller_id})` : seller.name;
+              return (
+                <Option key={seller.id} value={seller.id} label={displayLabel}>
+                  {displayLabel}
+                </Option>
+              );
+            })}
           </Select>
         </Col>
       </Row>
