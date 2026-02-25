@@ -724,24 +724,6 @@ function Products({ userData }) {
               </Col>
               <Col xs={24} sm={12} md={5}>
                 <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
-                  {t("products.status", "Status")}
-                </div>
-                <Select
-                  allowClear
-                  placeholder={t("products.all", "All")}
-                  style={{ width: "100%" }}
-                  onChange={handleStatusChange}
-                  value={filterData.status || undefined}
-                  dropdownStyle={{ zIndex: 8 }}
-                >
-                  <Option value="active">{t("products.active", "Active")}</Option>
-                  <Option value="inactive">{t("products.inactive", "Inactive")}</Option>
-                  <Option value="draft">{t("products.draft", "Draft")}</Option>
-                  <Option value="archived">{t("products.archived", "Archived")}</Option>
-                </Select>
-              </Col>
-              <Col xs={24} sm={12} md={5}>
-                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
                   {t("products.category", "Category")}
                 </div>
                 <Select
@@ -757,6 +739,24 @@ function Products({ userData }) {
                       {category.name}
                     </Option>
                   ))}
+                </Select>
+              </Col>
+              <Col xs={24} sm={12} md={5}>
+                <div style={{ marginBottom: "12px", fontWeight: 700  ,fontSize: "15px"}}>
+                  {t("products.status", "Status")}
+                </div>
+                <Select
+                  allowClear
+                  placeholder={t("products.all", "All")}
+                  style={{ width: "100%" }}
+                  onChange={handleStatusChange}
+                  value={filterData.status || undefined}
+                  dropdownStyle={{ zIndex: 8 }}
+                >
+                  <Option value="active">{t("products.active", "Active")}</Option>
+                  <Option value="inactive">{t("products.inactive", "Inactive")}</Option>
+                  <Option value="draft">{t("products.draft", "Draft")}</Option>
+                  <Option value="archived">{t("products.archived", "Archived")}</Option>
                 </Select>
               </Col>
             </Row>

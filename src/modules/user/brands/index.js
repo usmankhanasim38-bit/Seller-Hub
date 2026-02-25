@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Wrapper } from "./style";
 import {
@@ -43,7 +43,7 @@ function Brands({ userData }) {
     search: "",
     platform: [],
     marketplace: null,
-    seller: null,
+    seller: [],
     sort: "-created_at",
   });
 
@@ -107,8 +107,8 @@ function Brands({ userData }) {
     if (filterData.marketplace) {
       params.append('marketplace_id', filterData.marketplace);
     }
-    if (filterData.seller) {
-      params.append('seller_id', filterData.seller);
+    if (filterData.seller && filterData.seller.length > 0) {
+      params.append('seller_id', filterData.seller.join(','));
     }
     // Always apply sort - use user's selection or default to newest first
     params.append('sort', filterData.sort || '-created_at');
@@ -206,9 +206,44 @@ function Brands({ userData }) {
   };
 
   const handleSellerChange = (value) => {
-    setFilterData({ ...filterData, seller: value });
+    setFilterData({ ...filterData, seller: value || [] });
     setCurrentPage(1);
   };
+
+  // Filter sellers based on selected marketplaces
+  const filteredSellers = useMemo(() => {
+    if (!filterData.platform || filterData.platform.length === 0) {
+      return dropdownData.sellers;
+    }
+    
+    // Get IDs of selected marketplaces
+    const selectedMarketplaceIds = dropdownData.platforms
+      .filter(mp => filterData.platform.includes(mp.name || mp.display_name))
+      .map(mp => mp.id);
+    
+    // Filter sellers whose platform_id matches any selected marketplace id
+    return dropdownData.sellers.filter(seller => 
+      selectedMarketplaceIds.includes(seller.platform_id)
+    );
+  }, [filterData.platform, dropdownData.platforms, dropdownData.sellers]);
+
+  // Reset seller when marketplace changes if it doesn't belong to selected marketplaces
+  useEffect(() => {
+    if (filterData.platform && filterData.platform.length > 0 && filterData.seller && filterData.seller.length > 0) {
+      // Get IDs of sellers that belong to currently selected marketplaces
+      const validSellerIds = filteredSellers.map(s => s.id);
+      
+      // Filter out sellers that don't belong to the selected marketplace(s)
+      const updatedSellers = filterData.seller.filter(sellerId => 
+        validSellerIds.includes(sellerId)
+      );
+      
+      // Only update if there's a change
+      if (updatedSellers.length !== filterData.seller.length) {
+        setFilterData(prev => ({ ...prev, seller: updatedSellers }));
+      }
+    }
+  }, [filterData.platform, filteredSellers]);
   
   const handleEdit = (record) => {
     console.log("Editing brand:", record);
@@ -468,18 +503,23 @@ function Brands({ userData }) {
                   {t("brands.sellerAccount", "Seller Account")}
                 </div>
                 <Select
+                  mode="multiple"
                   allowClear
                   placeholder={t("brands.allSellerAccounts", "All Seller Accounts")}
                   style={{ width: "100%" }}
                   onChange={handleSellerChange}
-                  value={filterData.seller || undefined}
+                  value={filterData.seller || []}
                   dropdownStyle={{ zIndex: 8 }}
+                  optionLabelProp="label"
                 >
-                  {dropdownData.sellers.map((seller) => (
-                    <Option key={seller.id} value={seller.id}>
-                      {seller.name} {seller.id && `(${seller.id})`}
-                    </Option>
-                  ))}
+                  {filteredSellers.map((seller) => {
+                    const displayLabel = seller.seller_id ? `${seller.name} (${seller.seller_id})` : seller.name;
+                    return (
+                      <Option key={seller.id} value={seller.id} label={displayLabel}>
+                        {displayLabel}
+                      </Option>
+                    );
+                  })}
                 </Select>
               </Col>
             </Row>
