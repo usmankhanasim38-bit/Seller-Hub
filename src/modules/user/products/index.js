@@ -210,22 +210,12 @@ function Products({ userData }) {
       userData?.token
     );
 
-    if (response?.status === true) {
+     if (response?.status === true) {
       let filteredData = response.data.records || [];
-      
-      // Filter by platform on frontend only if user explicitly selected platforms
-      if (filterData.platform && filterData.platform.length > 0) {
-        const selectedPlatforms = filterData.platform.map(p => p.toLowerCase());
-        filteredData = filteredData.filter(product => {
-          if (!product.platforms || product.platforms.length === 0) return false;
-          return product.platforms.some(p => 
-            p.name && selectedPlatforms.includes(p.name.toLowerCase())
-          );
-        });
-      }
-      
+           
       setData(filteredData);
-      setTotalCount(filterData.platform && filterData.platform.length > 0 ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
+      const finalTotalCount = response.data.pagination?.totalCount || response.data.totalCount || 0;
+      setTotalCount(finalTotalCount);
 
       // Extract unique categories for filter - only update when no category filter is active
       // This prevents the category list from being reduced when a category is selected

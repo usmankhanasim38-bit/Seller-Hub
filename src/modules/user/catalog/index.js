@@ -200,28 +200,17 @@ function Catalog({ userData }) {
       {},
       userData?.token
     );
-
+    
     if (response?.status === true) {
       // Extract catalog info from response
       if (response.data?.catalog) {
         setCatalogInfo(response.data.catalog);
       }
       
-      let filteredData = response.data.records || [];
-      
-      // Filter by platform on frontend only if user explicitly selected platforms
-      if (filterData.platform && filterData.platform.length > 0) {
-        const selectedPlatforms = filterData.platform.map(p => p.toLowerCase());
-        filteredData = filteredData.filter(product => {
-          if (!product.platforms || product.platforms.length === 0) return false;
-          return product.platforms.some(p => 
-            p.name && selectedPlatforms.includes(p.name.toLowerCase())
-          );
-        });
-      }
-      
-      setData(filteredData);
-      setTotalCount(filterData.platform && filterData.platform.length > 0 ? filteredData.length : (response.data.pagination?.totalCount || response.data.totalCount || 0));
+      let filteredData = response.data.records || [];      
+            setData(filteredData);
+      const finalTotalCount = response.data.pagination?.totalCount || response.data.totalCount || 0;
+      setTotalCount(finalTotalCount);
     } else {
       setData([]);
       setTotalCount(0);
