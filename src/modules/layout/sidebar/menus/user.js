@@ -105,6 +105,11 @@ export const UserMenus = [
     icon: "solar:database-linear",
   },
   {
+    label: () => i18n.t('sidebar.manualUpload', 'Manual Upload'),
+    key: "manual-upload",
+    icon: "solar:upload-linear",
+  },
+  {
     label: () => i18n.t('sidebar.addCredentials', 'Add Credentials'),
     key: "callback-sp",
     icon: "lsicon:marketplace-outline",
