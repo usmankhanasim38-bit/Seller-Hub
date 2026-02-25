@@ -33,9 +33,10 @@ function ManualUpload({ userData }) {
   // Table columns
   const columns = [
     {
-      title: t("manualUpload.fileName", "File Name"),
+      title: t("manualUpload.fileName"),
       dataIndex: "fileName",
       key: "fileName",
+      width: 250,
       render: (text) => (
         <Space>
           <Icon 
@@ -47,24 +48,28 @@ function ManualUpload({ userData }) {
       ),
     },
     {
-      title: t("manualUpload.fileSize", "File Size"),
+      title: t("manualUpload.fileSize"),
       dataIndex: "fileSize",
       key: "fileSize",
+      width: 120,
     },
     {
-      title: t("manualUpload.uploadDate", "Upload Date"),
+      title: t("manualUpload.uploadDate"),
       dataIndex: "uploadDate",
       key: "uploadDate",
+      width: 200,
     },
     {
-      title: t("manualUpload.totalRecords", "Total Records"),
+      title: t("manualUpload.totalRecords"),
       dataIndex: "totalRecords",
       key: "totalRecords",
       align: "center",
+      width: 150,
     },
     {
-      title: t("manualUpload.actions", "Actions"),
+      title: t("manualUpload.actions"),
       key: "actions",
+      width: 200,
       render: (_, record) => (
         <Space>
           <Button
@@ -73,7 +78,7 @@ function ManualUpload({ userData }) {
             icon={<Icon icon="solar:eye-linear" width={16} />}
             onClick={() => handleView(record)}
           >
-            {t("manualUpload.view", "View")}
+            {t("manualUpload.view")}
           </Button>
           <Button
             type="link"
@@ -82,7 +87,7 @@ function ManualUpload({ userData }) {
             icon={<Icon icon="solar:trash-bin-trash-linear" width={16} />}
             onClick={() => handleDelete(record.key)}
           >
-            {t("manualUpload.delete", "Delete")}
+            {t("manualUpload.delete")}
           </Button>
         </Space>
       ),
@@ -181,13 +186,13 @@ function ManualUpload({ userData }) {
                         file.name.endsWith('.xlsx');
     
     if (!isValidType) {
-      message.error(t("manualUpload.invalidFileType", "Only CSV and XLSX files are supported!"));
+      message.error(t("manualUpload.invalidFileType"));
       return false;
     }
     
     const isLt10M = file.size / 1024 / 1024 < 10;
     if (!isLt10M) {
-      message.error(t("manualUpload.fileTooLarge", "File must be smaller than 10MB!"));
+      message.error(t("manualUpload.fileTooLarge"));
       return false;
     }
 
@@ -212,10 +217,10 @@ function ManualUpload({ userData }) {
       };
 
       setUploadedFiles([newFile, ...uploadedFiles]);
-      message.success(t("manualUpload.uploadSuccess", `${file.name} uploaded successfully with ${parseResult.recordCount} records`));
+      message.success(t("manualUpload.uploadSuccess", { fileName: file.name, recordCount: parseResult.recordCount }));
     } catch (error) {
       console.error('Error parsing file:', error);
-      message.error(t("manualUpload.parseError", "Failed to parse file. Please check file format."));
+      message.error(t("manualUpload.parseError"));
     }
 
     return false; // Prevent automatic upload
@@ -229,7 +234,7 @@ function ManualUpload({ userData }) {
   // Handle delete
   const handleDelete = (key) => {
     setUploadedFiles(uploadedFiles.filter(file => file.key !== key));
-    message.success(t("manualUpload.deleteSuccess", "File deleted successfully"));
+    message.success(t("manualUpload.deleteSuccess"));
   };
 
   // Upload props
@@ -247,7 +252,7 @@ function ManualUpload({ userData }) {
       <Row style={{ marginBottom: 20 }}>
         <Col span={24}>
           <Text type="secondary">
-            {t("manualUpload.description", "Upload CSV or XLSX files for visualization and analysis.")}
+            {t("manualUpload.description")}
           </Text>
         </Col>
       </Row>
@@ -259,7 +264,7 @@ function ManualUpload({ userData }) {
             title={
               <Space>
                 <Icon icon="solar:upload-linear" width={24} />
-                <span>{t("manualUpload.uploadFile", "Upload File")}</span>
+                <span>{t("manualUpload.uploadFile")}</span>
               </Space>
             }
             bordered={false}
@@ -269,10 +274,10 @@ function ManualUpload({ userData }) {
                 <Icon icon="solar:cloud-upload-linear" width={48} color="#1890ff" />
               </p>
               <p className="ant-upload-text">
-                {t("manualUpload.dragAndDrop", "Click or drag file to this area to upload")}
+                {t("manualUpload.dragAndDrop")}
               </p>
               <p className="ant-upload-hint">
-                {t("manualUpload.supportedFormats", "Supports CSV and XLSX files (Max 10MB). Only one file at a time.")}
+                {t("manualUpload.supportedFormats")}
               </p>
             </Dragger>
           </Card>
@@ -286,7 +291,7 @@ function ManualUpload({ userData }) {
             title={
               <Space>
                 <Icon icon="solar:file-text-linear" width={24} />
-                <span>{t("manualUpload.uploadedFiles", "Uploaded Files")}</span>
+                <span>{t("manualUpload.uploadedFiles")}</span>
               </Space>
             }
             bordered={false}
@@ -297,8 +302,12 @@ function ManualUpload({ userData }) {
               pagination={{
                 pageSize: 10,
                 showSizeChanger: true,
-                showTotal: (total) => t("manualUpload.totalItems", `Total ${total} items`),
+                showTotal: (total) => t("manualUpload.totalItems", { total }),
               }}
+              bordered
+              sticky={true}
+              scroll={{ x: "max-content" }}
+              rowKey="key"
             />
           </Card>
         </Col>

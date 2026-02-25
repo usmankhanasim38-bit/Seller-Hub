@@ -13,6 +13,7 @@ function DataTable({ data, columns, loading, pagination, onChange }) {
         key: col,
         sorter: true,
         ellipsis: true,
+        width: 300,
       }))
     : [];
 
@@ -42,8 +43,10 @@ function DataTable({ data, columns, loading, pagination, onChange }) {
         loading={loading}
         pagination={pagination}
         onChange={onChange}
-        scroll={{ x: 'max-content' }}
-        size="middle"
+        bordered
+        sticky={true}
+        scroll={{ x: "max-content" }}
+        rowKey="key"
       />
     </Card>
   );

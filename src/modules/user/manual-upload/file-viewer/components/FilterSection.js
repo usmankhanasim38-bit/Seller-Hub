@@ -73,12 +73,13 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
             </div>
             <Select
               mode="multiple"
-              placeholder={t('fileViewer.filters.all', `All ${column}`)}
+              placeholder={t('fileViewer.filters.all')}
               style={{ width: "100%" }}
               value={currentFilter || []}
               onChange={(value) => handleColumnFilterChange(column, value)}
               allowClear
               maxTagCount="responsive"
+              dropdownStyle={{ zIndex: 8 }}
             >
               {meta.uniqueValues.map((val, idx) => (
                 <Option key={idx} value={val}>
@@ -96,15 +97,16 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
               {column}
             </div>
             <Select
-              placeholder={t('fileViewer.filters.all', 'All')}
+              placeholder={t('fileViewer.filters.all')}
               style={{ width: "100%" }}
               value={currentFilter || 'all'}
               onChange={(value) => handleColumnFilterChange(column, value)}
               allowClear
+              dropdownStyle={{ zIndex: 8 }}
             >
-              <Option value="all">{t('fileViewer.filters.all', 'All')}</Option>
-              <Option value="true">{t('fileViewer.filters.true', 'True / Yes')}</Option>
-              <Option value="false">{t('fileViewer.filters.false', 'False / No')}</Option>
+              <Option value="all">{t('fileViewer.filters.all')}</Option>
+              <Option value="true">{t('fileViewer.filters.true')}</Option>
+              <Option value="false">{t('fileViewer.filters.false')}</Option>
             </Select>
           </Col>
         );
@@ -121,7 +123,10 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
                   placeholder={`Min (${meta.min})`}
                   style={{ width: "100%" }}
                   value={currentFilter?.min}
-                  onChange={(value) => handleColumnFilterChange(column, { ...currentFilter, min: value })}
+                  onChange={(value) => handleColumnFilterChange(column, { 
+                    ...(currentFilter || {}), 
+                    min: value 
+                  })}
                   min={meta.min}
                   max={meta.max}
                 />
@@ -131,7 +136,10 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
                   placeholder={`Max (${meta.max})`}
                   style={{ width: "100%" }}
                   value={currentFilter?.max}
-                  onChange={(value) => handleColumnFilterChange(column, { ...currentFilter, max: value })}
+                  onChange={(value) => handleColumnFilterChange(column, { 
+                    ...(currentFilter || {}), 
+                    max: value 
+                  })}
                   min={meta.min}
                   max={meta.max}
                 />
@@ -177,11 +185,11 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
       <Row gutter={[10, 10]}>
         <Col xs={24} sm={8} md={6}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>
-            {t('fileViewer.filters.search', 'Search')}
+            {t('fileViewer.filters.search')}
           </div>
           <DebouncedSearch
             onDebouncedChange={(value) => handleFilterChange('search', value)}
-            placeholder={t('fileViewer.filters.searchPlaceholder', 'Search in all columns...')}
+            placeholder={t('fileViewer.filters.searchPlaceholder')}
             style={{ width: "100%" }}
           />
         </Col>

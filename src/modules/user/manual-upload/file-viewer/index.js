@@ -29,8 +29,9 @@ function FileViewer({ fileData, onClose }) {
       }
       
       // Detect boolean
-      const uniqueValues = [...new Set(values.map(v => String(v).toLowerCase()))];
-      if (uniqueValues.length <= 2 && uniqueValues.every(v => ['true', 'false', 'yes', 'no', '0', '1'].includes(v))) {
+      const uniqueValues = [...new Set(values.map(v => String(v).trim()))];
+      const uniqueValuesLower = uniqueValues.map(v => v.toLowerCase());
+      if (uniqueValues.length <= 2 && uniqueValuesLower.every(v => ['true', 'false', 'yes', 'no', '0', '1'].includes(v))) {
         metadata[col] = { type: 'boolean', uniqueValues };
         return;
       }
@@ -95,18 +96,21 @@ function FileViewer({ fileData, onClose }) {
     
     // Apply column-specific filters
     Object.entries(filters.columnFilters).forEach(([column, filterValue]) => {
-      if (!filterValue) return;
+      if (!filterValue || (Array.isArray(filterValue) && filterValue.length === 0)) return;
       
       const colMeta = columnMetadata[column];
       
       if (colMeta?.type === 'categorical') {
         // Dropdown filter - array of selected values
         if (Array.isArray(filterValue) && filterValue.length > 0) {
-          filtered = filtered.filter(row => filterValue.includes(String(row[column])));
+          filtered = filtered.filter(row => {
+            const rowValue = String(row[column]).trim();
+            return filterValue.some(filterVal => String(filterVal).trim() === rowValue);
+          });
         }
       } else if (colMeta?.type === 'boolean') {
         // Boolean filter
-        if (filterValue !== 'all') {
+        if (filterValue !== 'all' && filterValue) {
           filtered = filtered.filter(row => {
             const val = String(row[column]).toLowerCase();
             if (filterValue === 'true') {
@@ -118,12 +122,13 @@ function FileViewer({ fileData, onClose }) {
         }
       } else if (colMeta?.type === 'numeric') {
         // Numeric range filter
-        if (filterValue.min !== undefined || filterValue.max !== undefined) {
+        if ((filterValue.min !== undefined && filterValue.min !== null) || 
+            (filterValue.max !== undefined && filterValue.max !== null)) {
           filtered = filtered.filter(row => {
             const val = parseFloat(String(row[column]).replace(/,/g, ''));
             if (isNaN(val)) return false;
-            if (filterValue.min !== undefined && val < filterValue.min) return false;
-            if (filterValue.max !== undefined && val > filterValue.max) return false;
+            if (filterValue.min !== undefined && filterValue.min !== null && val < filterValue.min) return false;
+            if (filterValue.max !== undefined && filterValue.max !== null && val > filterValue.max) return false;
             return true;
           });
         }
@@ -221,7 +226,7 @@ function FileViewer({ fileData, onClose }) {
           return sum + (isNaN(val) ? 0 : val);
         }, 0);
         calculatedStats.push({
-          title: t("fileViewer.stats.totalSales", `Total ${salesCol}`),
+          title: t("fileViewer.stats.totalSales", { column: salesCol }),
           value: totalSales.toLocaleString(undefined, { maximumFractionDigits: 2 }),
           icon: "solar:dollar-linear",
           color: "#cf1322",
@@ -241,7 +246,7 @@ function FileViewer({ fileData, onClose }) {
         return sum + (isNaN(val) ? 0 : val);
       }, 0);
       calculatedStats.push({
-        title: t("fileViewer.stats.total", `Total ${col}`),
+        title: t("fileViewer.stats.total", { column: col }),
         value: sum.toLocaleString(undefined, { maximumFractionDigits: 2 }),
         icon: "solar:calculator-linear",
         color: "#faad14",
@@ -306,11 +311,10 @@ function FileViewer({ fileData, onClose }) {
                   display: "flex", 
                   justifyContent: "space-between", 
                   alignItems: "flex-start", 
-                  padding: "18px 14px", 
                   fontFamily: 'Inter, sans-serif' 
                 }}>
                   <div>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
+                    <Text type="secondary" style={{ fontSize: 14 }}>
                       {stat.title}
                     </Text>
                     <div style={{ marginTop: 14, fontSize: 18, fontWeight: 700 }}>
@@ -347,7 +351,7 @@ function FileViewer({ fileData, onClose }) {
               pageSize: pageSize,
               total: totalCount,
               showSizeChanger: true,
-              showTotal: (total) => t("fileViewer.totalItems", `Total ${total} items`),
+              showTotal: (total) => t("fileViewer.totalItems", { total }),
             }}
             onChange={handleTableChange}
           />
