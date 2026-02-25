@@ -157,6 +157,7 @@
     "skuPerformance": "SKU Performance",
     "kpiOverview": "KPI Overview",
     "myProfile": "My Profile",
+    "manualUpload": "Manual Upload",
     "addCredentials": "Add Credentials",
     "applicationLogs": "Application Logs",
     "applicatiionLogs": "Application Logs",
@@ -1450,6 +1451,46 @@
       "profit": "Profit",
       "grossSale": "Gross Sale",
       "export": "Export"
+    }
+  },
+  "manualUpload": {
+    "fileName": "File Name",
+    "fileSize": "File Size",
+    "uploadDate": "Upload Date",
+    "totalRecords": "Total Records",
+    "actions": "Actions",
+    "view": "View",
+    "delete": "Delete",
+    "invalidFileType": "Only CSV and XLSX files are supported!",
+    "fileTooLarge": "File must be smaller than 10MB!",
+    "uploadSuccess": "{{fileName}} uploaded successfully with {{recordCount}} records",
+    "parseError": "Failed to parse file. Please check file format.",
+    "deleteSuccess": "File deleted successfully",
+    "description": "Upload CSV or XLSX files for visualization and analysis.",
+    "uploadFile": "Upload File",
+    "dragAndDrop": "Click or drag file to this area to upload",
+    "supportedFormats": "Supports CSV and XLSX files (Max 10MB). Only one file at a time.",
+    "uploadedFiles": "Uploaded Files",
+    "totalItems": "Total {{total}} items"
+  },
+  "fileViewer": {
+    "back": "Back",
+    "title": "File Viewer",
+    "totalRecords": "Total Records",
+    "totalItems": "Total {{total}} items",
+    "stats": {
+      "totalRows": "Total Rows",
+      "totalOrders": "Total Orders",
+      "totalProducts": "Total Products",
+      "totalSales": "Total {{column}}",
+      "total": "Total {{column}}"
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Search in all columns...",
+      "all": "All",
+      "true": "True / Yes",
+      "false": "False / No"
     }
   }
 }

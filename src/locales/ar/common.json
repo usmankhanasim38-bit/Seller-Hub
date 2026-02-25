@@ -157,6 +157,7 @@
     "skuPerformance": "أداء المنتجات",
     "kpiOverview": "نظرة عامة على المؤشرات",
     "myProfile": "ملفي الشخصي",
+    "manualUpload": "رفع يدوي",
     "addCredentials": "إضافة بيانات الاعتماد",
     "applicationLogs": "سجلات التطبيق",
     "applicatiionLogs": "سجلات التطبيق",
@@ -1467,6 +1468,46 @@
       "profit": "الربح",
       "grossSale": "إجمالي المبيع",
       "export": "تصدير"
+    }
+  },
+  "manualUpload": {
+    "fileName": "اسم الملف",
+    "fileSize": "حجم الملف",
+    "uploadDate": "تاريخ الرفع",
+    "totalRecords": "إجمالي السجلات",
+    "actions": "الإجراءات",
+    "view": "عرض",
+    "delete": "حذف",
+    "invalidFileType": "يتم دعم ملفات CSV و XLSX فقط!",
+    "fileTooLarge": "يجب أن يكون حجم الملف أقل من 10 ميجابايت!",
+    "uploadSuccess": "تم رفع {{fileName}} بنجاح مع {{recordCount}} سجل",
+    "parseError": "فشل تحليل الملف. يرجى التحقق من تنسيق الملف.",
+    "deleteSuccess": "تم حذف الملف بنجاح",
+    "description": "قم برفع ملفات CSV أو XLSX للمعاينة والتحليل.",
+    "uploadFile": "رفع ملف",
+    "dragAndDrop": "انقر أو اسحب الملف إلى هذه المنطقة للرفع",
+    "supportedFormats": "يدعم ملفات CSV و XLSX (حد أقصى 10 ميجابايت). ملف واحد في المرة الواحدة.",
+    "uploadedFiles": "الملفات المرفوعة",
+    "totalItems": "{{total}} عنصر"
+  },
+  "fileViewer": {
+    "back": "رجوع",
+    "title": "عارض الملفات",
+    "totalRecords": "إجمالي السجلات",
+    "totalItems": "{{total}} عنصر",
+    "stats": {
+      "totalRows": "إجمالي الصفوف",
+      "totalOrders": "إجمالي الطلبات",
+      "totalProducts": "إجمالي المنتجات",
+      "totalSales": "إجمالي {{column}}",
+      "total": "إجمالي {{column}}"
+    },
+    "filters": {
+      "search": "بحث",
+      "searchPlaceholder": "البحث في جميع الأعمدة...",
+      "all": "الكل",
+      "true": "صحيح / نعم",
+      "false": "خطأ / لا"
     }
   }
 }
