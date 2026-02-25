@@ -111,42 +111,7 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
           </Col>
         );
 
-      case 'numeric':
-        return (
-          <Col xs={24} sm={8} md={6} key={column}>
-            <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>
-              {column}
-            </div>
-            <Row gutter={8}>
-              <Col span={12}>
-                <InputNumber
-                  placeholder={`Min (${meta.min})`}
-                  style={{ width: "100%" }}
-                  value={currentFilter?.min}
-                  onChange={(value) => handleColumnFilterChange(column, { 
-                    ...(currentFilter || {}), 
-                    min: value 
-                  })}
-                  min={meta.min}
-                  max={meta.max}
-                />
-              </Col>
-              <Col span={12}>
-                <InputNumber
-                  placeholder={`Max (${meta.max})`}
-                  style={{ width: "100%" }}
-                  value={currentFilter?.max}
-                  onChange={(value) => handleColumnFilterChange(column, { 
-                    ...(currentFilter || {}), 
-                    max: value 
-                  })}
-                  min={meta.min}
-                  max={meta.max}
-                />
-              </Col>
-            </Row>
-          </Col>
-        );
+      // Remove numeric filter UI
 
       case 'date':
         return (

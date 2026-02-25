@@ -234,25 +234,6 @@ function FileViewer({ fileData, onClose }) {
       }
     }
     
-    // Calculate sum of other important numeric columns (limit to first 2)
-    const otherNumericColumns = columns.filter(col => {
-      if (salesColumns.includes(col)) return false; // Skip if already counted as sales
-      return columnMetadata[col]?.type === 'numeric';
-    }).slice(0, 2);
-    
-    otherNumericColumns.forEach(col => {
-      const sum = filteredData.reduce((sum, row) => {
-        const val = parseFloat(String(row[col]).replace(/,/g, ''));
-        return sum + (isNaN(val) ? 0 : val);
-      }, 0);
-      calculatedStats.push({
-        title: t("fileViewer.stats.total", { column: col }),
-        value: sum.toLocaleString(undefined, { maximumFractionDigits: 2 }),
-        icon: "solar:calculator-linear",
-        color: "#faad14",
-      });
-    });
-    
     return calculatedStats;
   }, [fileData, filteredData, columnMetadata, t]);
 
