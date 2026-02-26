@@ -508,7 +508,7 @@
     "quantity": "Quantity",
     "reservedQty": "Reserved Quantity",
     "lowStockThreshold": "Low Stock Threshold",
-    "allowBackOrder": "Allow BackOrder",
+    "allowBackOrder": "Allow Back Order",
     "location": "Location",
     "cost": "Cost",
     "compareAtPrice": "Compare at Price",

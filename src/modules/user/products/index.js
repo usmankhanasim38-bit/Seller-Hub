@@ -544,7 +544,11 @@ function Products({ userData }) {
       key: "quantity",
       sorter: true,
       width: 120,
-      render: (quantity) => <span style={{ fontSize: "14px" }}>{quantity || 0}</span>,
+      render: (_, record) => (
+        <span style={{ fontSize: "14px" }}>
+          {record.inventory && record.inventory.length > 0 ? record.inventory[0].quantity : 0}
+        </span>
+      ),
     },
     {
       title: t("products.price", "Price"),
