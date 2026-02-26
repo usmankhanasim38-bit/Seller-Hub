@@ -1,9 +1,8 @@
 import React, { useMemo } from "react";
-import { Row, Col, Select, InputNumber, DatePicker } from "antd";
+import { Card, Row, Col, Select, InputNumber, DatePicker } from "antd";
 import { useTranslation } from "react-i18next";
 import DebouncedSearch from "../../../../../components/debounced-search";
 import dayjs from "dayjs";
-import { FilterContainer } from "./style";
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -147,8 +146,8 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
   };
 
   return (
-    <div style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)', padding: '14px 16px', fontFamily: 'Inter, sans-serif', background: '#fff' }}>
-      <FilterContainer>
+    <Card bordered={false} style={{ padding: "14px 16px", fontFamily: 'Inter, sans-serif' }}>
+      <Row gutter={[10, 10]}>
         <Col xs={24} sm={8} md={6}>
           <div style={{ marginBottom: 8, fontWeight: 700, fontSize: 13 }}>
             {t('fileViewer.filters.search')}
@@ -159,10 +158,11 @@ function FilterSection({ filters, setFilters, columns, columnMetadata }) {
             style={{ width: "100%" }}
           />
         </Col>
+        
         {/* Render column-specific filters */}
         {columns.map(column => renderColumnFilter(column))}
-      </FilterContainer>
-    </div>
+      </Row>
+    </Card>
   );
 }
 

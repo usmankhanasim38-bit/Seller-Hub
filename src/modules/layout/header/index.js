@@ -73,7 +73,6 @@ export default function HeaderView({
     '/products',
     '/products/add',
     '/products/publish',
-    '/manual-upload',
     '/catalog',
     '/catalogs',
     '/order-reports',
@@ -370,7 +369,7 @@ export default function HeaderView({
       </div>
 
       <div className="d-flex align-items-center">
-        {user?.loginType === "user" && (
+        {user?.loginType === "user" && !shouldHideMarketplaceDropdown && (
           <div
             className="d-flex align-items-center"
             style={{
@@ -378,8 +377,8 @@ export default function HeaderView({
               gap: "10px",
             }}
           >
-            {!shouldHideMarketplaceDropdown && (
-              isSmallScreen ? (
+            {isSmallScreen ? (
+              <>
                 <Popover
                   content={sourceContent}
                   title={t('header.selectSource', 'Select Source')}
@@ -391,7 +390,19 @@ export default function HeaderView({
                     <Icon icon="solar:tag-price-outline" width={22} />
                   </div>
                 </Popover>
-              ) : (
+
+                <div
+                  onClick={() => {
+                    setData(user?.admin);
+                    navigate(findRoutes?.[user?.admin?.loginType]);
+                  }}
+                  className="d-flex align-items-center justify-content-center"
+                >
+                  <Icon icon="solar:logout-2-outline" width={22} />
+                </div>
+              </>
+            ) : (
+              <>
                 <Select
                   mode="multiple"
                   placeholder={t('header.selectSource', 'Select Source')}
@@ -405,19 +416,23 @@ export default function HeaderView({
                   style={{ width: 250 }}
                   size="large"
                 />
-              )
-            )}
-            {user?.admin && (
-              <BackToAdminWrapper
-                onClick={() => {
-                  setData(user?.admin);
-                  navigate(findRoutes?.[user?.admin?.loginType]);
-                }}
-                className="ms-3"
-              >
-                <Icon icon="solar:logout-2-outline" width={22}></Icon>
-                {t('header.backToAdmin', 'Back to Admin')}
-              </BackToAdminWrapper>
+
+                {user?.admin && (
+                  <>
+                    {" "}
+                    <BackToAdminWrapper
+                      onClick={() => {
+                        setData(user?.admin);
+                        navigate(findRoutes?.[user?.admin?.loginType]);
+                      }}
+                      className="ms-3"
+                    >
+                      <Icon icon="solar:logout-2-outline" width={22}></Icon>
+                      {t('header.backToAdmin', 'Back to Admin')}
+                    </BackToAdminWrapper>
+                  </>
+                )}
+              </>
             )}
           </div>
         )}
