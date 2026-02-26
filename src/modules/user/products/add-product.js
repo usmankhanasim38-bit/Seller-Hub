@@ -1576,7 +1576,7 @@ function AddProduct({ userData }) {
         <Row gutter={[12, 12]}>
           
           {/* 1. Identifiers */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1687,7 +1687,7 @@ function AddProduct({ userData }) {
           </Col>
 
           {/* 2. Inventory */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1701,15 +1701,18 @@ function AddProduct({ userData }) {
               style={cardStyle}
               headStyle={cardHeadStyle}
             >
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.quantity", "Quantity")} 
+              <Row gutter={10}>
+                {/* Row 1: Quantity | Reserved Quantity */}
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.quantity", "Quantity")}
                     name="quantity"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
-                      { 
-                        pattern: VALIDATION_PATTERNS.integer, 
-                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      {
+                        pattern: VALIDATION_PATTERNS.integer,
+                        message: t("validation.integerOnly", "Please enter a valid number")
                       }
                     ]}
                     initialValue="0"
@@ -1717,14 +1720,16 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.reservedQty", "Reserved Quantity")} 
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.reservedQty", "Reserved Quantity")}
                     name="reserved_qty"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
-                      { 
-                        pattern: VALIDATION_PATTERNS.integer, 
-                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      {
+                        pattern: VALIDATION_PATTERNS.integer,
+                        message: t("validation.integerOnly", "Please enter a valid number")
                       }
                     ]}
                     initialValue="0"
@@ -1732,14 +1737,19 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.lowStockThreshold", "Low Stock Threshold")} 
+              </Row>
+              <Row gutter={10}>
+                {/* Row 2: Low Stock Threshold | Allow BackOrder */}
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.lowStockThreshold", "Low Stock Threshold")}
                     name="low_stock"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
-                      { 
-                        pattern: VALIDATION_PATTERNS.integer, 
-                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      {
+                        pattern: VALIDATION_PATTERNS.integer,
+                        message: t("validation.integerOnly", "Please enter a valid number")
                       }
                     ]}
                     initialValue="0"
@@ -1747,10 +1757,12 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.allowBackOrder", "Allow BackOrder")} 
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.allowBackOrder", "Allow BackOrder")}
                     name="allow_backorder"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                   >
                     <Select placeholder={t("products.allowBackOrder", "Allow BackOrder")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
@@ -1758,10 +1770,15 @@ function AddProduct({ userData }) {
                     </Select>
                   </Form.Item>
                 </Col>
-                <Col span={24}>
-                  <Form.Item 
-                    label={t("products.location", "Location")} 
+              </Row>
+              <Row gutter={10}>
+                {/* Row 3: Location (full width) */}
+                <Col xs={24}>
+                  <Form.Item
+                    label={t("products.location", "Location")}
                     name="location"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       { max: 255, message: t("validation.maxLength", "Maximum 255 characters allowed") }
                     ]}
@@ -1778,7 +1795,7 @@ function AddProduct({ userData }) {
           </Col>
 
           {/* 3. Price */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <img src="/assets/SAR.png" alt="SAR" style={{ width: "16px", height: "16px" }} />
@@ -1881,7 +1898,7 @@ function AddProduct({ userData }) {
           </Col>
 
           {/* 4. Weight & Dimensions */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1898,27 +1915,31 @@ function AddProduct({ userData }) {
             >
               {/* Row 1: Weight | Unit | Requires Shipping */}
               <Row gutter={10}>
-                <Col span={10}>
-                <Form.Item
-                  label={t("products.weight", "Weight")}
-                  name="weight"
-                  rules={[
-                    {
-                      pattern: VALIDATION_PATTERNS.dimensionDecimal,
-                      message: t(
-                        "validation.invalidDecimal",
-                        "Enter a valid number (max 8 digits before decimal, 2 after)"
-                      ),
-                    },
-                  ]}
-                >
+                <Col xs={24} sm={12} md={8}>
+                  <Form.Item
+                    label={t("products.weight", "Weight")}
+                    name="weight"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
+                    rules={[
+                      {
+                        pattern: VALIDATION_PATTERNS.dimensionDecimal,
+                        message: t(
+                          "validation.invalidDecimal",
+                          "Enter a valid number (max 8 digits before decimal, 2 after)"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={8}>
                   <Form.Item
                     label={t("products.weightUnit", "Weight Unit")}
                     name="weight_unit"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         max: 10,
@@ -1937,10 +1958,12 @@ function AddProduct({ userData }) {
                     </Select>
                   </Form.Item>
                 </Col>
-                <Col span={8}>
+                <Col xs={24} sm={12} md={8}>
                   <Form.Item
                     label={t("products.requiresShipping", "Requires Shipping")}
                     name="req_shipping"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                   >
                     <Select placeholder={t("common.select", "Select")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
@@ -1952,10 +1975,12 @@ function AddProduct({ userData }) {
               
               {/* Row 2: Length | Width | Height | Unit */}
               <Row gutter={10}>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.length", "Length")}
                     name="length"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         pattern: VALIDATION_PATTERNS.dimensionDecimal,
@@ -1969,10 +1994,12 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.width", "Width")}
                     name="width"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         pattern: VALIDATION_PATTERNS.dimensionDecimal,
@@ -1986,10 +2013,12 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={5}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.height", "Height")}
                     name="height"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         pattern: VALIDATION_PATTERNS.dimensionDecimal,
@@ -2003,10 +2032,12 @@ function AddProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={7}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.dimensionUnit", "Dimension Unit")}
                     name="dim_unit"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         max: 10,
@@ -2028,7 +2059,7 @@ function AddProduct({ userData }) {
           </Col>
 
           {/* 5. Meta Data */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2104,7 +2135,7 @@ function AddProduct({ userData }) {
           </Col>
 
           {/* 6. Variation */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={
                 <span style={titleStyle}>
@@ -2274,6 +2305,29 @@ function AddProduct({ userData }) {
         </Row>
       </Form>
       )}
+      <style>{`
+        @media (max-width: 1259px) {
+          .product-grid-card-col {
+            width: 100% !important;
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+          }
+        }
+        @media (min-width: 1260px) and (max-width: 1649px) {
+          .product-grid-card-col {
+            width: 50% !important;
+            flex: 0 0 50% !important;
+            max-width: 50% !important;
+          }
+        }
+        @media (min-width: 1650px) {
+          .product-grid-card-col {
+            width: 33.3333% !important;
+            flex: 0 0 33.3333% !important;
+            max-width: 33.3333% !important;
+          }
+        }
+      `}</style>
     </Wrapper>
   );
 }

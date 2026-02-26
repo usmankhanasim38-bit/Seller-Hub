@@ -284,8 +284,9 @@ function PublishProduct({ userData }) {
              name_en: matchingMapping.platform_name || matchingMapping.platform_name_en || '',
              name_ar: matchingMapping.platform_name_ar || matchingMapping.platform_name || '',
              sku: matchingMapping.platform_sku || '',
+             upc: matchingMapping.platform_upc_ean || '',
              product_id: matchingMapping.platform_product_id || '',
-             product_type: matchingMapping.platform_product_type || 'physical',
+             product_type: matchingMapping.platform_product_type,
              short_description_en: matchingMapping.platform_short_description || matchingMapping.platform_short_description_en || '',
              short_description_ar: matchingMapping.platform_short_description_ar || matchingMapping.platform_short_description || '',
              description_en: matchingMapping.platform_description || matchingMapping.platform_description_en || '',
@@ -306,6 +307,18 @@ function PublishProduct({ userData }) {
              location: matchingMapping.inventory?.[0]?.productInventory?.location_id || '',
              brand: matchingMapping.brands?.[0]?.brand_id?.toString() || null,
              category: matchingMapping.categories?.find(c => c.is_primary)?.category_id?.toString() || matchingMapping.categories?.[0]?.category_id?.toString() || null,
+             min_order_qty: matchingMapping.platform_min_order_quantity || 1,
+             max_order_qty: matchingMapping.platform_max_order_quantity || 0,
+             downloadable: matchingMapping.platform_is_downloadable ? "true" : "false",
+             virtual: matchingMapping.platform_is_virtual ? "true" : "false",
+             taxable: matchingMapping.platform_is_taxable ? "true" : "false",
+             req_shipping: matchingMapping.platform_requires_shipping ? "true" : "false",
+             weight: matchingMapping.platform_weight || null,
+             weight_unit: matchingMapping.platform_weight_unit,
+             length: matchingMapping.platform_length || null,
+             width: matchingMapping.platform_width || null,
+             height: matchingMapping.platform_height || null,
+             dim_unit: matchingMapping.platform_dimension_unit,
            };
            
            // Handle variants
@@ -381,6 +394,21 @@ function PublishProduct({ userData }) {
                  location: matchingMapping.inventory?.[0]?.productInventory?.location_id || '',
                  brand: matchingMapping.brands?.[0]?.brand_id?.toString() || null,
                  category: matchingMapping.categories?.find(c => c.is_primary)?.category_id?.toString() || matchingMapping.categories?.[0]?.category_id?.toString() || null,
+                 // Convert weight/dimensions to numbers if present
+                 weight: matchingMapping.platform_weight !== undefined && matchingMapping.platform_weight !== null ? Number(matchingMapping.platform_weight) : null,
+                 weight_unit: matchingMapping.platform_weight_unit,
+                 length: matchingMapping.platform_length !== undefined && matchingMapping.platform_length !== null ? Number(matchingMapping.platform_length) : null,
+                 width: matchingMapping.platform_width !== undefined && matchingMapping.platform_width !== null ? Number(matchingMapping.platform_width) : null,
+                 height: matchingMapping.platform_height !== undefined && matchingMapping.platform_height !== null ? Number(matchingMapping.platform_height) : null,
+                 dim_unit: matchingMapping.platform_dimension_unit,
+                 upc: matchingMapping.platform_upc_ean || '',
+                 min_order_qty: matchingMapping.platform_min_order_quantity || 1,
+                 max_order_qty: matchingMapping.platform_max_order_quantity || 0,
+                 downloadable: matchingMapping.platform_is_downloadable ? "true" : "false",
+                 virtual: matchingMapping.platform_is_virtual ? "true" : "false",
+                 taxable: matchingMapping.platform_is_taxable ? "true" : "false",
+                req_shipping: matchingMapping.platform_requires_shipping ? "true" : "false",
+                product_type: matchingMapping.platform_product_type || 'physical',
                };
                
                // Handle variants
@@ -973,6 +1001,7 @@ function PublishProduct({ userData }) {
          
          // Platform SKU and product ID
          platform_sku: values.sku || '',
+         platform_upc_ean: values.upc || '',
          platform_product_id: values.product_id || values.sku || '',
          
          // Status
@@ -1683,7 +1712,7 @@ function PublishProduct({ userData }) {
                     {t("products.dragAndDrop", "Drag and Drop here")}
                   </p>
                   <p style={{ margin: "4px 0", color: "#999" }}>{t("products.or", "Or")}</p>
-                  <p style={{ color: '#11263C', fontWeight: 600, marginTop: '8px', cursor: 'pointer', textDecoration: 'underline', fontSize: '16px', color: '#118AB2' }}>
+                  <p style={{ fontWeight: 600, marginTop: '8px', cursor: 'pointer', textDecoration: 'underline', fontSize: '16px', color: '#118AB2' }}>
                     {t("products.browse", "Browse")}
                   </p>
                 </Dragger>
@@ -1763,7 +1792,7 @@ function PublishProduct({ userData }) {
         <Row gutter={[12, 12]}>
           
           {/* 1. Identifiers */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1874,7 +1903,7 @@ function PublishProduct({ userData }) {
           </Col>
 
           {/* 2. Inventory */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1888,15 +1917,18 @@ function PublishProduct({ userData }) {
               style={cardStyle}
               headStyle={cardHeadStyle}
             >
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.quantity", "Quantity")} 
+              <Row gutter={10}>
+                {/* Row 1: Quantity | Reserved Quantity */}
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.quantity", "Quantity")}
                     name="quantity"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
-                      { 
-                        pattern: VALIDATION_PATTERNS.integer, 
-                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      {
+                        pattern: VALIDATION_PATTERNS.integer,
+                        message: t("validation.integerOnly", "Please enter a valid number")
                       }
                     ]}
                     initialValue="0"
@@ -1904,14 +1936,16 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.reservedQty", "Reserved Quantity")} 
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.reservedQty", "Reserved Quantity")}
                     name="reserved_qty"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
-                      { 
-                        pattern: VALIDATION_PATTERNS.integer, 
-                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      {
+                        pattern: VALIDATION_PATTERNS.integer,
+                        message: t("validation.integerOnly", "Please enter a valid number")
                       }
                     ]}
                     initialValue="0"
@@ -1919,14 +1953,19 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.lowStockThreshold", "Low Stock Threshold")} 
+              </Row>
+              <Row gutter={10}>
+                {/* Row 2: Low Stock Threshold | Allow BackOrder */}
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.lowStockThreshold", "Low Stock Threshold")}
                     name="low_stock"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
-                      { 
-                        pattern: VALIDATION_PATTERNS.integer, 
-                        message: t("validation.integerOnly", "Please enter a valid number") 
+                      {
+                        pattern: VALIDATION_PATTERNS.integer,
+                        message: t("validation.integerOnly", "Please enter a valid number")
                       }
                     ]}
                     initialValue="0"
@@ -1934,10 +1973,12 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item 
-                    label={t("products.allowBackOrder", "Allow BackOrder")} 
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label={t("products.allowBackOrder", "Allow BackOrder")}
                     name="allow_backorder"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                   >
                     <Select placeholder={t("products.allowBackOrder", "Allow BackOrder")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
@@ -1945,10 +1986,15 @@ function PublishProduct({ userData }) {
                     </Select>
                   </Form.Item>
                 </Col>
-                <Col span={24}>
-                  <Form.Item 
-                    label={t("products.location", "Location")} 
+              </Row>
+              <Row gutter={10}>
+                {/* Row 3: Location (full width) */}
+                <Col xs={24}>
+                  <Form.Item
+                    label={t("products.location", "Location")}
                     name="location"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       { max: 255, message: t("validation.maxLength", "Maximum 255 characters allowed") }
                     ]}
@@ -1965,7 +2011,7 @@ function PublishProduct({ userData }) {
           </Col>
 
           {/* 3. Price */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <img src="/assets/SAR.png" alt="SAR" style={{ width: "16px", height: "16px" }} />
@@ -2068,7 +2114,7 @@ function PublishProduct({ userData }) {
           </Col>
 
           {/* 4. Weight & Dimensions */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2085,27 +2131,31 @@ function PublishProduct({ userData }) {
             >
               {/* Row 1: Weight | Unit | Requires Shipping */}
               <Row gutter={10}>
-                <Col span={10}>
-                <Form.Item
-                  label={t("products.weight", "Weight")}
-                  name="weight"
-                  rules={[
-                    {
-                      pattern: VALIDATION_PATTERNS.dimensionDecimal,
-                      message: t(
-                        "validation.invalidDecimal",
-                        "Enter a valid number (max 8 digits before decimal, 2 after)"
-                      ),
-                    },
-                  ]}
-                >
+                <Col xs={24} sm={12} md={8}>
+                  <Form.Item
+                    label={t("products.weight", "Weight")}
+                    name="weight"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
+                    rules={[
+                      {
+                        pattern: VALIDATION_PATTERNS.dimensionDecimal,
+                        message: t(
+                          "validation.invalidDecimal",
+                          "Enter a valid number (max 8 digits before decimal, 2 after)"
+                        ),
+                      },
+                    ]}
+                  >
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={8}>
                   <Form.Item
                     label={t("products.weightUnit", "Weight Unit")}
                     name="weight_unit"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         max: 10,
@@ -2124,10 +2174,12 @@ function PublishProduct({ userData }) {
                     </Select>
                   </Form.Item>
                 </Col>
-                <Col span={8}>
+                <Col xs={24} sm={12} md={8}>
                   <Form.Item
                     label={t("products.requiresShipping", "Requires Shipping")}
                     name="req_shipping"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 140 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                   >
                     <Select placeholder={t("common.select", "Select")} style={selectStyle}>
                       <Option value="true">{t("common.yes", "Yes")}</Option>
@@ -2136,13 +2188,14 @@ function PublishProduct({ userData }) {
                   </Form.Item>
                 </Col>
               </Row>
-              
               {/* Row 2: Length | Width | Height | Unit */}
               <Row gutter={10}>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.length", "Length")}
                     name="length"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         pattern: VALIDATION_PATTERNS.dimensionDecimal,
@@ -2156,10 +2209,12 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.width", "Width")}
                     name="width"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         pattern: VALIDATION_PATTERNS.dimensionDecimal,
@@ -2173,10 +2228,12 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={5}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.height", "Height")}
                     name="height"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         pattern: VALIDATION_PATTERNS.dimensionDecimal,
@@ -2190,10 +2247,12 @@ function PublishProduct({ userData }) {
                     <Input style={inputStyle} placeholder="0.0" />
                   </Form.Item>
                 </Col>
-                <Col span={7}>
+                <Col xs={24} sm={12} md={6}>
                   <Form.Item
                     label={t("products.dimensionUnit", "Dimension Unit")}
                     name="dim_unit"
+                    labelCol={{ style: { whiteSpace: 'nowrap', width: 120 } }}
+                    wrapperCol={{ style: { width: '100%' } }}
                     rules={[
                       {
                         max: 10,
@@ -2215,7 +2274,7 @@ function PublishProduct({ userData }) {
           </Col>
 
           {/* 5. Meta Data */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={<span style={titleStyle}>
                 <svg width="16" height="16" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2291,7 +2350,7 @@ function PublishProduct({ userData }) {
           </Col>
 
           {/* 6. Variation */}
-          <Col xs={24} lg={8}>
+          <Col xs={24} className="product-grid-card-col">
             <Card
               title={
                 <span style={titleStyle}>
@@ -2461,6 +2520,29 @@ function PublishProduct({ userData }) {
         </Row>
       </Form>
       )}
+      <style>{`
+        @media (max-width: 1259px) {
+          .product-grid-card-col {
+            width: 100% !important;
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+          }
+        }
+        @media (min-width: 1260px) and (max-width: 1649px) {
+          .product-grid-card-col {
+            width: 50% !important;
+            flex: 0 0 50% !important;
+            max-width: 50% !important;
+          }
+        }
+        @media (min-width: 1650px) {
+          .product-grid-card-col {
+            width: 33.3333% !important;
+            flex: 0 0 33.3333% !important;
+            max-width: 33.3333% !important;
+          }
+        }
+      `}</style>
     </Wrapper>
   );
 }

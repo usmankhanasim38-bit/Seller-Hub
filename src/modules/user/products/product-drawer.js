@@ -683,8 +683,15 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatal
                     </span>
                   </Text>
                 </Descriptions.Item>
-                {variant.compare_at_price && variant.compare_at_price > 0 && (
-                  <Descriptions.Item label={t("products.comparePrice")}>
+                <Descriptions.Item 
+                  label={t("products.comparePrice")}
+                  style={
+                    !(variant.compare_at_price && variant.compare_at_price > 0)
+                      ? { display: 'none' }
+                      : undefined
+                  }
+                >
+                  {variant.compare_at_price && variant.compare_at_price > 0 && (
                     <Text delete type="secondary">
                       <span style={{ display: "flex", alignItems: "center", gap: "6px", direction: "ltr" }}>
                         {variant.currency?.toUpperCase() === "USD" ? (
@@ -695,8 +702,8 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatal
                         {variant.compare_at_price.toFixed(2)}
                       </span>
                     </Text>
-                  </Descriptions.Item>
-                )}
+                  )}
+                </Descriptions.Item>
               </Descriptions>
             ))}
           </Space>
