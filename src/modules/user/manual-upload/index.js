@@ -8,71 +8,29 @@ import {
   Button,
   Upload,
   Table,
+  Tag,
   Space,
   Typography,
   message,
-  Modal,
-  Select,
 } from "antd";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import * as XLSX from 'xlsx';
 import FileViewer from "./file-viewer";
 
-const { Text } = Typography;
+const { Title, Text } = Typography;
 const { Dragger } = Upload;
-const { Option } = Select;
 
 function ManualUpload({ userData }) {
   const { t } = useTranslation();
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [viewingFile, setViewingFile] = useState(null);
-  const [compareMode, setCompareMode] = useState(false);
-  const [compareFile1, setCompareFile1] = useState(null);
-  const [compareFile2, setCompareFile2] = useState(null);
 
-  // --- Handlers ---
+  // If viewing a file, show the file viewer
+  if (viewingFile) {
+    return <FileViewer fileData={viewingFile} onClose={() => setViewingFile(null)} />;
+  }
 
-  const handleUpload = (file) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const firstSheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[firstSheetName];
-      const jsonData = XLSX.utils.sheet_to_json(worksheet);
-
-      const newFile = {
-        key: Date.now().toString(),
-        fileName: file.name,
-        fileSize: (file.size / 1024).toFixed(2) + " KB",
-        uploadDate: new Date().toLocaleString(),
-        totalRecords: jsonData.length,
-        data: jsonData, // Storing data for viewing/comparison
-      };
-
-      setUploadedFiles((prev) => [...prev, newFile]);
-      message.success(
-        t("manualUpload.uploadSuccess", {
-          fileName: file.name,
-          recordCount: jsonData.length
-        })
-      );
-    };
-    reader.readAsArrayBuffer(file);
-    return false; // Prevent auto-upload to server
-  };
-
-  const handleView = (record) => {
-    setViewingFile(record);
-  };
-
-  const handleDelete = (key) => {
-    setUploadedFiles(uploadedFiles.filter(file => file.key !== key));
-    message.success(t("manualUpload.deleteSuccess"));
-  };
-
-  // --- Table Configuration ---
-
+  // Table columns
   const columns = [
     {
       title: t("manualUpload.fileName"),
@@ -136,19 +94,157 @@ function ManualUpload({ userData }) {
     },
   ];
 
+  // Parse CSV file and return data
+  const parseCSVFile = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          const lines = text.split('\n').filter(line => line.trim() !== '');
+          
+          if (lines.length === 0) {
+            resolve({ recordCount: 0, columns: [], data: [] });
+            return;
+          }
+          
+          // Parse header
+          const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+          
+          // Parse data rows
+          const dataRows = lines.slice(1).map(line => {
+            const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+            const row = {};
+            headers.forEach((header, index) => {
+              row[header] = values[index] || '';
+            });
+            return row;
+          });
+          
+          resolve({
+            recordCount: dataRows.length,
+            columns: headers,
+            data: dataRows,
+          });
+        } catch (error) {
+          reject(error);
+        }
+      };
+      reader.onerror = (error) => reject(error);
+      reader.readAsText(file);
+    });
+  };
+
+  // Parse XLSX file and return data
+  const parseXLSXFile = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+          
+          if (jsonData.length === 0) {
+            resolve({ recordCount: 0, columns: [], data: [] });
+            return;
+          }
+          
+          // Get headers from first row
+          const headers = jsonData[0].map(h => String(h).trim());
+          
+          // Parse data rows
+          const dataRows = jsonData.slice(1)
+            .filter(row => row.some(cell => cell !== null && cell !== undefined && cell !== ''))
+            .map(row => {
+              const rowData = {};
+              headers.forEach((header, index) => {
+                rowData[header] = row[index] !== undefined && row[index] !== null ? String(row[index]) : '';
+              });
+              return rowData;
+            });
+          
+          resolve({
+            recordCount: dataRows.length,
+            columns: headers,
+            data: dataRows,
+          });
+        } catch (error) {
+          reject(error);
+        }
+      };
+      reader.onerror = (error) => reject(error);
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+  // Handle file upload
+  const handleUpload = async (file) => {
+    const isValidType = file.name.endsWith('.csv') || 
+                        file.name.endsWith('.xlsx');
+    
+    if (!isValidType) {
+      message.error(t("manualUpload.invalidFileType"));
+      return false;
+    }
+    
+    const isLt10M = file.size / 1024 / 1024 < 10;
+    if (!isLt10M) {
+      message.error(t("manualUpload.fileTooLarge"));
+      return false;
+    }
+
+    try {
+      // Parse file to get data
+      let parseResult;
+      if (file.name.endsWith('.csv')) {
+        parseResult = await parseCSVFile(file);
+      } else if (file.name.endsWith('.xlsx')) {
+        parseResult = await parseXLSXFile(file);
+      }
+
+      // Create new file entry with parsed data
+      const newFile = {
+        key: Date.now(), // Use timestamp for unique key
+        fileName: file.name,
+        fileSize: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+        uploadDate: new Date().toLocaleString(),
+        totalRecords: parseResult.recordCount,
+        columns: parseResult.columns,
+        parsedData: parseResult.data,
+      };
+
+      setUploadedFiles([newFile, ...uploadedFiles]);
+      message.success(t("manualUpload.uploadSuccess", { fileName: file.name, recordCount: parseResult.recordCount }));
+    } catch (error) {
+      console.error('Error parsing file:', error);
+      message.error(t("manualUpload.parseError"));
+    }
+
+    return false; // Prevent automatic upload
+  };
+
+  // Handle view
+  const handleView = (record) => {
+    setViewingFile(record);
+  };
+
+  // Handle delete
+  const handleDelete = (key) => {
+    setUploadedFiles(uploadedFiles.filter(file => file.key !== key));
+    message.success(t("manualUpload.deleteSuccess"));
+  };
+
+  // Upload props
   const uploadProps = {
     name: "file",
-    multiple: true,
+    multiple: false,
     accept: ".csv,.xlsx",
     beforeUpload: handleUpload,
     showUploadList: false,
   };
-
-  // --- Render Logic ---
-
-  if (viewingFile) {
-    return <FileViewer fileData={viewingFile} onClose={() => setViewingFile(null)} />;
-  }
 
   return (
     <Wrapper style={{ fontFamily: "Inter, sans-serif" }}>
@@ -177,8 +273,12 @@ function ManualUpload({ userData }) {
               <p className="ant-upload-drag-icon">
                 <Icon icon="solar:cloud-upload-linear" width={48} color="#1890ff" />
               </p>
-              <p className="ant-upload-text">{t("manualUpload.dragAndDrop")}</p>
-              <p className="ant-upload-hint">{t("manualUpload.supportedFormats")}</p>
+              <p className="ant-upload-text">
+                {t("manualUpload.dragAndDrop")}
+              </p>
+              <p className="ant-upload-hint">
+                {t("manualUpload.supportedFormats")}
+              </p>
             </Dragger>
           </Card>
         </Col>
@@ -189,21 +289,10 @@ function ManualUpload({ userData }) {
         <Col span={24}>
           <Card
             title={
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                <Space>
-                  <Icon icon="solar:file-text-linear" width={24} />
-                  <span>{t("manualUpload.uploadedFiles")}</span>
-                </Space>
-                <Button
-                  type="primary"
-                  onClick={() => setCompareMode(true)}
-                  disabled={uploadedFiles.length < 2}
-                >
-                  {uploadedFiles.length < 2
-                    ? t('manualUpload.uploadFilesForComparison', 'Upload files for comparison')
-                    : t('manualUpload.compareFiles', 'Compare Files')}
-                </Button>
-              </div>
+              <Space>
+                <Icon icon="solar:file-text-linear" width={24} />
+                <span>{t("manualUpload.uploadedFiles")}</span>
+              </Space>
             }
             bordered={false}
           >
@@ -216,68 +305,13 @@ function ManualUpload({ userData }) {
                 showTotal: (total) => t("manualUpload.totalItems", { total }),
               }}
               bordered
-              sticky
+              sticky={true}
               scroll={{ x: "max-content" }}
               rowKey="key"
             />
           </Card>
         </Col>
       </Row>
-
-      {/* Compare Files Modal - Moved inside the main return fragment */}
-      <Modal
-        title={t('manualUpload.compareFiles', 'Compare Files')}
-        open={compareMode}
-        onCancel={() => {
-          setCompareMode(false);
-          setCompareFile1(null);
-          setCompareFile2(null);
-        }}
-        footer={null}
-      >
-        <div style={{ marginBottom: 16 }}>
-          <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile1', 'Select first file')}</span>
-          <Select
-            style={{ width: '100%', marginTop: 8 }}
-            placeholder={t('manualUpload.selectFile1', 'Select first file')}
-            value={compareFile1}
-            onChange={setCompareFile1}
-            showSearch
-            optionFilterProp="children"
-          >
-            {uploadedFiles.map(f => (
-              <Option key={f.key} value={f.key}>{f.fileName}</Option>
-            ))}
-          </Select>
-        </div>
-        <div style={{ marginBottom: 16 }}>
-          <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile2', 'Select second file')}</span>
-          <Select
-            style={{ width: '100%', marginTop: 8 }}
-            placeholder={t('manualUpload.selectFile2', 'Select second file')}
-            value={compareFile2}
-            onChange={setCompareFile2}
-            showSearch
-            optionFilterProp="children"
-          >
-            {uploadedFiles
-              .filter(f => f.key !== compareFile1)
-              .map(f => (
-                <Option key={f.key} value={f.key}>{f.fileName}</Option>
-              ))}
-          </Select>
-        </div>
-        <Button
-          type="primary"
-          block
-          disabled={!compareFile1 || !compareFile2}
-          onClick={() => {
-            message.info('Comparison logic not implemented yet.');
-          }}
-        >
-          {t('manualUpload.compareNow', 'Compare Now')}
-        </Button>
-      </Modal>
     </Wrapper>
   );
 }
