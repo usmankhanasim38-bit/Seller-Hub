@@ -1,6 +1,10 @@
 import { createGlobalStyle } from "styled-components";
 import { primaryColor } from "../config";
 const GlobalStyles = createGlobalStyle`
+    /* Raise z-index for Ant Design table header so dropdowns appear behind */
+    .ant-table-header {
+        z-index: 900 !important;
+    }
 *::-webkit-scrollbar-track, .ant-table-content::-webkit-scrollbar-track {
     border-radius: 8px;
     background-color: rgb(231, 231, 231);

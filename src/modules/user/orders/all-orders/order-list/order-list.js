@@ -421,6 +421,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             <Select
               value={text}
               style={{ width: '100%', minWidth: 150 }}
+              dropdownStyle={{ maxHeight: 200, overflow: 'auto', zIndex: 1 }}
               onChange={(value) => {
                 const selectedStatus = record.order_statuses.find(s => s.slug === value);
                 if (selectedStatus) {
@@ -585,7 +586,22 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       >
         <p>
           {t('orderList.confirmStatusChangeMessage', 'Are you sure you want to change the order status to')}{' '}
-          <strong>{confirmModal.statusName}</strong>?
+          <strong>
+            {(() => {
+              // Try to find the selected status object from the last used order_statuses
+              const selectedOrder = data.find(order => order.id === confirmModal.orderId);
+              if (selectedOrder && Array.isArray(selectedOrder.order_statuses)) {
+                const statusObj = selectedOrder.order_statuses.find(s => s.slug === confirmModal.statusSlug);
+                if (statusObj) {
+                  return i18n.language === 'ar'
+                    ? (statusObj.name || statusObj.slug)
+                    : (statusObj.slug || statusObj.name);
+                }
+              }
+              // fallback
+              return confirmModal.statusName;
+            })()}
+          </strong>?
         </p>
       </Modal>
     </Card>
