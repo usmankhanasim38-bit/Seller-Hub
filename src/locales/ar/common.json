@@ -1483,12 +1483,16 @@
     "uploadSuccess": "تم رفع {{fileName}} بنجاح مع {{recordCount}} سجل",
     "parseError": "فشل تحليل الملف. يرجى التحقق من تنسيق الملف.",
     "deleteSuccess": "تم حذف الملف بنجاح",
-    "description": "قم برفع ملفات CSV أو XLSX للمعاينة والتحليل.",
-    "uploadFile": "رفع ملف",
-    "dragAndDrop": "انقر أو اسحب الملف إلى هذه المنطقة للرفع",
-    "supportedFormats": "يدعم ملفات CSV و XLSX (حد أقصى 10 ميجابايت). ملف واحد في المرة الواحدة.",
+    "description": "قم برفع ملفات CSV أو XLSX للعرض والتحليل.",
+    "uploadFile": "رفع ملفات",
+    "dragAndDrop": "انقر أو اسحب الملفات إلى هذه المنطقة للرفع",
+    "supportedFormats": "يدعم ملفات CSV و XLSX (حد أقصى 10 ميجابايت)",
     "uploadedFiles": "الملفات المرفوعة",
     "totalItems": "{{total}} عنصر"
+    ,"compareFiles": "مقارنة الملفات"
+    ,"compareNow": "قارن الآن"
+    ,"selectFile1": "اختر الملف الأول"
+    ,"selectFile2": "اختر الملف الثاني"
   },
   "fileViewer": {
     "back": "رجوع",
