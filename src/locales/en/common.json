@@ -1454,6 +1454,7 @@
     }
   },
   "manualUpload": {
+    "back": "Bac",
     "fileName": "File Name",
     "fileSize": "File Size",
     "uploadDate": "Upload Date",
@@ -1471,11 +1472,19 @@
     "dragAndDrop": "Click or drag files to this area to upload",
     "supportedFormats": "Supports CSV and XLSX files (Max 10MB)",
     "uploadedFiles": "Uploaded Files",
-    "totalItems": "Total {{total}} items"
-    ,"compareFiles": "Compare Files"
-    ,"compareNow": "Compare Now"
-    ,"selectFile1": "Select first file"
-    ,"selectFile2": "Select second file"
+    "totalItems": "Total {{total}} items",
+    "compareFiles": "Compare Files",
+    "compareNow": "Compare Now",
+    "selectFile1": "Select first file",
+    "selectFile2": "Select second file",
+    "comparisonResult": "Comparison Results",
+    "comparisonHintMapping": "Matched via: ",
+    "file1Label": "File 1",
+    "file2Label": "File 2",
+    "na": "N/A",
+    "mb": "MB",
+    "filesNotFound": "Selected files not found.",
+    "comparisonStarted": "Comparison started."
   },
   "fileViewer": {
     "back": "Back",

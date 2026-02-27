@@ -19,6 +19,7 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import * as XLSX from 'xlsx';
 import Papa from 'papaparse';
 import FileViewer from "./file-viewer";
+import CompareViewer from "./compare-viewer";
 
 const { Title, Text } = Typography;
 const { Dragger } = Upload;
@@ -32,10 +33,22 @@ function ManualUpload({ userData }) {
   const [compareMode, setCompareMode] = useState(false);
   const [compareFile1, setCompareFile1] = useState(null);
   const [compareFile2, setCompareFile2] = useState(null);
+  const [viewingComparison, setViewingComparison] = useState(null);
 
   // If viewing a file, show the file viewer
   if (viewingFile) {
     return <FileViewer fileData={viewingFile} onClose={() => setViewingFile(null)} />;
+  }
+
+  // If viewing comparison, show the comparison viewer
+  if (viewingComparison) {
+    return (
+      <CompareViewer
+        file1={viewingComparison.file1}
+        file2={viewingComparison.file2}
+        onClose={() => setViewingComparison(null)}
+      />
+    );
   }
 
   // Table columns
@@ -47,9 +60,9 @@ function ManualUpload({ userData }) {
       width: 250,
       render: (text) => (
         <Space>
-          <Icon 
-            icon={text.endsWith('.csv') ? "solar:document-text-linear" : "solar:file-linear"} 
-            width={20} 
+          <Icon
+            icon={text.endsWith('.csv') ? "solar:document-text-linear" : "solar:file-linear"}
+            width={20}
           />
           <Text strong>{text}</Text>
         </Space>
@@ -135,15 +148,15 @@ function ManualUpload({ userData }) {
           const firstSheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[firstSheetName];
           const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-          
+
           if (jsonData.length === 0) {
             resolve({ recordCount: 0, columns: [], data: [] });
             return;
           }
-          
+
           // Get headers from first row
           const headers = jsonData[0].map(h => String(h).trim());
-          
+
           // Parse data rows
           const dataRows = jsonData.slice(1)
             .filter(row => row.some(cell => cell !== null && cell !== undefined && cell !== ''))
@@ -154,7 +167,7 @@ function ManualUpload({ userData }) {
               });
               return rowData;
             });
-          
+
           resolve({
             recordCount: dataRows.length,
             columns: headers,
@@ -191,7 +204,7 @@ function ManualUpload({ userData }) {
       const newFile = {
         key: Date.now() + Math.random(),
         fileName: file.name,
-        fileSize: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+        fileSize: `${(file.size / 1024 / 1024).toFixed(2)} ${t('manualUpload.mb', 'MB')}`,
         uploadDate: new Date().toLocaleString(),
         totalRecords: parseResult.recordCount,
         columns: parseResult.columns,
@@ -302,76 +315,79 @@ function ManualUpload({ userData }) {
         </Col>
       </Row>
 
-        {/* Compare Files Modal */}
-        <Modal
-          title={t('manualUpload.compareFiles', 'Compare Files')}
-          open={compareMode}
-          onCancel={() => {
-            setCompareMode(false);
-            setCompareFile1(null);
-            setCompareFile2(null);
-          }}
-          footer={null}
-        >
-          <div style={{ marginBottom: 16 }}>
-            <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile1', 'Select first file')}</span>
-            <Select
-              style={{ width: '100%', marginTop: 8 }}
-              placeholder={t('manualUpload.selectFile1', 'Select first file')}
-              value={compareFile1}
-              onChange={setCompareFile1}
-              showSearch
-              optionFilterProp="children"
-            >
-              {uploadedFiles.map(f => (
+      {/* Compare Files Modal */}
+      <Modal
+        title={t('manualUpload.compareFiles', 'Compare Files')}
+        open={compareMode}
+        onCancel={() => {
+          setCompareMode(false);
+          setCompareFile1(null);
+          setCompareFile2(null);
+        }}
+        footer={null}
+      >
+        <div style={{ marginBottom: 16 }}>
+          <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile1', 'Select first file')}</span>
+          <Select
+            style={{ width: '100%', marginTop: 8 }}
+            placeholder={t('manualUpload.selectFile1', 'Select first file')}
+            value={compareFile1}
+            onChange={setCompareFile1}
+            showSearch
+            optionFilterProp="children"
+          >
+            {uploadedFiles.map(f => (
+              <Option key={f.key} value={f.key}>{f.fileName}</Option>
+            ))}
+          </Select>
+        </div>
+        <div style={{ marginBottom: 16 }}>
+          <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile2', 'Select second file')}</span>
+          <Select
+            style={{ width: '100%', marginTop: 8 }}
+            placeholder={t('manualUpload.selectFile2', 'Select second file')}
+            value={compareFile2}
+            onChange={setCompareFile2}
+            showSearch
+            optionFilterProp="children"
+          >
+            {uploadedFiles
+              .filter(f => f.key !== compareFile1)
+              .map(f => (
                 <Option key={f.key} value={f.key}>{f.fileName}</Option>
               ))}
-            </Select>
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile2', 'Select second file')}</span>
-            <Select
-              style={{ width: '100%', marginTop: 8 }}
-              placeholder={t('manualUpload.selectFile2', 'Select second file')}
-              value={compareFile2}
-              onChange={setCompareFile2}
-              showSearch
-              optionFilterProp="children"
-            >
-              {uploadedFiles
-                .filter(f => f.key !== compareFile1)
-                .map(f => (
-                  <Option key={f.key} value={f.key}>{f.fileName}</Option>
-                ))}
-            </Select>
-          </div>
-          <Button
-            type="primary"
-            block
-            disabled={!compareFile1 || !compareFile2 || compareFile1 === compareFile2}
-            onClick={async () => {
-              const fileObj1 = uploadedFiles.find(f => f.key === compareFile1);
-              const fileObj2 = uploadedFiles.find(f => f.key === compareFile2);
-              if (!fileObj1 || !fileObj2) {
-                message.error('Selected files not found.');
-                return;
-              }
-              // Helper to re-parse file from File object if needed
-              const getOriginalFile = (fileName) => {
-                // Try to find the File object from the input element (if available in your real app, you may need to store it)
-                // For now, just return null since we only have parsed data
-                return null;
-              };
-              // If you want to re-parse from the original file, you need to store the File object in uploadedFiles
-              // For now, just log the parsedData
-              console.log('File 1:', fileObj1.fileName, fileObj1.parsedData);
-              console.log('File 2:', fileObj2.fileName, fileObj2.parsedData);
-              message.success('Parsed data logged to console.');
-            }}
-          >
-            {t('manualUpload.compareNow', 'Compare Now')}
-          </Button>
-        </Modal>
+          </Select>
+        </div>
+        <Button
+          type="primary"
+          block
+          disabled={!compareFile1 || !compareFile2 || compareFile1 === compareFile2}
+          onClick={async () => {
+            const fileObj1 = uploadedFiles.find(f => f.key === compareFile1);
+            const fileObj2 = uploadedFiles.find(f => f.key === compareFile2);
+            if (!fileObj1 || !fileObj2) {
+              message.error(t('manualUpload.filesNotFound', 'Selected files not found.'));
+              return;
+            }
+            // Helper to re-parse file from File object if needed
+            const getOriginalFile = (fileName) => {
+              // Try to find the File object from the input element (if available in your real app, you may need to store it)
+              // For now, just return null since we only have parsed data
+              return null;
+            };
+           
+
+            setViewingComparison({
+              file1: fileObj1,
+              file2: fileObj2
+            });
+            setCompareMode(false);
+            message.success(t('manualUpload.comparisonStarted', 'Comparison started.'));
+          }}
+        >
+          {t('manualUpload.compareNow', 'Compare Now')}
+        </Button>
+      </Modal>
     </Wrapper>
   );
 }
