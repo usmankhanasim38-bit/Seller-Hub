@@ -1493,6 +1493,16 @@
     ,"compareNow": "قارن الآن"
     ,"selectFile1": "اختر الملف الأول"
     ,"selectFile2": "اختر الملف الثاني"
+    ,"comparisonResult": "نتائج المقارنة"
+    ,"comparisonHintMapping": "تمت المطابقة عبر: "
+    ,"file1Label": "الملف 1"
+    ,"file2Label": "الملف 2"
+    ,"na": "غير متوفر"
+    ,"mb": "ميجابايت"
+    ,"filesNotFound": "الملفات المحددة غير موجودة."
+    ,"comparisonStarted": "تم بدء المقارنة.",
+      "back": "رجوع"
+
   },
   "fileViewer": {
     "back": "رجوع",
