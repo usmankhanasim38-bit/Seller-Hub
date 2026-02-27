@@ -1,13 +1,50 @@
 import React, { useMemo } from "react";
-import { Row, Col, Card, Button, Space, Typography, Table, Tag, Empty } from "antd";
+import { Row, Col, Card, Button, Space, Typography, Table, Tag, Empty, Select } from "antd";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import Chart from "react-apexcharts";
+import styled from 'styled-components';
 import { Wrapper, ComparisonCard, StatCard } from "./style";
 
 const { Text, Title } = Typography;
 
+const ChartWrapper = styled.div`
+    margin-bottom: 24px;
+    .ant-card-body {
+        padding: 24px;
+    }
+`;
+
 function CompareViewer({ file1, file2, onClose }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const isRTL = i18n.language === 'ar';
+    const [selectedChartColumn, setSelectedChartColumn] = React.useState(null);
+
+    // Identify numeric/percentage columns for charting
+    const numericColumns = useMemo(() => {
+        if (!file1.parsedData?.length || !file2.parsedData?.length) return [];
+
+        const headers = Object.keys(file1.parsedData[0]);
+        return headers.filter(header => {
+            const isNumeric = (val) => {
+                if (typeof val === 'number') return true;
+                if (!val) return false;
+                const str = String(val).replace(/,/g, '').replace('%', '').trim();
+                return str !== '' && !isNaN(parseFloat(str)) && isFinite(str);
+            };
+
+            const val1 = file1.parsedData[0][header];
+            const val2 = file2.parsedData[0][header];
+            return isNumeric(val1) && isNumeric(val2);
+        });
+    }, [file1.parsedData, file2.parsedData]);
+
+    // Set initial chart column
+    React.useEffect(() => {
+        if (numericColumns.length > 0 && !selectedChartColumn) {
+            setSelectedChartColumn(numericColumns[0]);
+        }
+    }, [numericColumns, selectedChartColumn]);
 
     // Find common headers
     const commonHeaders = useMemo(() => {
@@ -99,6 +136,85 @@ function CompareViewer({ file1, file2, onClose }) {
         return Array.from(map.values());
     }, [mappingColumn, file1, file2, isMatchPossible]);
 
+    const chartData = useMemo(() => {
+        if (!selectedChartColumn || !mappingColumn || !mappedData.length) return null;
+
+        const categories = [];
+        const series1 = [];
+        const series2 = [];
+
+        // Check if the column is percentage based on the first row
+        const firstVal = (file1.parsedData[0] && file1.parsedData[0][selectedChartColumn]) || '';
+        const isPercentage = String(firstVal).includes('%');
+
+        const parseVal = (val) => {
+            if (typeof val === 'number') return val;
+            if (!val) return 0;
+            const cleanStr = String(val).replace(/,/g, '').replace('%', '').trim();
+            return parseFloat(cleanStr) || 0;
+        };
+
+        mappedData.forEach(row => {
+            categories.push(row.key);
+            series1.push(row._file1Data ? parseVal(row._file1Data[selectedChartColumn]) : 0);
+            series2.push(row._file2Data ? parseVal(row._file2Data[selectedChartColumn]) : 0);
+        });
+
+        return {
+            options: {
+                chart: {
+                    type: "line",
+                    toolbar: { show: false },
+                    zoom: { enabled: false }
+                },
+                stroke: { curve: "smooth", width: 2 },
+                colors: ["#083B4C", "#FF9B53"],
+                grid: {
+                    show: true,
+                    borderColor: '#e0e0e0',
+                    xaxis: { lines: { show: true } },
+                    yaxis: { lines: { show: true } },
+                },
+                markers: {
+                    size: 3,
+                    strokeColors: '#fff',
+                    strokeWidth: 2,
+                    hover: { size: 5 }
+                },
+                xaxis: {
+                    categories: categories,
+                    labels: {
+                        style: { colors: "#757575", fontSize: '10px' },
+                        rotate: -45,
+                        trim: true,
+                        maxHeight: 60
+                    }
+                },
+                yaxis: {
+                    labels: {
+                        style: { colors: "#757575", fontSize: '12px' },
+                        formatter: (val) => isPercentage ? `${val}%` : val
+                    }
+                },
+                legend: {
+                    position: 'bottom',
+                    horizontalAlign: isRTL ? 'right' : 'left',
+                    markers: { radius: 12 }
+                },
+                tooltip: {
+                    theme: "dark",
+                    y: {
+                        formatter: (val) => isPercentage ? `${val}%` : val
+                    }
+                }
+            },
+            series: [
+                { name: t('manualUpload.file1Label', 'File 1'), data: series1 },
+                { name: t('manualUpload.file2Label', 'File 2'), data: series2 }
+            ]
+        };
+    }, [mappedData, selectedChartColumn, mappingColumn, t, isRTL, file1.parsedData]);
+
     const columns = useMemo(() => {
         if (!mappingColumn) return [];
 
@@ -109,6 +225,9 @@ function CompareViewer({ file1, file2, onClose }) {
                 key: mappingColumn,
                 fixed: 'left',
                 width: 200,
+                onHeaderCell: () => ({
+                    style: { background: '#ffffff', zIndex: 3 }
+                }),
                 render: (val) => <Text strong>{val}</Text>
             }
         ];
@@ -211,7 +330,7 @@ function CompareViewer({ file1, file2, onClose }) {
 
     return (
         <Wrapper style={{ fontFamily: "Inter, sans-serif" }}>
-            <Row gutter={[16, 16]} align="middle" justify="space-between">
+            <Row gutter={[16, 16]} align="middle" justify="space-between" style={{ marginBottom: 24 }}>
                 <Col>
                     <Space>
                         <Button
@@ -225,7 +344,34 @@ function CompareViewer({ file1, file2, onClose }) {
                         </Title>
                     </Space>
                 </Col>
+                {numericColumns.length > 0 && (
+                    <Col>
+                        <Space>
+                            <Text strong>{t('manualUpload.visualizeColumn', 'Visualize Column')}:</Text>
+                            <Select
+                                style={{ width: 200 }}
+                                value={selectedChartColumn}
+                                onChange={setSelectedChartColumn}
+                                options={numericColumns.map(col => ({ label: col, value: col }))}
+                                placeholder={t('manualUpload.selectNumericColumn', 'Select column')}
+                            />
+                        </Space>
+                    </Col>
+                )}
             </Row>
+
+            {selectedChartColumn && chartData && (
+                <ChartWrapper>
+                    <Card size="small">
+                        <Chart
+                            options={chartData.options}
+                            series={chartData.series}
+                            type="line"
+                            height={300}
+                        />
+                    </Card>
+                </ChartWrapper>
+            )}
 
             <ComparisonCard>
                 <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>

@@ -1454,7 +1454,7 @@
     }
   },
   "manualUpload": {
-    "back": "Bac",
+    "back": "Back",
     "fileName": "File Name",
     "fileSize": "File Size",
     "uploadDate": "Upload Date",
@@ -1484,7 +1484,9 @@
     "na": "N/A",
     "mb": "MB",
     "filesNotFound": "Selected files not found.",
-    "comparisonStarted": "Comparison started."
+    "comparisonStarted": "Comparison started.",
+    "visualizeColumn": "Visualize Column",
+    "selectNumericColumn": "Select a numeric column to visualize"
   },
   "fileViewer": {
     "back": "Back",
