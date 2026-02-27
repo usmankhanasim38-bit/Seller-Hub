@@ -12,18 +12,26 @@ import {
   Space,
   Typography,
   message,
+  Modal,
+  Select,
 } from "antd";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import * as XLSX from 'xlsx';
+import Papa from 'papaparse';
 import FileViewer from "./file-viewer";
 
 const { Title, Text } = Typography;
 const { Dragger } = Upload;
+const { Option } = Select;
 
 function ManualUpload({ userData }) {
   const { t } = useTranslation();
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [viewingFile, setViewingFile] = useState(null);
+  // Compare Files modal state
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareFile1, setCompareFile1] = useState(null);
+  const [compareFile2, setCompareFile2] = useState(null);
 
   // If viewing a file, show the file viewer
   if (viewingFile) {
@@ -94,44 +102,25 @@ function ManualUpload({ userData }) {
     },
   ];
 
-  // Parse CSV file and return data
+  // Parse CSV file and return data using PapaParse
   const parseCSVFile = (file) => {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const text = e.target.result;
-          const lines = text.split('\n').filter(line => line.trim() !== '');
-          
-          if (lines.length === 0) {
-            resolve({ recordCount: 0, columns: [], data: [] });
-            return;
-          }
-          
-          // Parse header
-          const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-          
-          // Parse data rows
-          const dataRows = lines.slice(1).map(line => {
-            const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
-            const row = {};
-            headers.forEach((header, index) => {
-              row[header] = values[index] || '';
-            });
-            return row;
-          });
-          
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          const dataRows = results.data;
+          const columns = results.meta.fields || (dataRows.length > 0 ? Object.keys(dataRows[0]) : []);
           resolve({
             recordCount: dataRows.length,
-            columns: headers,
+            columns,
             data: dataRows,
           });
-        } catch (error) {
+        },
+        error: (error) => {
           reject(error);
-        }
-      };
-      reader.onerror = (error) => reject(error);
-      reader.readAsText(file);
+        },
+      });
     });
   };
 
@@ -182,32 +171,25 @@ function ManualUpload({ userData }) {
 
   // Handle file upload
   const handleUpload = async (file) => {
-    const isValidType = file.name.endsWith('.csv') || 
-                        file.name.endsWith('.xlsx');
-    
+    const isValidType = file.name.endsWith('.csv') || file.name.endsWith('.xlsx');
     if (!isValidType) {
       message.error(t("manualUpload.invalidFileType"));
       return false;
     }
-    
     const isLt10M = file.size / 1024 / 1024 < 10;
     if (!isLt10M) {
       message.error(t("manualUpload.fileTooLarge"));
       return false;
     }
-
     try {
-      // Parse file to get data
       let parseResult;
       if (file.name.endsWith('.csv')) {
         parseResult = await parseCSVFile(file);
       } else if (file.name.endsWith('.xlsx')) {
         parseResult = await parseXLSXFile(file);
       }
-
-      // Create new file entry with parsed data
       const newFile = {
-        key: Date.now(), // Use timestamp for unique key
+        key: Date.now() + Math.random(),
         fileName: file.name,
         fileSize: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
         uploadDate: new Date().toLocaleString(),
@@ -215,14 +197,12 @@ function ManualUpload({ userData }) {
         columns: parseResult.columns,
         parsedData: parseResult.data,
       };
-
-      setUploadedFiles([newFile, ...uploadedFiles]);
+      setUploadedFiles(prev => [newFile, ...prev]);
       message.success(t("manualUpload.uploadSuccess", { fileName: file.name, recordCount: parseResult.recordCount }));
     } catch (error) {
       console.error('Error parsing file:', error);
       message.error(t("manualUpload.parseError"));
     }
-
     return false; // Prevent automatic upload
   };
 
@@ -240,7 +220,7 @@ function ManualUpload({ userData }) {
   // Upload props
   const uploadProps = {
     name: "file",
-    multiple: false,
+    multiple: true,
     accept: ".csv,.xlsx",
     beforeUpload: handleUpload,
     showUploadList: false,
@@ -294,6 +274,15 @@ function ManualUpload({ userData }) {
                 <span>{t("manualUpload.uploadedFiles")}</span>
               </Space>
             }
+            extra={
+              <Button
+                type="primary"
+                disabled={uploadedFiles.length < 2}
+                onClick={() => setCompareMode(true)}
+              >
+                {t('manualUpload.compareFiles', 'Compare Files')}
+              </Button>
+            }
             bordered={false}
           >
             <Table
@@ -312,6 +301,77 @@ function ManualUpload({ userData }) {
           </Card>
         </Col>
       </Row>
+
+        {/* Compare Files Modal */}
+        <Modal
+          title={t('manualUpload.compareFiles', 'Compare Files')}
+          open={compareMode}
+          onCancel={() => {
+            setCompareMode(false);
+            setCompareFile1(null);
+            setCompareFile2(null);
+          }}
+          footer={null}
+        >
+          <div style={{ marginBottom: 16 }}>
+            <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile1', 'Select first file')}</span>
+            <Select
+              style={{ width: '100%', marginTop: 8 }}
+              placeholder={t('manualUpload.selectFile1', 'Select first file')}
+              value={compareFile1}
+              onChange={setCompareFile1}
+              showSearch
+              optionFilterProp="children"
+            >
+              {uploadedFiles.map(f => (
+                <Option key={f.key} value={f.key}>{f.fileName}</Option>
+              ))}
+            </Select>
+          </div>
+          <div style={{ marginBottom: 16 }}>
+            <span style={{ fontWeight: 500 }}>{t('manualUpload.selectFile2', 'Select second file')}</span>
+            <Select
+              style={{ width: '100%', marginTop: 8 }}
+              placeholder={t('manualUpload.selectFile2', 'Select second file')}
+              value={compareFile2}
+              onChange={setCompareFile2}
+              showSearch
+              optionFilterProp="children"
+            >
+              {uploadedFiles
+                .filter(f => f.key !== compareFile1)
+                .map(f => (
+                  <Option key={f.key} value={f.key}>{f.fileName}</Option>
+                ))}
+            </Select>
+          </div>
+          <Button
+            type="primary"
+            block
+            disabled={!compareFile1 || !compareFile2 || compareFile1 === compareFile2}
+            onClick={async () => {
+              const fileObj1 = uploadedFiles.find(f => f.key === compareFile1);
+              const fileObj2 = uploadedFiles.find(f => f.key === compareFile2);
+              if (!fileObj1 || !fileObj2) {
+                message.error('Selected files not found.');
+                return;
+              }
+              // Helper to re-parse file from File object if needed
+              const getOriginalFile = (fileName) => {
+                // Try to find the File object from the input element (if available in your real app, you may need to store it)
+                // For now, just return null since we only have parsed data
+                return null;
+              };
+              // If you want to re-parse from the original file, you need to store the File object in uploadedFiles
+              // For now, just log the parsedData
+              console.log('File 1:', fileObj1.fileName, fileObj1.parsedData);
+              console.log('File 2:', fileObj2.fileName, fileObj2.parsedData);
+              message.success('Parsed data logged to console.');
+            }}
+          >
+            {t('manualUpload.compareNow', 'Compare Now')}
+          </Button>
+        </Modal>
     </Wrapper>
   );
 }
