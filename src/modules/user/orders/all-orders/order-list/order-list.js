@@ -429,7 +429,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
                 }
               }}
               size="small"
-              getPopupContainer={(trigger) => trigger.parentElement}
+              getPopupContainer={(trigger) => document.body}
               disabled={loading}
             >
               {record.order_statuses.map((status) => (
@@ -446,34 +446,6 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         return <Tag color={colorMap[text?.toLowerCase()] || "default"}>{displayText}</Tag>;
       },
       width: 180,
-    },
-    {
-      title: t('shipping.action', 'Action'),
-      key: "action",
-      render: (_, record) => (
-        <>
-          <Tooltip title={t('newOrders.clickToApprove', 'Click to Approve Order')}>
-            <Button
-              type="primary"
-              icon={<CheckCircleOutlined />}
-              onClick={() => handleOrderAction(record.id, true)}
-              style={{ marginInlineEnd: 8 }}
-            >
-              {/* Approve */}
-            </Button>
-          </Tooltip>
-          <Tooltip title={t('newOrders.clickToDecline', 'Click to Decline Order')}>
-            <Button
-              type="danger"
-              icon={<CloseCircleOutlined />}
-              onClick={() => handleOrderAction(record.id, false)}
-            >
-              {/* Decline */}
-            </Button>
-          </Tooltip>
-        </>
-      ),
-      width: 150,
     },
   ];
 
