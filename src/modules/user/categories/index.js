@@ -388,7 +388,7 @@ function Categories({ userData }) {
         
         return (
           <Space align="center" style={{ fontSize: "14px" }}>
-            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 24, display: 'block' }} />}
+            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 24, display: 'contain' }} />}
             <span>{sellerName} {sellerId && `(${sellerId})`}</span>
           </Space>
         );
