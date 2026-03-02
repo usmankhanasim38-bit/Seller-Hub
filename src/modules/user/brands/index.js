@@ -27,7 +27,7 @@ import trendyolIcon from "../../../components/icons/trendyol.svg";
 const { Option } = Select;
 
 function Brands({ userData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [brands, setBrands] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -373,10 +373,23 @@ function Brands({ userData }) {
       key: "seller_account",
       width: 250,
       render: (sellerAccount, record) => {
-        const platformName = record.platform?.display_name || record.platform?.name || "";
-        const iconSrc = getMarketplaceIcon(platformName);
-        const sellerId = record.platform_mappings?.[0]?.seller_id || sellerAccount || "-";
-        const sellerName = record.platform_mappings?.[0]?.seller_name || sellerAccount || "";
+        // Get localized platform name
+        const isArabic = i18n.language === 'ar';
+        const platformName = isArabic 
+          ? (record.platform?.name_ar || record.platform?.display_name || record.platform?.name || "")
+          : (record.platform?.display_name || record.platform?.name || "");
+        
+        // Get icon directly from platform object
+        const iconSrc = record.platform?.icon_url || record.platform?.logo_url;
+        
+        // Find the matching platform_mapping by platform_id
+        const platformId = record.platform?.id;
+        const matchedMapping = record.platform_mappings?.find(
+          mapping => mapping.platform_id === platformId
+        );
+        
+        const sellerId = matchedMapping?.seller_id || sellerAccount || "-";
+        const sellerName = matchedMapping?.seller_name || sellerAccount || "";
         
         return (
           <Space align="center" style={{ fontSize: "14px" }}>
@@ -514,9 +527,13 @@ function Brands({ userData }) {
                 >
                   {filteredSellers.map((seller) => {
                     const displayLabel = seller.seller_id ? `${seller.name} (${seller.seller_id})` : seller.name;
+                    const iconSrc = seller.icon_url || seller.icon;
                     return (
                       <Option key={seller.id} value={seller.id} label={displayLabel}>
-                        {displayLabel}
+                        <Space align="center">
+                          {iconSrc && <img src={iconSrc} alt={seller.name} style={{ width: 25, height: 20, display: 'block' }} />}
+                          <span style={{ lineHeight: '20px' }}>{displayLabel}</span>
+                        </Space>
                       </Option>
                     );
                   })}
