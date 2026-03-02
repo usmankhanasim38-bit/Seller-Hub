@@ -27,7 +27,7 @@ import trendyolIcon from "../../../components/icons/trendyol.svg";
 const { Option } = Select;
 
 function Categories({ userData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -341,11 +341,18 @@ function Categories({ userData }) {
       key: "name",
       width: 200,
       sorter: true,
-      render: (name) => (
-        <Typography.Text strong style={{ fontSize: "14px" }}>
-          {name || "-"}
-        </Typography.Text>
-      ),
+      render: (name, record) => {
+        const isArabic = i18n.language === 'ar';
+        const displayName = isArabic 
+          ? (record.name_ar || record.name || record.name_en || "-")
+          : (record.name || record.name_en || record.name_ar || "-");
+        
+        return (
+          <Typography.Text strong style={{ fontSize: "14px" }}>
+            {displayName}
+          </Typography.Text>
+        );
+      },
     },
     {
       title: t("categories.slug", "Slug"),
@@ -381,7 +388,7 @@ function Categories({ userData }) {
         
         return (
           <Space align="center" style={{ fontSize: "14px" }}>
-            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 30, display: 'block' }} />}
+            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 24, display: 'block' }} />}
             <span>{sellerName} {sellerId && `(${sellerId})`}</span>
           </Space>
         );
