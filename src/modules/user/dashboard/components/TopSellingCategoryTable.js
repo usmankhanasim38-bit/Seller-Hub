@@ -59,7 +59,8 @@ function TopSellingCategoryTable({ dataSource }) {
     >
       <p style={{marginBottom: 11, marginTop: 24, marginInline: 12, color: "#757575", fontSize: '14px'}}>{t('dashboard.tables.topSellingCategory')}</p>
       <Table 
-        dataSource={dataSource} 
+        key={dataSource?.map(c => c.category_id).join(',') || 'empty'}
+        dataSource={dataSource || []} 
         columns={categoryColumns} 
         pagination={false} 
         bordered

@@ -66,11 +66,9 @@ function PlatformsStatusChart({ data }) {
     // Data Labels (The numbers inside the chart? Screenshot shows none, only tooltip)
     dataLabels: { enabled: false },
 
-    // X-Axis (The numbers at the bottom: 0, 100, 200...)
+    // X-Axis (The numbers at the bottom: auto-scales based on data)
     xaxis: {
       categories: categories,
-      max: 600, // Fixed scale end point
-      tickAmount: 6, // 0, 100, 200, 300, 400, 500, 600
       labels: {
         style: { colors: "#000", fontSize: "12px" }
       },

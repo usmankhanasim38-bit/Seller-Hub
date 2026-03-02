@@ -133,11 +133,8 @@ function TrendingSalesChart({ data }) {
       }
     },
 
-    // Change 4: Fix the scale to match the screenshot (0 to 2500)
     yaxis: {
       min: 0,
-      max: 2500,
-      tickAmount: 5, // 2500 / 5 = 500 intervals (0, 500, 1000...)
       labels: {
         style: { colors: "#757575", fontSize: '12px' }
       }

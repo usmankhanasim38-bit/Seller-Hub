@@ -102,7 +102,8 @@ function TopSellingProductTable({ dataSource }) {
       </h3>
       
       <Table 
-        dataSource={dataSource} 
+        key={dataSource?.map(p => p.product_id).join(',') || 'empty'}
+        dataSource={dataSource || []} 
         columns={productColumns} 
         pagination={false} 
         bordered
