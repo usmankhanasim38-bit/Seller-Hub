@@ -400,10 +400,22 @@ function Products({ userData }) {
   // Helper function to get catalog name based on language
   const getCatalogName = (catalog) => {
     const isArabic = i18n.language === 'ar';
-    if (isArabic) {
-      return catalog.name_ar || catalog.name || catalog.name_en;
+    const catalogName = isArabic 
+      ? (catalog.name_ar || catalog.name || catalog.name_en)
+      : (catalog.name_en || catalog.name || catalog.name_ar);
+    
+    // Find matching platform and append to catalog name
+    if (catalog.platform_id && catalog.platform_id !== 'all' && dropdownData.platforms) {
+      const matchedPlatform = dropdownData.platforms.find(p => p.id === catalog.platform_id);
+      if (matchedPlatform) {
+        const platformName = isArabic 
+          ? (matchedPlatform.name_ar || matchedPlatform.name)
+          : (matchedPlatform.display_name || matchedPlatform.name_ar);
+        return `${catalogName} (${platformName})`;
+      }
     }
-    return catalog.name_en || catalog.name || catalog.name_ar;
+    
+    return catalogName;
   };
 
   const handleTableChange = (pagination, filters, sorter) => {
