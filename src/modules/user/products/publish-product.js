@@ -370,14 +370,14 @@ function PublishProduct({ userData }) {
                
                // Map platform-specific data to form fields
                const formData = {
-                 name_en: matchingMapping.platform_name || '',
-                 name_ar: matchingMapping.platform_name || '',
+                 name_en: matchingMapping.platform_name || matchingMapping.platform_name_en || '',
+                 name_ar: matchingMapping.platform_name_ar || matchingMapping.platform_name || '',
                  sku: matchingMapping.platform_sku || '',
                  product_id: matchingMapping.platform_product_id || '',
-                 short_description_en: matchingMapping.platform_short_description || '',
-                 short_description_ar: matchingMapping.platform_short_description || '',
-                 description_en: matchingMapping.platform_description || '',
-                 description_ar: matchingMapping.platform_description || '',
+                 short_description_en: matchingMapping.platform_short_description || matchingMapping.platform_short_description_en || '',
+                 short_description_ar: matchingMapping.platform_short_description_ar || '',
+                 description_en: matchingMapping.platform_description || matchingMapping.platform_description_en || '',
+                 description_ar: matchingMapping.platform_description_ar || '',
                  meta_title: matchingMapping.platform_meta_title || '',
                  meta_desc: matchingMapping.platform_meta_description || '',
                  meta_keywords: matchingMapping.platform_meta_keywords || '',
@@ -492,10 +492,10 @@ function PublishProduct({ userData }) {
                location: product.product_inventory?.[0]?.location_id || '',
                weight: product.weight || null,
                weight_unit: product.weight_unit || 'kg',
-               length: product.dimensions?.length || null,
-               width: product.dimensions?.width || null,
-               height: product.dimensions?.height || null,
-               dim_unit: product.dimensions?.unit || 'cm',
+               length: product.length || null,
+               width: product.width || null,
+               height: product.height || null,
+               dim_unit: product.dimension_unit,
                meta_title: product.meta_title || '',
                meta_desc: product.meta_description || '',
                meta_keywords: product.meta_keywords || '',
@@ -718,17 +718,29 @@ function PublishProduct({ userData }) {
      if (formValues.weight_unit !== (originalProduct.weight_unit || 'kg')) {
        changes.weight_unit = formValues.weight_unit;
      }
-     if (formValues.length !== (originalProduct.dimensions?.length || null)) {
+     
+     let dimensionsChanged = false;
+     
+     if (formValues.length !== (originalProduct.length || null)) {
        changes.length = formValues.length || null;
+       dimensionsChanged = true;
      }
-     if (formValues.width !== (originalProduct.dimensions?.width || null)) {
+     if (formValues.width !== (originalProduct.width || null)) {
        changes.width = formValues.width || null;
+       dimensionsChanged = true;
      }
-     if (formValues.height !== (originalProduct.dimensions?.height || null)) {
+     if (formValues.height !== (originalProduct.height || null)) {
        changes.height = formValues.height || null;
+       dimensionsChanged = true;
      }
-     if (formValues.dim_unit !== (originalProduct.dimensions?.unit || 'cm')) {
+     if (formValues.dim_unit !== (originalProduct.dimension_unit || 'cm')) {
        changes.dimension_unit = formValues.dim_unit;
+       dimensionsChanged = true;
+     }
+     
+     // Always include dimension_unit when any dimension changes
+     if (dimensionsChanged && !changes.dimension_unit) {
+       changes.dimension_unit = formValues.dim_unit || 'cm';
      }
      
      // Check order quantities

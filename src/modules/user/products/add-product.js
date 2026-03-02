@@ -333,10 +333,10 @@ function AddProduct({ userData }) {
             location: product.product_inventory?.[0]?.location_id || '',
             weight: product.weight || null,
             weight_unit: product.weight_unit || 'kg',
-            length: product.dimensions?.length || null,
-            width: product.dimensions?.width || null,
-            height: product.dimensions?.height || null,
-            dim_unit: product.dimensions?.unit || 'cm',
+            length: product?.length || null,
+            width: product?.width || null,
+            height: product?.height || null,
+            dim_unit: product?.dimension_unit,
             meta_title: product.meta_title || '',
             meta_desc: product.meta_description || '',
             meta_keywords: product.meta_keywords || '',
@@ -648,23 +648,34 @@ function AddProduct({ userData }) {
     }
     
     // Check weight and dimensions
+    let dimensionsChanged = false;
+    
     if (formValues.weight !== (originalProduct.weight || null)) {
       changes.weight = formValues.weight || null;
     }
     if (formValues.weight_unit !== (originalProduct.weight_unit || 'kg')) {
       changes.weight_unit = formValues.weight_unit;
     }
-    if (formValues.length !== (originalProduct.dimensions?.length || null)) {
+    if (formValues.length !== (originalProduct.length || null)) {
       changes.length = formValues.length || null;
+      dimensionsChanged = true;
     }
-    if (formValues.width !== (originalProduct.dimensions?.width || null)) {
+    if (formValues.width !== (originalProduct.width || null)) {
       changes.width = formValues.width || null;
+      dimensionsChanged = true;
     }
-    if (formValues.height !== (originalProduct.dimensions?.height || null)) {
+    if (formValues.height !== (originalProduct.height || null)) {
       changes.height = formValues.height || null;
+      dimensionsChanged = true;
     }
-    if (formValues.dim_unit !== (originalProduct.dimensions?.unit || 'cm')) {
+    if (formValues.dim_unit !== (originalProduct.dimension_unit || 'cm')) {
       changes.dimension_unit = formValues.dim_unit;
+      dimensionsChanged = true;
+    }
+    
+    // Always include dimension_unit when any dimension changes
+    if (dimensionsChanged && !changes.dimension_unit) {
+      changes.dimension_unit = formValues.dim_unit || 'cm';
     }
     
     // Check order quantities
