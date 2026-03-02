@@ -105,7 +105,10 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
               const displayLabel = seller.seller_id ? `${seller.name} (${seller.seller_id})` : seller.name;
               return (
                 <Option key={seller.id} value={seller.id} label={displayLabel}>
-                  {displayLabel}
+                  <Space align="center">
+                    {seller.icon_url && <img src={seller.icon_url} alt={seller.name} style={{ width: 25, height: 20, display: 'block' }} />}
+                    <span style={{ lineHeight: '20px' }}>{displayLabel}</span>
+                  </Space>
                 </Option>
               );
             })}

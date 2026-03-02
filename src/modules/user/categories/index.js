@@ -80,7 +80,7 @@ function Categories({ userData }) {
 
   // Helper function to get localized name
   const getLocalizedName = (item) => {
-    if (t && t('common.language') === 'ar') {
+    if (i18n.language === 'ar') {
       return item.name_ar || item.display_name || item.name;
     }
     return item.display_name || item.name;
