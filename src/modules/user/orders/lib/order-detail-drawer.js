@@ -103,7 +103,7 @@ const DetailItem = ({ icon, label, value }) => (
 );
 
 const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [orderData, setOrderData] = useState(null);
 
@@ -560,7 +560,10 @@ const OrderDetailDrawer = ({ open, onClose, userData, orderId }) => {
                   : "yellow"
               }
             >
-              {orderData.order_status || t('orderDetailDrawer.waitingForReview', 'Waiting For Review')}
+              {i18n.language === 'ar' 
+                ? (orderData.order_status_name || orderData.order_status || t('orderDetailDrawer.waitingForReview', 'Waiting For Review'))
+                : (orderData.order_status || orderData.order_status_name || t('orderDetailDrawer.waitingForReview', 'Waiting For Review'))
+              }
             </StatusTag>
           </div>
         </Space>
