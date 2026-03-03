@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Card,
@@ -78,6 +78,42 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   });
 
   const [orderStatus, setOrderStatus] = useState([]);
+  const [dropdownOpen, setDropdownOpen] = useState({});
+  const tableContainerRef = useRef(null);
+  const dropdownJustOpenedRef = useRef(false);
+
+  // Close dropdowns on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      // Don't close dropdown if it was just opened (prevents closing during auto-scroll to bring element into view)
+      if (dropdownJustOpenedRef.current) {
+        return;
+      }
+      setDropdownOpen({});
+    };
+
+    // Add scroll listener to table body
+    const tableElement = tableContainerRef.current;
+    if (tableElement) {
+      const scrollContainer = tableElement.querySelector('.ant-table-body');
+      if (scrollContainer) {
+        scrollContainer.addEventListener('scroll', handleScroll);
+      }
+    }
+
+    // Add scroll listener to window for page scroll
+    window.addEventListener('scroll', handleScroll, true);
+
+    return () => {
+      if (tableElement) {
+        const scrollContainer = tableElement.querySelector('.ant-table-body');
+        if (scrollContainer) {
+          scrollContainer.removeEventListener('scroll', handleScroll);
+        }
+      }
+      window.removeEventListener('scroll', handleScroll, true);
+    };
+  }, [data]);
 
   useEffect(() => {
     getAllOrderList({
@@ -420,6 +456,16 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
           return (
             <Select
               value={text}
+              open={dropdownOpen[record.id] || false}
+              onDropdownVisibleChange={(open) => {
+                setDropdownOpen(prev => ({ ...prev, [record.id]: open }));
+                if (open) {
+                  dropdownJustOpenedRef.current = true;
+                  setTimeout(() => {
+                    dropdownJustOpenedRef.current = false;
+                  }, 300);
+                }
+              }}
               style={{ width: '100%', minWidth: 150 }}
               dropdownStyle={{ maxHeight: 200, overflow: 'auto', zIndex: 99999 }}
               onChange={(value) => {
@@ -427,6 +473,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
                 if (selectedStatus) {
                   showStatusConfirmation(record.id, selectedStatus.slug, selectedStatus.status_id, selectedStatus.name);
                 }
+                setDropdownOpen(prev => ({ ...prev, [record.id]: false }));
               }}
               size="small"
               getPopupContainer={(trigger) => document.body}
@@ -506,11 +553,12 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         </FilterContainer>
       }
     >
-      <Table
-        dataSource={data}
-        columns={data && generateDynamicColumnsWithWidth(columns, data)}
-        // columns={columns}
-        onChange={handleTableChange}
+      <div ref={tableContainerRef}>
+        <Table
+          dataSource={data}
+          columns={data && generateDynamicColumnsWithWidth(columns, data)}
+          // columns={columns}
+          onChange={handleTableChange}
         pagination={PaginationConfig({
           perPage,
           page,
@@ -536,11 +584,11 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         scroll={{ x: "max-content" }}
         loading={loading}
       />
+      </div>
 
       <OrderDetailDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        // orderData={selectedOrder}
         orderId={selectedOrderId}
         userData={userData}
       />
