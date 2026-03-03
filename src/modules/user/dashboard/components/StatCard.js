@@ -12,8 +12,7 @@ import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 const { Text } = Typography;
 
 function StatCard({ stat }) {
-  const { i18n, t } = useTranslation();
-  const isRTL = i18n.language === 'ar';
+  const { t } = useTranslation();
   
   // Map stat IDs to icons and colors
   const iconMap = {
@@ -47,16 +46,16 @@ function StatCard({ stat }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", padding: "18px 14px 18px 14px", fontFamily: 'Inter, sans-serif' }}>
         <div>
           <Text type="secondary" style={{ fontSize: 12 }}>{statTitle}</Text>
-          <div style={{ marginTop: 14, fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center' }}>
+          <div style={{ marginTop: 14, fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', direction: 'ltr' }}>
             {stat.currency && (
               isSAR ? (
                 <img 
                   src={saudiCurrencyBase64} 
-                  style={{ height: 14, [isRTL ? 'marginLeft' : 'marginRight']: 6 }} 
+                  style={{ height: 14, marginInlineEnd: 6 }} 
                   alt="SAR" 
                 />
               ) : (
-                <span style={{ [isRTL ? 'marginLeft' : 'marginRight']: 4 }}>{stat.currency}</span>
+                <span style={{ marginInlineEnd: 4 }}>{stat.currency}</span>
               )
             )}
             {stat.value}

@@ -6,8 +6,7 @@ import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 const { Text } = Typography;
 
 function TopSellingProductTable({ dataSource }) {
-  const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === 'ar';
+  const { t } = useTranslation();
   
   const productColumns = [
     {
@@ -62,16 +61,16 @@ function TopSellingProductTable({ dataSource }) {
         const isSAR = normalizedCurrency === 'sar' || normalizedCurrency === 'riyal';
         
         return (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', direction: 'ltr' }}>
             {record.currency && (
               isSAR ? (
                 <img 
                   src={saudiCurrencyBase64} 
-                  style={{ width: 10, [isRTL ? 'marginLeft' : 'marginRight']: 6 }} 
+                  style={{ width: 10, marginInlineEnd: 6 }} 
                   alt="SAR" 
                 />
               ) : (
-                <span style={{ [isRTL ? 'marginLeft' : 'marginRight']: 4 }}>{record.currency}</span>
+                <span style={{ marginInlineEnd: 4 }}>{record.currency}</span>
               )
             )}
             <span style={{ fontSize: '14px', color: '#262626' }}>{val}</span>

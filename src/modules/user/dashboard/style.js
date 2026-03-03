@@ -81,7 +81,42 @@ export const Wrapper = styled.div`
   .ant-table-thead > tr > th.product-name-column,
   .ant-table-tbody > tr > td.product-name-column {
     padding-bottom: 0px !important;
-  }`;
+  }
+
+  /* Override Ant Design's lg breakpoint (992px) and shift it to 1258px */
+  @media (min-width: 992px) and (max-width: 1257px) {
+    /* Keep md styles (3 columns for stats) between 992px and 1257px instead of going to lg (6 columns) */
+    .stats-row .ant-col-lg-4 {
+      flex: 0 0 33.333333% !important;
+      max-width: 33.333333% !important;
+    }
+    
+    /* Keep stacked layout for middle and bottom rows between 992px and 1257px */
+    .middle-row .ant-col-lg-8,
+    .bottom-row .ant-col-lg-12 {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+  }
+
+  @media (min-width: 1258px) {
+    /* Apply lg layout at 1258px instead of 992px */
+    .stats-row .ant-col {
+      flex: 0 0 16.666667% !important;
+      max-width: 16.666667% !important;
+    }
+    
+    .middle-row .ant-col {
+      flex: 0 0 33.333333% !important;
+      max-width: 33.333333% !important;
+    }
+    
+    .bottom-row .ant-col {
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+  }
+`;
 
 export const FilterContainer = styled.div`
   margin-block-end: 24px;

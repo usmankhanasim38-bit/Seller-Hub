@@ -148,7 +148,7 @@ function NewDashboard({ userData }) {
       <StatsSection stats={dashboardData?.summary_cards || []} />
 
       {/* 3. Middle Row: Charts & Small Table */}
-      <Row gutter={[10, 10]} className="" style={{marginBottom: '12px'}}>
+      <Row gutter={[10, 10]} className="middle-row" style={{marginBottom: '12px'}}>
         <Col xs={24} lg={8}>
           <TrendingSalesChart data={dashboardData?.charts?.trending_sales} />
         </Col>
@@ -163,7 +163,7 @@ function NewDashboard({ userData }) {
       </Row>
 
       {/* 4. Bottom Row: Products & Category Breakdown */}
-      <Row gutter={[16, 16]}>
+      <Row gutter={[16, 16]} className="bottom-row">
         <Col xs={24} lg={12}>
           <TopSellingProductTable dataSource={dashboardData?.tables?.top_selling_products?.data || []} />
         </Col>
