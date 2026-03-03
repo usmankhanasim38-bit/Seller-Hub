@@ -421,7 +421,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             <Select
               value={text}
               style={{ width: '100%', minWidth: 150 }}
-              dropdownStyle={{ maxHeight: 200, overflow: 'auto', zIndex: 1 }}
+              dropdownStyle={{ maxHeight: 200, overflow: 'auto', zIndex: 99999 }}
               onChange={(value) => {
                 const selectedStatus = record.order_statuses.find(s => s.slug === value);
                 if (selectedStatus) {
