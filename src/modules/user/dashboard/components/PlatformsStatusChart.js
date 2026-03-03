@@ -60,7 +60,7 @@ function PlatformsStatusChart({ data }) {
       strokeDashArray: 0,
       xaxis: { lines: { show: true } }, 
       yaxis: { lines: { show: true } },
-      padding: { top: 0, right: 0, bottom: 0, left: 10 }
+      padding: { top: 0, right: 20, bottom: 0, left: 10 }
     },
 
     // Data Labels (The numbers inside the chart? Screenshot shows none, only tooltip)
@@ -68,12 +68,22 @@ function PlatformsStatusChart({ data }) {
 
     // X-Axis (The numbers at the bottom: auto-scales based on data)
     xaxis: {
-      categories: categories,
+      categories: categories, // Platform names (displayed on Y-axis for horizontal bars)
       labels: {
-        style: { colors: "#000", fontSize: "12px" }
+        style: { colors: "#000", fontSize: "12px" },
+        formatter: function(value) {
+          // Return full numbers without K/M abbreviations
+          if (typeof value !== 'number') return value;
+          return Math.round(value);
+        },
+        rotate: 0,
+        hideOverlappingLabels: true,
+        trim: true
       },
       axisBorder: { show: false },
-      axisTicks: { show: false }
+      axisTicks: { show: false },
+      tickAmount: 5, // Limit number of x-axis labels to prevent crowding
+      decimalsInFloat: 0 // Remove decimals from axis labels
     },
 
     // Y-Axis (The names: Amazon, Salla, Zid)

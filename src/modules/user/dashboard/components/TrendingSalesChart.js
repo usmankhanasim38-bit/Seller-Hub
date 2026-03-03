@@ -2,7 +2,6 @@ import React from "react";
 import { Card } from "antd";
 import Chart from "react-apexcharts";
 import { useTranslation } from "react-i18next";
-import { saudiCurrencyBase64 } from "../../../../config/fakeData";
 
 function TrendingSalesChart({ data }) {
   const { t, i18n } = useTranslation();
