@@ -711,6 +711,74 @@ function ProductDrawer({ visible, onClose, product, userData, onDelete, useCatal
         </>
       )}
 
+      {/* Product Attributes (Options) */}
+      {((localProduct.product_attributes && localProduct.product_attributes.length > 0) || 
+        (localProduct.attributes && localProduct.attributes.length > 0)) && (
+        <>
+          <Title level={5}>{t("products.options", "Options")}</Title>
+          <Space direction="vertical" style={{ width: "100%" }}>
+            {(localProduct.product_attributes || localProduct.attributes)?.map((attr, index) => (
+              <Descriptions key={attr.id || index} bordered size="small" column={1}>
+                <Descriptions.Item label={t("products.optionName")}>
+                  <Text strong>{attr.name || "-"}</Text>
+                </Descriptions.Item>
+                <Descriptions.Item label={t("products.type")}>
+                  <Tag color="blue">
+                    {attr.type || "text"}
+                  </Tag>
+                </Descriptions.Item>
+                {attr.values && attr.values.length > 0 && (
+                  <Descriptions.Item label={t("products.optionValues", "Values")}>
+                    <Space direction="vertical" style={{ width: "100%" }} size="small">
+                      {/* Header Row */}
+                      <div 
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "6px 12px",
+                          backgroundColor: "#fafafa",
+                          borderRadius: "4px",
+                          border: "1px solid #d9d9d9"
+                        }}
+                      >
+                        <Text strong >{t("products.name", "Name")}</Text>
+                        <Text strong >{t("products.price", "Price")}</Text>
+                      </div>
+                      {/* Value Rows */}
+                      {attr.values.map((val, valIndex) => (
+                        <div 
+                          key={val.id || valIndex}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            padding: "6px 12px",
+                            backgroundColor: "#f5f5f5",
+                            borderRadius: "4px",
+                            border: "1px solid #e8e8e8"
+                          }}
+                        >
+                          <Text>{val.value}</Text>
+                          {val.price && parseFloat(val.price) !== 0 ? (
+                            <Text>
+                              {parseFloat(val.price).toFixed(2)}
+                            </Text>
+                          ) : (
+                            <Text type="secondary">0.00</Text>
+                          )}
+                        </div>
+                      ))}
+                    </Space>
+                  </Descriptions.Item>
+                )}
+              </Descriptions>
+            ))}
+          </Space>
+          <Divider />
+        </>
+      )}
+
       {/* Additional Details */}
       <Descriptions title={t("products.additionalDetails")} column={2} bordered>
         <Descriptions.Item label={t("products.productType")}>
