@@ -108,7 +108,7 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
             return (
               <Option key={platform.id} value={platform.name || platform.display_name}>
                 <Space align="center">
-                  {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                  {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, display: 'contain' }} />}
                   <span style={{ lineHeight: '20px' }}>{platformName}</span>
                 </Space>
               </Option>

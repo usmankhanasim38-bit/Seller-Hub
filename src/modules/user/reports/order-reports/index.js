@@ -233,7 +233,7 @@ function OrderReports({ userData }) {
           response.data.source_list.forEach((item) => {
             if (item.logo) {
               const normalizedName = item.source?.toLowerCase();
-              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+              logos[normalizedName] = item.logo;
             }
           });
           setPlatformLogos(logos);

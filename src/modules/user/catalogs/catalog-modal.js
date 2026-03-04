@@ -302,7 +302,7 @@ const CatalogModal = ({
                           <img 
                             src={iconSrc} 
                             alt={platformName} 
-                            style={{ width: 30, height: 24, objectFit: 'contain' }} 
+                            style={{ width: 30, objectFit: 'contain' }} 
                             onError={(e) => {
                               e.target.style.display = 'none';
                             }}
@@ -331,7 +331,7 @@ const CatalogModal = ({
                             <img 
                               src={iconSrc} 
                               alt={platformName} 
-                              style={{ width: 30, height: 24, objectFit: 'contain' }} 
+                              style={{ width: 30, objectFit: 'contain' }} 
                               onError={(e) => {
                                 e.target.style.display = 'none';
                               }}

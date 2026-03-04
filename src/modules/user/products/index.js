@@ -173,7 +173,7 @@ function Products({ userData }) {
           response.data.source_list.forEach((item) => {
             if (item.logo) {
               const normalizedName = item.source?.toLowerCase();
-              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+              logos[normalizedName] = item.logo;
             }
           });
           setPlatformLogos(logos);
@@ -708,7 +708,7 @@ function Products({ userData }) {
                     return (
                       <Option key={platform.id} value={platform.name || platform.display_name}>
                         <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, display: 'contain' }} />}
                           <span style={{ lineHeight: '20px' }}>{platformName}</span>
                         </Space>
                       </Option>

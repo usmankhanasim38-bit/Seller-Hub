@@ -182,7 +182,7 @@ function Categories({ userData }) {
           response.data.source_list.forEach((item) => {
             if (item.logo) {
               const normalizedName = item.source?.toLowerCase();
-              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+              logos[normalizedName] = item.logo;
             }
           });
           setPlatformLogos(logos);
@@ -383,12 +383,19 @@ function Categories({ userData }) {
       render: (sellerAccount, record) => {
         const platformName = record.platform?.display_name || record.platform?.name || "";
         const iconSrc = getMarketplaceIcon(platformName);
-        const sellerId = record.platform_mappings?.[0]?.seller_id || sellerAccount || "-";
-        const sellerName = record.platform_mappings?.[0]?.seller_name || sellerAccount || "";
+        
+        // Find the matching platform_mapping by platform_id
+        const platformId = record.platform?.id;
+        const matchedMapping = record.platform_mappings?.find(
+          mapping => mapping.platform_id === platformId
+        );
+        
+        const sellerId = matchedMapping?.seller_id || sellerAccount || "-";
+        const sellerName = matchedMapping?.seller_name || sellerAccount || "";
         
         return (
           <Space align="center" style={{ fontSize: "14px" }}>
-            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 24, display: 'contain' }} />}
+            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30,display: 'contain' }} />}
             <span>{sellerName} {sellerId && `(${sellerId})`}</span>
           </Space>
         );
@@ -499,7 +506,7 @@ function Categories({ userData }) {
                     return (
                       <Option key={platform.id} value={platform.name || platform.display_name}>
                         <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, display: 'contain' }} />}
                           <span style={{ lineHeight: '20px' }}>{platformName}</span>
                         </Space>
                       </Option>
