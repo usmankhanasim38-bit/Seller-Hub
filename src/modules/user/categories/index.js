@@ -540,7 +540,7 @@ function Categories({ userData }) {
                     return (
                       <Option key={seller.id} value={seller.id} label={displayLabel}>
                         <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={seller.name} style={{ width: 25, height: 20, display: 'block' }} />}
+                          {iconSrc && <img src={iconSrc} alt={seller.name} style={{ width: 25, display: 'contain' }} />}
                           <span style={{ lineHeight: '20px' }}>{displayLabel}</span>
                         </Space>
                       </Option>
