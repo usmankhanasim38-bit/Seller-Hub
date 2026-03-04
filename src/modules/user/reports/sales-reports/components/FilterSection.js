@@ -136,7 +136,7 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
             return (
               <Option key={seller.id} value={seller.id} label={displayLabel}>
                 <Space align="center">
-                  {seller.icon_url && <img src={seller.icon_url} alt={seller.name} style={{ width: 25, height: 20, display: 'block' }} />}
+                  {seller.icon_url && <img src={seller.icon_url} alt={seller.name} style={{ width: 25, display: 'contain' }} />}
                   <span style={{ lineHeight: '20px' }}>{displayLabel}</span>
                 </Space>
               </Option>
