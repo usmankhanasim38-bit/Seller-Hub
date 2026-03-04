@@ -234,7 +234,7 @@ export default function HeaderView({
           label: (
             <div style={{ display: "flex", alignItems: "center" }}>
               <img
-                src={"https://api.sellerhub.loops.sa/" + item?.logo}
+                src={item?.logo}
                 alt="Amazon"
                 style={{ width: 20, height: 20, marginInlineEnd: 8 }}
               />

@@ -181,7 +181,7 @@ function Brands({ userData }) {
           response.data.source_list.forEach((item) => {
             if (item.logo) {
               const normalizedName = item.source?.toLowerCase();
-              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+              logos[normalizedName] = item.logo;
             }
           });
           setPlatformLogos(logos);
@@ -379,7 +379,7 @@ function Brands({ userData }) {
           ? (record.platform?.name_ar || record.platform?.display_name || record.platform?.name || "")
           : (record.platform?.display_name || record.platform?.name || "");
         
-        // Get icon directly from platform object
+
         const iconSrc = record.platform?.icon_url || record.platform?.logo_url;
         
         // Find the matching platform_mapping by platform_id
@@ -393,7 +393,7 @@ function Brands({ userData }) {
         
         return (
           <Space align="center" style={{ fontSize: "14px" }}>
-            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 24, display: 'block' }} />}
+            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, display: 'contain' }} />}
             <span>{sellerName} {sellerId && `(${sellerId})`}</span>
           </Space>
         );
@@ -503,7 +503,7 @@ function Brands({ userData }) {
                     return (
                       <Option key={platform.id} value={platform.name || platform.display_name}>
                         <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, display: 'contain' }} />}
                           <span style={{ lineHeight: '20px' }}>{platformName}</span>
                         </Space>
                       </Option>

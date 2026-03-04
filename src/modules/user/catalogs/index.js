@@ -127,7 +127,7 @@ function Catalogs({ userData }) {
           response.data.source_list.forEach((item) => {
             if (item.logo) {
               const normalizedName = item.source?.toLowerCase();
-              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+              logos[normalizedName] = item.logo;
             }
           });
           setPlatformLogos(logos);
@@ -337,7 +337,7 @@ function Catalogs({ userData }) {
               <img
                 src={logoUrl}
                 alt={displayName}
-                style={{ width: 30, height: 24, objectFit: "contain" }}
+                style={{ width: 30, objectFit: "contain" }}
                 onError={(e) => {
                   e.target.style.display = 'none';
                 }}
@@ -451,7 +451,7 @@ function Catalogs({ userData }) {
                     return (
                       <Option key={platform.id} value={platform.name || platform.display_name}>
                         <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, display: 'contain' }} />}
                           <span style={{ lineHeight: '20px' }}>{platformName}</span>
                         </Space>
                       </Option>

@@ -182,7 +182,7 @@ function Categories({ userData }) {
           response.data.source_list.forEach((item) => {
             if (item.logo) {
               const normalizedName = item.source?.toLowerCase();
-              logos[normalizedName] = "https://api.sellerhub.loops.sa/" + item.logo;
+              logos[normalizedName] = item.logo;
             }
           });
           setPlatformLogos(logos);
@@ -389,7 +389,6 @@ function Categories({ userData }) {
         
         // Get icon directly from platform object
         const iconSrc = record.platform?.icon_url || record.platform?.logo_url;
-        
         // Find the matching platform_mapping by platform_id
         const platformId = record.platform?.id;
         const matchedMapping = record.platform_mappings?.find(
@@ -401,7 +400,7 @@ function Categories({ userData }) {
         
         return (
           <Space align="center" style={{ fontSize: "14px" }}>
-            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30, height: 24, display: 'block' }} />}
+            {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 30,display: 'contain' }} />}
             <span>{sellerName} {sellerId && `(${sellerId})`}</span>
           </Space>
         );
@@ -512,7 +511,7 @@ function Categories({ userData }) {
                     return (
                       <Option key={platform.id} value={platform.name || platform.display_name}>
                         <Space align="center">
-                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, height: 20, display: 'block' }} />}
+                          {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, display: 'contain' }} />}
                           <span style={{ lineHeight: '20px' }}>{platformName}</span>
                         </Space>
                       </Option>
