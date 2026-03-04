@@ -547,6 +547,7 @@
     "ft": "قدم",
     "metaDesc": "وصف الميتا",
     "imageUploadError": "فشل تحميل الصور",
+    "imageUploadSuccess": "تم تحميل الصورة بنجاح!",
     "addVariation": "إضافة تنويع",
     "options": "الخيارات",
     "addOption": "إضافة خيار",

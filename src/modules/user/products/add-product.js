@@ -14,7 +14,8 @@ import {
   Upload,
   message,
   Form,
-  Modal
+  Modal,
+  ColorPicker
 } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 import { Wrapper } from "./style";
@@ -115,6 +116,7 @@ function AddProduct({ userData }) {
   const draftModalShown = useRef(false); // Prevent multiple modal displays
   const productLoadedRef = useRef(false); // Prevent multiple product fetch calls
   const [originalData, setOriginalData] = useState(null); // Store original product data for comparison
+  const [attributeValueImageUploading, setAttributeValueImageUploading] = useState({}); // Track uploading state for attribute value images: {attrIndex_valueIndex: boolean}
   
   // Dropdown options state
   const [brands, setBrands] = useState([]);
@@ -365,12 +367,16 @@ function AddProduct({ userData }) {
           // Handle product_attributes
           if (product.product_attributes && product.product_attributes.length > 0) {
             formData.product_attributes = product.product_attributes.map(attr => ({
+              id: attr.id, // Preserve ID for updates
               name: attr.name || '',
               type: attr.type || 'text',
               values: attr.values && attr.values.length > 0
                 ? attr.values.map(val => ({
+                    id: val.id, // Preserve ID for updates
                     value: val.value || '',
-                    price: val.price || 0
+                    price: val.price || 0,
+                    ...(val.image_url && { image_url: val.image_url }), // Include image_url if exists
+                    ...(val.color_code && { color_code: val.color_code }) // Include color_code if exists
                   }))
                 : []
             }));
@@ -549,6 +555,53 @@ function AddProduct({ userData }) {
     );
     
     return response.data; // API returns { data: { id, url, type, ... } }
+  };
+
+  /**
+   * Handler for attribute value image upload
+   * @param {File} file - The image file to upload
+   * @param {number} attrIndex - The attribute index
+   * @param {number} valueIndex - The value index
+   */
+  const handleAttributeValueImageUpload = async (file, attrIndex, valueIndex) => {
+    // Validate file type
+    const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
+    if (!isJpgOrPng) {
+      message.error(t("validation.imageType", "Only JPG/PNG files are allowed!"));
+      return;
+    }
+
+    // Validate file size (max 1MB)
+    const isLt1M = file.size / 1024 / 1024 < 1;
+    if (!isLt1M) {
+      message.error(t("validation.imageSize", "Image must be smaller than 1MB!"));
+      return;
+    }
+
+    const key = `${attrIndex}_${valueIndex}`;
+    setAttributeValueImageUploading(prev => ({ ...prev, [key]: true }));
+
+    try {
+      const token = user?.token || userData?.token;
+      const uploadedMedia = await uploadImageToBackend(file, token);
+      
+      if (uploadedMedia?.url) {
+        // Update the form field with the uploaded image URL
+        const currentValues = form.getFieldValue('product_attributes') || [];
+        const updatedValues = [...currentValues];
+        
+        if (updatedValues[attrIndex]?.values?.[valueIndex]) {
+          updatedValues[attrIndex].values[valueIndex].image_url = uploadedMedia.url;
+          form.setFieldsValue({ product_attributes: updatedValues });
+          message.success(t("products.imageUploadSuccess", "Image uploaded successfully!"));
+        }
+      }
+    } catch (error) {
+      console.error('Failed to upload attribute value image:', error);
+      message.error(t("products.imageUploadError", "Failed to upload image"));
+    } finally {
+      setAttributeValueImageUploading(prev => ({ ...prev, [key]: false }));
+    }
   };
 
   /**
@@ -922,7 +975,9 @@ function AddProduct({ userData }) {
             values: currentAttr.values?.map(val => ({
               value: val.value || '',
               slug: slugify(val.value || ''),
-              price: toFloat(val.price) || 0.00
+              price: toFloat(val.price) || 0.00,
+              ...(val.image_url && { image_url: val.image_url }), // Include image_url if exists
+              ...(val.color_code && { color_code: val.color_code }) // Include color_code if exists
             })) || []
           });
         } else {
@@ -953,7 +1008,9 @@ function AddProduct({ userData }) {
               const origVal = originalValues[i];
               
               if ((currVal.value || '') !== (origVal.value || '') ||
-                  toFloat(currVal.price) !== (origVal.price || 0)) {
+                  toFloat(currVal.price) !== (origVal.price || 0) ||
+                  (currVal.image_url || '') !== (origVal.image_url || '') ||
+                  (currVal.color_code || '') !== (origVal.color_code || '')) {
                 hasChange = true;
                 break;
               }
@@ -972,7 +1029,9 @@ function AddProduct({ userData }) {
                 ...(origVal?.id && { id: origVal.id }),
                 value: val.value || '',
                 slug: slugify(val.value || ''),
-                price: toFloat(val.price) || 0.00
+                price: toFloat(val.price) || 0.00,
+                ...(val.image_url && { image_url: val.image_url }), // Include image_url if exists
+                ...(val.color_code && { color_code: val.color_code }) // Include color_code if exists
               };
             });
             attributesChanged.push(attrChanges);
@@ -996,7 +1055,9 @@ function AddProduct({ userData }) {
                 ...(origVal?.id && { id: origVal.id }),
                 value: val.value || '',
                 slug: slugify(val.value || ''),
-                price: toFloat(val.price) || 0.00
+                price: toFloat(val.price) || 0.00,
+                ...(val.image_url && { image_url: val.image_url }), // Include image_url if exists
+                ...(val.color_code && { color_code: val.color_code }) // Include color_code if exists
               };
             }) || []
           };
@@ -1127,7 +1188,9 @@ function AddProduct({ userData }) {
               ? attr.values.map((val) => ({
                   value: val.value || '',
                   slug: slugify(val.value || ''),
-                  price: toFloat(val.price) || 0.00
+                  price: toFloat(val.price) || 0.00,
+                  ...(val.image_url && { image_url: val.image_url }), // Include image_url if exists
+                  ...(val.color_code && { color_code: val.color_code }) // Include color_code if exists
                 }))
               : []
           }))
@@ -2370,6 +2433,15 @@ function AddProduct({ userData }) {
                                 style={selectStyle} 
                                 placeholder={t("products.selectType", "Select Type")}
                                 allowClear
+                                onChange={() => {
+                                  // Clear values array when type changes
+                                  const currentAttributes = form.getFieldValue('product_attributes') || [];
+                                  const updatedAttributes = [...currentAttributes];
+                                  if (updatedAttributes[attribute.name]) {
+                                    updatedAttributes[attribute.name].values = [];
+                                    form.setFieldsValue({ product_attributes: updatedAttributes });
+                                  }
+                                }}
                               >
                                 <Option value="text">{t("products.text", "Text")}</Option>
                                 <Option value="number">{t("products.number", "Number")}</Option>
@@ -2410,58 +2482,160 @@ function AddProduct({ userData }) {
                           <Form.List name={[attribute.name, 'values']}>
                             {(valueFields, { add: addValue, remove: removeValue }) => (
                               <>
-                                {valueFields.map((value) => (
-                                  <Row key={value.key} gutter={10} style={{ marginBottom: 8 }}>
-                                    <Col span={11}>
-                                      <Form.Item
-                                        name={[value.name, 'value']}
-                                        rules={[
-                                          {
-                                            required: true,
-                                            message: t("validation.required", "Required"),
-                                          },
-                                          {
-                                            max: 255,
-                                            message: t("validation.max255", "Max 255 chars"),
-                                          },
-                                        ]}
-                                        style={{ marginBottom: 0 }}
-                                      >
-                                        <Input
-                                          style={{ ...inputStyle, fontSize: '13px' }}
-                                          placeholder={t("products.valueName", "Value (e.g., 128GB, Red)")}
+                                {valueFields.map((value) => {
+                                  // Check if parent attribute type
+                                  const attributeType = form.getFieldValue(['product_attributes', attribute.name, 'type']);
+                                  const isImageType = attributeType === 'image';
+                                  const isColorType = attributeType === 'color';
+                                  
+                                  return (
+                                    <Row key={value.key} gutter={10} style={{ marginBottom: 8 }}>
+                                      {/* Value Name */}
+                                      <Col span={isImageType || isColorType ? 7 : 11}>
+                                        <Form.Item
+                                          name={[value.name, 'value']}
+                                          rules={[
+                                            {
+                                              required: true,
+                                              message: t("validation.required", "Required"),
+                                            },
+                                            {
+                                              max: 255,
+                                              message: t("validation.max255", "Max 255 chars"),
+                                            },
+                                          ]}
+                                          style={{ marginBottom: 0 }}
+                                        >
+                                          <Input
+                                            style={{ ...inputStyle, fontSize: '13px' }}
+                                            placeholder={t("products.valueName", "Value (e.g., 128GB, Red)")}
+                                          />
+                                        </Form.Item>
+                                      </Col>
+                                      
+                                      {/* Color Picker (only if type is 'color') */}
+                                      {isColorType && (
+                                        <Col span={7}>
+                                          <Form.Item
+                                            name={[value.name, 'color_code']}
+                                            style={{ marginBottom: 0 }}
+                                            getValueFromEvent={(color) => {
+                                              return typeof color === 'string' ? color : color.toHexString();
+                                            }}
+                                          >
+                                            <ColorPicker
+                                              key={`${attribute.name}-${value.name}-${currentLanguage}`}
+                                              format="hex"
+                                              showText
+                                              style={{ width: '100%' }}
+                                            />
+                                          </Form.Item>
+                                        </Col>
+                                      )}
+                                      
+                                      {/* Image Upload (only if type is 'image') */}
+                                      {isImageType && (
+                                        <Col span={7}>
+                                          <Form.Item
+                                            name={[value.name, 'image_url']}
+                                            style={{ marginBottom: 0 }}
+                                          >
+                                            <Form.Item noStyle shouldUpdate>
+                                              {() => {
+                                                const imageUrl = form.getFieldValue(['product_attributes', attribute.name, 'values', value.name, 'image_url']);
+                                                const uploadingKey = `${attribute.name}_${value.name}`;
+                                                const isUploading = attributeValueImageUploading[uploadingKey];
+                                                
+                                                return (
+                                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    {imageUrl ? (
+                                                      <>
+                                                        <img 
+                                                          src={imageUrl} 
+                                                          alt="preview" 
+                                                          style={{ 
+                                                            width: '32px', 
+                                                            height: '32px', 
+                                                            objectFit: 'cover', 
+                                                            borderRadius: '4px',
+                                                            border: '1px solid #d9d9d9'
+                                                          }} 
+                                                        />
+                                                        <Button
+                                                          size="small"
+                                                          danger
+                                                          type="text"
+                                                          onClick={() => {
+                                                            const currentValues = form.getFieldValue('product_attributes') || [];
+                                                            const updatedValues = [...currentValues];
+                                                            if (updatedValues[attribute.name]?.values?.[value.name]) {
+                                                              delete updatedValues[attribute.name].values[value.name].image_url;
+                                                              form.setFieldsValue({ product_attributes: updatedValues });
+                                                            }
+                                                          }}
+                                                        >
+                                                          ✕
+                                                        </Button>
+                                                      </>
+                                                    ) : (
+                                                      <Upload
+                                                        accept="image/jpeg,image/png"
+                                                        showUploadList={false}
+                                                        beforeUpload={(file) => {
+                                                          handleAttributeValueImageUpload(file, attribute.name, value.name);
+                                                          return false; // Prevent automatic upload
+                                                        }}
+                                                      >
+                                                        <Button 
+                                                          size="small" 
+                                                          loading={isUploading}
+                                                          style={{ fontSize: '12px' }}
+                                                        >
+                                                          📷 {t("buttons.upload", "Upload")}
+                                                        </Button>
+                                                      </Upload>
+                                                    )}
+                                                  </div>
+                                                );
+                                              }}
+                                            </Form.Item>
+                                          </Form.Item>
+                                        </Col>
+                                      )}
+                                      
+                                      {/* Price */}
+                                      <Col span={isImageType || isColorType ? 7 : 11}>
+                                        <Form.Item
+                                          name={[value.name, 'price']}
+                                          rules={[
+                                            {
+                                              pattern: VALIDATION_PATTERNS.decimal,
+                                              message: t("validation.invalidPrice", "Invalid price"),
+                                            },
+                                          ]}
+                                          initialValue="0.00"
+                                          style={{ marginBottom: 0 }}
+                                        >
+                                          <Input
+                                            style={{ ...inputStyle, fontSize: '13px' }}
+                                            placeholder={t("products.priceModifier", "Price (e.g., 0.00, 150.00)")}
+                                          />
+                                        </Form.Item>
+                                      </Col>
+                                      
+                                      {/* Delete Button */}
+                                      <Col span={isImageType || isColorType ? 3 : 2}>
+                                        <Button
+                                          type="text"
+                                          danger
+                                          size="small"
+                                          onClick={() => removeValue(value.name)}
+                                          icon={<DeleteOutlined />}
                                         />
-                                      </Form.Item>
-                                    </Col>
-                                    <Col span={11}>
-                                      <Form.Item
-                                        name={[value.name, 'price']}
-                                        rules={[
-                                          {
-                                            pattern: VALIDATION_PATTERNS.decimal,
-                                            message: t("validation.invalidPrice", "Invalid price"),
-                                          },
-                                        ]}
-                                        initialValue="0.00"
-                                        style={{ marginBottom: 0 }}
-                                      >
-                                        <Input
-                                          style={{ ...inputStyle, fontSize: '13px' }}
-                                          placeholder={t("products.priceModifier", "Price (e.g., 0.00, 150.00)")}
-                                        />
-                                      </Form.Item>
-                                    </Col>
-                                    <Col span={2}>
-                                      <Button
-                                        type="text"
-                                        danger
-                                        size="small"
-                                        onClick={() => removeValue(value.name)}
-                                        icon={<DeleteOutlined />}
-                                      />
-                                    </Col>
-                                  </Row>
-                                ))}
+                                      </Col>
+                                    </Row>
+                                  );
+                                })}
                                 <Button
                                   type="dashed"
                                   onClick={() => addValue()}
