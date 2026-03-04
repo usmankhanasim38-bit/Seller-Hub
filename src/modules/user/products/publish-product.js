@@ -335,6 +335,22 @@ function PublishProduct({ userData }) {
              }));
            }
            
+           // Handle product_attributes (from platformData.attributes)
+           if (matchingMapping.attributes && matchingMapping.attributes.length > 0) {
+             formData.product_attributes = matchingMapping.attributes.map(attr => ({
+               id: attr.productAttribute?.id,
+               name: attr.productAttribute?.name || '',
+               type: attr.productAttribute?.type || 'text',
+               values: attr.productAttribute?.values && attr.productAttribute.values.length > 0
+                 ? attr.productAttribute.values.map(val => ({
+                     id: val.id,
+                     value: val.value || '',
+                     price: val.price || 0
+                   }))
+                 : []
+             }));
+           }
+           
            // Handle images
            if (matchingMapping.images && matchingMapping.images.length > 0) {
              const imagesList = matchingMapping.images.map((img, index) => ({
@@ -422,6 +438,22 @@ function PublishProduct({ userData }) {
                    inventory: {
                      quantity: variantMapping.variantInventoryPlatformMappings?.[0]?.variantInventory?.quantity || 0
                    }
+                 }));
+               }
+               
+               // Handle product_attributes (from platformData.attributes)
+               if (matchingMapping.attributes && matchingMapping.attributes.length > 0) {
+                 formData.product_attributes = matchingMapping.attributes.map(attr => ({
+                   id: attr.productAttribute?.id,
+                   name: attr.productAttribute?.name || '',
+                   type: attr.productAttribute?.type || 'text',
+                   values: attr.productAttribute?.values && attr.productAttribute.values.length > 0
+                     ? attr.productAttribute.values.map(val => ({
+                         id: val.id,
+                         value: val.value || '',
+                         price: val.price || 0
+                       }))
+                     : []
                  }));
                }
                
@@ -1197,13 +1229,31 @@ function PublishProduct({ userData }) {
          });
        }
 
-       // Add attributes if they exist in originalData
-       if (originalData?.attributes && originalData.attributes.length > 0) {
-         platformMapping.attributes = originalData.attributes.map(attr => ({
-           id: attr.id,
-           product_attribute_id: attr.product_attribute_id,
-           position: attr.position || 0
-         }));
+       // Add product_attributes - handle updates with IDs from form values
+       if (values.product_attributes && values.product_attributes.length > 0) {
+         platformMapping.product_attributes = values.product_attributes.map((attr, index) => {
+           const attrPayload = {
+             name: attr.name,
+             slug: slugify(attr.name),
+             type: attr.type,
+             is_variant_attribute: true,
+             position: index,
+             values: attr.values?.map((val, valIndex) => ({
+               value: val.value,
+               slug: slugify(val.value),
+               price: parseFloat(val.price) || 0.00,
+               position: valIndex,
+               ...(val.id && { id: val.id }) // Include value ID if exists
+             })) || []
+           };
+           
+           // Include attribute ID if exists (for updates)
+           if (attr.id) {
+             attrPayload.id = attr.id;
+           }
+           
+           return attrPayload;
+         });
        }
 
        // Add variants - include full variant data like add-product
@@ -2410,7 +2460,7 @@ function PublishProduct({ userData }) {
           </Col>
 
           {/* 6. Variation - Only show when editing existing platform mapping */}
-          {location.state?.platformData && (
+          {/* {location.state?.platformData && (
             <Col xs={24} className="product-grid-card-col">
               <Card
               title={
@@ -2577,10 +2627,9 @@ function PublishProduct({ userData }) {
               </Form.List>
             </Card>
             </Col>
-          )}
+          )} */}
 
           {/* 7. Options/Attributes - Only show when creating new publish */}
-          {!location.state?.platformData && (
             <Col xs={24} className="product-grid-card-col">
               <Card
               title={
@@ -2780,7 +2829,7 @@ function PublishProduct({ userData }) {
               </Form.List>
             </Card>
             </Col>
-          )}
+       
 
         </Row>
       </Form>
