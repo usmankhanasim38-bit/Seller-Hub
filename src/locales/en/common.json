@@ -536,6 +536,7 @@
     "ft": "ft",
     "metaDesc": "Meta Description",
     "imageUploadError": "Failed to upload images",
+    "imageUploadSuccess": "Image uploaded successfully!",
     "addVariation": "Add Variation",
     "options": "Options",
     "addOption": "Add Option",
