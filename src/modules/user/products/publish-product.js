@@ -17,6 +17,7 @@ import {
   Modal,
   Tooltip,
 } from "antd";
+import { DeleteOutlined } from '@ant-design/icons';
 import { Wrapper } from "./style";
 import { createGlobalStyle } from 'styled-components';
 
@@ -520,6 +521,20 @@ function PublishProduct({ userData }) {
                }));
              }
    
+             // Handle product_attributes
+             if (product.product_attributes && product.product_attributes.length > 0) {
+               formData.product_attributes = product.product_attributes.map(attr => ({
+                 name: attr.name || '',
+                 type: attr.type || 'text',
+                 values: attr.values && attr.values.length > 0
+                   ? attr.values.map(val => ({
+                       value: val.value || '',
+                       price: val.price || 0
+                     }))
+                   : []
+               }));
+             }
+   
              // Handle images
              if (product.images && product.images.length > 0) {
                const imagesList = product.images.map((img, index) => ({
@@ -628,6 +643,24 @@ function PublishProduct({ userData }) {
    const toFloat = (value) => {
      if (!value) return 0;
      return parseFloat(value);
+   };
+ 
+   /**
+    * Helper function: Generate URL-friendly slug from a string
+    * @param {string} text - The text to slugify
+    * @returns {string} - URL-friendly slug
+    */
+   const slugify = (text) => {
+     if (!text) return '';
+     return text
+       .toString()
+       .toLowerCase()
+       .trim()
+       .replace(/\s+/g, '-')           // Replace spaces with -
+       .replace(/[^\w-]+/g, '')        // Remove all non-word chars
+       .replace(/--+/g, '-')           // Replace multiple - with single -
+       .replace(/^-+/, '')              // Trim - from start of text
+       .replace(/-+$/, '');             // Trim - from end of text
    };
  
    /**
@@ -1263,6 +1296,21 @@ function PublishProduct({ userData }) {
            publishPayload.product_catalog_id = location.state.platformData.id;
          } else {
            publishPayload.user_credential_id = values.seller_account;
+         }
+         
+         // Transform product_attributes (Options/Attributes) for POST
+         if (values.product_attributes && values.product_attributes.length > 0) {
+           publishPayload.product_attributes = values.product_attributes.map(attr => ({
+             name: attr.name,
+             slug: slugify(attr.name),
+             type: attr.type,
+             is_variant_attribute: true,
+             values: attr.values?.map(val => ({
+               value: val.value,
+               slug: slugify(val.value),
+               price: parseFloat(val.price) || 0.00
+             })) || []
+           }));
          }
          
          console.log("Creating new platform mapping with POST:", publishPayload);
@@ -2361,9 +2409,10 @@ function PublishProduct({ userData }) {
             </Card>
           </Col>
 
-          {/* 6. Variation */}
-          <Col xs={24} className="product-grid-card-col">
-            <Card
+          {/* 6. Variation - Only show when editing existing platform mapping */}
+          {location.state?.platformData && (
+            <Col xs={24} className="product-grid-card-col">
+              <Card
               title={
                 <span style={titleStyle}>
                   <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2527,7 +2576,211 @@ function PublishProduct({ userData }) {
                 )}
               </Form.List>
             </Card>
-          </Col>
+            </Col>
+          )}
+
+          {/* 7. Options/Attributes - Only show when creating new publish */}
+          {!location.state?.platformData && (
+            <Col xs={24} className="product-grid-card-col">
+              <Card
+              title={
+                <span style={titleStyle}>
+                  <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 3.5V8.5C9 8.81 8.99 9.085 8.955 9.33C8.81 10.645 8.19 11 6.5 11H5.5C3.81 11 3.19 10.645 3.045 9.33C3.01 9.085 3 8.81 3 8.5V3.5C3 3.19 3.01 2.915 3.045 2.67C3.19 1.355 3.81 1 5.5 1H6.5C8.19 1 8.81 1.355 8.955 2.67C8.99 2.915 9 3.19 9 3.5Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 8.50004C3 8.81004 3.01 9.08504 3.045 9.33004C2.975 9.33504 2.91 9.33504 2.835 9.33504H2.665C1.335 9.33504 1 9.00004 1 7.66504V4.33504C1 3.00004 1.335 2.66504 2.665 2.66504H2.835C2.91 2.66504 2.975 2.66504 3.045 2.67004C3.01 2.91504 3 3.19004 3 3.50004V8.50004Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M11.0001 4.33504V7.66504C11.0001 9.00004 10.6651 9.33504 9.33508 9.33504H9.16508C9.09008 9.33504 9.02508 9.33504 8.95508 9.33004C8.99008 9.08504 9.00008 8.81004 9.00008 8.50004V3.50004C9.00008 3.19004 8.99008 2.91504 8.95508 2.67004C9.02508 2.66504 9.09008 2.66504 9.16508 2.66504H9.33508C10.6651 2.66504 11.0001 3.00004 11.0001 4.33504Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  {" "}{t("products.options", "Options")}
+                </span>
+              }
+              bordered={false}
+              style={{ ...cardStyle, maxHeight: '400px', overflowY: 'auto' }}
+              headStyle={cardHeadStyle}
+            >
+              <Form.List name="product_attributes">
+                {(attributeFields, { add: addAttribute, remove: removeAttribute }) => (
+                  <>
+                    {attributeFields.map((attribute) => (
+                      <div
+                        key={attribute.key}
+                        style={{
+                          marginBottom: 24,
+                          padding: 16,
+                          border: '2px solid #e8e8e8',
+                          borderRadius: 8,
+                          backgroundColor: '#fafafa',
+                        }}
+                      >
+                        {/* Attribute Header: Name & Type */}
+                        <Row gutter={10} style={{ marginBottom: 12 }}>
+                          <Col span={10}>
+                            <Form.Item
+                              name={[attribute.name, 'name']}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("validation.required", "This field is required"),
+                                },
+                                {
+                                  max: 100,
+                                  message: t("validation.max100", "Maximum 100 characters allowed"),
+                                },
+                              ]}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <Input 
+                                style={inputStyle} 
+                                placeholder={t("products.optionName", "Option Name (e.g., Storage, Color)")} 
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={10}>
+                            <Form.Item
+                              name={[attribute.name, 'type']}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("validation.required", "This field is required"),
+                                },
+                              ]}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <Select 
+                                style={selectStyle} 
+                                placeholder={t("products.selectType", "Select Type")}
+                                allowClear
+                              >
+                                <Option value="text">{t("products.text", "Text")}</Option>
+                                <Option value="number">{t("products.number", "Number")}</Option>
+                                <Option value="select">{t("products.select", "Select")}</Option>
+                                <Option value="multiselect">{t("products.multiselect", "Multi-Select")}</Option>
+                                <Option value="color">{t("products.color", "Color")}</Option>
+                                <Option value="image">{t("products.image", "Image")}</Option>
+                              </Select>
+                            </Form.Item>
+                          </Col>
+                          <Col span={4}>
+                            <Button
+                              type="text"
+                              danger
+                              onClick={() => removeAttribute(attribute.name)}
+                              block
+                            >
+                              {t("common.remove", "Remove")}
+                            </Button>
+                          </Col>
+                        </Row>
+
+                        {/* Nested Values List */}
+                        <div style={{ 
+                          marginTop: 12, 
+                          paddingTop: 12, 
+                          borderTop: '1px dashed #d9d9d9'
+                        }}>
+                          <div style={{ 
+                            marginBottom: 8, 
+                            fontWeight: 600, 
+                            fontSize: '13px',
+                            color: '#666'
+                          }}>
+                            {t("products.optionValues", "Option Values")}
+                          </div>
+                          
+                          <Form.List name={[attribute.name, 'values']}>
+                            {(valueFields, { add: addValue, remove: removeValue }) => (
+                              <>
+                                {valueFields.map((value) => (
+                                  <Row key={value.key} gutter={10} style={{ marginBottom: 8 }}>
+                                    <Col span={11}>
+                                      <Form.Item
+                                        name={[value.name, 'value']}
+                                        rules={[
+                                          {
+                                            required: true,
+                                            message: t("validation.required", "Required"),
+                                          },
+                                          {
+                                            max: 255,
+                                            message: t("validation.max255", "Max 255 chars"),
+                                          },
+                                        ]}
+                                        style={{ marginBottom: 0 }}
+                                      >
+                                        <Input
+                                          style={{ ...inputStyle, fontSize: '13px' }}
+                                          placeholder={t("products.valueName", "Value (e.g., 128GB, Red)")}
+                                        />
+                                      </Form.Item>
+                                    </Col>
+                                    <Col span={11}>
+                                      <Form.Item
+                                        name={[value.name, 'price']}
+                                        rules={[
+                                          {
+                                            pattern: VALIDATION_PATTERNS.decimal,
+                                            message: t("validation.invalidPrice", "Invalid price"),
+                                          },
+                                        ]}
+                                        initialValue="0.00"
+                                        style={{ marginBottom: 0 }}
+                                      >
+                                        <Input
+                                          style={{ ...inputStyle, fontSize: '13px' }}
+                                          placeholder={t("products.priceModifier", "Price (e.g., 0.00, 150.00)")}
+                                        />
+                                      </Form.Item>
+                                    </Col>
+                                    <Col span={2}>
+                                      <Button
+                                        type="text"
+                                        danger
+                                        size="small"
+                                        onClick={() => removeValue(value.name)}
+                                        icon={<DeleteOutlined />}
+                                      />
+                                    </Col>
+                                  </Row>
+                                ))}
+                                <Button
+                                  type="dashed"
+                                  onClick={() => addValue()}
+                                  size="small"
+                                  style={{ marginTop: 8 }}
+                                  icon={
+                                    <svg width="14" height="14" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: 4 }}>
+                                      <path d="M4.5 0.5V4.5M4.5 8.5V4.5M4.5 4.5H8.5M4.5 4.5H0.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                  }
+                                >
+                                  {t("products.addValue", "Add Value")}
+                                </Button>
+                              </>
+                            )}
+                          </Form.List>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    <Form.Item style={{ marginBottom: 0 }}>
+                      <Button
+                        type="dashed"
+                        onClick={() => addAttribute()}
+                        block
+                        icon={
+                          <svg width="16" height="16" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: 8 }}>
+                            <path d="M4.5 0.5V4.5M4.5 8.5V4.5M4.5 4.5H8.5M4.5 4.5H0.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        }
+                      >
+                        {t("products.addOption", "Add Option")}
+                      </Button>
+                    </Form.Item>
+                  </>
+                )}
+              </Form.List>
+            </Card>
+            </Col>
+          )}
 
         </Row>
       </Form>

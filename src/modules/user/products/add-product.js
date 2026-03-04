@@ -16,6 +16,7 @@ import {
   Form,
   Modal
 } from "antd";
+import { DeleteOutlined } from "@ant-design/icons";
 import { Wrapper } from "./style";
 import { createGlobalStyle } from 'styled-components';
 
@@ -361,6 +362,20 @@ function AddProduct({ userData }) {
             }));
           }
 
+          // Handle product_attributes
+          if (product.product_attributes && product.product_attributes.length > 0) {
+            formData.product_attributes = product.product_attributes.map(attr => ({
+              name: attr.name || '',
+              type: attr.type || 'text',
+              values: attr.values && attr.values.length > 0
+                ? attr.values.map(val => ({
+                    value: val.value || '',
+                    price: val.price || 0
+                  }))
+                : []
+            }));
+          }
+
           // Handle images
           if (product.images && product.images.length > 0) {
             const imagesList = product.images.map((img, index) => ({
@@ -564,6 +579,24 @@ function AddProduct({ userData }) {
   const toFloat = (value) => {
     if (!value) return 0;
     return parseFloat(value);
+  };
+
+  /**
+   * Helper function: Convert text to URL-friendly slug
+   * @param {string} text - The text to slugify
+   * @returns {string}
+   */
+  const slugify = (text) => {
+    if (!text) return '';
+    return text
+      .toString()
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, '-')        // Replace spaces with -
+      .replace(/[^\w-]+/g, '')     // Remove non-word chars
+      .replace(/--+/g, '-')        // Replace multiple - with single -
+      .replace(/^-+/, '')           // Trim - from start
+      .replace(/-+$/, '');          // Trim - from end
   };
 
   /**
@@ -868,6 +901,109 @@ function AddProduct({ userData }) {
       }
     }
 
+    // Check product_attributes changes
+    const originalAttributes = originalProduct.product_attributes || [];
+    const currentAttributes = formValues.product_attributes || [];
+    
+    // Detect if product_attributes array changed
+    if (currentAttributes.length > 0 || originalAttributes.length > 0) {
+      const attributesChanged = [];
+      
+      currentAttributes.forEach((currentAttr, index) => {
+        const originalAttr = originalAttributes[index];
+        
+        if (!originalAttr) {
+          // New attribute - add all fields
+          attributesChanged.push({
+            name: currentAttr.name || '',
+            slug: slugify(currentAttr.name || ''),
+            type: currentAttr.type || 'text',
+            is_variant_attribute: true,
+            values: currentAttr.values?.map(val => ({
+              value: val.value || '',
+              slug: slugify(val.value || ''),
+              price: toFloat(val.price) || 0.00
+            })) || []
+          });
+        } else {
+          // Check if existing attribute changed
+          const attrChanges = {};
+          let hasChange = false;
+          
+          if ((currentAttr.name || '') !== (originalAttr.name || '')) {
+            attrChanges.name = currentAttr.name || '';
+            attrChanges.slug = slugify(currentAttr.name || '');
+            hasChange = true;
+          }
+          if ((currentAttr.type || 'text') !== (originalAttr.type || 'text')) {
+            attrChanges.type = currentAttr.type || 'text';
+            hasChange = true;
+          }
+          
+          // Check if values changed
+          const originalValues = originalAttr.values || [];
+          const currentValues = currentAttr.values || [];
+          
+          if (currentValues.length !== originalValues.length) {
+            hasChange = true;
+          } else {
+            // Check each value for changes
+            for (let i = 0; i < currentValues.length; i++) {
+              const currVal = currentValues[i];
+              const origVal = originalValues[i];
+              
+              if ((currVal.value || '') !== (origVal.value || '') ||
+                  toFloat(currVal.price) !== (origVal.price || 0)) {
+                hasChange = true;
+                break;
+              }
+            }
+          }
+          
+          if (hasChange) {
+            attrChanges.id = originalAttr.id; // Include attribute ID for update
+            if (!attrChanges.name) attrChanges.name = currentAttr.name || '';
+            if (!attrChanges.slug) attrChanges.slug = slugify(currentAttr.name || '');
+            if (!attrChanges.type) attrChanges.type = currentAttr.type || 'text';
+            attrChanges.is_variant_attribute = true;
+            attrChanges.values = currentValues.map((val, valIndex) => {
+              const origVal = originalValues[valIndex];
+              return {
+                ...(origVal?.id && { id: origVal.id }),
+                value: val.value || '',
+                slug: slugify(val.value || ''),
+                price: toFloat(val.price) || 0.00
+              };
+            });
+            attributesChanged.push(attrChanges);
+          }
+        }
+      });
+      
+      // If there are changes, send all attributes (backend handles deletions)
+      if (currentAttributes.length !== originalAttributes.length || attributesChanged.length > 0) {
+        changes.product_attributes = currentAttributes.map((attr, index) => {
+          const original = originalAttributes[index];
+          return {
+            ...(original?.id && { id: original.id }),
+            name: attr.name || '',
+            slug: slugify(attr.name || ''),
+            type: attr.type || 'text',
+            is_variant_attribute: true,
+            values: attr.values?.map((val, valIndex) => {
+              const origVal = original?.values?.[valIndex];
+              return {
+                ...(origVal?.id && { id: origVal.id }),
+                value: val.value || '',
+                slug: slugify(val.value || ''),
+                price: toFloat(val.price) || 0.00
+              };
+            }) || []
+          };
+        });
+      }
+    }
+
     return changes;
   };
 
@@ -980,7 +1116,24 @@ function AddProduct({ userData }) {
           }))
         : [];
 
-      // 2.6: Weight & Dimensions - Root level fields (not nested objects)
+      // 2.6: Product Attributes - Transform with nested values structure
+      const product_attributes = values.product_attributes && values.product_attributes.length > 0
+        ? values.product_attributes.map((attr) => ({
+            name: attr.name || '',
+            slug: slugify(attr.name || ''),
+            type: attr.type || 'text',
+            is_variant_attribute: attr.is_variant_attribute || true,
+            values: attr.values && attr.values.length > 0
+              ? attr.values.map((val) => ({
+                  value: val.value || '',
+                  slug: slugify(val.value || ''),
+                  price: toFloat(val.price) || 0.00
+                }))
+              : []
+          }))
+        : [];
+
+      // 2.7: Weight & Dimensions - Root level fields (not nested objects)
       const weight = values.weight ? toFloat(values.weight) : null;
       const weight_unit = values.weight_unit || 'kg';
       const length = values.length ? toFloat(values.length) : null;
@@ -988,7 +1141,7 @@ function AddProduct({ userData }) {
       const height = values.height ? toFloat(values.height) : null;
       const dimension_unit = values.dim_unit || 'cm';
 
-      // 2.7: Meta fields (root level, not nested object)
+      // 2.8: Meta fields (root level, not nested object)
       const meta_title = values.meta_title || '';
       const meta_description = values.meta_desc || '';
       const meta_keywords = values.meta_keywords || '';
@@ -1050,7 +1203,10 @@ function AddProduct({ userData }) {
         media: media,
         
         // Variants array
-        variants: variants
+        variants: variants,
+        
+        // Product attributes array
+        product_attributes: product_attributes
       };
 
       console.log("Transformed API payload:", payload);
@@ -2145,8 +2301,209 @@ function AddProduct({ userData }) {
             </Card>
           </Col>
 
-          {/* 6. Variation */}
+          {/* 6. Options/Attributes */}
           <Col xs={24} className="product-grid-card-col">
+            <Card
+              title={
+                <span style={titleStyle}>
+                  <svg width="16" height="16" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 3.5V8.5C9 8.81 8.99 9.085 8.955 9.33C8.81 10.645 8.19 11 6.5 11H5.5C3.81 11 3.19 10.645 3.045 9.33C3.01 9.085 3 8.81 3 8.5V3.5C3 3.19 3.01 2.915 3.045 2.67C3.19 1.355 3.81 1 5.5 1H6.5C8.19 1 8.81 1.355 8.955 2.67C8.99 2.915 9 3.19 9 3.5Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 8.50004C3 8.81004 3.01 9.08504 3.045 9.33004C2.975 9.33504 2.91 9.33504 2.835 9.33504H2.665C1.335 9.33504 1 9.00004 1 7.66504V4.33504C1 3.00004 1.335 2.66504 2.665 2.66504H2.835C2.91 2.66504 2.975 2.66504 3.045 2.67004C3.01 2.91504 3 3.19004 3 3.50004V8.50004Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M11.0001 4.33504V7.66504C11.0001 9.00004 10.6651 9.33504 9.33508 9.33504H9.16508C9.09008 9.33504 9.02508 9.33504 8.95508 9.33004C8.99008 9.08504 9.00008 8.81004 9.00008 8.50004V3.50004C9.00008 3.19004 8.99008 2.91504 8.95508 2.67004C9.02508 2.66504 9.09008 2.66504 9.16508 2.66504H9.33508C10.6651 2.66504 11.0001 3.00004 11.0001 4.33504Z" stroke="#292D32" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  {" "}{t("products.options", "Options")}
+                </span>
+              }
+              bordered={false}
+              style={{ ...cardStyle, maxHeight: '400px', overflowY: 'auto' }}
+              headStyle={cardHeadStyle}
+            >
+              <Form.List name="product_attributes">
+                {(attributeFields, { add: addAttribute, remove: removeAttribute }) => (
+                  <>
+                    {attributeFields.map((attribute) => (
+                      <div
+                        key={attribute.key}
+                        style={{
+                          marginBottom: 24,
+                          padding: 16,
+                          border: '2px solid #e8e8e8',
+                          borderRadius: 8,
+                          backgroundColor: '#fafafa',
+                        }}
+                      >
+                        {/* Attribute Header: Name & Type */}
+                        <Row gutter={10} style={{ marginBottom: 12 }}>
+                          <Col span={10}>
+                            <Form.Item
+                              name={[attribute.name, 'name']}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("validation.required", "This field is required"),
+                                },
+                                {
+                                  max: 100,
+                                  message: t("validation.max100", "Maximum 100 characters allowed"),
+                                },
+                              ]}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <Input 
+                                style={inputStyle} 
+                                placeholder={t("products.optionName", "Option Name (e.g., Storage, Color)")} 
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col span={10}>
+                            <Form.Item
+                              name={[attribute.name, 'type']}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("validation.required", "This field is required"),
+                                },
+                              ]}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <Select 
+                                style={selectStyle} 
+                                placeholder={t("products.selectType", "Select Type")}
+                                allowClear
+                              >
+                                <Option value="text">{t("products.text", "Text")}</Option>
+                                <Option value="number">{t("products.number", "Number")}</Option>
+                                <Option value="select">{t("products.select", "Select")}</Option>
+                                <Option value="multiselect">{t("products.multiselect", "Multi-Select")}</Option>
+                                <Option value="color">{t("products.color", "Color")}</Option>
+                                <Option value="image">{t("products.image", "Image")}</Option>
+                              </Select>
+                            </Form.Item>
+                          </Col>
+                          <Col span={4}>
+                            <Button
+                              type="text"
+                              danger
+                              onClick={() => removeAttribute(attribute.name)}
+                              block
+                            >
+                              {t("common.remove", "Remove")}
+                            </Button>
+                          </Col>
+                        </Row>
+
+                        {/* Nested Values List */}
+                        <div style={{ 
+                          marginTop: 12, 
+                          paddingTop: 12, 
+                          borderTop: '1px dashed #d9d9d9'
+                        }}>
+                          <div style={{ 
+                            marginBottom: 8, 
+                            fontWeight: 600, 
+                            fontSize: '13px',
+                            color: '#666'
+                          }}>
+                            {t("products.optionValues", "Option Values")}
+                          </div>
+                          
+                          <Form.List name={[attribute.name, 'values']}>
+                            {(valueFields, { add: addValue, remove: removeValue }) => (
+                              <>
+                                {valueFields.map((value) => (
+                                  <Row key={value.key} gutter={10} style={{ marginBottom: 8 }}>
+                                    <Col span={11}>
+                                      <Form.Item
+                                        name={[value.name, 'value']}
+                                        rules={[
+                                          {
+                                            required: true,
+                                            message: t("validation.required", "Required"),
+                                          },
+                                          {
+                                            max: 255,
+                                            message: t("validation.max255", "Max 255 chars"),
+                                          },
+                                        ]}
+                                        style={{ marginBottom: 0 }}
+                                      >
+                                        <Input
+                                          style={{ ...inputStyle, fontSize: '13px' }}
+                                          placeholder={t("products.valueName", "Value (e.g., 128GB, Red)")}
+                                        />
+                                      </Form.Item>
+                                    </Col>
+                                    <Col span={11}>
+                                      <Form.Item
+                                        name={[value.name, 'price']}
+                                        rules={[
+                                          {
+                                            pattern: VALIDATION_PATTERNS.decimal,
+                                            message: t("validation.invalidPrice", "Invalid price"),
+                                          },
+                                        ]}
+                                        initialValue="0.00"
+                                        style={{ marginBottom: 0 }}
+                                      >
+                                        <Input
+                                          style={{ ...inputStyle, fontSize: '13px' }}
+                                          placeholder={t("products.priceModifier", "Price (e.g., 0.00, 150.00)")}
+                                        />
+                                      </Form.Item>
+                                    </Col>
+                                    <Col span={2}>
+                                      <Button
+                                        type="text"
+                                        danger
+                                        size="small"
+                                        onClick={() => removeValue(value.name)}
+                                        icon={<DeleteOutlined />}
+                                      />
+                                    </Col>
+                                  </Row>
+                                ))}
+                                <Button
+                                  type="dashed"
+                                  onClick={() => addValue()}
+                                  size="small"
+                                  style={{ marginTop: 8 }}
+                                  icon={
+                                    <svg width="14" height="14" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: 4 }}>
+                                      <path d="M4.5 0.5V4.5M4.5 8.5V4.5M4.5 4.5H8.5M4.5 4.5H0.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                  }
+                                >
+                                  {t("products.addValue", "Add Value")}
+                                </Button>
+                              </>
+                            )}
+                          </Form.List>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    <Form.Item style={{ marginBottom: 0 }}>
+                      <Button
+                        type="dashed"
+                        onClick={() => addAttribute()}
+                        block
+                        icon={
+                          <svg width="16" height="16" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: 8 }}>
+                            <path d="M4.5 0.5V4.5M4.5 8.5V4.5M4.5 4.5H8.5M4.5 4.5H0.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        }
+                      >
+                        {t("products.addOption", "Add Option")}
+                      </Button>
+                    </Form.Item>
+                  </>
+                )}
+              </Form.List>
+            </Card>
+          </Col>
+          {/* 6. Variation */}
+          {/* COMMENTED OUT - Variation feature disabled */}
+          {/* <Col xs={24} className="product-grid-card-col">
             <Card
               title={
                 <span style={titleStyle}>
@@ -2311,7 +2668,7 @@ function AddProduct({ userData }) {
                 )}
               </Form.List>
             </Card>
-          </Col>
+          </Col> */}
 
         </Row>
       </Form>
