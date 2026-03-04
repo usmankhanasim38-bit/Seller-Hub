@@ -21,7 +21,7 @@ function StatCard({ stat }) {
     total_orders: { icon: TotalOrdersIcon, color: "#E9AB1D", bg: "#FBF5E5" },
     cancelled_orders: { icon: CancelledOrdersIcon, color: "#FF4D4F", bg: "#FFF1F0" },
     units_sold: { icon: UnitSoldIcon, color: "#078C01", bg: "#E3F4E3" },
-    profit: { icon: ProfitIcon, color: "#2E485D", bg: "#E6E9EB" },
+    profit: { icon: saudiCurrencyBase64, color: "#2E485D", bg: "#E6E9EB" },
   };
 
   // Map stat IDs to translation keys
@@ -72,7 +72,14 @@ function StatCard({ stat }) {
             justifyContent: "center",
           }}
         >
-          <img src={iconConfig.icon} alt="" style={{ width: 32, height: 32 }} />
+          <img 
+            src={iconConfig.icon} 
+            alt="" 
+            style={{ 
+              width: stat.id === 'profit' ? 16 : 32, 
+              height: stat.id === 'profit' ? 16 : 32 
+            }} 
+          />
         </div>
       </div>
     </Card>
