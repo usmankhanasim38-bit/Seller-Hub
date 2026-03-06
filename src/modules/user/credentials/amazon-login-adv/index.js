@@ -10,6 +10,7 @@ import {
   Form,
   Input,
   message,
+  Tooltip,
 } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -264,14 +265,16 @@ const AmazonLoginAds = ({ userData }) => {
           <Card
             title={t('credentials.amazonAdvLogin.cardTitle', 'Add New Amazon Seller Account')}
             extra={
-              <Button
-                type="primary"
-                icon={<AmazonOutlined />}
-                onClick={() => setIsModalVisible(true)}
-                disabled={userCredData?.length >= 1}
-              >
-                {t('credentials.amazonAdvLogin.loginButton', 'Login with Amazon')}
-              </Button>
+              <Tooltip title={t('credentials.common.comingSoon', 'Coming Soon')}>
+                <Button
+                  type="primary"
+                  icon={<AmazonOutlined />}
+                  onClick={() => setIsModalVisible(true)}
+                  disabled={true}
+                >
+                  {t('credentials.amazonAdvLogin.loginButton', 'Login with Amazon')}
+                </Button>
+              </Tooltip>
             }
           >
             <Table1

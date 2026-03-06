@@ -1120,7 +1120,8 @@
       "createdAt": "Created At",
       "updatedAt": "Updated At",
       "actions": "Actions",
-      "uninstall": "Uninstall"
+      "uninstall": "Uninstall",
+      "comingSoon": "Coming Soon"
     },
     "zidLogin": {
       "addNewAccount": "Add New Zid Seller Account",
