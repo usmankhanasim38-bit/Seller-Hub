@@ -1611,7 +1611,7 @@ function PublishProduct({ userData }) {
                         />
                       </Form.Item>
                       {/* Hidden field with the credential ID */}
-                      <Form.Item name="seller_account" hidden>
+                      <Form.Item name="seller_account" hidden initialValue={originalData.userCredential.id}>
                         <Input />
                       </Form.Item>
                     </>
@@ -1638,7 +1638,7 @@ function PublishProduct({ userData }) {
                             />
                           </Form.Item>
                           {/* Hidden field with the credential ID */}
-                          <Form.Item name="seller_account" hidden>
+                          <Form.Item name="seller_account" hidden initialValue={credentialId}>
                             <Input />
                           </Form.Item>
                         </>
