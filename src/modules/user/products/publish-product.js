@@ -129,10 +129,9 @@ function PublishProduct({ userData }) {
      !location.state?.platformData?.platform_id
    );
    
-   // Log platform data if passed from drawer and set marketplace name
+   // Set marketplace name and catalog_id when coming from drawer edit
    useEffect(() => {
      if (location.state?.platformData) {
-       console.log("Platform data received in publish-product:", location.state.platformData);
        // Set marketplace name for display
        if (location.state.platformData.marketplace_name) {
          setMarketplaceName(location.state.platformData.marketplace_name);
@@ -1597,6 +1596,54 @@ function PublishProduct({ userData }) {
                         <Input />
                       </Form.Item>
                     </>
+                  ) : originalData?.userCredential ? (
+                    // When editing existing platform with userCredential object from API (stored in originalData/matchingMapping)
+                    <>
+                      <Form.Item 
+                        label={t("products.sellerAccount", "Seller Account")} 
+                        style={{marginBottom: '8px'}}
+                      >
+                        <Input 
+                          style={{...inputStyle, width: '49.3%'}} 
+                          value={`${originalData.userCredential.source} - ${originalData.userCredential.seller_name}`}
+                          disabled
+                          readOnly
+                        />
+                      </Form.Item>
+                      {/* Hidden field with the credential ID */}
+                      <Form.Item name="seller_account" hidden>
+                        <Input />
+                      </Form.Item>
+                    </>
+                  ) : originalData?.user_credential_id || location.state?.platformData?.user_credential_id ? (
+                    // When editing existing platform with only credential ID, look it up from sellerAccounts
+                    (() => {
+                      const credentialId = originalData?.user_credential_id || location.state?.platformData?.user_credential_id;
+                      const matchingCredential = sellerAccounts.find(acc => acc.id === credentialId);
+                      const displayValue = matchingCredential 
+                        ? `${matchingCredential.source} - ${matchingCredential.seller_name}`
+                        : `Loading...`;
+                      
+                      return (
+                        <>
+                          <Form.Item 
+                            label={t("products.sellerAccount", "Seller Account")} 
+                            style={{marginBottom: '8px'}}
+                          >
+                            <Input 
+                              style={{...inputStyle, width: '49.3%'}} 
+                              value={displayValue}
+                              disabled
+                              readOnly
+                            />
+                          </Form.Item>
+                          {/* Hidden field with the credential ID */}
+                          <Form.Item name="seller_account" hidden>
+                            <Input />
+                          </Form.Item>
+                        </>
+                      );
+                    })()
                   ) : (
                     // Normal publish flow, show Seller Account dropdown
                     <Form.Item 
@@ -1614,7 +1661,7 @@ function PublishProduct({ userData }) {
                             ? t("products.noAvailableAccounts", "No available seller accounts")
                             : t("products.selectSellerAccount", "Select Seller Account")
                         }
-                        disabled={Boolean(location.state?.platformData) || availableSellerAccounts.length === 0}
+                        disabled={availableSellerAccounts.length === 0}
                         notFoundContent={t("products.noAvailableAccounts", "No available seller accounts")}
                       >
                         {availableSellerAccounts.map((account) => (
