@@ -136,7 +136,7 @@ export function formatNumber(No, showCurrency = false) {
   const formattedNumber = `${formattedInteger}.${decimalPart}`;
 
   return (
-    <span style={{ display: "inline-flex", alignItems: "center" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", direction: "ltr" }}>
       {isNegative && <span>-</span>}
       {showCurrency && (
         <img

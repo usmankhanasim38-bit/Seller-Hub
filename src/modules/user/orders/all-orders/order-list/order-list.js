@@ -434,7 +434,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             >
               {record.order_statuses.map((status) => (
                 <Option key={status.slug} value={status.slug}>
-                  {i18n.language === 'ar' ? (status.name || status.slug) : (status.slug || status.name)}
+                  {i18n.language === 'ar' ? (status.name || status.status) : (status.status || status.name)}
                 </Option>
               ))}
             </Select>
