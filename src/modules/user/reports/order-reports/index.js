@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Wrapper } from "./style";
-import { Row, Col, Card } from "antd";
+import { Row, Col } from "antd";
 import { useTranslation } from "react-i18next";
 import { MakeApiCall } from "../../../../apis";
 import amazonIcon from "../../../../components/icons/amazon.svg";
@@ -41,6 +41,8 @@ function OrderReports({ userData }) {
   const [totalCount, setTotalCount] = useState(0);
   const [sortField, setSortField] = useState(null);
   const [sortOrder, setSortOrder] = useState(null);
+  const [orderStatus, setOrderStatus] = useState([]);
+  const [rawOrderStatuses, setRawOrderStatuses] = useState([]);
 
   // Fallback local icon mapping
   const localIconMap = {
@@ -191,8 +193,27 @@ function OrderReports({ userData }) {
     }
   };
 
-  // Fetch platform logos and dropdown data
+  // Fetch order status list and dropdown data
   useEffect(() => {
+    const getOrderStatus = async () => {
+      if (!userData?.token) return;
+      
+      const response = await MakeApiCall(
+        `list-order-status`,
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true) {
+        setRawOrderStatuses(response?.data || []);
+      } else {
+        setRawOrderStatuses([]);
+      }
+    };
+
     const fetchDropdowns = async () => {
       if (!userData?.token) return;
       
@@ -244,10 +265,23 @@ function OrderReports({ userData }) {
     };
 
     if (userData?.token) {
+      getOrderStatus();
       fetchDropdowns();
       fetchPlatformLogos();
     }
   }, [userData?.token]);
+
+  // Transform raw statuses to translated options when language changes
+  useEffect(() => {
+    if (rawOrderStatuses.length > 0) {
+      setOrderStatus(
+        rawOrderStatuses.map((item) => ({
+          label: t(`orderList.statuses.${item}`, item),
+          value: item,
+        }))
+      );
+    }
+  }, [rawOrderStatuses, i18n.language, t]);
 
   // Fetch order reports when filters or pagination changes
   useEffect(() => {
@@ -270,6 +304,7 @@ function OrderReports({ userData }) {
             getMarketplaceIcon={getMarketplaceIcon}
             getLocalizedName={getLocalizedName}
             getCategoryName={getCategoryName}
+            orderStatus={orderStatus}
           />
         </Col>
       </Row>

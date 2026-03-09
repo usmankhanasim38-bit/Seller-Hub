@@ -1,37 +1,12 @@
-import React, { useState } from "react";
-import { Card, Table, Button, Tag, Tooltip } from "antd";
+import React from "react";
+import { Card, Table, Button, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 import { saudiCurrencyBase64 } from "../../../../../config/fakeData";
 import { PaginationConfig } from "../../../../../config";
 import exportIcon from "../../../../../components/icons/export.svg";
 
 function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, setCurrentPage, setPageSize, sortField, sortOrder, setSortField, setSortOrder }) {
-  const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === 'ar';
-
-  // Status color mapping
-  const getStatusColor = (status) => {
-    const statusLower = status?.toLowerCase();
-    switch (statusLower) {
-      case 'delivering':
-      case 'in progress':
-      case 'in_progress':
-        return 'blue';
-      case 'canceled':
-      case 'cancelled':
-        return 'red';
-      case 'under review':
-      case 'under_review':
-      case 'payment pending':
-      case 'payment_pending':
-        return 'orange';
-      case 'delivered':
-      case 'completed':
-        return 'green';
-      default:
-        return 'default';
-    }
-  };
+  const { t } = useTranslation();
 
   const columns = [
     {
@@ -89,20 +64,11 @@ function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, s
       key: 'status_label',
       width: 150,
       render: (statusLabel, record) => {
-        if (!statusLabel) return '-';
-        return (
-          <Tag 
-            color={getStatusColor(record.status)} 
-            style={{ 
-              fontSize: '13px', 
-              padding: '4px 12px',
-              borderRadius: '4px',
-              border: 'none'
-            }}
-          >
-            {statusLabel}
-          </Tag>
-        );
+        if (!statusLabel && !record.status) return '-';
+        // Translate the status label using existing translations
+        const translatedLabel = statusLabel ? t(`orderList.statuses.${statusLabel}`, statusLabel) : record.status;
+        const status = record.status ? `(${record.status})` : '';
+        return <span style={{ fontSize: '14px' }}>{translatedLabel} {status}</span>;
       },
     },
     {
@@ -178,6 +144,7 @@ function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, s
 
   return (
     <Card 
+      key={`table-${currentPage}-${pageSize}`}
       bordered={false}
       title={t('orderReports.table.title', 'Product Performance')}
       extra={
@@ -198,6 +165,7 @@ function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, s
         columns={columns} 
         loading={loading}
         onChange={handleTableChange}
+        rowKey={(record, index) => `${record.order_id}-${record.marketplace}-${index}`}
         pagination={PaginationConfig({
           perPage: pageSize,
           page: currentPage,
@@ -210,7 +178,6 @@ function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, s
         bordered
         sticky={true}
         scroll={{ x: "max-content" }}
-        rowKey="order_id"
       />
     </Card>
   );
