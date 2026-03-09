@@ -1494,7 +1494,7 @@
     "parseError": "Failed to parse file. Please check file format.",
     "deleteSuccess": "File deleted successfully",
     "description": "Upload CSV or XLSX files for visualization and analysis.",
-    "uploadFile": "Upload Files",
+    "uploadFile": "Upload File",
     "dragAndDrop": "Click or drag files to this area to upload",
     "supportedFormats": "Supports CSV and XLSX files (Max 10MB)",
     "uploadedFiles": "Uploaded Files",
