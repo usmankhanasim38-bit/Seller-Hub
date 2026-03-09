@@ -78,6 +78,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
   });
 
   const [orderStatus, setOrderStatus] = useState([]);
+  const [rawOrderStatuses, setRawOrderStatuses] = useState([]);
 
   useEffect(() => {
     getAllOrderList({
@@ -99,6 +100,18 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     });
   }, [userData?.source]);
 
+  // Transform raw statuses to translated options when language changes
+  useEffect(() => {
+    if (rawOrderStatuses.length > 0) {
+      setOrderStatus(
+        rawOrderStatuses.map((item) => ({
+          label: t(`orderList.statuses.${item}`, item),
+          value: item,
+        }))
+      );
+    }
+  }, [rawOrderStatuses, i18n.language, t]);
+
   const getOrderStatus = async (data) => {
     const response = await MakeApiCall(
       `list-order-status`,
@@ -110,14 +123,9 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
     );
 
     if (response?.status === true) {
-      setOrderStatus(
-        response?.data?.map((item) => ({
-          label: item,
-          value: item,
-        }))
-      );
+      setRawOrderStatuses(response?.data || []);
     } else {
-      setOrderStatus([]);
+      setRawOrderStatuses([]);
       message.warning(response?.message);
     }
   };

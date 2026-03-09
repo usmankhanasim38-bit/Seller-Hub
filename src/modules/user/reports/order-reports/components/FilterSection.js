@@ -5,7 +5,7 @@ import DebouncedSearch from "../../../../../components/debounced-search";
 
 const { Option } = Select;
 
-function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMarketplaceIcon, getLocalizedName, getCategoryName }) {
+function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMarketplaceIcon, getLocalizedName, getCategoryName, orderStatus }) {
   const { t } = useTranslation();
 
   const handleFilterChange = (key, value) => {
@@ -143,13 +143,11 @@ function FilterSection({ filters, setFilters, dropdownData, platformLogos, getMa
             value={filters.status || undefined}
             onChange={(value) => handleFilterChange('status', value)}
             allowClear
-          >
-            <Option value="delivering">{t("orderReports.status.delivering", "Delivering")}</Option>
-            <Option value="canceled">{t("orderReports.status.canceled", "Canceled")}</Option>
-            <Option value="under_review">{t("orderReports.status.underReview", "Under Review")}</Option>
-            <Option value="payment_pending">{t("orderReports.status.paymentPending", "Payment Pending")}</Option>
-            <Option value="in_progress">{t("orderReports.status.inProgress", "In Progress")}</Option>
-          </Select>
+            showSearch
+            optionFilterProp="label"
+            options={orderStatus}
+            dropdownStyle={{ zIndex: 8 }}
+          />
         </Col>
       </Row>
     </Card>

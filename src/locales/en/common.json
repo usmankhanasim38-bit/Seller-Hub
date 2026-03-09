@@ -846,7 +846,17 @@
     "confirmStatusChangeMessage": "Are you sure you want to change the order status to",
     "confirm": "Confirm",
     "cancel": "Cancel",
-    "statusUpdatedSuccess": "Order status updated successfully!"
+    "statusUpdatedSuccess": "Order status updated successfully!",
+    "statuses": {
+      "New": "New",
+      "Accepted": "Accepted",
+      "Ready": "Ready",
+      "Delivery In Progress": "Delivery In Progress",
+      "Delivered": "Delivered",
+      "Restoring": "Restoring",
+      "Restored": "Restored",
+      "Cancelled": "Cancelled"
+    }
   },
   "components": {
     "routingDebugger": {

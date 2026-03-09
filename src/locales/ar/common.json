@@ -858,7 +858,17 @@
     "confirmStatusChangeMessage": "هل أنت متأكد من تغيير حالة الطلب إلى",
     "confirm": "تأكيد",
     "cancel": "إلغاء",
-    "statusUpdatedSuccess": "تم تحديث حالة الطلب بنجاح!"
+    "statusUpdatedSuccess": "تم تحديث حالة الطلب بنجاح!",
+    "statuses": {
+      "New": "جديد",
+      "Accepted": "مقبول",
+      "Ready": "جاهز",
+      "Delivery In Progress": "قيد التوصيل",
+      "Delivered": "تم التسليم",
+      "Restoring": "جاري الاستعادة",
+      "Restored": "تم الاستعادة",
+      "Cancelled": "ملغى"
+    }
   },
   "components": {
     "routingDebugger": {
