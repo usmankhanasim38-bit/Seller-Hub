@@ -1,6 +1,6 @@
 import React from "react";
 import { Button } from "antd";
-import { Icon } from "@iconify/react/dist/iconify.js";
+import { ArrowRightIcon, CheckCircleIcon, UploadIcon } from "../../../../components/icons";
 import { useTranslation } from "react-i18next";
 
 function StepNavigation({
@@ -17,8 +17,8 @@ function StepNavigation({
   return (
     <div
       style={{
-        marginTop: 32,
         display: "flex",
+        marginTop: 32,
         justifyContent: "flex-end",
         alignItems: "center",
       }}
@@ -27,15 +27,15 @@ function StepNavigation({
         {!isLastStep ? (
           <Button
             type="primary"
-            size="large"
+            // size="large"
             onClick={onNext}
             disabled={!canProceed || isSubmitting}
-            icon={<Icon icon="solar:arrow-right-linear" width={18} />}
+            icon={<ArrowRightIcon />}
             iconPosition="end"
             style={{
-              background: "#1f3a4f",
-              borderColor: "#1f3a4f",
-              minWidth: 140,
+              background: "#083B4C",
+              borderColor: "#083B4C",   
+              color: "#fff",
             }}
           >
             {t("manualUpload.continue", "Continue")}
@@ -43,19 +43,20 @@ function StepNavigation({
         ) : (
           <Button
             type="primary"
-            size="large"
+            // size="large"
             onClick={onSubmit}
             disabled={!canProceed || isSubmitting}
             loading={isSubmitting}
-            icon={<Icon icon="solar:check-circle-linear" width={18} />}
-            iconPosition="end"
+            icon={<UploadIcon />}
+            iconPosition="start"
             style={{
-              background: "#1f3a4f",
-              borderColor: "#1f3a4f",
-              minWidth: 140,
+              background: "#083B4C",
+              borderColor: "#083B4C",
+              color: "#fff",
             }}
+            
           >
-            {t("manualUpload.submit", "Submit")}
+            {t("manualUpload.submit", "Import")}
           </Button>
         )}
       </div>

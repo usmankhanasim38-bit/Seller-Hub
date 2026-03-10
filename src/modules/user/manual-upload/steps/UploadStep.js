@@ -188,7 +188,7 @@ function UploadStep({ data, onUpdate }) {
                   color="#1890ff"
                 />
               </p>
-              <p className="ant-upload-text">
+              <p className="ant-upload-text" style={{ fontWeight: 600 }}>
                 {t(
                   "manualUpload.dragAndDrop",
                   "Click or drag file to this area to upload"

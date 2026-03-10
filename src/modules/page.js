@@ -172,7 +172,7 @@ const Page = (props) => {
             {reloadPage ? (
               <Layout>
                 {/* Hide header for specific routes */}
-                {location.pathname !== '/products/add' && location.pathname !== '/products/publish' && location.pathname !== '/catalog' && (
+                {location.pathname !== '/products/add' && location.pathname !== '/products/publish' && location.pathname !== '/catalog' && location.pathname !== '/manual-upload' && (
                 <div
                   style={{
                     display: "flex",

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Wrapper } from "./style";
 import { Card, message } from "antd";
+import { Link } from "react-router-dom";
 
 // Step components
 import UploadStep from "./steps/UploadStep";
@@ -10,6 +11,9 @@ import MapColumnsStep from "./steps/MapColumnsStep";
 import ReviewStep from "./steps/ReviewStep";
 import StepNavigation from "./components/StepNavigation";
 import StepperHeader from "./components/StepperHeader";
+
+// Custom icons
+import { UploadIcon, SourceIcon, MapColsIcon, ReviewIcon } from "../../../components/icons";
 
 // API helper (if available)
 // import { MakeApiCall } from "../../apis";
@@ -30,19 +34,23 @@ function ManualUpload({ userData }) {
   const steps = [
     {
       title: t("manualUpload.upload", "Upload"),
-      icon: "solar:upload-linear",
+      breadcrumbLabel: t("manualUpload.uploadFile", "Upload File"),
+      icon: UploadIcon,
     },
     {
       title: t("manualUpload.source", "Source"),
-      icon: "solar:chat-dots-linear",
+      breadcrumbLabel: t("manualUpload.source", "Tag this Upload"),
+      icon: SourceIcon,
     },
     {
       title: t("manualUpload.mapCols", "Map Cols"),
-      icon: "solar:transfer-horizontal-linear",
+      breadcrumbLabel: t("manualUpload.mapColumns", "Map your Columns"),
+      icon: MapColsIcon,
     },
     {
       title: t("manualUpload.review", "Review"),
-      icon: "solar:eye-linear",
+      breadcrumbLabel: t("manualUpload.review", "Review & import"),
+      icon: ReviewIcon,
     },
   ];
 
@@ -247,14 +255,105 @@ function ManualUpload({ userData }) {
 
   return (
     <Wrapper style={{ fontFamily: "Inter, sans-serif" }}>
-       <StepperHeader
+      {/* Custom Page Header and Breadcrumb */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          gap: "4px",
+          marginTop: "40px",
+          marginBottom: "18px",
+        }}
+      >
+        <h1
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            color: "#171C35",
+            fontWeight: "700",
+            fontSize: "16px",
+            margin: 0,
+          }}
+        >
+           {steps[currentStep].breadcrumbLabel}
+        </h1>
+
+        <ul
+          style={{
+            listStyle: "none",
+            padding: 0,
+            margin: "0",
+            display: "flex",
+            alignItems: "center",
+            fontSize: "0.875rem",
+            fontWeight: "600",
+          }}
+        >
+          <li style={{ color: "#A1A5B7" }}>
+            <Link
+              to="/"
+              style={{
+                color: "#A1A5B7",
+                textDecoration: "none",
+              }}
+            >
+              {t("page.home", "Home")}
+            </Link>
+          </li>
+
+          <li
+            style={{
+              margin: "0 0.5rem",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{
+                backgroundColor: "#B5B5C3",
+                width: "5px",
+                height: "2px",
+                display: "inline-block",
+              }}
+            ></span>
+          </li>
+
+          <li style={{ fontWeight: "500" }}>
+            {t("sidebar.manualUpload", "Manual Upload")}
+          </li>
+
+          <li
+            style={{
+              margin: "0 0.5rem",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{
+                backgroundColor: "#B5B5C3",
+                width: "5px",
+                height: "2px",
+                display: "inline-block",
+              }}
+            ></span>
+          </li>
+
+          <li style={{ color: "#A0A5BA", fontWeight: "500" }}>
+            {steps[currentStep].breadcrumbLabel}
+          </li>
+        </ul>
+      </div>
+
+      {/* Step Content */}
+      <Card bordered={false}>
+        <StepperHeader
         steps={steps}
         currentStep={currentStep}
         onStepClick={handleStepClick}
       />
-
-      {/* Step Content */}
-      <Card bordered={false}>
         {renderStepContent()}
         
 
