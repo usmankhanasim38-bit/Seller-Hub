@@ -26,8 +26,15 @@ function ManualUpload({ userData }) {
   // Wizard data state
   const [wizardData, setWizardData] = useState({
     uploadedFile: null,
-    sourceData: { questions: [] },
+    sourceData: {
+      marketplace: null,
+      newMarketplace: null,
+      sellerAccount: null,
+      newSellerAccount: null,
+      reportType: null,
+    },
     columnMappings: {},
+    systemFields: [], // Dynamic system fields from API
   });
 
   // Step configuration
@@ -81,18 +88,41 @@ function ManualUpload({ userData }) {
         return true;
 
       case 1: // Source step
-        const validQuestions = wizardData.sourceData?.questions?.filter(
-          (q) => q && q.trim() && q.trim().length >= 3
-        );
-        if (!validQuestions || validQuestions.length === 0) {
+        const { marketplace, newMarketplace, sellerAccount, newSellerAccount, reportType } = wizardData.sourceData || {};
+        
+        // Check if marketplace is selected or entered
+        if (!marketplace && !newMarketplace) {
           message.warning(
             t(
-              "manualUpload.pleaseAddQuestion",
-              "Please add at least one question"
+              "manualUpload.pleaseSelectMarketplace",
+              "Please select or enter a marketplace"
             )
           );
           return false;
         }
+        
+        // Check if seller account is selected or entered
+        if (!sellerAccount && !newSellerAccount) {
+          message.warning(
+            t(
+              "manualUpload.pleaseSelectSellerAccount",
+              "Please select or enter a seller account"
+            )
+          );
+          return false;
+        }
+        
+        // Check if report type is selected
+        if (!reportType) {
+          message.warning(
+            t(
+              "manualUpload.pleaseSelectReportType",
+              "Please select a report type"
+            )
+          );
+          return false;
+        }
+        
         return true;
 
       case 2: // Mapping step
@@ -107,19 +137,34 @@ function ManualUpload({ userData }) {
           return false;
         }
 
-        // Check required fields (product_id, product_name, sku, price)
-        const requiredFields = ["product_id", "product_name", "sku", "price"];
+        // Check required fields - use dynamic fields from API if available
+        const systemFields = wizardData.systemFields || [];
+        const requiredFields = systemFields
+          .filter(field => field.required)
+          .map(field => field.value);
+        
+        // Fallback to default required fields if no system fields loaded
+        const fieldsToCheck = requiredFields.length > 0 
+          ? requiredFields 
+          : ["product_id", "product_name", "sku", "price"];
+        
         const mappedFields = Object.values(mappings);
-        const missingRequired = requiredFields.filter(
+        const missingRequired = fieldsToCheck.filter(
           (field) => !mappedFields.includes(field)
         );
 
         if (missingRequired.length > 0) {
+          // Get labels for better error message
+          const missingLabels = missingRequired.map(fieldValue => {
+            const field = systemFields.find(f => f.value === fieldValue);
+            return field ? field.label : fieldValue;
+          });
+          
           message.error(
             t("manualUpload.requiredFieldsMissing", {
-              fields: missingRequired.join(", "),
+              fields: missingLabels.join(", "),
             }) ||
-              `Required fields missing: ${missingRequired.join(", ")}`
+              `Required fields missing: ${missingLabels.join(", ")}`
           );
           return false;
         }
@@ -142,6 +187,12 @@ function ManualUpload({ userData }) {
     }
   };
 
+  // Handle previous step
+  const handlePrevious = () => {
+    setCurrentStep((prev) => Math.max(prev - 1, 0));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   // Handle submit
   const handleSubmit = async () => {
     if (!validateStep()) return;
@@ -155,7 +206,7 @@ function ManualUpload({ userData }) {
           type: wizardData.uploadedFile.type,
           recordCount: wizardData.uploadedFile.recordCount,
         },
-        questions: wizardData.sourceData.questions.filter((q) => q && q.trim()),
+        sourceData: wizardData.sourceData,
         columnMappings: wizardData.columnMappings,
         data: wizardData.uploadedFile.parsedData,
         uploadDate: new Date().toISOString(),
@@ -190,7 +241,13 @@ function ManualUpload({ userData }) {
         setCurrentStep(0);
         setWizardData({
           uploadedFile: null,
-          sourceData: { questions: [] },
+          sourceData: {
+            marketplace: null,
+            newMarketplace: null,
+            sellerAccount: null,
+            newSellerAccount: null,
+            reportType: null,
+          },
           columnMappings: {},
         });
       }, 1500);
@@ -224,7 +281,7 @@ function ManualUpload({ userData }) {
       case 1:
         return <SourceStep data={wizardData} onUpdate={handleUpdateData} />;
       case 2:
-        return <MapColumnsStep data={wizardData} onUpdate={handleUpdateData} />;
+        return <MapColumnsStep data={wizardData} onUpdate={handleUpdateData} userData={userData} />;
       case 3:
         return <ReviewStep data={wizardData} />;
       default:
@@ -241,8 +298,11 @@ function ManualUpload({ userData }) {
           wizardData.uploadedFile.recordCount > 0
         );
       case 1:
+        const { marketplace, newMarketplace, sellerAccount, newSellerAccount, reportType } = wizardData.sourceData || {};
         return (
-          wizardData.sourceData?.questions?.some((q) => q && q.trim()) || false
+          (marketplace || newMarketplace) &&
+          (sellerAccount || newSellerAccount) &&
+          reportType
         );
       case 2:
         return Object.keys(wizardData.columnMappings || {}).length > 0;
@@ -362,6 +422,7 @@ function ManualUpload({ userData }) {
           currentStep={currentStep}
           totalSteps={steps.length}
           onNext={handleNext}
+          onBack={handlePrevious}
           onSubmit={handleSubmit}
           canProceed={canProceed()}
           isSubmitting={isSubmitting}

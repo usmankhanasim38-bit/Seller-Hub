@@ -1,203 +1,228 @@
-import React from "react";
-import {
-  Card,
-  Form,
-  Input,
-  Button,
-  Space,
-  Typography,
-  Divider,
-  Alert,
-  Tag,
-} from "antd";
-import { Icon } from "@iconify/react/dist/iconify.js";
-import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import { Form, Select, Input, Typography, Space, Tag } from "antd";
+import styled from "styled-components";
 
-const { TextArea } = Input;
-const { Title, Text } = Typography;
+const { Text } = Typography;
+
+// --- Styled Components for the Screenshot UI ---
+
+const StepDescription = styled(Text)`
+  display: block;
+  margin-bottom: 24px;
+  color: #666;
+  font-size: 14px;
+`;
+
+const SectionCard = styled.div`
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #d0d0d0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+`;
+
+const LabelContainer = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 16px;
+`;
+
+const FieldLabel = styled.span`
+  font-weight: 700;
+  font-size: 15px;
+  color: #000;
+`;
+
+const SubLabel = styled.span`
+  font-size: 12px;
+  color: #999;
+`;
+
+const OrDivider = styled.span`
+  color: #999;
+  font-size: 14px;
+  padding: 0 12px;
+  align-self: center;
+`;
+
+const SelectGrid = styled.div`
+  display: flex;
+  align-items: center;
+  max-width: 800px;
+`;
+
+const StyledTag = styled(Tag.CheckableTag)`
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 20px;
+  background-color: ${(props) => (props.checked ? "#1e3a4a" : "#e8eff2")} !important;
+  color: ${(props) => (props.checked ? "#ffffff" : "#1e3a4a")} !important;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+`;
 
 function SourceStep({ data, onUpdate }) {
-  const { t } = useTranslation();
   const [form] = Form.useForm();
+  const [selectedReport, setSelectedReport] = useState(data?.sourceData?.reportType || "");
 
-  // Initialize form with existing data
-  React.useEffect(() => {
-    if (data?.sourceData) {
-      form.setFieldsValue({
-        questions: data.sourceData.questions || [],
-      });
+  const reportTypes = ["Product Catalog", "Sales Reports", "Orders Reports"];
+
+  const handleValuesChange = (changedValues, allValues) => {
+    // Handle mutual exclusivity between dropdown and text input
+    let updatedValues = { ...allValues };
+
+    // If marketplace dropdown changes, clear newMarketplace
+    if (changedValues.hasOwnProperty('marketplace')) {
+      if (changedValues.marketplace) {
+        updatedValues.newMarketplace = null;
+        form.setFieldsValue({ newMarketplace: null });
+      }
     }
-  }, [data, form]);
 
-  const handleRemoveQuestion = (index) => {
-    const currentQuestions = form.getFieldValue("questions") || [];
-    const newQuestions = currentQuestions.filter((_, i) => i !== index);
-    form.setFieldsValue({
-      questions: newQuestions,
-    });
+    // If newMarketplace input changes, clear marketplace dropdown
+    if (changedValues.hasOwnProperty('newMarketplace')) {
+      if (changedValues.newMarketplace) {
+        updatedValues.marketplace = null;
+        form.setFieldsValue({ marketplace: null });
+      }
+    }
+
+    // If sellerAccount dropdown changes, clear newSellerAccount
+    if (changedValues.hasOwnProperty('sellerAccount')) {
+      if (changedValues.sellerAccount) {
+        updatedValues.newSellerAccount = null;
+        form.setFieldsValue({ newSellerAccount: null });
+      }
+    }
+
+    // If newSellerAccount input changes, clear sellerAccount dropdown
+    if (changedValues.hasOwnProperty('newSellerAccount')) {
+      if (changedValues.newSellerAccount) {
+        updatedValues.sellerAccount = null;
+        form.setFieldsValue({ sellerAccount: null });
+      }
+    }
+
     onUpdate({
       sourceData: {
-        ...data?.sourceData,
-        questions: newQuestions,
+        ...updatedValues,
+        reportType: selectedReport,
       },
     });
   };
 
-  const handleFormChange = () => {
-    const values = form.getFieldsValue();
+  const handleReportSelect = (type) => {
+    setSelectedReport(type);
     onUpdate({
       sourceData: {
-        ...data?.sourceData,
-        questions: values.questions || [],
+        ...form.getFieldsValue(),
+        reportType: type,
       },
     });
   };
 
   return (
-    <div>
-      <Space direction="vertical" size="large" style={{ width: "100%" }}>
-        <div>
-          <Title level={4}>
-            {t("manualUpload.sourceTitle", "Source Information")}
-          </Title>
-          <Text type="secondary">
-            {t(
-              "manualUpload.sourceDescription",
-              "Attach questions or notes from the client to this file"
-            )}
-          </Text>
-        </div>
+    <div style={{fontFamily: "Inter, sans-serif"}}>
+      <StepDescription style={{marginBottom: 6, fontFamily: "Inter, sans-serif", fontSize: "14px"}}>
+        These labels will be stored with every record so you can trace the data source later.
+      </StepDescription>
 
-        {data?.uploadedFile && (
-          <Alert
-            message={
-              <Space>
-                <Icon icon="solar:file-check-linear" width={16} />
-                <span>{data.uploadedFile.name}</span>
-              </Space>
-            }
-            description={`${data.uploadedFile.recordCount?.toLocaleString()} records • ${data.uploadedFile.columns?.length} columns`}
-            type="info"
-            showIcon={false}
-          />
-        )}
+      <Form
+        form={form}
+        layout="vertical"
+        onValuesChange={handleValuesChange}
+        initialValues={{
+          marketplace: data?.sourceData?.marketplace,
+          newMarketplace: data?.sourceData?.newMarketplace,
+          sellerAccount: data?.sourceData?.sellerAccount,
+          newSellerAccount: data?.sourceData?.newSellerAccount,
+        }}
+      >
+        {/* Marketplace Section */}
+        <SectionCard>
+          <LabelContainer>
+            <FieldLabel>Marketplace</FieldLabel>
+            <SubLabel>Which Marketplace does this file come from?</SubLabel>
+          </LabelContainer>
+          <SelectGrid>
+            <Form.Item name="marketplace" style={{ marginBottom: 0, flex: 1 }}>
+              <Select 
+                placeholder="Select marketplace" 
+                style={{ width: "100%" }}
+                allowClear
+              >
+                <Select.Option value="amazon_us">Amazon US</Select.Option>
+                <Select.Option value="walmart">Walmart</Select.Option>
+                <Select.Option value="shopify">Shopify</Select.Option>
+              </Select>
+            </Form.Item>
+            <OrDivider>or</OrDivider>
+            <Form.Item name="newMarketplace" style={{ marginBottom: 0, flex: 1 }}>
+              <Input placeholder="Add new marketplace..." />
+            </Form.Item>
+          </SelectGrid>
+        </SectionCard>
 
-        <Card
-          title={
-            <Space>
-              <Icon icon="solar:chat-dots-linear" width={20} />
-              <span>{t("manualUpload.clientQuestions", "Client Questions & Notes")}</span>
-            </Space>
-          }
-          bordered={false}
-        >
-          <Form
-            form={form}
-            layout="vertical"
-            onValuesChange={handleFormChange}
-            initialValues={{ questions: [""] }}
-          >
-            <Form.List name="questions">
-              {(fields, { add, remove }) => (
-                <>
-                  {fields.map((field, index) => (
-                    <Space
-                      key={field.key}
-                      style={{ display: "flex", marginBottom: 16 }}
-                      align="start"
-                    >
-                      <Form.Item
-                        {...field}
-                        label={
-                          index === 0
-                            ? t("manualUpload.question", "Question")
-                            : null
-                        }
-                        style={{ flex: 1, marginBottom: 0 }}
-                        rules={[
-                          {
-                            required: true,
-                            message: t(
-                              "manualUpload.questionRequired",
-                              "Please enter a question or note"
-                            ),
-                          },
-                          {
-                            min: 3,
-                            message: t(
-                              "manualUpload.questionTooShort",
-                              "Question must be at least 3 characters"
-                            ),
-                          },
-                        ]}
-                      >
-                        <TextArea
-                          placeholder={t(
-                            "manualUpload.questionPlaceholder",
-                            "Enter client question or note here..."
-                          )}
-                          autoSize={{ minRows: 2, maxRows: 6 }}
-                        />
-                      </Form.Item>
-                      <Button
-                        type="text"
-                        danger
-                        icon={<Icon icon="solar:trash-bin-trash-linear" width={16} />}
-                        onClick={() => {
-                          remove(field.name);
-                          handleRemoveQuestion(index);
-                        }}
-                        style={{ marginTop: index === 0 ? 30 : 0 }}
-                      >
-                        {t("manualUpload.remove", "Remove")}
-                      </Button>
-                    </Space>
-                  ))}
+        {/* Seller Account Section */}
+        <SectionCard>
+          <LabelContainer>
+            <FieldLabel>Seller Account</FieldLabel>
+            <SubLabel>Which account does this data belong to?</SubLabel>
+          </LabelContainer>
+          <SelectGrid>
+            <Form.Item name="sellerAccount" style={{ marginBottom: 0, flex: 1 }}>
+              <Select 
+                placeholder="Select seller account" 
+                style={{ width: "100%" }}
+                allowClear
+              >
+                <Select.Option value="acc_1">Alpha Trading</Select.Option>
+                <Select.Option value="acc_2">Beta Exports</Select.Option>
+              </Select>
+            </Form.Item>
+            <OrDivider>or</OrDivider>
+            <Form.Item name="newSellerAccount" style={{ marginBottom: 0, flex: 1 }}>
+              <Input placeholder="Add new seller account" />
+            </Form.Item>
+          </SelectGrid>
+        </SectionCard>
 
-                  <Form.Item>
-                    <Button
-                      type="dashed"
-                      onClick={() => add()}
-                      block
-                      icon={<Icon icon="solar:add-circle-linear" width={16} />}
-                    >
-                      {t("manualUpload.addQuestion", "Add Question")}
-                    </Button>
-                  </Form.Item>
-                </>
-              )}
-            </Form.List>
-          </Form>
-
-          <Divider />
-
-          <Alert
-            message={t("manualUpload.tip", "Tip")}
-            description={t(
-              "manualUpload.sourceHint",
-              "These questions will be attached to your uploaded data and can help provide context for data analysis and reporting."
-            )}
-            type="info"
-            showIcon
-          />
-        </Card>
-
-        {data?.sourceData?.questions && data.sourceData.questions.length > 0 && (
-          <Card bordered={false}>
-            <Space direction="vertical" size="small" style={{ width: "100%" }}>
-              <Text strong>
-                {t("manualUpload.summary", "Summary")}
-              </Text>
-              <div>
-                <Tag color="blue">
-                  {data.sourceData.questions.filter((q) => q && q.trim()).length}{" "}
-                  {t("manualUpload.questionsAttached", "questions attached")}
-                </Tag>
-              </div>
-            </Space>
-          </Card>
-        )}
-      </Space>
+        {/* Report Type Section */}
+        <SectionCard>
+          <LabelContainer>
+            <FieldLabel>Report Type</FieldLabel>
+            <SubLabel>What kind of data is in this file?</SubLabel>
+          </LabelContainer>
+          <Space size={[8, 16]} wrap>
+            {reportTypes.map((type) => (
+              <StyledTag
+                key={type}
+                checked={selectedReport === type}
+                onChange={() => handleReportSelect(type)}
+                style={{borderRadius: 10, backgroundColor: "#E3E9EB"}}
+              >
+                {type}
+              </StyledTag>
+            ))}
+          </Space>
+          {/* Invisible field for validation if needed */}
+          <Form.Item name="reportType" hidden>
+            <Input value={selectedReport} />
+          </Form.Item>
+        </SectionCard>
+      </Form>
     </div>
   );
 }
