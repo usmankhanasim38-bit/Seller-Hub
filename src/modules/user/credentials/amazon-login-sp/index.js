@@ -10,6 +10,7 @@ import {
   Form,
   Input,
   message,
+  Tooltip,
 } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -36,6 +37,7 @@ const transformMarketplaceData = (data) => {
 const AmazonLoginSp = ({ userData }) => {
   const { t } = useTranslation();
   const location = useLocation();
+  const isProduction = process.env.REACT_APP_ENV === 'production';
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
@@ -213,14 +215,16 @@ const AmazonLoginSp = ({ userData }) => {
             <Card
               title={t('credentials.amazonSpLogin.cardTitle', 'Add New Amazon Seller Account')}
               extra={
-                <Button
-                  type="primary"
-                  icon={<AmazonOutlined />}
-                  onClick={() => setIsModalVisible(true)}
-                  disabled={userCredData?.length >= 1}
-                >
-                  {t('credentials.amazonSpLogin.loginButton', 'Login with Amazon')}
-                </Button>
+                <Tooltip title={isProduction ? t('credentials.common.comingSoon', 'Coming Soon') : ''}>
+                  <Button
+                    type="primary"
+                    icon={<AmazonOutlined />}
+                    onClick={() => setIsModalVisible(true)}
+                    disabled={isProduction || userCredData?.length >= 1}
+                  >
+                    {t('credentials.amazonSpLogin.loginButton', 'Login with Amazon')}
+                  </Button>
+                </Tooltip>
               }
             >
               <Table1
