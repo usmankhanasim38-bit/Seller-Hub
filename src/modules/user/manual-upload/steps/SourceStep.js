@@ -139,11 +139,15 @@ function SourceStep({ data, onUpdate, userData }) {
       }
     }
 
-    // If sellerAccount dropdown changes, clear newSellerAccount
+    // If sellerAccount dropdown changes, clear newSellerAccount and store seller_id
     if (changedValues.hasOwnProperty('sellerAccount')) {
       if (changedValues.sellerAccount) {
         updatedValues.newSellerAccount = null;
         form.setFieldsValue({ newSellerAccount: null });
+        
+        // Find the selected account by name and store its seller_id
+        const selectedAccount = sellerAccounts.find(acc => acc.name === changedValues.sellerAccount);
+        updatedValues.sellerIdValue = selectedAccount?.seller_id || "";
       }
     }
 
@@ -151,6 +155,7 @@ function SourceStep({ data, onUpdate, userData }) {
     if (changedValues.hasOwnProperty('newSellerAccount')) {
       if (changedValues.newSellerAccount) {
         updatedValues.sellerAccount = null;
+        updatedValues.sellerIdValue = null;
         form.setFieldsValue({ sellerAccount: null });
       }
     }
@@ -206,7 +211,7 @@ function SourceStep({ data, onUpdate, userData }) {
                 loading={loading}
               >
                 {marketplaces.map((marketplace) => (
-                  <Select.Option key={marketplace.id} value={marketplace.id}>
+                  <Select.Option key={marketplace.id} value={marketplace.display_name}>
                     {marketplace.display_name}
                   </Select.Option>
                 ))}
@@ -235,7 +240,7 @@ function SourceStep({ data, onUpdate, userData }) {
                 loading={loading}
               >
                 {sellerAccounts.map((account) => (
-                  <Select.Option key={account.id} value={account.id}>
+                  <Select.Option key={account.id} value={account.name}>
                     {account.name}
                   </Select.Option>
                 ))}
