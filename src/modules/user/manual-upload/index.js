@@ -15,8 +15,8 @@ import StepperHeader from "./components/StepperHeader";
 // Custom icons
 import { UploadIcon, SourceIcon, MapColsIcon, ReviewIcon } from "../../../components/icons";
 
-// API helper (if available)
-// import { MakeApiCall } from "../../apis";
+// API helper
+import { MakeApiCall } from "../../../apis";
 
 function ManualUpload({ userData }) {
   const { t } = useTranslation();
@@ -35,6 +35,7 @@ function ManualUpload({ userData }) {
     },
     columnMappings: {},
     systemFields: [], // Dynamic system fields from API
+    formattedMapping: {}, // Formatted mapping with [A], [B] notation
   });
 
   // Step configuration
@@ -137,38 +138,6 @@ function ManualUpload({ userData }) {
           return false;
         }
 
-        // Check required fields - use dynamic fields from API if available
-        const systemFields = wizardData.systemFields || [];
-        const requiredFields = systemFields
-          .filter(field => field.required)
-          .map(field => field.value);
-        
-        // Fallback to default required fields if no system fields loaded
-        const fieldsToCheck = requiredFields.length > 0 
-          ? requiredFields 
-          : ["product_id", "product_name", "sku", "price"];
-        
-        const mappedFields = Object.values(mappings);
-        const missingRequired = fieldsToCheck.filter(
-          (field) => !mappedFields.includes(field)
-        );
-
-        if (missingRequired.length > 0) {
-          // Get labels for better error message
-          const missingLabels = missingRequired.map(fieldValue => {
-            const field = systemFields.find(f => f.value === fieldValue);
-            return field ? field.label : fieldValue;
-          });
-          
-          message.error(
-            t("manualUpload.requiredFieldsMissing", {
-              fields: missingLabels.join(", "),
-            }) ||
-              `Required fields missing: ${missingLabels.join(", ")}`
-          );
-          return false;
-        }
-
         return true;
 
       case 3: // Review step
@@ -199,38 +168,58 @@ function ManualUpload({ userData }) {
 
     setIsSubmitting(true);
     try {
-      // Prepare submission data
-      const submissionData = {
-        file: {
-          name: wizardData.uploadedFile.name,
-          type: wizardData.uploadedFile.type,
-          recordCount: wizardData.uploadedFile.recordCount,
-        },
-        sourceData: wizardData.sourceData,
-        columnMappings: wizardData.columnMappings,
-        data: wizardData.uploadedFile.parsedData,
-        uploadDate: new Date().toISOString(),
-      };
+      // Determine report_type from sourceData
+      const reportType = wizardData.sourceData.reportType;
+      let apiReportType = "";
+      if (reportType === "Product Catalog") {
+        apiReportType = "catalog";
+      } else if (reportType === "Sales Reports" || reportType === "Orders Reports") {
+        apiReportType = "order";
+      }
 
-      // TODO: Replace with actual API call
-      console.log("Submitting data:", submissionData);
+      // Determine marketplace and seller_account values
+      const marketplace = wizardData.sourceData.marketplace || wizardData.sourceData.newMarketplace;
+      const sellerAccount = wizardData.sourceData.sellerAccount || wizardData.sourceData.newSellerAccount;
 
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      // Create FormData for multipart upload
+      const formData = new FormData();
+      formData.append("report_type", apiReportType);
+      formData.append("seller_id", userData?.user?.id || ""); // Add seller ID from userData
+      formData.append("file", wizardData.uploadedFile.rawFile); // The actual file object
+      formData.append("mapping", JSON.stringify(wizardData.formattedMapping)); // Stringify mapping
+      formData.append("marketplace", marketplace);
+      formData.append("seller_account", sellerAccount);
 
-      // Uncomment when API is ready:
-      // const token = userData?.user?.token;
-      // const response = await MakeApiCall(
-      //   '/api/manual-upload',
-      //   'POST',
-      //   submissionData,
-      //   true,
-      //   {},
-      //   token
-      // );
+      console.log("=== SUBMITTING IMPORT ===");
+      console.log("Report Type:", apiReportType);
+      console.log("Marketplace:", marketplace);
+      console.log("Seller Account:", sellerAccount);
+      console.log("Formatted Mapping:", JSON.stringify(wizardData.formattedMapping, null, 2));
+      console.log("File:", wizardData.uploadedFile.rawFile);
+
+      // Make API call with FormData
+      const token = userData?.token;
+      const response = await MakeApiCall(
+        'import-mappings/submit',
+        'POST',
+        formData,
+        true,
+        { 'Content-Type': 'multipart/form-data' },
+        token
+      );
+
+      console.log("Import Response:", response);
+
+      // Check if response was successful
+      if (!response || !response.status || response.code === null) {
+        // Show error message from API or generic error
+        const errorMessage = response?.message || response?.error?.[0] || "Failed to import data. Please check your mappings.";
+        message.error(errorMessage);
+        return; // Don't reset, stay on current step
+      }
 
       message.success(
-        t(
+        response?.message || t(
           "manualUpload.submitSuccess",
           "Data submitted successfully! Processing import..."
         )
@@ -249,6 +238,8 @@ function ManualUpload({ userData }) {
             reportType: null,
           },
           columnMappings: {},
+          systemFields: [],
+          formattedMapping: {},
         });
       }, 1500);
     } catch (error) {
