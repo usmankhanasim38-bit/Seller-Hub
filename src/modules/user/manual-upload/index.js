@@ -191,14 +191,6 @@ function ManualUpload({ userData }) {
       formData.append("marketplace", marketplace);
       formData.append("seller_account", sellerAccount);
 
-      console.log("=== SUBMITTING IMPORT ===");
-      console.log("Report Type:", apiReportType);
-      console.log("Seller ID:", sellerId);
-      console.log("Marketplace:", marketplace);
-      console.log("Seller Account:", sellerAccount);
-      console.log("Formatted Mapping:", JSON.stringify(wizardData.formattedMapping, null, 2));
-      console.log("File:", wizardData.uploadedFile.rawFile);
-
       // Make API call with FormData
       const token = userData?.token;
       const response = await MakeApiCall(
@@ -210,7 +202,7 @@ function ManualUpload({ userData }) {
         token
       );
 
-      console.log("Import Response:", response);
+    
 
       // Check if response was successful
       if (!response || !response.status || response.code === null) {
