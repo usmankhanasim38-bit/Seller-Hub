@@ -270,7 +270,7 @@ function ManualUpload({ userData }) {
       case 0:
         return <UploadStep data={wizardData} onUpdate={handleUpdateData} />;
       case 1:
-        return <SourceStep data={wizardData} onUpdate={handleUpdateData} />;
+        return <SourceStep data={wizardData} onUpdate={handleUpdateData} userData={userData} />;
       case 2:
         return <MapColumnsStep data={wizardData} onUpdate={handleUpdateData} userData={userData} />;
       case 3:

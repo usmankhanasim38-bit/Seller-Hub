@@ -319,6 +319,16 @@ function MapColumnsStep({ data, onUpdate, userData }) {
         const isMapped = !!mappings[columnName];
         const sample = sampleData[columnName] || "–";
 
+        // Get all mapped values except the current column's value
+        const mappedValues = Object.entries(mappings)
+          .filter(([key]) => key !== columnName)
+          .map(([, value]) => value);
+
+        // Filter out already mapped options
+        const availableOptions = systemOptions.filter(
+          opt => !mappedValues.includes(opt.value)
+        );
+
         return (
           <MappingRow key={`${columnName}-${index}`}>
             <CsvSide>
@@ -340,7 +350,7 @@ function MapColumnsStep({ data, onUpdate, userData }) {
                 loading={loading}
                 dropdownStyle={{ zIndex: 8 }}
               >
-                {systemOptions.map((opt, idx) => (
+                {availableOptions.map((opt, idx) => (
                   <Select.Option key={`${opt.category}-${opt.value}-${idx}`} value={opt.value}>
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <span>{opt.label}</span>

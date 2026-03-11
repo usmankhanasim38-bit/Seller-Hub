@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Form, Select, Input, Typography, Space, Tag } from "antd";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { MakeApiCall } from "../../../../apis";
 
 const { Text } = Typography;
 
@@ -74,10 +75,43 @@ const StyledTag = styled(Tag.CheckableTag)`
   }
 `;
 
-function SourceStep({ data, onUpdate }) {
+function SourceStep({ data, onUpdate, userData }) {
   const { t } = useTranslation();
   const [form] = Form.useForm();
   const [selectedReport, setSelectedReport] = useState(data?.sourceData?.reportType || "");
+  const [marketplaces, setMarketplaces] = useState([]);
+  const [sellerAccounts, setSellerAccounts] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch platforms and accounts data
+  useEffect(() => {
+    const fetchPlatforms = async () => {
+      try {
+        setLoading(true);
+        const response = await MakeApiCall(
+          'dropdowns/user-platforms',
+          'GET',
+          null,
+          true,
+          {},
+          userData?.token
+        );
+
+        if (response?.status && response?.data) {
+          setMarketplaces(response.marketplace || []);
+          setSellerAccounts(response.seller_account || []);
+        }
+      } catch (error) {
+        console.error("Failed to fetch platforms:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (userData?.token) {
+      fetchPlatforms();
+    }
+  }, [userData?.token]);
 
   const reportTypes = [
     { key: "Product Catalog", label: t("manualUpload.productCatalog") },
@@ -169,10 +203,13 @@ function SourceStep({ data, onUpdate }) {
                 style={{ width: "100%" }}
                 allowClear
                 dropdownStyle={{ zIndex: 8 }}
+                loading={loading}
               >
-                <Select.Option value="amazon_us">{t("manualUpload.amazonUS")}</Select.Option>
-                <Select.Option value="walmart">{t("manualUpload.walmart")}</Select.Option>
-                <Select.Option value="shopify">{t("manualUpload.shopify")}</Select.Option>
+                {marketplaces.map((marketplace) => (
+                  <Select.Option key={marketplace.id} value={marketplace.id}>
+                    {marketplace.display_name}
+                  </Select.Option>
+                ))}
               </Select>
             </Form.Item>
             <OrDivider>{t("manualUpload.or")}</OrDivider>
@@ -195,9 +232,13 @@ function SourceStep({ data, onUpdate }) {
                 style={{ width: "100%" }}
                 allowClear
                 dropdownStyle={{ zIndex: 8 }}
+                loading={loading}
               >
-                <Select.Option value="acc_1">{t("manualUpload.alphaTrading")}</Select.Option>
-                <Select.Option value="acc_2">{t("manualUpload.betaExports")}</Select.Option>
+                {sellerAccounts.map((account) => (
+                  <Select.Option key={account.id} value={account.id}>
+                    {account.name}
+                  </Select.Option>
+                ))}
               </Select>
             </Form.Item>
             <OrDivider>{t("manualUpload.or")}</OrDivider>
