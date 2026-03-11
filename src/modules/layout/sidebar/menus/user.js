@@ -1,7 +1,9 @@
 // import { Dashboard } from "./icons";
 import i18n from '../../../../i18n';
 
-export const UserMenus = [
+const isProduction = process.env.REACT_APP_ENV === 'production';
+
+const allMenus = [
   {
     label: () => i18n.t('sidebar.dashboard', 'Dashboard'),
     key: "dashboard",
@@ -130,3 +132,31 @@ export const UserMenus = [
     ],
   },
 ];
+
+// Items to hide in production
+const productionHiddenItems = [
+  'order-analysis',
+  'sku-perfomance', 
+  'kpi-overview',
+  'applicatiion-logs'
+];
+
+// Filter menus based on environment
+export const UserMenus = allMenus
+  .filter(menu => {
+    // Hide entire menu item in production if it's in the hidden list
+    if (isProduction && productionHiddenItems.includes(menu.key)) {
+      return false;
+    }
+    return true;
+  })
+  .map(menu => {
+    // If menu has children, filter them too
+    if (menu.children && isProduction) {
+      const filteredChildren = menu.children.filter(
+        child => !productionHiddenItems.includes(child.key)
+      );
+      return { ...menu, children: filteredChildren };
+    }
+    return menu;
+  });
