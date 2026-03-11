@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Form, Select, Input, Typography, Space, Tag } from "antd";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 const { Text } = Typography;
 
@@ -74,10 +75,15 @@ const StyledTag = styled(Tag.CheckableTag)`
 `;
 
 function SourceStep({ data, onUpdate }) {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [selectedReport, setSelectedReport] = useState(data?.sourceData?.reportType || "");
 
-  const reportTypes = ["Product Catalog", "Sales Reports", "Orders Reports"];
+  const reportTypes = [
+    { key: "Product Catalog", label: t("manualUpload.productCatalog") },
+    { key: "Sales Reports", label: t("manualUpload.salesReports") },
+    { key: "Orders Reports", label: t("manualUpload.ordersReports") },
+  ];
 
   const handleValuesChange = (changedValues, allValues) => {
     // Handle mutual exclusivity between dropdown and text input
@@ -136,7 +142,7 @@ function SourceStep({ data, onUpdate }) {
   return (
     <div style={{fontFamily: "Inter, sans-serif"}}>
       <StepDescription style={{marginBottom: 6, fontFamily: "Inter, sans-serif", fontSize: "14px"}}>
-        These labels will be stored with every record so you can trace the data source later.
+        {t("manualUpload.sourceDescription")}
       </StepDescription>
 
       <Form
@@ -153,24 +159,25 @@ function SourceStep({ data, onUpdate }) {
         {/* Marketplace Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel>Marketplace</FieldLabel>
-            <SubLabel>Which Marketplace does this file come from?</SubLabel>
+            <FieldLabel>{t("manualUpload.marketplace")}</FieldLabel>
+            <SubLabel>{t("manualUpload.marketplaceHint")}</SubLabel>
           </LabelContainer>
           <SelectGrid>
             <Form.Item name="marketplace" style={{ marginBottom: 0, flex: 1 }}>
               <Select 
-                placeholder="Select marketplace" 
+                placeholder={t("manualUpload.selectMarketplace")} 
                 style={{ width: "100%" }}
                 allowClear
+                dropdownStyle={{ zIndex: 8 }}
               >
-                <Select.Option value="amazon_us">Amazon US</Select.Option>
-                <Select.Option value="walmart">Walmart</Select.Option>
-                <Select.Option value="shopify">Shopify</Select.Option>
+                <Select.Option value="amazon_us">{t("manualUpload.amazonUS")}</Select.Option>
+                <Select.Option value="walmart">{t("manualUpload.walmart")}</Select.Option>
+                <Select.Option value="shopify">{t("manualUpload.shopify")}</Select.Option>
               </Select>
             </Form.Item>
-            <OrDivider>or</OrDivider>
+            <OrDivider>{t("manualUpload.or")}</OrDivider>
             <Form.Item name="newMarketplace" style={{ marginBottom: 0, flex: 1 }}>
-              <Input placeholder="Add new marketplace..." />
+              <Input placeholder={t("manualUpload.addNewMarketplace")} />
             </Form.Item>
           </SelectGrid>
         </SectionCard>
@@ -178,23 +185,24 @@ function SourceStep({ data, onUpdate }) {
         {/* Seller Account Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel>Seller Account</FieldLabel>
-            <SubLabel>Which account does this data belong to?</SubLabel>
+            <FieldLabel>{t("manualUpload.sellerAccount")}</FieldLabel>
+            <SubLabel>{t("manualUpload.sellerAccountHint")}</SubLabel>
           </LabelContainer>
           <SelectGrid>
             <Form.Item name="sellerAccount" style={{ marginBottom: 0, flex: 1 }}>
               <Select 
-                placeholder="Select seller account" 
+                placeholder={t("manualUpload.selectSellerAccount")} 
                 style={{ width: "100%" }}
                 allowClear
+                dropdownStyle={{ zIndex: 8 }}
               >
-                <Select.Option value="acc_1">Alpha Trading</Select.Option>
-                <Select.Option value="acc_2">Beta Exports</Select.Option>
+                <Select.Option value="acc_1">{t("manualUpload.alphaTrading")}</Select.Option>
+                <Select.Option value="acc_2">{t("manualUpload.betaExports")}</Select.Option>
               </Select>
             </Form.Item>
-            <OrDivider>or</OrDivider>
+            <OrDivider>{t("manualUpload.or")}</OrDivider>
             <Form.Item name="newSellerAccount" style={{ marginBottom: 0, flex: 1 }}>
-              <Input placeholder="Add new seller account" />
+              <Input placeholder={t("manualUpload.addNewSellerAccount")} />
             </Form.Item>
           </SelectGrid>
         </SectionCard>
@@ -202,18 +210,18 @@ function SourceStep({ data, onUpdate }) {
         {/* Report Type Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel>Report Type</FieldLabel>
-            <SubLabel>What kind of data is in this file?</SubLabel>
+            <FieldLabel>{t("manualUpload.reportType")}</FieldLabel>
+            <SubLabel>{t("manualUpload.reportTypeHint")}</SubLabel>
           </LabelContainer>
           <Space size={[8, 16]} wrap>
             {reportTypes.map((type) => (
               <StyledTag
-                key={type}
-                checked={selectedReport === type}
-                onChange={() => handleReportSelect(type)}
+                key={type.key}
+                checked={selectedReport === type.key}
+                onChange={() => handleReportSelect(type.key)}
                 style={{borderRadius: 10, backgroundColor: "#E3E9EB"}}
               >
-                {type}
+                {type.label}
               </StyledTag>
             ))}
           </Space>

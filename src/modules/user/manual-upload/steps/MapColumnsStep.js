@@ -3,6 +3,7 @@ import { Select, Typography, Tag } from "antd";
 import { Icon } from "@iconify/react";
 import styled from "styled-components";
 import { MakeApiCall } from "../../../../apis";
+import { useTranslation } from "react-i18next";
 
 const { Text } = Typography;
 
@@ -17,12 +18,28 @@ const HeaderRow = styled.div`
   justify-content: space-between;
   align-items: center;
   margin-bottom: 6px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 `;
 
 const ColumnHeaderRow = styled.div`
   display: flex;
   justify-content: space-between;
   margin-bottom: 8px;
+  align-items: center;
+  gap: 48px; /* Match ArrowConnector width */
+
+  > :first-child {
+    flex: 1;
+  }
+
+  > :last-child {
+    flex: 1;
+  }
 `;
 
 const ColumnHeaderText = styled(Text)`
@@ -122,6 +139,7 @@ const RequiredTag = styled(Tag)`
 `;
 
 function MapColumnsStep({ data, onUpdate, userData }) {
+  const { t } = useTranslation();
   // Initialize mappings from saved data or empty
   const [mappings, setMappings] = useState(data?.columnMappings || {});
   const [systemOptions, setSystemOptions] = useState([]);
@@ -286,15 +304,15 @@ function MapColumnsStep({ data, onUpdate, userData }) {
   return (
     <Container>
       <HeaderRow>
-        <Text style={{ color: "#595959" }}>Match each column in your file to a system field.</Text>
+        <Text style={{ color: "#595959" }}>{t("manualUpload.matchColumnsHint")}</Text>
         <MappedTag>
-          <Text strong>{mappedCount}</Text> / {columns.length} mapped
+          <Text strong>{mappedCount}</Text> / {columns.length} {t("manualUpload.mapped")}
         </MappedTag>
       </HeaderRow>
 
       <ColumnHeaderRow>
-        <ColumnHeaderText>Your CSV Column • Sample Value</ColumnHeaderText>
-        <ColumnHeaderText style={{ marginRight: "41.7%" }}>System Fields</ColumnHeaderText>
+        <ColumnHeaderText>{t("manualUpload.csvColumnSample")}</ColumnHeaderText>
+        <ColumnHeaderText>{t("manualUpload.systemFields")}</ColumnHeaderText>
       </ColumnHeaderRow>
 
       {columns.map((columnName, index) => {
@@ -314,19 +332,19 @@ function MapColumnsStep({ data, onUpdate, userData }) {
 
             <SystemSide>
               <StyledSelect
-                placeholder="Select"
+                placeholder={t("manualUpload.select")}
                 allowClear
                 value={mappings[columnName]}
                 onChange={(val) => handleMap(columnName, val)}
                 suffixIcon={!isMapped && <Icon icon="iconamoon:arrow-down-2-light" />}
                 loading={loading}
-                dropdownStyle={{ zIndex: 999 }}
+                dropdownStyle={{ zIndex: 8 }}
               >
                 {systemOptions.map((opt, idx) => (
                   <Select.Option key={`${opt.category}-${opt.value}-${idx}`} value={opt.value}>
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <span>{opt.label}</span>
-                      {opt.required && <RequiredTag>Required</RequiredTag>}
+                      {opt.required && <RequiredTag>{t("manualUpload.required")}</RequiredTag>}
                     </span>
                   </Select.Option>
                 ))}
