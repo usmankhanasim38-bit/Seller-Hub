@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Table, Typography } from "antd";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 const { Text } = Typography;
 
@@ -83,6 +84,7 @@ const StyledTable = styled(Table)`
 `;
 
 function ReviewStep({ data }) {
+  const { t } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
@@ -133,13 +135,13 @@ function ReviewStep({ data }) {
   return (
     <ReviewContainer>
       <TopDescription>
-        Every imported record will carry your source tags.
+        {t("manualUpload.reviewDescription")}
       </TopDescription>
 
       <PreviewCard>
         <CardHeader>
           <Text strong style={{ fontSize: "16px", color: "#000" }}>
-            Data Preview
+            {t("manualUpload.dataPreview")}
           </Text>
         </CardHeader>
 
@@ -150,12 +152,16 @@ function ReviewStep({ data }) {
             current: currentPage,
             pageSize: pageSize,
             showSizeChanger: false,
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
+            showTotal: (total, range) => t("manualUpload.showTotal", { 
+              rangeStart: range[0], 
+              rangeEnd: range[1], 
+              total 
+            }),
           }}
           onChange={handleTableChange}
           bordered
           scroll={{ x: "max-content" }}
-          locale={{ emptyText: "No mapped data to preview" }}
+          locale={{ emptyText: t("manualUpload.noMappedData") }}
         />
       </PreviewCard>
     </ReviewContainer>

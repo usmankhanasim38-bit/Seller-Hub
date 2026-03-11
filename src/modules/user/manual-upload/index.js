@@ -177,25 +177,19 @@ function ManualUpload({ userData }) {
         apiReportType = "order";
       }
 
-      // Determine marketplace and seller_account values
+      // Get seller_id from selected seller account (if any)
+      const sellerId = wizardData.sourceData.sellerIdValue || wizardData.sourceData.newSellerAccount || "";
       const marketplace = wizardData.sourceData.marketplace || wizardData.sourceData.newMarketplace;
       const sellerAccount = wizardData.sourceData.sellerAccount || wizardData.sourceData.newSellerAccount;
 
       // Create FormData for multipart upload
       const formData = new FormData();
       formData.append("report_type", apiReportType);
-      formData.append("seller_id", userData?.user?.id || ""); // Add seller ID from userData
-      formData.append("file", wizardData.uploadedFile.rawFile); // The actual file object
-      formData.append("mapping", JSON.stringify(wizardData.formattedMapping)); // Stringify mapping
+      formData.append("seller_id", sellerId);
+      formData.append("file", wizardData.uploadedFile.rawFile);
+      formData.append("mapping", JSON.stringify(wizardData.formattedMapping));
       formData.append("marketplace", marketplace);
       formData.append("seller_account", sellerAccount);
-
-      console.log("=== SUBMITTING IMPORT ===");
-      console.log("Report Type:", apiReportType);
-      console.log("Marketplace:", marketplace);
-      console.log("Seller Account:", sellerAccount);
-      console.log("Formatted Mapping:", JSON.stringify(wizardData.formattedMapping, null, 2));
-      console.log("File:", wizardData.uploadedFile.rawFile);
 
       // Make API call with FormData
       const token = userData?.token;
@@ -208,7 +202,7 @@ function ManualUpload({ userData }) {
         token
       );
 
-      console.log("Import Response:", response);
+    
 
       // Check if response was successful
       if (!response || !response.status || response.code === null) {
@@ -270,7 +264,7 @@ function ManualUpload({ userData }) {
       case 0:
         return <UploadStep data={wizardData} onUpdate={handleUpdateData} />;
       case 1:
-        return <SourceStep data={wizardData} onUpdate={handleUpdateData} />;
+        return <SourceStep data={wizardData} onUpdate={handleUpdateData} userData={userData} />;
       case 2:
         return <MapColumnsStep data={wizardData} onUpdate={handleUpdateData} userData={userData} />;
       case 3:

@@ -12,9 +12,10 @@ function StepNavigation({
   canProceed,
   isSubmitting,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isLastStep = currentStep === totalSteps - 1;
   const isFirstStep = currentStep === 0;
+  const isRTL = i18n.language === 'ar';
 
   return (
     <div
@@ -30,7 +31,7 @@ function StepNavigation({
           <Button
             onClick={onBack}
             disabled={isSubmitting}
-            icon={<ArrowLeftIcon style={{}} />}
+            icon={isRTL ? <ArrowRightIcon style={{}} /> : <ArrowLeftIcon style={{}} />}
             style={{
               background: "transparent",
               borderColor: "#d9d9d9",
@@ -44,7 +45,7 @@ function StepNavigation({
       <div>
         {!isLastStep ? (
           <Tooltip 
-            title={!canProceed ? t("manualUpload.completeRequiredFields", "Please complete all required fields to continue") : ""}
+            title={!canProceed ? t("manualUpload.completeRequiredFields") : ""}
             placement="topRight"
           >
             <span>
@@ -53,7 +54,7 @@ function StepNavigation({
                 // size="large"
                 onClick={onNext}
                 disabled={!canProceed || isSubmitting}
-                icon={<ArrowRightIcon />}
+                icon={isRTL ? <ArrowLeftIcon /> : <ArrowRightIcon />}
                 iconPosition="end"
                 style={{
                   background: "#083B4C",
@@ -61,13 +62,13 @@ function StepNavigation({
                   color: "#fff",
                 }}
               >
-                {t("manualUpload.continue", "Continue")}
+                {t("manualUpload.continue")}
               </Button>
             </span>
           </Tooltip>
         ) : (
           <Tooltip 
-            title={!canProceed ? t("manualUpload.completeRequiredFields", "Please complete all required fields to submit") : ""}
+            title={!canProceed ? t("manualUpload.completeRequiredFields") : ""}
             placement="topRight"
           >
             <span>
@@ -86,7 +87,7 @@ function StepNavigation({
                 }}
                 
               >
-                {t("manualUpload.submit", "Import")}
+                {t("manualUpload.submit")}
               </Button>
             </span>
           </Tooltip>

@@ -1,12 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { Select, Typography, Tag } from "antd";
 import { Icon } from "@iconify/react";
-import styled from "styled-components";
+import styled, { createGlobalStyle } from "styled-components";
 import { MakeApiCall } from "../../../../apis";
+import { useTranslation } from "react-i18next";
+import { useLanguage } from "../../../../contexts/LanguageContext";
 
 const { Text } = Typography;
 
 // --- Styled Components ---
+
+const DropdownGlobalStyle = createGlobalStyle`
+  .map-columns-dropdown {
+    .ant-select-item-option:hover .ant-typography {
+      color: #fff !important;
+    }
+  }
+`;
 
 const Container = styled.div`
   margin: 0 auto;
@@ -17,12 +27,28 @@ const HeaderRow = styled.div`
   justify-content: space-between;
   align-items: center;
   margin-bottom: 6px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 `;
 
 const ColumnHeaderRow = styled.div`
   display: flex;
   justify-content: space-between;
   margin-bottom: 8px;
+  align-items: center;
+  gap: 48px; /* Match ArrowConnector width */
+
+  > :first-child {
+    flex: 1;
+  }
+
+  > :last-child {
+    flex: 1;
+  }
 `;
 
 const ColumnHeaderText = styled(Text)`
@@ -49,12 +75,11 @@ const MappingRow = styled.div`
   }
 `;
 
-const CsvSide = styled.div`
+const SystemSide = styled.div`
   flex: 1;
-  padding: 9px 10px;
+  padding: 10px 12px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
   overflow: hidden;
   min-width: 0;
 `;
@@ -69,21 +94,26 @@ const ArrowConnector = styled.div`
   transition: all 0.3s;
 `;
 
-const SystemSide = styled.div`
+const CsvSide = styled.div`
   flex: 1;
   padding: 10px 10px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-width: 0;
 `;
 
 const StyledSelect = styled(Select)`
   width: 100%;
+  max-width: 100%;
   
   .ant-select-selector {
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     background: transparent !important;
+    max-width: 100%;
   }
 
   .ant-select-selection-placeholder {
@@ -94,6 +124,11 @@ const StyledSelect = styled(Select)`
   .ant-select-selection-item {
     font-weight: 700;
     color: #000;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    padding-right: 24px !important;
   }
 
   &.ant-select-open {
@@ -111,17 +146,19 @@ const MappedTag = styled.div`
 `;
 
 const RequiredTag = styled(Tag)`
-  margin-left: 8px;
+  margin-inline-start: 8px;
   font-size: 11px;
   padding: 0 6px;
   border-radius: 4px;
-  background: #fff2e8;
-  color: #fa8c16;
-  border-color: #ffd591;
+  background: red;
+  color: white;
+  border-color: red;
   font-weight: 600;
 `;
 
 function MapColumnsStep({ data, onUpdate, userData }) {
+  const { t } = useTranslation();
+  const { isRTL } = useLanguage();
   // Initialize mappings from saved data or empty
   const [mappings, setMappings] = useState(data?.columnMappings || {});
   const [systemOptions, setSystemOptions] = useState([]);
@@ -205,23 +242,11 @@ function MapColumnsStep({ data, onUpdate, userData }) {
     fetchSystemFields();
   }, [data?.sourceData?.reportType, userData?.token]); // Removed onUpdate from deps
 
-  const handleMap = (columnName, value) => {
-    const newMappings = { ...mappings };
-    
-    if (value) {
-      newMappings[columnName] = value;
-    } else {
-      delete newMappings[columnName];
-    }
-    
+  const handleMap = (csvColumn, systemField, newMappings) => {
     setMappings(newMappings);
     
     // Format output according to new structure
     const formattedMapping = formatMappingForAPI(newMappings);
-    console.log("=== MAPPING OUTPUT ===");
-    console.log("Simple Mappings:", newMappings);
-    console.log("Formatted for API:", JSON.stringify(formattedMapping, null, 2));
-    console.log("=== END MAPPING ===");
     
     onUpdate({ 
       columnMappings: newMappings, // Keep simple format for internal use
@@ -285,53 +310,92 @@ function MapColumnsStep({ data, onUpdate, userData }) {
 
   return (
     <Container>
+      <DropdownGlobalStyle />
       <HeaderRow>
-        <Text style={{ color: "#595959" }}>Match each column in your file to a system field.</Text>
+        <Text style={{ color: "#595959" }}>{t("manualUpload.matchColumnsHint")}</Text>
         <MappedTag>
-          <Text strong>{mappedCount}</Text> / {columns.length} mapped
+          <Text strong>{mappedCount}</Text> / {systemOptions.length} {t("manualUpload.mapped")}
         </MappedTag>
       </HeaderRow>
 
       <ColumnHeaderRow>
-        <ColumnHeaderText>Your CSV Column • Sample Value</ColumnHeaderText>
-        <ColumnHeaderText style={{ marginRight: "41.7%" }}>System Fields</ColumnHeaderText>
+        <ColumnHeaderText>{t("manualUpload.systemFields")}</ColumnHeaderText>
+        <ColumnHeaderText>{t("manualUpload.csvColumnSample")}</ColumnHeaderText>
       </ColumnHeaderRow>
 
-      {columns.map((columnName, index) => {
-        const isMapped = !!mappings[columnName];
-        const sample = sampleData[columnName] || "–";
+      {systemOptions.map((systemField, index) => {
+        // Find which CSV column is mapped to this system field
+        const mappedCsvColumn = Object.entries(mappings).find(
+          ([, fieldName]) => fieldName === systemField.value
+        )?.[0];
+        
+        const isMapped = !!mappedCsvColumn;
+
+        // Get all mapped CSV columns except the current one
+        const mappedCsvColumns = Object.keys(mappings).filter(
+          csvCol => mappings[csvCol] !== systemField.value
+        );
+
+        // Filter out already mapped CSV columns
+        const availableColumns = columns.filter(
+          col => !mappedCsvColumns.includes(col)
+        );
 
         return (
-          <MappingRow key={`${columnName}-${index}`}>
-            <CsvSide>
-              <Text strong style={{ fontSize: "14px", display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{columnName}</Text>
-              <Text type="secondary" style={{ fontSize: "12px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sample}</Text>
-            </CsvSide>
+          <MappingRow key={`${systemField.category}-${systemField.value}-${index}`}>
+            <SystemSide>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <Text strong style={{ fontSize: "14px" }}>{systemField.label}</Text>
+                {systemField.required && <RequiredTag>{t("manualUpload.required")}</RequiredTag>}
+              </div>
+            </SystemSide>
 
             <ArrowConnector active={isMapped}>
-              <Icon icon="solar:arrow-right-linear" width={20} />
+              <Icon icon={isRTL ? "solar:arrow-left-linear" : "solar:arrow-right-linear"} width={20} />
             </ArrowConnector>
 
-            <SystemSide>
+            <CsvSide>
               <StyledSelect
-                placeholder="Select"
+                placeholder={t("manualUpload.select")}
                 allowClear
-                value={mappings[columnName]}
-                onChange={(val) => handleMap(columnName, val)}
+                value={mappedCsvColumn}
+                onChange={(csvColumn) => {
+                  // Clear previous mapping if exists
+                  const newMappings = { ...mappings };
+                  if (mappedCsvColumn) {
+                    delete newMappings[mappedCsvColumn];
+                  }
+                  // Set new mapping (keeping same data structure: mappings[csvColumn] = systemField)
+                  if (csvColumn) {
+                    newMappings[csvColumn] = systemField.value;
+                  }
+                  handleMap(csvColumn, systemField.value, newMappings);
+                }}
                 suffixIcon={!isMapped && <Icon icon="iconamoon:arrow-down-2-light" />}
                 loading={loading}
-                dropdownStyle={{ zIndex: 999 }}
+                dropdownClassName="map-columns-dropdown"
+                dropdownStyle={{ zIndex: 8, maxWidth: '500px' }}
+                showSearch
+                filterOption={(input, option) => {
+                  const col = option.value || '';
+                  const sample = sampleData[col] || '';
+                  return col.toLowerCase().includes(input.toLowerCase()) || 
+                         sample.toString().toLowerCase().includes(input.toLowerCase());
+                }}
               >
-                {systemOptions.map((opt, idx) => (
-                  <Select.Option key={`${opt.category}-${opt.value}-${idx}`} value={opt.value}>
-                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span>{opt.label}</span>
-                      {opt.required && <RequiredTag>Required</RequiredTag>}
-                    </span>
-                  </Select.Option>
-                ))}
+                {availableColumns.map((col, idx) => {
+                  const colSample = sampleData[col] || "–";
+                  return (
+                    <Select.Option key={`${col}-${idx}`} value={col}>
+                      <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '100%', overflow: 'hidden' }}>
+                        <Text strong style={{ fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>{col}</Text>
+                        <Text type="secondary" style={{ fontSize: "12px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>{colSample}</Text>
+                      </div>
+                    </Select.Option>
+                  );
+                })}
               </StyledSelect>
-            </SystemSide>
+            </CsvSide>
           </MappingRow>
         );
       })}
