@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Select, Typography, Tag } from "antd";
+import { Select, Typography, Tag, Skeleton } from "antd";
 import { Icon } from "@iconify/react";
 import styled, { createGlobalStyle } from "styled-components";
 import { MakeApiCall } from "../../../../apis";
@@ -171,12 +171,10 @@ function MapColumnsStep({ data, onUpdate, userData }) {
       const reportType = data?.sourceData?.reportType;
       
       if (!reportType) {
-        console.log("No report type selected yet");
         return;
       }
 
       if (!userData?.token) {
-        console.log("No token available");
         return;
       }
 
@@ -194,7 +192,7 @@ function MapColumnsStep({ data, onUpdate, userData }) {
 
       try {
         setLoading(true);
-        console.log(`Fetching import mappings for type: ${apiType}`);
+
         
         const response = await MakeApiCall(
           `import-mappings?type=${apiType}`,
@@ -205,7 +203,6 @@ function MapColumnsStep({ data, onUpdate, userData }) {
           userData.token
         );
         
-        console.log("API Response:", response);
 
         if (response?.data) {
           setApiResponseData(response.data); // Store raw API response
@@ -227,7 +224,6 @@ function MapColumnsStep({ data, onUpdate, userData }) {
           });
           
           setSystemOptions(aggregatedOptions);
-          console.log("Aggregated system options:", aggregatedOptions);
           
           // Pass system fields to parent for validation
           onUpdate({ systemFields: aggregatedOptions });
@@ -307,6 +303,29 @@ function MapColumnsStep({ data, onUpdate, userData }) {
   const columns = data?.uploadedFile?.columns || [];
   const sampleData = data?.uploadedFile?.parsedData?.[0] || {};
   const mappedCount = Object.keys(mappings).length;
+
+  if (loading && systemOptions.length === 0) {
+    return (
+      <Container>
+        <DropdownGlobalStyle />
+        <HeaderRow>
+          <Text style={{ color: "#595959" }}>{t("manualUpload.matchColumnsHint")}</Text>
+          <MappedTag>
+            <Text strong>0</Text> / 0 {t("manualUpload.mapped")}
+          </MappedTag>
+        </HeaderRow>
+        <ColumnHeaderRow>
+          <ColumnHeaderText>{t("manualUpload.systemFields")}</ColumnHeaderText>
+          <ColumnHeaderText>{t("manualUpload.csvColumnSample")}</ColumnHeaderText>
+        </ColumnHeaderRow>
+        {[1, 2, 3, 4, 5].map((item) => (
+          <MappingRow key={item}>
+            <Skeleton.Input active style={{ width: '100%', height: 40 }} block />
+          </MappingRow>
+        ))}
+      </Container>
+    );
+  }
 
   return (
     <Container>
