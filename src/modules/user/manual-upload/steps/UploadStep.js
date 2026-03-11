@@ -27,6 +27,7 @@ function UploadStep({ data, onUpdate }) {
             recordCount: dataRows.length,
             columns,
             data: dataRows,
+            sheetName: null, // CSV files don't have sheets
           });
         },
         error: (error) => {
@@ -49,7 +50,7 @@ function UploadStep({ data, onUpdate }) {
           const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
 
           if (jsonData.length === 0) {
-            resolve({ recordCount: 0, columns: [], data: [] });
+            resolve({ recordCount: 0, columns: [], data: [], sheetName: firstSheetName });
             return;
           }
 
@@ -79,6 +80,7 @@ function UploadStep({ data, onUpdate }) {
             recordCount: dataRows.length,
             columns: headers,
             data: dataRows,
+            sheetName: firstSheetName, // Include sheet name
           });
         } catch (error) {
           reject(error);
@@ -125,6 +127,9 @@ function UploadStep({ data, onUpdate }) {
         recordCount: parseResult.recordCount,
         columns: parseResult.columns,
         parsedData: parseResult.data,
+        rawFile: file, // Store the raw file object for API upload
+        fileName: file.name, // Store filename
+        sheetName: parseResult.sheetName || null, // Store actual sheet name from Excel
       };
 
       onUpdate({ uploadedFile: fileData });
