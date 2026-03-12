@@ -135,6 +135,7 @@ const allMenus = [
 
 // Items to hide in production
 const productionHiddenItems = [
+  'order-summary',
   'order-analysis',
   'sku-perfomance', 
   'kpi-overview',
