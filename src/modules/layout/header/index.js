@@ -84,7 +84,9 @@ export default function HeaderView({
     '/callback-salla',
     '/callback-zid',
     '/order-summary',
-    '/all-orders'
+    '/all-orders',
+    '/imported-reports',
+    'exports'
   ];
 
   const shouldHideMarketplaceDropdown = hideMarketplaceDropdownPages.some(
