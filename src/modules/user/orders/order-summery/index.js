@@ -19,6 +19,7 @@ import {
   Spin,
   DatePicker,
   Input,
+  Select,
 } from "antd";
 import {
   ClockCircleOutlined,
@@ -509,10 +510,14 @@ const formatAPIData = (apiData) => {
 };
 
 const OrderSummery = ({ userData }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedShipmentId, setSelectedShipmentId] = useState(null);
+
+  const [marketplace, setMarketplace] = useState([]);
+  const [platformList, setPlatformList] = useState([]);
+  const [platformLogos, setPlatformLogos] = useState({});
 
   const [totalPage, setTotalPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
@@ -567,13 +572,17 @@ const OrderSummery = ({ userData }) => {
   }, [searchTerm]);
 
   useEffect(() => {
+    fetchPlatforms();
+    fetchPlatformLogos();
+  }, []);
+
+  useEffect(() => {
     getActiveShipmentList({
       page: activeStatusPage,
       per_page: activeStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      // marketplace_id: userData?.marketplace_id,
-      source: userData?.source,
+      source: marketplace && marketplace.length > 0 ? marketplace.join(',') : userData?.source,
       seller_type: userData?.seller_type,
       shipment_type: "active",
       search_key: debounceSearchTerm,
@@ -585,6 +594,7 @@ const OrderSummery = ({ userData }) => {
     userData?.marketplace_id,
     userData?.seller_type,
     userData?.source,
+    marketplace,
   ]);
 
   useEffect(() => {
@@ -593,8 +603,7 @@ const OrderSummery = ({ userData }) => {
       per_page: receivedStatusPerPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      // marketplace_id: userData?.marketplace_id,
-      source: userData?.source,
+      source: marketplace && marketplace.length > 0 ? marketplace.join(',') : userData?.source,
       seller_type: userData?.seller_type,
       shipment_type: "received",
       search_key: debounceSearchTerm,
@@ -606,6 +615,7 @@ const OrderSummery = ({ userData }) => {
     userData?.marketplace_id,
     userData?.seller_type,
     userData?.source,
+    marketplace,
   ]);
 
   useEffect(() => {
@@ -615,7 +625,7 @@ const OrderSummery = ({ userData }) => {
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
       marketplace_id: userData?.marketplace_id,
-      source: userData?.source,
+      source: marketplace && marketplace.length > 0 ? marketplace.join(',') : userData?.source,
       seller_type: userData?.seller_type,
       shipment_type: "delivered",
       search_key: debounceSearchTerm,
@@ -627,7 +637,69 @@ const OrderSummery = ({ userData }) => {
     userData?.marketplace_id,
     userData?.seller_type,
     userData?.source,
+    marketplace,
   ]);
+
+  const fetchPlatforms = async () => {
+    if (!userData?.token) return;
+    
+    const response = await MakeApiCall(
+      "dropdowns/all",
+      "get",
+      null,
+      true,
+      {},
+      userData?.token
+    );
+
+    if (response && response.platforms) {
+      setPlatformList(response.platforms || []);
+    }
+  };
+
+  const fetchPlatformLogos = async () => {
+    if (!userData?.token) return;
+    
+    try {
+      const response = await MakeApiCall(
+        "marketplaces/get-source-list",
+        "get",
+        null,
+        true,
+        {},
+        userData?.token
+      );
+
+      if (response?.status === true && response?.data?.source_list) {
+        const logos = {};
+        response.data.source_list.forEach((item) => {
+          if (item.logo) {
+            const normalizedName = item.source?.toLowerCase();
+            logos[normalizedName] = item.logo;
+          }
+        });
+        setPlatformLogos(logos);
+      }
+    } catch (error) {
+      console.log("Failed to fetch platform logos, using fallbacks");
+    }
+  };
+
+  const getMarketplaceIcon = (platformName) => {
+    if (!platformName || typeof platformName !== 'string') {
+      return null;
+    }
+    
+    const normalizedName = platformName.toLowerCase();
+    return platformLogos[normalizedName] || null;
+  };
+
+  const getLocalizedPlatformName = (platform) => {
+    if (i18n.language === 'ar') {
+      return platform.name_ar || platform.display_name || platform.name;
+    }
+    return platform.display_name || platform.name;
+  };
 
   const getActiveShipmentList = async (data) => {
     if (!activeShipmentData?.length > 0) {
@@ -780,6 +852,30 @@ const OrderSummery = ({ userData }) => {
                 flexWrap: "wrap",
               }}
             >
+              <Select
+                mode="multiple"
+                placeholder={t('orderReports.filters.marketplace', 'Marketplace')}
+                value={marketplace}
+                onChange={(value) => {
+                  setMarketplace(value);
+                }}
+                allowClear
+                style={{ width: 250 }}
+              >
+                {platformList.map((platform) => {
+                  const platformName = getLocalizedPlatformName(platform);
+                  const iconSrc = getMarketplaceIcon(platform.name || platform.display_name);
+                  return (
+                    <Select.Option key={platform.id} value={platform.name || platform.display_name}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        {iconSrc && <img src={iconSrc} alt={platformName} style={{ width: 25, display: "contain" }} />}
+                        <span>{platformName}</span>
+                      </div>
+                    </Select.Option>
+                  );
+                })}
+              </Select>
+
               <Input
                 placeholder={t('orderSummary.searchPlaceholder', 'Search...')}
                 suffix={<SearchOutlined />}
