@@ -574,8 +574,8 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
                 const statusObj = selectedOrder.order_statuses.find(s => s.slug === confirmModal.statusSlug);
                 if (statusObj) {
                   return i18n.language === 'ar'
-                    ? (statusObj.name || statusObj.slug)
-                    : (statusObj.slug || statusObj.name);
+                    ? (statusObj.name || statusObj.status)
+                    : (statusObj.status || statusObj.name);
                 }
               }
               // fallback
