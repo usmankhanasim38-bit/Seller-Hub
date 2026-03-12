@@ -107,9 +107,24 @@ const allMenus = [
     icon: "solar:database-linear",
   },
   {
-    label: () => i18n.t('sidebar.manualUpload', 'Manual Upload'),
-    key: "manual-upload",
+    label: () => i18n.t('sidebar.importedData', 'Imported Data'),
+    key: "imported-data",
     icon: "solar:upload-linear",
+    children: [
+      {
+        key: "manual-upload",
+        label: () => i18n.t('sidebar.uploadFile', 'Upload File'),
+      },
+      {
+        key: "imported-reports",
+        label: () => i18n.t('sidebar.importedReports', 'Imported Reports'),
+      },
+    ],
+  },
+  {
+    label: () => i18n.t('sidebar.exports', 'Exports'),
+    key: "exports",
+    icon: "solar:download-linear",
   },
   {
     label: () => i18n.t('sidebar.addCredentials', 'Add Credentials'),

@@ -158,6 +158,10 @@
     "kpiOverview": "KPI Overview",
     "myProfile": "My Profile",
     "manualUpload": "Manual Upload",
+    "importedData": "Imported Data",
+    "uploadFile": "Upload File",
+    "importedReports": "Imported Reports",
+    "exports": "Exports",
     "addCredentials": "Add Credentials",
     "applicationLogs": "Application Logs",
     "applicatiionLogs": "Application Logs",
@@ -1476,6 +1480,106 @@
       "profit": "Profit",
       "grossSale": "Gross Sale",
       "export": "Export"
+    }
+  },
+  "importedReports": {
+    "fileTypes": {
+      "salesReports": "Sales Reports",
+      "orderReports": "Order Reports",
+      "catalog": "Catalog"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Search name...",
+      "dateRange": "Date Range",
+      "fileType": "File Type",
+      "fileTypePlaceholder": "All File Types",
+      "status": "Status",
+      "statusPlaceholder": "All Status"
+    },
+    "stats": {
+      "pending": "Pending",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "table": {
+      "title": "Export Files",
+      "fileName": "File Name",
+      "fileType": "File Type",
+      "fileSize": "File Size",
+      "createdAt": "Created At",
+      "totalRecords": "Total Records",
+      "successful": "Successful",
+      "failed": "Failed",
+      "status": "Status",
+      "actions": "Actions",
+      "download": "Download",
+      "delete": "Delete"
+    },
+    "messages": {
+      "downloadStarted": "Downloading {{fileName}}...",
+      "deleteTitle": "Delete File",
+      "deleteConfirm": "Are you sure you want to delete {{fileName}}?",
+      "fetchError": "Failed to fetch reports",
+      "downloadError": "Download URL not available",
+      "deleteSuccess": "File deleted successfully",
+      "deleteError": "Failed to delete file"
+    }
+  },
+  "exports": {
+    "fileTypes": {
+      "salesReports": "Sales Reports",
+      "orderReports": "Order Reports",
+      "catalog": "Catalog"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "in_progress": "In Progress",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Search name...",
+      "dateRange": "Date Range",
+      "fileType": "File Type",
+      "fileTypePlaceholder": "All File Types",
+      "status": "Status",
+      "statusPlaceholder": "All Status"
+    },
+    "stats": {
+      "pending": "Pending",
+      "in_progress": "In Progress",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "table": {
+      "title": "Export Files",
+      "fileName": "File Name",
+      "fileType": "File Type",
+      "fileSize": "File Size",
+      "createdAt": "Created At",
+      "totalRecords": "Total Records",
+      "status": "Status",
+      "actions": "Actions",
+      "download": "Download",
+      "delete": "Delete"
+    },
+    "messages": {
+      "downloadStarted": "Downloading {{fileName}}...",
+      "deleteTitle": "Delete File",
+      "deleteConfirm": "Are you sure you want to delete {{fileName}}?",
+      "fetchError": "Failed to fetch exports",
+      "downloadError": "Download URL not available",
+      "deleteSuccess": "File deleted successfully",
+      "deleteError": "Failed to delete file"
     }
   },
   "manualUpload": {

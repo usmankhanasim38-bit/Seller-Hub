@@ -158,6 +158,10 @@
     "kpiOverview": "نظرة عامة على المؤشرات",
     "myProfile": "ملفي الشخصي",
     "manualUpload": "رفع يدوي",
+    "importedData": "البيانات المستوردة",
+    "uploadFile": "رفع الملف",
+    "importedReports": "التقارير المستوردة",
+    "exports": "التصدير",
     "addCredentials": "إضافة بيانات الاعتماد",
     "applicationLogs": "سجلات التطبيق",
     "applicatiionLogs": "سجلات التطبيق",
@@ -1493,6 +1497,106 @@
       "profit": "الربح",
       "grossSale": "إجمالي المبيع",
       "export": "تصدير"
+    }
+  },
+  "importedReports": {
+    "fileTypes": {
+      "salesReports": "تقارير المبيعات",
+      "orderReports": "تقارير الطلبات",
+      "catalog": "كتالوج"
+    },
+    "statuses": {
+      "pending": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "failed": "فشل"
+    },
+    "filters": {
+      "search": "بحث",
+      "searchPlaceholder": "البحث عن الاسم...",
+      "dateRange": "نطاق التاريخ",
+      "fileType": "نوع الملف",
+      "fileTypePlaceholder": "جميع أنواع الملفات",
+      "status": "الحالة",
+      "statusPlaceholder": "جميع الحالات"
+    },
+    "stats": {
+      "pending": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "failed": "فشل"
+    },
+    "table": {
+      "title": "ملفات التصدير",
+      "fileName": "اسم الملف",
+      "fileType": "نوع الملف",
+      "fileSize": "حجم الملف",
+      "createdAt": "تاريخ الإنشاء",
+      "totalRecords": "إجمالي السجلات",
+      "successful": "ناجح",
+      "failed": "فشل",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "download": "تحميل",
+      "delete": "حذف"
+    },
+    "messages": {
+      "downloadStarted": "جار تنزيل {{fileName}}...",
+      "deleteTitle": "حذف الملف",
+      "deleteConfirm": "هل أنت متأكد من حذف {{fileName}}؟",
+      "fetchError": "فشل في جلب التقارير",
+      "downloadError": "رابط التنزيل غير متوفر",
+      "deleteSuccess": "تم حذف الملف بنجاح",
+      "deleteError": "فشل في حذف الملف"
+    }
+  },
+  "exports": {
+    "fileTypes": {
+      "salesReports": "تقارير المبيعات",
+      "orderReports": "تقارير الطلبات",
+      "catalog": "كتالوج"
+    },
+    "statuses": {
+      "pending": "قيد الانتظار",
+      "in_progress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "failed": "فشل"
+    },
+    "filters": {
+      "search": "بحث",
+      "searchPlaceholder": "البحث عن الاسم...",
+      "dateRange": "نطاق التاريخ",
+      "fileType": "نوع الملف",
+      "fileTypePlaceholder": "جميع أنواع الملفات",
+      "status": "الحالة",
+      "statusPlaceholder": "جميع الحالات"
+    },
+    "stats": {
+      "pending": "قيد الانتظار",
+      "in_progress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "failed": "فشل"
+    },
+    "table": {
+      "title": "ملفات التصدير",
+      "fileName": "اسم الملف",
+      "fileType": "نوع الملف",
+      "fileSize": "حجم الملف",
+      "createdAt": "تاريخ الإنشاء",
+      "totalRecords": "إجمالي السجلات",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "download": "تحميل",
+      "delete": "حذف"
+    },
+    "messages": {
+      "downloadStarted": "جار تنزيل {{fileName}}...",
+      "deleteTitle": "حذف الملف",
+      "deleteConfirm": "هل أنت متأكد من حذف {{fileName}}؟",
+      "fetchError": "فشل في جلب التصديرات",
+      "downloadError": "رابط التنزيل غير متوفر",
+      "deleteSuccess": "تم حذف الملف بنجاح",
+      "deleteError": "فشل في حذف الملف"
     }
   },
   "manualUpload": {
