@@ -109,7 +109,7 @@ const allMenus = [
   {
     label: () => i18n.t('sidebar.importedData', 'Imported Data'),
     key: "imported-data",
-    icon: "solar:upload-linear",
+    icon: "solar:download-linear",
     children: [
       {
         key: "manual-upload",
@@ -124,7 +124,7 @@ const allMenus = [
   {
     label: () => i18n.t('sidebar.exports', 'Exports'),
     key: "exports",
-    icon: "solar:download-linear",
+    icon: "solar:upload-linear",
   },
   {
     label: () => i18n.t('sidebar.addCredentials', 'Add Credentials'),

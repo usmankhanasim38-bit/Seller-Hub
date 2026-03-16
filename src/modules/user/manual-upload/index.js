@@ -138,6 +138,26 @@ function ManualUpload({ userData }) {
           return false;
         }
 
+        // Check if all required fields are mapped
+        const systemFields = wizardData.systemFields || [];
+        const requiredFields = systemFields.filter(field => field.required);
+        const mappedFieldValues = Object.values(mappings);
+        
+        const unmappedRequiredFields = requiredFields.filter(
+          field => !mappedFieldValues.includes(field.value)
+        );
+
+        if (unmappedRequiredFields.length > 0) {
+          const fieldNames = unmappedRequiredFields.map(f => f.label).join(", ");
+          message.warning(
+            t(
+              "manualUpload.requiredFieldsNotMapped",
+              `Please map all required fields: ${fieldNames}`
+            )
+          );
+          return false;
+        }
+
         return true;
 
       case 3: // Review step
@@ -290,7 +310,19 @@ function ManualUpload({ userData }) {
           reportType
         );
       case 2:
-        return Object.keys(wizardData.columnMappings || {}).length > 0;
+        const mappedCount = Object.keys(wizardData.columnMappings || {}).length;
+        if (mappedCount === 0) return false;
+        
+        // Check if all required fields are mapped
+        const systemFields = wizardData.systemFields || [];
+        const requiredFields = systemFields.filter(field => field.required);
+        const mappedFieldValues = Object.values(wizardData.columnMappings || {});
+        
+        const allRequiredMapped = requiredFields.every(
+          field => mappedFieldValues.includes(field.value)
+        );
+        
+        return allRequiredMapped;
       case 3:
         return true;
       default:

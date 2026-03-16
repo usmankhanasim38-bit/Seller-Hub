@@ -394,7 +394,7 @@ function MapColumnsStep({ data, onUpdate, userData }) {
                 loading={loading}
                 dropdownClassName="map-columns-dropdown"
                 dropdownStyle={{ zIndex: 8, maxWidth: '500px' }}
-                showSearch
+                showSearch={!isMapped}
                 filterOption={(input, option) => {
                   const col = option.value || '';
                   const sample = sampleData[col] || '';
