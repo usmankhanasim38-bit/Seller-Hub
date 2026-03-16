@@ -542,7 +542,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         <FilterContainer>
           <Select
             mode="multiple"
-            placeholder={t('orderReports.filters.marketplace', 'Marketplace')}
+            placeholder={t('orderReports.filters.marketplace', 'All Marketplace')}
             value={marketplace}
             onChange={(value) => {
               setMarketplace(value);
