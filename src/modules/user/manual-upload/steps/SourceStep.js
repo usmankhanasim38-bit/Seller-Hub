@@ -42,6 +42,11 @@ const FieldLabel = styled.span`
   color: #000;
 `;
 
+const RequiredAsterisk = styled.span`
+  color: #ff4d4f;
+  margin-inline: 2px;
+`;
+
 const SubLabel = styled.span`
   font-size: 12px;
   color: #999;
@@ -198,7 +203,7 @@ function SourceStep({ data, onUpdate, userData }) {
         {/* Marketplace Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel>{t("manualUpload.marketplace")}</FieldLabel>
+            <FieldLabel>{t("manualUpload.marketplace")}<RequiredAsterisk>*</RequiredAsterisk></FieldLabel>
             <SubLabel>{t("manualUpload.marketplaceHint")}</SubLabel>
           </LabelContainer>
           <SelectGrid>
@@ -227,7 +232,7 @@ function SourceStep({ data, onUpdate, userData }) {
         {/* Seller Account Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel>{t("manualUpload.sellerAccount")}</FieldLabel>
+            <FieldLabel>{t("manualUpload.sellerAccount")}<RequiredAsterisk>*</RequiredAsterisk></FieldLabel>
             <SubLabel>{t("manualUpload.sellerAccountHint")}</SubLabel>
           </LabelContainer>
           <SelectGrid>
@@ -256,7 +261,7 @@ function SourceStep({ data, onUpdate, userData }) {
         {/* Report Type Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel>{t("manualUpload.reportType")}</FieldLabel>
+            <FieldLabel>{t("manualUpload.reportType")}<RequiredAsterisk>*</RequiredAsterisk></FieldLabel>
             <SubLabel>{t("manualUpload.reportTypeHint")}</SubLabel>
           </LabelContainer>
           <Space size={[8, 16]} wrap>
