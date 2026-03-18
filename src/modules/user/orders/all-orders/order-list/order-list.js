@@ -658,7 +658,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         direction="rtl"
         confirmLoading={loading}
       >
-        <p>
+        <p style={{ direction: i18n.language === 'ar' ? 'rtl' : 'ltr', textAlign: i18n.language === 'ar' ? 'right' : 'left' }}>
           {t('orderList.confirmStatusChangeMessage', 'Are you sure you want to change the order status to')}{' '}
           <strong>
             {(() => {
@@ -675,7 +675,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
               // fallback
               return confirmModal.statusName;
             })()}
-          </strong>?
+          </strong>{i18n.language === 'ar' ? '؟' : '?'}
         </p>
       </Modal>
     </Card>

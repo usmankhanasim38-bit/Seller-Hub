@@ -388,6 +388,8 @@ function Brands({ userData }) {
           mapping => mapping.platform_id === platformId
         );
         
+        if (!matchedMapping) return "NA";
+        
         const sellerId = matchedMapping?.seller_id || sellerAccount || "-";
         const sellerName = matchedMapping?.seller_name || sellerAccount || "";
         

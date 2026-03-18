@@ -6,7 +6,7 @@ import { PaginationConfig } from "../../../../../config";
 import exportIcon from "../../../../../components/icons/export.svg";
 
 function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, setCurrentPage, setPageSize, sortField, sortOrder, setSortField, setSortOrder }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const columns = [
     {
@@ -64,10 +64,11 @@ function OrdersTable({ dataSource, loading, currentPage, pageSize, totalCount, s
       key: 'status_label',
       width: 150,
       render: (statusLabel, record) => {
-        if (!statusLabel && !record.status) return '-';
+         if (!statusLabel && !record.status) return '-';
         // Translate the status label using existing translations
         const translatedLabel = statusLabel ? t(`orderList.statuses.${statusLabel}`, statusLabel) : record.status;
-        const status = record.status ? `(${record.status})` : '';
+        const statusValue = i18n.language === 'ar' ? (record.status_ar || record.status_formatted) : record.status_formatted;
+        const status = statusValue ? `(${statusValue})` : '';
         return <span style={{ fontSize: '14px' }}>{translatedLabel} {status}</span>;
       },
     },
