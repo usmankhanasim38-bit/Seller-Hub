@@ -90,13 +90,13 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
       "per-page": perPage,
       start_date: filterData?.start_date,
       end_date: filterData?.end_date,
-      source: marketplace && marketplace.length > 0 ? marketplace.join(',') : userData?.source,
+      source: marketplace && marketplace.length > 0 ? marketplace.join(',') : null,
       seller_type: userData?.seller_type,
       order_status: filterData?.order_status,
       sort: filterData?.sort,
       search_data: search,
     });
-  }, [filterData, userData?.seller_type, userData?.source, search, marketplace, page, perPage]);
+  }, [filterData, userData?.seller_type, search, marketplace, page, perPage]);
 
   useEffect(() => {
     getOrderStatus({
@@ -267,7 +267,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         "per-page": perPage,
         start_date: filterData?.start_date,
         end_date: filterData?.end_date,
-        source: marketplace && marketplace.length > 0 ? marketplace.join(',') : userData?.source,
+        source: marketplace && marketplace.length > 0 ? marketplace.join(',') : null,
         seller_type: userData?.seller_type,
         order_status: filterData?.order_status,
         sort: filterData?.sort,
@@ -317,7 +317,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
         "per-page": perPage,
         start_date: filterData?.start_date,
         end_date: filterData?.end_date,
-        source: marketplace && marketplace.length > 0 ? marketplace.join(',') : userData?.source,
+        source: marketplace && marketplace.length > 0 ? marketplace.join(',') : null,
         seller_type: userData?.seller_type,
         order_status: filterData?.order_status,
         sort: filterData?.sort,
@@ -550,6 +550,8 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
             }}
             allowClear
             style={{ width: 250 }}
+            getPopupContainer={(trigger) => trigger.parentNode}
+            dropdownStyle={{ zIndex: 1050 }}
           >
             {platformList.map((platform) => {
               const platformName = getLocalizedPlatformName(platform);
@@ -624,7 +626,7 @@ const OrderDetail = ({ setSkuSelectedPage, userData }) => {
               start_date: filterData?.start_date,
               end_date: filterData?.end_date,
               // marketplace_id: userData?.marketplace_id,
-              source: marketplace && marketplace.length > 0 ? marketplace.join(',') : userData?.source,
+              source: marketplace && marketplace.length > 0 ? marketplace.join(',') : null,
               seller_type: userData?.seller_type,
               order_status: filterData?.order_status,
               sort: filterData?.sort,
