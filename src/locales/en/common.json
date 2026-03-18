@@ -186,7 +186,8 @@
     "exportWholeConfirm": "Are you sure you want to export the whole Catalog?",
     "exportSelectedConfirm": "Are you sure you want to export {{count}} products?",
     "exportSuccess": "Catalog exported successfully!",
-    "exportError": "Failed to export catalog"
+    "exportError": "Failed to export catalog",
+    "exportRequestSubmitted": "Export request submitted successfully! You can download the file from the Exports page once processing is complete."
   },
   "catalogs": {
     "title": "Catalogs",
