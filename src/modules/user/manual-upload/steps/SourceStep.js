@@ -203,7 +203,7 @@ function SourceStep({ data, onUpdate, userData }) {
         {/* Marketplace Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel><RequiredAsterisk>*</RequiredAsterisk>{t("manualUpload.marketplace")}</FieldLabel>
+            <FieldLabel>{t("manualUpload.marketplace")}<RequiredAsterisk>*</RequiredAsterisk></FieldLabel>
             <SubLabel>{t("manualUpload.marketplaceHint")}</SubLabel>
           </LabelContainer>
           <SelectGrid>
@@ -232,7 +232,7 @@ function SourceStep({ data, onUpdate, userData }) {
         {/* Seller Account Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel><RequiredAsterisk>*</RequiredAsterisk>{t("manualUpload.sellerAccount")}</FieldLabel>
+            <FieldLabel>{t("manualUpload.sellerAccount")}<RequiredAsterisk>*</RequiredAsterisk></FieldLabel>
             <SubLabel>{t("manualUpload.sellerAccountHint")}</SubLabel>
           </LabelContainer>
           <SelectGrid>
@@ -261,7 +261,7 @@ function SourceStep({ data, onUpdate, userData }) {
         {/* Report Type Section */}
         <SectionCard>
           <LabelContainer>
-            <FieldLabel><RequiredAsterisk>*</RequiredAsterisk>{t("manualUpload.reportType")}</FieldLabel>
+            <FieldLabel>{t("manualUpload.reportType")}<RequiredAsterisk>*</RequiredAsterisk></FieldLabel>
             <SubLabel>{t("manualUpload.reportTypeHint")}</SubLabel>
           </LabelContainer>
           <Space size={[8, 16]} wrap>
